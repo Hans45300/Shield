@@ -400,6 +400,7 @@ Toute nouvelle brique DSP doit être pensée pour être vectorisable.
 
 - fmt
 - spdlog
+- chowdsp_utils, à n'utiliser que lorsqu'il apporte une vraie valeur
 
 #### Bibliothèque Presets
 
@@ -412,6 +413,11 @@ Toute nouvelle brique DSP doit être pensée pour être vectorisable.
 #### Tests
 
 - Catch2
+
+#### UI
+
+- Melatonin Blur, de manière maîtrisée
+- Melatonin Inspector pour le développement
 
 #### Diagnostic
 
