@@ -1,26 +1,27 @@
 ---
 name: shield-parameters-presets
-description: Modifier les paramètres, leur liaison à l’interface et leur sérialisation dans les presets Shield.
+description: Define, modify, or refactor synthesizer parameters, UI bindings, modulation targets, and JSON preset serialization in Shield.
 ---
 
-# Paramètres et presets
+# Parameters and Presets
 
-## Avant toute modification
+## Before any modification
 
-- Examiner la définition des paramètres, leur identifiant, leur plage, leur valeur par défaut et leurs usages.
-- Repérer les liens existants entre UI, Parameter Store, modulation et DSP.
-- Vérifier les tests et exemples de presets concernés.
+- Inspect existing parameter definitions, naming conventions, ranges, skew factors, and default values.
+- Trace how parameters flow between the UI, Parameter Store (`PluginState` / `APVTS`), Modulation Engine, and DSP.
+- Check related unit tests and preset structures.
 
-## Implémentation
+## Implementation
 
-- Préserver les identifiants de paramètres et la compatibilité des presets existants.
-- Maintenir la séparation entre représentation UI et traitement DSP.
-- Définir explicitement les valeurs par défaut et le comportement des valeurs hors plage ou invalides.
-- Si le format de preset évolue, prévoir une migration ou une stratégie de compatibilité adaptée aux conventions du projet.
-- Éviter les accès concurrents non protégés entre threads ; utiliser les mécanismes déjà présents.
+- Prioritize clean, self-documenting, and consistent parameter IDs and hierarchical grouping (e.g., `osc1.detune`, `filter1.cutoff`) over legacy compatibility while the architecture is evolving.
+- Maintain strict separation between UI display formatting (e.g., Hz, dB, %) and internal normalized/DSP representations.
+- Explicitly define parameter ranges, default values, and clamping/fallback behavior for out-of-range or missing JSON fields.
+- Include a top-level schema version field in JSON presets (`nlohmann::json`) to keep the format clean and extensible.
+- Ensure thread-safe parameter access between the Message Thread (UI/preset loading) and the Audio Thread (using `std::atomic` loads or lock-free queues, never locks or allocations on the audio thread).
+- Leverage `chowdsp_parameters` / `chowdsp_plugin_state` utilities where they simplify boilerplate and improve type safety.
 
-## Tests et compte rendu
+## Testing and Reporting
 
-- Ajouter ou mettre à jour les tests portant sur les valeurs, la sérialisation, la désérialisation et la compatibilité lorsque cela s’applique.
-- Ne pas lancer les tests, le build ou la compilation.
-- Signaler les validations que le programmeur devra effectuer.
+- Add or update `Catch2` unit tests covering default values, range clamping, JSON round-trip serialization/deserialization, and resilience to malformed or partial preset files.
+- Do not run tests, builds, or compilations automatically.
+- Specify the manual validations the developer should perform.

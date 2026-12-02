@@ -1,26 +1,27 @@
 ---
 name: shield-realtime-concurrency
-description: Analyser ou modifier le partage de données et la communication entre threads, en particulier avec le thread audio.
+description: Analyze or modify data sharing, memory ordering, and inter-thread communication in Shield, especially involving the real-time audio thread.
 ---
 
-# Temps réel et concurrence
+# Real-Time Safety and Concurrency
 
-## Analyse
+## Analysis
 
-- Identifier les threads concernés, leurs lecteurs et leurs écrivains.
-- Examiner les mécanismes de communication déjà utilisés dans le projet avant d’en proposer un nouveau.
-- Vérifier les garanties de concurrence des types et composants utilisés ; ne pas les présumer.
+- Explicitly identify all threads involved (Audio Thread, Message/UI Thread, Background Worker), along with their readers and writers (SPSC vs. MPSC).
+- Inspect existing synchronization mechanisms in the repository before introducing a new primitive.
+- Verify the concurrency and lock-freedom guarantees of the types and libraries used; never assume thread-safety.
 
-## Contraintes
+## Constraints & Patterns
 
-- Aucun verrou, attente bloquante, allocation ou opération à durée non bornée dans le thread audio.
-- Ne pas effectuer d’accès disque/réseau ni de journalisation bloquante depuis le chemin audio.
-- Éviter les accès simultanés non synchronisés et préserver la durée de vie des objets partagés.
-- Utiliser les mécanismes temps réel existants pour transmettre les changements de paramètres entre UI et DSP.
-- Garder la synchronisation aussi simple et explicite que possible, sans affaiblir les garanties nécessaires.
+- Strictly forbid locks (`std::mutex`), blocking waits, dynamic allocations, system calls, disk/network I/O, or blocking logging (`spdlog`) on the audio thread.
+- Use `std::atomic<T>` (with explicit `std::memory_order_relaxed` / `acquire` / `release` and `static_assert(std::atomic<T>::is_always_lock_free)`) for single-value parameters and flags.
+- Use `moodycamel::ConcurrentQueue` (with `try_enqueue` / `try_dequeue` and pre-allocated capacity, never `enqueue` on the audio thread) for event streams, telemetry, or waveform visualization data.
+- Use `chowdsp::RealtimeLatestObject` (or double/triple buffering) when transferring complex state snapshots (e.g., wavetables, filter coefficients) from the Message Thread to the Audio Thread.
+- Avoid unsynchronized concurrent accesses (data races) and strictly manage the lifetime of shared objects so they outlive all threads accessing them.
+- Keep synchronization as simple and explicit as possible without weakening required memory-ordering guarantees.
 
-## Tests et compte rendu
+## Testing and Reporting
 
-- Ajouter des tests adaptés aux invariants observables, sans prétendre qu’ils prouvent à eux seuls l’absence de toute course.
-- Ne pas lancer les tests, le build ou la compilation.
-- Décrire les points de concurrence examinés et les validations à effectuer par le programmeur.
+- Add `Catch2` tests covering observable concurrency invariants (e.g., SPSC queue draining, lock-free assertions, state transitions), while noting that unit tests alone cannot exhaustively prove the absence of all data races.
+- Do not run tests, builds, or compilations automatically.
+- Document the thread boundaries analyzed, memory ordering choices made, and manual validations (such as ThreadSanitizer or stress testing) for the developer to perform.

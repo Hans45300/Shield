@@ -1,29 +1,31 @@
 ---
 name: shield-cpp
-description: Écrire ou refactoriser du C++20 dans le dépôt Shield en respectant ses conventions et ses contraintes de robustesse.
+description: Write or refactor C++20 code in the Shield repository while respecting project conventions, real-time audio constraints, and pedagogical clarity.
 ---
 
-# C++20 dans Shield
+# C++20 in Shield
 
-## Avant toute modification
+## Before any modification
 
-- Lire les fichiers voisins pour suivre les conventions locales.
-- Vérifier les types, fonctions et dépendances existants avant d’ajouter une abstraction.
-- Garder le changement ciblé et éviter les refactorings sans rapport avec la demande.
+- Read neighboring files to match local conventions and naming styles.
+- Check existing types, functions, and third-party libraries (`chowdsp_utils`, `JUCE`, `xsimd`, etc.) before introducing a new abstraction.
+- Keep changes focused and avoid unrelated refactorings.
 
-## Pratiques
+## Best Practices
 
-- Préférer RAII et la règle du zéro.
-- Appliquer la règle des 5 lorsqu’une classe personnalise ou nécessite un comportement particulier de destruction, de copie ou de déplacement.
-- Initialiser les membres et préserver les invariants des classes.
-- Utiliser `const` et les références lorsque cela exprime correctement l’intention.
-- Éviter les pointeurs bruts propriétaires ; ne recourir à `std::shared_ptr` que lorsque le partage de propriété est requis.
-- Vérifier les durées de vie, les accès aux conteneurs, les conversions et les débordements pertinents.
-- Éviter les exceptions comme mécanisme normal de contrôle de flux.
-- Préférer les algorithmes et types standard aux abstractions réinventées, lorsque cela reste lisible et respecte les contraintes temps réel.
+- Prefer RAII and the Rule of Zero.
+- Apply the Rule of Five whenever a class requires custom destruction, copy, or move semantics.
+- Always initialize member variables and preserve class invariants.
+- Use `const` and references (`&` / `std::span`) where they accurately express intent.
+- Avoid owning raw pointers; use `std::shared_ptr` only when shared ownership is genuinely required.
+- Mark real-time DSP functions `noexcept` and strictly forbid dynamic memory allocations, locks (`std::mutex`), I/O, or exceptions on the audio thread.
+- Verify object lifetimes, container bounds, type conversions, and potential numerical overflows (such as `NaN` or `Inf` in DSP).
+- Avoid exceptions as normal control flow.
+- Prefer standard algorithms and types over reinvented abstractions when readable and real-time safe.
+- Use clear, self-documenting names and add concise comments explaining *why* (mathematical intent or architectural rationale) rather than *what*, to support learning.
 
-## Résultat
+## Output & Delivery
 
-- Ajouter ou mettre à jour les tests pertinents.
-- Ne pas lancer le build, la compilation ou les tests.
-- Résumer les modifications, les validations à faire et les éventuelles limites.
+- Add or update relevant unit tests (`Catch2`) for non-UI logic.
+- Do not trigger builds, compilations, or test executions automatically.
+- Summarize the changes made, the manual validations to perform, and any known limitations.

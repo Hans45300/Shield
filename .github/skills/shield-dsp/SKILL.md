@@ -1,28 +1,30 @@
 ---
 name: shield-dsp
-description: Concevoir, modifier ou analyser le DSP et les Shape Processors du synthétiseur Shield.
+description: Design, modify, or analyze the DSP modules and Shape Processors of the Shield synthesizer.
 ---
 
-# DSP et Shape Engine
+# DSP and Shape Engine
 
-## Avant toute modification
+## Before any modification
 
-- Examiner les Shape Processors, interfaces et conventions DSP existants.
-- Identifier le chemin des données et les contraintes de temps réel applicables.
-- Vérifier si le comportement demandé peut être réalisé en réutilisant un composant existant.
+- Inspect existing Shape Processors, DSP interfaces, and conventions in the repository.
+- Identify the signal flow, sample rate dependencies, and real-time constraints.
+- Check whether the requested behavior can be achieved by reusing or composing existing components (`chowdsp_utils`, `juce::dsp`, or internal modules).
 
-## Implémentation
+## Implementation
 
-- Respecter la séparation entre UI, Parameter Store, Modulation Engine et Audio Engine.
-- Ne pas introduire d’allocation, de verrou, d’attente bloquante, d’accès disque/réseau ou de journalisation bloquante dans le thread audio.
-- Préférer des traitements à durée bornée et un état préalloué.
-- Utiliser xsimd uniquement si cela s’intègre aux conventions existantes et apporte un bénéfice mesurable.
-- Conserver une voie scalaire simple lorsqu’elle améliore la lisibilité ou la portabilité.
-- Veiller à la cohérence des voies SIMD et scalaire pour les limites, valeurs non finies et cas particuliers.
-- Préserver les invariants de traitement et définir le comportement des entrées invalides.
+- Strictly enforce separation between the UI, Parameter Store, Modulation Engine, and Audio Engine.
+- Forbid dynamic allocations, locks (`std::mutex`), blocking waits, disk/network I/O, or blocking logging (`spdlog`) on the audio thread.
+- Use bounded-time processing and pre-allocate all buffers and state in `prepare()` / `prepareToPlay()`.
+- Prevent CPU spikes from floating-point denormals (use `juce::ScopedNoDenormals` at the audio block entry).
+- Smooth abrupt parameter changes (`SmoothedValue` / `chowdsp::SmoothedBufferValue`) to avoid audible zipper noise.
+- Use `xsimd` only when it aligns with existing conventions and provides a measurable performance benefit.
+- Maintain a clear scalar reference path whenever it improves readability, portability, or pedagogical understanding.
+- Ensure identical behavior between SIMD and scalar paths regarding boundary conditions, non-finite values (`NaN`/`Inf`), and edge cases.
+- Preserve processing invariants and explicitly define behavior for invalid inputs (e.g., frequencies above Nyquist, zero sample rate).
 
-## Tests et compte rendu
+## Testing and Reporting
 
-- Ajouter ou mettre à jour des tests Catch2 couvrant le comportement nominal et les cas limites pertinents.
-- Ne pas lancer les tests, le build ou la compilation.
-- Indiquer les validations que le programmeur peut effectuer.
+- Add or update `Catch2` unit tests covering nominal behavior, scalar vs. SIMD equivalence, and edge cases (silence, impulses, extreme parameter values, `NaN` protection).
+- Do not run tests, builds, or compilations automatically.
+- Specify the manual validations or audio/unit checks the developer should perform.
