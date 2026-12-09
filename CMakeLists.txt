@@ -1,175 +1,263 @@
 cmake_minimum_required(VERSION 3.22)
 
-# Déclaration du projet Shield en C++20
+# Politique macOS : Universal Binary (Intel x86_64 + Apple Silicon arm64) par défaut si non spécifié
+if(APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Architectures macOS")
+endif()
+
 project(Shield VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Active les instructions SIMD modernes (AVX2) sur processeurs x64 sous MSVC
+# Position Independent Code obligatoire sous Linux/macOS pour lier des libs STATIC dans un .so/.vst3
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+# ==============================================================================
+# 0. OPTIONS DE BUILD MULTI-PLATEFORME
+# ==============================================================================
+
+option(SHIELD_BUILD_TESTS "Compiler la suite de tests Catch2" ON)
+option(SHIELD_COPY_PLUGIN "Copier le plugin dans le dossier système après build" ON)
+option(SHIELD_ENABLE_AVX2 "Forcer AVX2 sur x86_64 (désactiver pour compatibilité maximale)" OFF)
+
+# Cible d'options et de warnings appliquée uniquement au code de Shield
+add_library(shield_warnings INTERFACE)
+
 if(MSVC)
-    add_compile_options(/arch:AVX2)
+    target_compile_options(shield_warnings INTERFACE
+        /W4
+        /permissive-
+        /utf-8
+        "/external:I${CMAKE_CURRENT_SOURCE_DIR}/external"
+        /external:W0
+    )
+    if(SHIELD_ENABLE_AVX2 AND CMAKE_SYSTEM_PROCESSOR MATCHES "AMD64|x86_64")
+        target_compile_options(shield_warnings INTERFACE /arch:AVX2)
+    endif()
+else()
+    target_compile_options(shield_warnings INTERFACE
+        -Wall
+        -Wextra
+        -Wpedantic
+    )
+    if(SHIELD_ENABLE_AVX2 AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+        target_compile_options(shield_warnings INTERFACE -mavx2 -mfma)
+    endif()
 endif()
 
 # ==============================================================================
-# 1. INTÉGRATION DES BIBLIOTHÈQUES C++ STANDARD (NON-JUCE)
+# 1. DÉPENDANCES SYSTÈME PAR PLATEFORME
 # ==============================================================================
 
-# {fmt} : Formatage de texte moderne et rapide
+if(UNIX AND NOT APPLE)
+    find_package(PkgConfig REQUIRED)
+    # JUCE sous Linux utilise freetype2, alsa et X11
+    pkg_check_modules(JUCE_LINUX_DEPS REQUIRED alsa freetype2 x11 xext xrandr xinerama xcursor)
+endif()
+
+# ==============================================================================
+# 2. INTÉGRATION DES BIBLIOTHÈQUES C++ STANDARD (NON-JUCE)
+# ==============================================================================
+
+# {fmt}
 add_subdirectory(external/fmt)
 
-# spdlog : Journaux (logs), configuré pour utiliser notre {fmt} externe
+# spdlog
 set(SPDLOG_FMT_EXTERNAL ON CACHE BOOL "" FORCE)
 add_subdirectory(external/spdlog)
 
-# nlohmann/json : Sérialisation des presets (conversions implicites désactivées par sécurité)
+# nlohmann/json
 set(JSON_ImplicitConversions OFF CACHE BOOL "" FORCE)
 add_subdirectory(external/nlohmann_json)
 
-# xsimd : Vectorisation SIMD (header-only)
+# xsimd (détecte automatiquement SSE2/AVX2 sur x86_64 et NEON sur ARM64)
 add_subdirectory(external/xsimd)
 
-# moodycamel::concurrentqueue : File lock-free inter-threads (header-only)
-# moodycamel::concurrentqueue est header-only : on crée une cible INTERFACE propre
-# pour éviter l'avertissement de dépréciation de son ancien CMakeLists.txt
+# moodycamel::concurrentqueue (header-only)
 add_library(concurrentqueue INTERFACE)
 target_include_directories(concurrentqueue INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/external/concurrentqueue")
 
-# cpptrace : Traces d'appels en cas de plantage
+# cpptrace : forcer en statique pour éviter les problèmes de .dll/.so/.dylib dans les DAWs
+set(CPPTRACE_GET_SYMBOLS_WITH_NOTHING OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 add_subdirectory(external/cpptrace)
 
-# Catch2 : Framework de tests unitaires
-add_subdirectory(external/Catch2)
+# Catch2
+if(SHIELD_BUILD_TESTS)
+    add_subdirectory(external/Catch2)
+endif()
 
 # ==============================================================================
-# 2. INTÉGRATION DE JUCE, DU SDK VST3 ET DES MODULES AUDIO/UI
+# 3. INTÉGRATION DE JUCE ET DES MODULES AUDIO/UI
 # ==============================================================================
 
-# Chargement du framework JUCE
 add_subdirectory(external/JUCE)
 
-# Détection conditionnelle du SDK ASIO dans external/
+# SDK ASIO (Windows uniquement)
 set(SHIELD_ASIO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/ASIOSDK/common")
-
 if(WIN32 AND EXISTS "${SHIELD_ASIO_DIR}/asio.h")
     set(SHIELD_HAS_ASIO 1)
-    message(STATUS "Steinberg ASIO SDK détecté : support ASIO activé pour Standalone.")
+    message(STATUS "Steinberg ASIO SDK détecté : support ASIO activé pour Windows Standalone.")
 else()
     set(SHIELD_HAS_ASIO 0)
 endif()
 
-# Ajout des modules JUCE externes (ChowDSP et Melatonin)
+# Modules ChowDSP et Melatonin
 add_subdirectory(external/chowdsp_utils)
 juce_add_module(external/melatonin_blur)
 juce_add_module(external/melatonin_inspector)
 
 # ==============================================================================
-# 3. DÉFINITION DU PLUGIN SHIELD
+# 4. DÉFINITION DES MODULES INTERNES (ISOLATION ARCHITECTURALE)
 # ==============================================================================
+
+function(shield_add_module TARGET_NAME FOLDER_PATH)
+    file(GLOB_RECURSE CPP_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${FOLDER_PATH}/*.cpp")
+    file(GLOB_RECURSE H_FILES   CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${FOLDER_PATH}/*.h")
+
+    if(CPP_FILES)
+        add_library(${TARGET_NAME} STATIC ${CPP_FILES} ${H_FILES})
+        target_include_directories(${TARGET_NAME} PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+        target_link_libraries(${TARGET_NAME} PUBLIC shield_warnings)
+    else()
+        add_library(${TARGET_NAME} INTERFACE)
+        target_include_directories(${TARGET_NAME} INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+        target_link_libraries(${TARGET_NAME} INTERFACE shield_warnings)
+    endif()
+endfunction()
+
+function(shield_link_module TARGET_NAME VISIBILITY)
+    get_target_property(TARGET_TYPE ${TARGET_NAME} TYPE)
+    if(TARGET_TYPE STREQUAL "INTERFACE_LIBRARY")
+        target_link_libraries(${TARGET_NAME} INTERFACE ${ARGN})
+    else()
+        target_link_libraries(${TARGET_NAME} ${VISIBILITY} ${ARGN})
+    endif()
+endfunction()
+
+# --- Couche 1 : Fondations ---
+shield_add_module(shield_common "src/common")
+shield_link_module(shield_common PUBLIC fmt::fmt xsimd concurrentqueue)
+shield_link_module(shield_common PRIVATE spdlog::spdlog)
+
+shield_add_module(shield_platform "src/platform")
+shield_link_module(shield_platform PUBLIC shield_common)
+shield_link_module(shield_platform PRIVATE cpptrace::cpptrace)
+
+# --- Couche 2 : Paramètres ---
+shield_add_module(shield_parameters "src/parameters")
+shield_link_module(shield_parameters PUBLIC shield_common)
+
+# --- Couche 3 : Moteurs purs DSP & Modulation ---
+shield_add_module(shield_dsp "src/dsp")
+shield_link_module(shield_dsp PUBLIC shield_common shield_parameters)
+shield_link_module(shield_dsp PRIVATE chowdsp::chowdsp_dsp_utils chowdsp::chowdsp_filters chowdsp::chowdsp_sources)
+
+shield_add_module(shield_modulation "src/modulation")
+shield_link_module(shield_modulation PUBLIC shield_common shield_parameters shield_dsp)
+
+# --- Couche 4 : Orchestration & Presets ---
+shield_add_module(shield_audio "src/audio")
+shield_link_module(shield_audio PUBLIC shield_common shield_parameters)
+shield_link_module(shield_audio PRIVATE shield_dsp shield_modulation shield_platform)
+
+shield_add_module(shield_presets "src/presets")
+shield_link_module(shield_presets PUBLIC shield_common shield_parameters)
+shield_link_module(shield_presets PRIVATE nlohmann_json::nlohmann_json shield_platform)
+
+# --- Couche 5 : UI ---
+shield_add_module(shield_ui "src/ui")
+shield_link_module(shield_ui PUBLIC shield_common shield_parameters juce::juce_gui_basics)
+shield_link_module(shield_ui PRIVATE shield_dsp melatonin_blur)
+if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_CONFIGURATION_TYPES)
+    shield_link_module(shield_ui PRIVATE melatonin_inspector)
+endif()
+
+# ==============================================================================
+# 5. DÉFINITION DU PLUGIN SHIELD (COUCHE APP)
+# ==============================================================================
+
+set(SHIELD_PLUGIN_FORMATS VST3 Standalone)
+if(APPLE)
+    list(APPEND SHIELD_PLUGIN_FORMATS AU)
+endif()
 
 juce_add_plugin(Shield
     COMPANY_NAME "ShieldAudio"
-    IS_SYNTH TRUE                       # C'est un instrument virtuel (synthétiseur)
-    NEEDS_MIDI_INPUT TRUE               # Il reçoit des notes MIDI
+    IS_SYNTH TRUE
+    NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
-    COPY_PLUGIN_AFTER_BUILD TRUE        # Copie automatiquement le .vst3 dans C:\Program Files\Common Files\VST3
+    COPY_PLUGIN_AFTER_BUILD ${SHIELD_COPY_PLUGIN}
     PLUGIN_MANUFACTURER_CODE Shld
     PLUGIN_CODE Shd1
-    FORMATS VST3 Standalone             # Formats générés : Plugin VST3 + Application autonome
+    FORMATS ${SHIELD_PLUGIN_FORMATS}
     PRODUCT_NAME "Shield"
 )
 
-# Liste des fichiers sources de notre synthétiseur
-target_sources(Shield PRIVATE
-    src/app/PluginProcessor.cpp
-    src/app/PluginProcessor.h
-    src/ui/editor/PluginEditor.cpp
-    src/ui/editor/PluginEditor.h
+file(GLOB_RECURSE SHIELD_APP_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/app/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/app/*.h"
 )
+target_sources(Shield PRIVATE ${SHIELD_APP_SOURCES})
 
 target_include_directories(Shield PRIVATE
-    src
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
     $<$<BOOL:${SHIELD_HAS_ASIO}>:${SHIELD_ASIO_DIR}>
 )
 
-# Définitions de compilation requises par JUCE
 target_compile_definitions(Shield PUBLIC
-    JUCE_WEB_BROWSER=0                  # Inutile pour un synthé, accélère la compilation
+    JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_ASIO=${SHIELD_HAS_ASIO}
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+    # Sous Linux, évite la dépendance obligatoire à GTK3 pour les boîtes de dialogue natives
+    $<$<PLATFORM_ID:Linux>:JUCE_USE_XSHM=1 JUCE_USE_XRENDER=1 JUCE_USE_XCURSOR=1>
 )
 
-# Liaison de toutes nos bibliothèques au plugin Shield
 target_link_libraries(Shield
     PRIVATE
-        # Modules JUCE de base
+        shield_warnings
+        shield_audio
+        shield_presets
+        shield_ui
         juce::juce_audio_utils
-        juce::juce_dsp
-        
-        # Modules ChowDSP (on n'active que ce dont on a besoin pour l'instant)
-        chowdsp::chowdsp_dsp_utils
-        chowdsp::chowdsp_filters
-        chowdsp::chowdsp_sources
-        # chowdsp::chowdsp_plugin_base
-        
-        # Modules UI Melatonin
-        melatonin_blur
-        melatonin_inspector
-        
-        # Bibliothèques C++ tierces
-        fmt::fmt
-        spdlog::spdlog
-        nlohmann_json::nlohmann_json
-        xsimd
-        concurrentqueue
         cpptrace::cpptrace
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
-        juce::juce_recommended_warning_flags
 )
 
-# Spécificité Windows : Copie de cpptrace.dll à côté de l'application Standalone après compilation
-if(WIN32)
-    add_custom_command(TARGET Shield_Standalone POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-            $<TARGET_FILE:cpptrace::cpptrace>
-            $<TARGET_FILE_DIR:Shield_Standalone>
+# ==============================================================================
+# 6. CIBLE DES TESTS UNITAIRES (CATCH2)
+# ==============================================================================
+
+if(SHIELD_BUILD_TESTS)
+    enable_testing()
+
+    file(GLOB_RECURSE SHIELD_TEST_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.h"
     )
-endif()
 
-# ==============================================================================
-# 4. CIBLE DES TESTS UNITAIRES (CATCH2)
-# ==============================================================================
+    add_executable(ShieldTests ${SHIELD_TEST_SOURCES})
 
-enable_testing()
-add_executable(ShieldTests tests/BasicTests.cpp)
-target_link_libraries(ShieldTests PRIVATE Catch2::Catch2WithMain fmt::fmt xsimd)
-
-include(CTest)
-include(Catch)
-catch_discover_tests(ShieldTests)
-
-# ==============================================================================
-# 5. OPTIONS D'AVERTISSEMENTS STRICTES (UNIQUEMENT SUR LE CODE DE SHIELD)
-# ==============================================================================
-
-if(MSVC)
-    target_compile_options(Shield PRIVATE
-        /W4
-        "/external:I${CMAKE_CURRENT_SOURCE_DIR}/external"
-        /external:W0
+    target_link_libraries(ShieldTests
+        PRIVATE
+            shield_warnings
+            Catch2::Catch2WithMain
+            shield_dsp
+            shield_modulation
+            shield_presets
+            shield_audio
     )
-    target_compile_options(ShieldTests PRIVATE
-        /W4
-        "/external:I${CMAKE_CURRENT_SOURCE_DIR}/external"
-        /external:W0
-    )
-else()
-    target_compile_options(Shield PRIVATE -Wall -Wextra -Wpedantic)
-    target_compile_options(ShieldTests PRIVATE -Wall -Wextra -Wpedantic)
+
+    include(CTest)
+    include(Catch)
+    catch_discover_tests(ShieldTests)
 endif()
