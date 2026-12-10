@@ -19,6 +19,8 @@ enum class ParamId : std::uint16_t {
     Osc1PhaseStretch,    // Audio-rate
     Osc1Bend,            // Audio-rate
     Osc1Fold,            // Audio-rate
+    Osc1Skew,            // Audio-rate
+    Osc1Rectify,         // Audio-rate
     Osc1Level,
     Osc1Pan,
 
@@ -65,6 +67,8 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Osc1Fold:         return "osc1.fold";
         case ParamId::Osc1Level:        return "osc1.level";
         case ParamId::Osc1Pan:          return "osc1.pan";
+        case ParamId::Osc1Skew:         return "osc1.skew";
+        case ParamId::Osc1Rectify: return "osc1.rectify";
 
         case ParamId::Filter1Type:      return "filter1.type";
         case ParamId::Filter1Cutoff:    return "filter1.cutoff";

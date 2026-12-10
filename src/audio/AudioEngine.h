@@ -160,6 +160,8 @@ public:
         voiceParams.oscInput.phaseStretch = store.getBaseValue(params::ParamId::Osc1PhaseStretch);
         voiceParams.oscInput.bend = store.getBaseValue(params::ParamId::Osc1Bend);
         voiceParams.oscInput.fold = store.getBaseValue(params::ParamId::Osc1Fold);
+        voiceParams.oscInput.skew    = store.getBaseValue(params::ParamId::Osc1Skew);
+        voiceParams.oscInput.rectify = store.getBaseValue(params::ParamId::Osc1Rectify);
         voiceParams.oscInput.level = store.getBaseValue(params::ParamId::Osc1Level);
 
         const auto filterIndex = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Filter1Type));

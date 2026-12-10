@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <optional>
 #include <string_view>
+#include "dsp/shapes/ShapeTypes.h"
 
 namespace shield::params {
 
@@ -123,7 +124,7 @@ private:
 
     void initMetadata() noexcept {
         // Oscillateur 1 (les 6 paramètres audio-rate sont explicitement marqués true)
-        registerParam(ParamId::Osc1Shape,        "Osc 1 Shape",         0.0f, 10.0f,    2.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::Osc1Shape,        "Osc 1 Shape",         0.0f, 12.0f,    2.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Osc1ShapeParam,   "Osc 1 Shape Param",   0.0f, 1.0f,     0.5f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc1EdgeSlew,     "Osc 1 Edge Slew",     0.0f, 1.0f,     0.1f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc1PitchSemis,   "Osc 1 Pitch",       -48.0f, 48.0f,    0.0f,   DisplayMode::Semitones,   true);
@@ -132,6 +133,8 @@ private:
         registerParam(ParamId::Osc1PhaseStretch, "Osc 1 Stretch",       0.1f, 8.0f,     1.0f,   DisplayMode::Linear,      true);
         registerParam(ParamId::Osc1Bend,         "Osc 1 Bend",         -0.98f, 0.98f,   0.0f,   DisplayMode::Percentage,  true);
         registerParam(ParamId::Osc1Fold,         "Osc 1 Fold",          1.0f, 12.0f,    1.0f,   DisplayMode::Linear,      true);
+        registerParam(ParamId::Osc1Skew,         "Osc 1 Skew",          0.05f, 0.95f,   0.5f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc1Rectify,      "Osc 1 Rectify",       0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc1Level,        "Osc 1 Level",         0.0f, 1.0f,     0.8f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc1Pan,          "Osc 1 Pan",          -1.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
 

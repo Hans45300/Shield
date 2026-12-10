@@ -54,18 +54,11 @@ public:
         return out;
     }
 
-    // 5. Pulse : largeur d'impulsion variable (width dans [0.01, 0.99]) avec PolyBLEP
+    // 5. SawTriangle : morphing continu Triangle <-> Saw (morph dans)
     template <typename T>
-    static T evalPulse(const T& phase, const T& width, const T& dt, bool bandLimited) noexcept {
-        const T w = math::clamp(width, T(static_cast<Sample>(0.01)), T(static_cast<Sample>(0.99)));
-        const T one(static_cast<Sample>(1.0));
-        T out = math::select(phase < w, one, -one);
-
-        if (bandLimited) {
-            out += polyBlep(phase, dt);
-            out -= polyBlep(math::wrapPhase(phase - w + one), dt);
-        }
-        return out;
+    static T evalSawTriangle(const T& phase, const T& morph, const T& dt, bool bandLimited) noexcept {
+        const T m = math::clamp(morph, T(static_cast<Sample>(0.0)), T(static_cast<Sample>(1.0)));
+        return math::lerp(evalTriangle(phase), evalSaw(phase, dt, bandLimited), m);
     }
 
     // 6. Half-Sine : arche sinusoïdale positive normalisée dans [-1, 1]
@@ -82,12 +75,14 @@ public:
 
     // 7. Trapezoid : trapèze symétrique contrôlé par slopeWidth (0 = Square, 0.5 = Triangle)
     template <typename T>
-    static T evalTrapezoid(const T& phase, const T& slope) noexcept {
-        const T s = math::clamp(slope, T(static_cast<Sample>(0.005)), T(static_cast<Sample>(0.5)));
+    static T evalTrapezoid(const T& phase, const T& morph) noexcept {
+        // Étale [0.0, 1.0] sur la largeur de pente [0.005, 0.5]
+        const T m = math::clamp(morph, T(static_cast<Sample>(0.0)), T(static_cast<Sample>(1.0)));
+        const T s = T(static_cast<Sample>(0.005)) + m * T(static_cast<Sample>(0.495));
+
         const T one(static_cast<Sample>(1.0));
         const T half(static_cast<Sample>(0.5));
 
-        // Montée sur [0, s], plateau haut sur [s, 0.5], descente sur [0.5, 0.5 + s], plateau bas ensuite
         const T rise = (phase / s) * T(static_cast<Sample>(2.0)) - one;
         const T fall = one - ((phase - half) / s) * T(static_cast<Sample>(2.0));
 
@@ -159,6 +154,34 @@ public:
         return sum;
     }
 
+    // 12. OctaveSine : fondamentale + octave (sub-warmth / organ)
+    template <typename T>
+    static T evalOctaveSine(const T& phase, const T& octaveMix) noexcept {
+        const T m = math::clamp(octaveMix, T(static_cast<Sample>(0.0)), T(static_cast<Sample>(1.0)));
+        T s1{}, s2{};
+        if constexpr (math::isBatch<T>) {
+            s1 = xsimd::sin(phase * T(math::kTwoPi));
+            s2 = xsimd::sin(phase * T(static_cast<Sample>(2.0) * math::kTwoPi));
+        } else {
+            s1 = std::sin(phase * math::kTwoPi);
+            s2 = std::sin(phase * static_cast<Sample>(2.0) * math::kTwoPi);
+        }
+        return (s1 + m * s2) / (T(static_cast<Sample>(1.0)) + m);
+    }
+
+    // 13. FormantSync : harmonique fenêtrée (timbre vocal / résonant)
+    template <typename T>
+    static T evalFormantSync(const T& phase, const T& harmonic) noexcept {
+        const T h = T(static_cast<Sample>(1.5)) + math::clamp(harmonic, T(static_cast<Sample>(0.0)), T(static_cast<Sample>(1.0))) * T(static_cast<Sample>(6.5));
+        const T window = T(static_cast<Sample>(1.0)) - phase;
+        T carrier{};
+        if constexpr (math::isBatch<T>) {
+            carrier = xsimd::sin(phase * h * T(math::kTwoPi));
+        } else {
+            carrier = std::sin(phase * h * math::kTwoPi);
+        }
+        return carrier * window;
+    }
     // Point d'entrée unifié (dispatch par type)
     template <typename T>
     static T evaluate(BaseShapeType type,
@@ -171,13 +194,15 @@ public:
             case BaseShapeType::Triangle:      return evalTriangle(phase);
             case BaseShapeType::Saw:           return evalSaw(phase, dt, bandLimited);
             case BaseShapeType::Square:        return evalSquare(phase, dt, bandLimited);
-            case BaseShapeType::Pulse:         return evalPulse(phase, shapeParam, dt, bandLimited);
+            case BaseShapeType::SawTriangle:         return evalSawTriangle(phase, shapeParam, dt, bandLimited);
             case BaseShapeType::Supersaw:      return evalSupersaw(phase, shapeParam);
             case BaseShapeType::HalfSine:      return evalHalfSine(phase);
             case BaseShapeType::Trapezoid:     return evalTrapezoid(phase, shapeParam);
             case BaseShapeType::Sharkfin:      return evalSharkfin(phase, shapeParam, dt, bandLimited);
             case BaseShapeType::Stepped:       return evalStepped(phase, shapeParam);
             case BaseShapeType::PulseTriangle: return evalPulseTriangle(phase, shapeParam);
+            case BaseShapeType::OctaveSine:    return evalOctaveSine(phase,shapeParam);
+            case BaseShapeType::FormantSync:   return evalFormantSync(phase,shapeParam);
             default:                           return evalSine(phase);
         }
     }

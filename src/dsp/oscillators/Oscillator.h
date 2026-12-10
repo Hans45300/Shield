@@ -23,6 +23,8 @@ struct OscillatorBlockInput {
     Sample fold{ static_cast<Sample>(1.0) };
     Sample level{ static_cast<Sample>(0.8) };
     Sample stereoPhaseOffset{ static_cast<Sample>(0.0) }; // Décalage de phase L/R [0.0, 1.0[
+    Sample skew{ static_cast<Sample>(0.5) };
+    Sample rectify{ static_cast<Sample>(0.0) };
 
     // Buffers optionnels modulés en AUDIO-RATE (taille >= numSamples, alignés simd::kAlignment)
     const Sample* pitchModSemis{ nullptr };
@@ -78,10 +80,12 @@ public:
         // Conversion normalisée [0..1] -> temps de slew (0 à 400 µs)
         chain.edgeSlewTimeSeconds = edgeSlewAmount * static_cast<Sample>(0.0004);
 
-        chain.processors[0] = { ShapeProcessorType::PhaseOffset,  in.phaseOffset != 0.0f,  in.phaseOffset,  0.0f };
+        chain.processors[0] = { ShapeProcessorType::PhaseOffset,  in.phaseOffset != 0.0f,                                     in.phaseOffset,  0.0f };
         chain.processors[1] = { ShapeProcessorType::PhaseStretch, in.phaseStretch != 1.0f || in.phaseStretchMod != nullptr, in.phaseStretch, 0.0f };
-        chain.processors[2] = { ShapeProcessorType::Bend,         in.bend != 0.0f || in.bendMod != nullptr,                 in.bend,         0.0f };
-        chain.processors[3] = { ShapeProcessorType::Fold,         in.fold > 1.001f || in.foldMod != nullptr,                in.fold,         0.0f };
+        chain.processors[2] = { ShapeProcessorType::Skew,         std::abs(in.skew - 0.5f) > 1e-4f,                         in.skew,         0.0f };
+        chain.processors[3] = { ShapeProcessorType::Bend,         in.bend != 0.0f || in.bendMod != nullptr,                 in.bend,         0.0f };
+        chain.processors[4] = { ShapeProcessorType::Fold,         in.fold > 1.001f || in.foldMod != nullptr,                in.fold,         0.0f };
+        chain.processors[5] = { ShapeProcessorType::Rectify,      in.rectify > 1e-4f,                                       in.rectify,      0.0f };
 
         ShapeAudioRateMod audioMod{};
         audioMod.phaseStretch = in.phaseStretchMod;

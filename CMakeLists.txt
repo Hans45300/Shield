@@ -153,7 +153,7 @@ shield_link_module(shield_parameters PUBLIC shield_common)
 
 # --- Couche 3 : Moteurs purs DSP & Modulation ---
 shield_add_module(shield_dsp "src/dsp")
-shield_link_module(shield_dsp PUBLIC shield_common shield_parameters)
+shield_link_module(shield_dsp PUBLIC shield_common shield_parameters juce::juce_dsp)
 shield_link_module(shield_dsp PRIVATE chowdsp::chowdsp_dsp_utils chowdsp::chowdsp_filters chowdsp::chowdsp_sources)
 
 shield_add_module(shield_modulation "src/modulation")
@@ -170,8 +170,9 @@ shield_link_module(shield_presets PRIVATE nlohmann_json::nlohmann_json shield_pl
 
 # --- Couche 5 : UI ---
 shield_add_module(shield_ui "src/ui")
-shield_link_module(shield_ui PUBLIC shield_common shield_parameters juce::juce_gui_basics)
+shield_link_module(shield_ui PUBLIC shield_common shield_parameters juce::juce_gui_basics juce::juce_audio_utils juce::juce_audio_processors)
 shield_link_module(shield_ui PRIVATE shield_dsp melatonin_blur)
+shield_link_module(shield_ui PUBLIC shield_common shield_parameters juce::juce_gui_basics juce::juce_audio_utils)
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_CONFIGURATION_TYPES)
     shield_link_module(shield_ui PRIVATE melatonin_inspector)
 endif()

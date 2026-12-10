@@ -24,6 +24,7 @@ bool ShieldAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) co
 
 void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                                         juce::MidiBuffer& midiMessages) noexcept {
+
     juce::ScopedNoDenormals noDenormals;
 
     const int totalSamples = buffer.getNumSamples();
@@ -31,6 +32,8 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     if (totalSamples <= 0 || numChannels < 2) {
         return;
     }
+
+    keyboardState_.processNextMidiBuffer(midiMessages, 0, totalSamples, true);
 
     float* dawOutL = buffer.getWritePointer(0);
     float* dawOutR = buffer.getWritePointer(1);

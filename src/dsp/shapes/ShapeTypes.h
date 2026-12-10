@@ -11,13 +11,15 @@ enum class BaseShapeType : std::uint8_t {
     Triangle,
     Saw,
     Square,
-    Pulse,
+    SawTriangle,
     Supersaw,
     HalfSine,
     Trapezoid,
     Sharkfin,
     Stepped,
     PulseTriangle,
+    OctaveSine,
+    FormantSync,
     Count
 };
 

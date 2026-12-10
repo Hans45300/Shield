@@ -27,7 +27,7 @@ public:
     bool hasEditor() const override { return true; }
 
     // --- Identité Plugin ---
-    const juce::String getName() const override { return JucePlugin_Name; }
+    const juce::String getName() const override { return "Shield"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -49,13 +49,13 @@ public:
     params::ParameterStore& parameterStore() noexcept { return parameterStore_; }
     const params::ParameterStore& parameterStore() const noexcept { return parameterStore_; }
     params::SnapshotChannel& snapshotChannel() noexcept { return snapshotChannel_; }
+    juce::MidiKeyboardState& keyboardState() noexcept { return keyboardState_; }
 
 private:
 #if defined(_MSC_VER)
 #pragma warning(push)
 #pragma warning(disable : 4324)
 #endif
-    // Buffers internes alignés SIMD pour éviter tout défaut d'alignement des buffers DAW
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> alignedOutL_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> alignedOutR_{};
 #if defined(_MSC_VER)
@@ -66,6 +66,7 @@ private:
     params::SnapshotChannel snapshotChannel_{};
     audio::AudioEngine audioEngine_{};
     presets::PresetDocument currentPreset_{};
+    juce::MidiKeyboardState keyboardState_{};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessor)
 };
