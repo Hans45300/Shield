@@ -33,7 +33,15 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         return;
     }
 
-    keyboardState_.processNextMidiBuffer(midiMessages, 0, totalSamples, true);
+    mod::TransportInfo transport{};
+    if (auto* playHead = getPlayHead()) {
+        if (const auto pos = playHead->getPosition()) {
+            if (const auto bpm = pos->getBpm()) transport.bpm = *bpm;
+            if (const auto ppq = pos->getPpqPosition()) transport.ppqPosition = *ppq;
+            transport.isPlaying = pos->getIsPlaying();
+        }
+    }
+   keyboardState_.processNextMidiBuffer(midiMessages, 0, totalSamples, true);
 
     float* dawOutL = buffer.getWritePointer(0);
     float* dawOutR = buffer.getWritePointer(1);
@@ -49,6 +57,8 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                 kMaxBlockSize, static_cast<std::size_t>(eventPos - currentSample));
 
             audioEngine_.processBlock(parameterStore_,
+                                      modRoutingTable_,
+                                      transport,
                                       snapshotChannel_,
                                       alignedOutL_.data(),
                                       alignedOutR_.data(),
@@ -67,6 +77,9 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         } else if (msg.isAllNotesOff() || msg.isAllSoundOff()) {
             audioEngine_.reset();
         }
+        else if (msg.isController() && msg.getControllerNumber() == 1) {
+            audioEngine_.setModWheel(static_cast<Sample>(msg.getControllerValue()) / 127.0f);
+        }
     }
 
     // Traitement du reste du bloc après le dernier événement MIDI
@@ -75,6 +88,8 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
             kMaxBlockSize, static_cast<std::size_t>(totalSamples - currentSample));
 
         audioEngine_.processBlock(parameterStore_,
+                                  modRoutingTable_,
+                                  transport,
                                   snapshotChannel_,
                                   alignedOutL_.data(),
                                   alignedOutR_.data(),

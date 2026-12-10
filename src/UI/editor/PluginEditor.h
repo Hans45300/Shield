@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/components/HoverTooltipOverlay.h"
+#include "ui/components/ModulationBar.h"
 #include "ui/components/ShapeSelectorBar.h"
 #include "ui/components/ShapeView.h"
 #include "ui/components/SilkscreenIcon.h"
@@ -32,6 +33,7 @@ private:
 
     ShapeSelectorBar shapeSelector_;
     ShapeView shapeView_;
+    ModulationBar modulationBar_;
     juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };
 
     juce::Slider bendSlider_;

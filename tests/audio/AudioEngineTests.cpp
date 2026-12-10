@@ -144,3 +144,47 @@ TEST_CASE("AudioEngine - Publishes all 5 Snapshots coherently", "[audio][snapsho
     }
     REQUIRE(hasWaveformEnergy);
 }
+
+TEST_CASE("AudioEngine - Dynamic ModulationMatrix modulates audio-rate targets and updates Snapshots", "[audio][matrix][audiorate]") {
+    constexpr Sample sampleRate = 48000.0f;
+    constexpr std::size_t blockSize = 512;
+
+    ParameterStore store;
+    store.setBaseValue(ParamId::Osc1Shape, static_cast<float>(dsp::BaseShapeType::Saw));
+    store.setBaseValue(ParamId::Osc1Fold, 1.0f);
+    store.setBaseValue(ParamId::Filter1Cutoff, 400.0f);
+    store.setBaseValue(ParamId::Lfo1Shape, static_cast<float>(dsp::BaseShapeType::Square));
+    store.setBaseValue(ParamId::Lfo1Rate, 5.0f);
+
+    mod::ModulationRoutingTable modTable;
+    // Slot 0 : Lfo1 -> Filter1Cutoff (+50% de la plage ~ +10 000 Hz)
+    modTable.setSlot(0, mod::ModSlotState{ mod::ModSource::Lfo1, ParamId::Filter1Cutoff, 0.5f, true });
+    // Slot 1 : ModWheel -> Osc1Fold (+25% de la plage)
+    modTable.setSlot(1, mod::ModSlotState{ mod::ModSource::ModWheel, ParamId::Osc1Fold, 0.25f, true });
+
+    SnapshotChannel snapshots;
+    AudioEngine engine;
+    engine.prepare(sampleRate);
+    engine.setModWheel(1.0f);
+
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
+
+    engine.noteOn(48, 1.0f, store);
+    engine.processBlock(store, modTable, mod::TransportInfo{}, snapshots, outL.data(), outR.data(), blockSize);
+
+    REQUIRE(snapshots.consume());
+    const auto& snap = snapshots.readBuffer();
+
+    // Le LFO carré démarre à +1.0 -> le Cutoff modulé doit dépasser largement les 400 Hz de base
+    REQUIRE(snap.filter.modulatedCutoffHz > 5000.0f);
+
+    // La ModWheel à 1.0 avec depth 0.25 sur Fold [1..12] doit donner 1.0 + 0.25 * 11.0 = 3.75
+    REQUIRE(snap.modulation.modulatedValues[static_cast<std::size_t>(ParamId::Osc1Fold)] == Approx(3.75f).margin(1e-4f));
+
+    // Vérifie que le signal audio reste borné et valide
+    for (std::size_t i = 0; i < blockSize; ++i) {
+        REQUIRE(std::isfinite(outL[i]));
+        REQUIRE(std::isfinite(outR[i]));
+    }
+}

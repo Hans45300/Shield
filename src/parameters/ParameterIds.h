@@ -42,6 +42,27 @@ enum class ParamId : std::uint16_t {
     Lfo1Rate,
     Lfo1Depth,
 
+    // --- LFO 1 Avancé (Forme + Synchro) ---
+    Lfo1Category,      // 0: Wave, 1: S&H, 2: S&G, 3: SmoothRandom, 4: RandomWalk
+    Lfo1ShapeParam,
+    Lfo1EdgeSlew,
+    Lfo1PhaseOffset,
+    Lfo1PhaseStretch,
+    Lfo1Skew,
+    Lfo1Bend,
+    Lfo1Fold,
+    Lfo1Rectify,
+
+    Lfo1TriggerMode,   // 0: Free, 1: Retrigger, 2: SyncToPlayhead
+    Lfo1RateMode,      // 0: Hz, 1: Seconds, 2: TempoSync
+    Lfo1PeriodSec,
+    Lfo1Division,      // 0..13 (64 temps à 1/128)
+    Lfo1Modifier,      // 0: Straight, 1: Dotted, 2: Triplet
+    Lfo1FadeIn,
+    Lfo1OutputSlew,
+    Lfo1Bipolar,       // 0: Unipolar, 1: Bipolar
+    Lfo1OneShot,       // 0: Loop, 1: OneShot
+
     // --- Spatial & Master ---
     SpatialWidth,
     SpatialRandomPos,
@@ -84,6 +105,24 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Lfo1Shape:        return "lfo1.shape";
         case ParamId::Lfo1Rate:         return "lfo1.rate";
         case ParamId::Lfo1Depth:        return "lfo1.depth";
+        case ParamId::Lfo1Category:     return "lfo1.category";
+        case ParamId::Lfo1ShapeParam:   return "lfo1.shape_param";
+        case ParamId::Lfo1EdgeSlew:     return "lfo1.edge_slew";
+        case ParamId::Lfo1PhaseOffset:  return "lfo1.phase_offset";
+        case ParamId::Lfo1PhaseStretch: return "lfo1.phase_stretch";
+        case ParamId::Lfo1Skew:         return "lfo1.phase_skew";
+        case ParamId::Lfo1Bend:         return "lfo1.bend";
+        case ParamId::Lfo1Fold:         return "lfo1.fold";
+        case ParamId::Lfo1Rectify:      return "lfo1.rectify";
+        case ParamId::Lfo1TriggerMode:  return "lfo1.trigger_mode";
+        case ParamId::Lfo1RateMode:     return "lfo1.rate_mode";
+        case ParamId::Lfo1PeriodSec:    return "lfo1.period_sec";
+        case ParamId::Lfo1Division:     return "lfo1.division";
+        case ParamId::Lfo1Modifier:     return "lfo1.modifier";
+        case ParamId::Lfo1FadeIn:       return "lfo1.fade_in";
+        case ParamId::Lfo1OutputSlew:   return "lfo1.output_slew";
+        case ParamId::Lfo1Bipolar:      return "lfo1.bipolar";
+        case ParamId::Lfo1OneShot:      return "lfo1.one_shot";
 
         case ParamId::SpatialWidth:     return "spatial.width";
         case ParamId::SpatialRandomPos: return "spatial.random_pos";

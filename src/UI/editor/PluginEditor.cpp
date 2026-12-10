@@ -9,6 +9,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       processor_(processor),
       shapeSelector_(processor.parameterStore()),
       shapeView_(processor.parameterStore()),
+      modulationBar_(processor.parameterStore(), processor.modulationTable()),
       midiKeyboard_(processor.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
     setSize(880, 520);
 
@@ -116,6 +117,14 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     addAndMakeVisible(voiceCounterLabel_);
 
     addAndMakeVisible(shapeView_);
+    addAndMakeVisible(modulationBar_);
+
+    tooltipOverlay_.registerControl(modulationBar_.lfoRateSlider(), ControlHelpInfo{
+        .title = "LFO 1 Rate",
+        .valueProvider = [formatParamValue] { return formatParamValue(params::ParamId::Lfo1Rate); },
+        .actionsHint = "Drag: Frequency (Hz) | Double-click: Reset"
+    });
+
     addAndMakeVisible(midiKeyboard_);
 
     addAndMakeVisible(tooltipOverlay_);
@@ -141,20 +150,24 @@ void ShieldAudioProcessorEditor::paint(juce::Graphics& g) {
 void ShieldAudioProcessorEditor::resized() {
     auto area = getLocalBounds().reduced(14);
 
-    // Barre supérieure
+    // 1. Barre supérieure
     auto topBar = area.removeFromTop(36);
     topBar.removeFromLeft(105);
     voiceCounterLabel_.setBounds(topBar.removeFromRight(130));
     topBar.removeFromRight(12);
-    shapeSelector_.setBounds(topBar); // Prend exactement la largeur disponible au-dessus de ShapeView -> 1x12 !
+    shapeSelector_.setBounds(topBar);
 
     area.removeFromTop(10);
 
-    // Clavier MIDI en bas
+    // 2. Clavier MIDI tout en bas
     midiKeyboard_.setBounds(area.removeFromBottom(80));
+    area.removeFromBottom(8);
+
+    // 3. Barre de Modulation & LFO juste au-dessus du clavier
+    modulationBar_.setBounds(area.removeFromBottom(58));
     area.removeFromBottom(10);
 
-    // Panneau droit : Grille compacte 2 colonnes x 4 lignes de mini-potentiomètres
+    // 4. Zone centrale (ce qui reste) : ShapeView à gauche + Knobs à droite
     auto controlsArea = area.removeFromRight(210);
     area.removeFromRight(12);
     shapeView_.setBounds(area);
@@ -210,7 +223,7 @@ void ShieldAudioProcessorEditor::timerCallback() {
     // 2. Consommation lock-free du dernier Snapshot publié par le moteur audio
     if (processor_.snapshotChannel().consume()) {
         const auto& snap = processor_.snapshotChannel().readBuffer();
-        shapeView_.updateLiveWaveform(snap.waveform);
+        shapeView_.updateFromSnapshot(snap);
         voiceCounterLabel_.setText("Voices: " + juce::String(snap.voices.activeVoiceCount) + " / 16",
                                    juce::dontSendNotification);
 

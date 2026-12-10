@@ -4,48 +4,65 @@
 #include "dsp/shapes/ShapeTypes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
+#include "ui/components/ShapeParamIds.h"
 #include <array>
+#include <cmath>
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
-#include <utility>
 
 namespace shield::ui {
 
 class ShapeSelectorBar : public juce::Component {
 public:
-    static constexpr std::size_t kNumShapes = static_cast<std::size_t>(dsp::BaseShapeType::Count);
-    static constexpr int kColumns = 6;
-    static constexpr int kRows = 2;
+    static constexpr std::size_t kBaseShapesCount = static_cast<std::size_t>(dsp::BaseShapeType::Count);
+    static constexpr std::size_t kStochasticCount = 4;
+    static constexpr std::size_t kMaxTotalShapes  = kBaseShapesCount + kStochasticCount;
 
-    explicit ShapeSelectorBar(params::ParameterStore& store) : store_(store) {
+    explicit ShapeSelectorBar(params::ParameterStore& store, ShapeParamIds ids = ShapeParamIds::forOsc1())
+        : store_(store), ids_(ids) {
         setRepaintsOnMouseActivity(true);
         buildThumbnails();
     }
 
     std::function<void()> onShapeChanged;
 
+    std::size_t totalShapeCount() const noexcept {
+        return ids_.categoryId.has_value() ? kMaxTotalShapes : kBaseShapesCount;
+    }
+
+    int getSelectedIndex() const noexcept {
+        if (ids_.categoryId.has_value()) {
+            const int cat = static_cast<int>(store_.getBaseValue(*ids_.categoryId));
+            if (cat > 0 && cat <= static_cast<int>(kStochasticCount)) {
+                return static_cast<int>(kBaseShapesCount) + (cat - 1);
+            }
+        }
+        return static_cast<int>(store_.getBaseValue(ids_.shape));
+    }
+
     juce::String getHoveredOrSelectedName() const {
-        const int idx = (hoveredIndex_ >= 0)
-            ? hoveredIndex_
-            : static_cast<int>(store_.getBaseValue(params::ParamId::Osc1Shape));
+        const int idx = (hoveredIndex_ >= 0) ? hoveredIndex_ : getSelectedIndex();
         return getShapeName(idx);
     }
 
     static juce::String getShapeName(int index) {
-        static constexpr const char* kNames[kNumShapes] = {
-            "Sine", "Triangle", "Saw", "Square", "SawTriangle",
-            "Supersaw", "Half-Sine", "Trapezoid", "Sharkfin", "Stepped", "Pulse-Triangle", "OctaveSine", "FormantSync"
+        static constexpr const char* kNames[kMaxTotalShapes] = {
+            "Sine", "Triangle", "Saw", "Square", "Saw-Triangle",
+            "Supersaw", "Half-Sine", "Trapezoid", "Sharkfin", "Stepped",
+            "Pulse-Triangle", "Octave Sine", "Formant Sync",
+            "Sample & Hold", "Sample & Glide", "Smooth Random", "Random Walk"
         };
-        if (index >= 0 && index < static_cast<int>(kNumShapes)) {
+        if (index >= 0 && index < static_cast<int>(kMaxTotalShapes)) {
             return kNames[index];
         }
         return "Unknown";
     }
 
     void paint(juce::Graphics& g) override {
-        const int selectedIndex = static_cast<int>(store_.getBaseValue(params::ParamId::Osc1Shape));
+        const int selectedIndex = getSelectedIndex();
+        const std::size_t count = totalShapeCount();
 
-        for (std::size_t i = 0; i < kNumShapes; ++i) {
+        for (std::size_t i = 0; i < count; ++i) {
             const int idx = static_cast<int>(i);
             const auto cell = getCellBounds(idx).reduced(1.5f);
 
@@ -61,22 +78,25 @@ public:
             }
             g.fillRoundedRectangle(cell, 4.0f);
 
-            g.setColour(isSelected ? juce::Colour(0xff38bdf8)
+            const auto activeCol = (idx >= static_cast<int>(kBaseShapesCount))
+                ? juce::Colour(0xfff59e0b)
+                : juce::Colour(0xff38bdf8);
+
+            g.setColour(isSelected ? activeCol
                                    : (isHovered ? juce::Colour(0xff475569) : juce::Colour(0xff212832)));
             g.drawRoundedRectangle(cell, 4.0f, isSelected ? 1.5f : 1.0f);
 
-            const auto plot = cell.reduced(5.0f, 3.5f);
+            const auto plot = cell.reduced(4.5f, 3.5f);
             juce::Path wavePath = thumbnails_[i];
             wavePath.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), false);
 
-            g.setColour(isSelected ? juce::Colour(0xff38bdf8)
+            g.setColour(isSelected ? activeCol
                                    : (isHovered ? juce::Colour(0xffe2e8f0) : juce::Colour(0xff64748b)));
             g.strokePath(wavePath, juce::PathStrokeType(isSelected ? 1.8f : 1.3f,
                                                         juce::PathStrokeType::curved,
                                                         juce::PathStrokeType::rounded));
         }
     }
-
     void mouseMove(const juce::MouseEvent& e) override {
         updateHover(e.position);
     }
@@ -90,7 +110,7 @@ public:
 
     void mouseDown(const juce::MouseEvent& e) override {
         const int idx = indexAt(e.position);
-        if (idx >= 0 && idx < static_cast<int>(kNumShapes)) {
+        if (idx >= 0 && idx < static_cast<int>(totalShapeCount())) {
             selectShape(idx);
         }
     }
@@ -99,19 +119,20 @@ public:
         if (std::abs(wheel.deltaY) < 0.01f) {
             return;
         }
-        const int cur = static_cast<int>(store_.getBaseValue(params::ParamId::Osc1Shape));
+        const int total = static_cast<int>(totalShapeCount());
+        const int cur = getSelectedIndex();
         const int step = (wheel.deltaY > 0.0f) ? -1 : 1;
-        const int next = (cur + step + static_cast<int>(kNumShapes)) % static_cast<int>(kNumShapes);
+        const int next = (cur + step + total) % total;
         selectShape(next);
     }
 
 private:
     void buildThumbnails() {
         constexpr std::size_t kPoints = 64;
-        for (std::size_t s = 0; s < kNumShapes; ++s) {
+        for (std::size_t s = 0; s < kBaseShapesCount; ++s) {
             const auto type = static_cast<dsp::BaseShapeType>(s);
-            const Sample param = (type == dsp::BaseShapeType::Trapezoid) ? 0.2f
-                               : (type == dsp::BaseShapeType::Stepped) ? 5.0f
+            const Sample param = (type == dsp::BaseShapeType::Trapezoid) ? 0.35f
+                               : (type == dsp::BaseShapeType::Stepped)   ? 5.0f
                                : 0.5f;
 
             juce::Path path;
@@ -125,14 +146,54 @@ private:
             }
             thumbnails_[s] = std::move(path);
         }
+
+        // 13: Sample & Hold (paliers)
+        {
+            juce::Path p;
+            p.startNewSubPath(0.0f, 0.7f);  p.lineTo(0.25f, 0.7f);
+            p.lineTo(0.25f, 0.2f);          p.lineTo(0.5f, 0.2f);
+            p.lineTo(0.5f, 0.85f);          p.lineTo(0.75f, 0.85f);
+            p.lineTo(0.75f, 0.35f);         p.lineTo(1.0f, 0.35f);
+            thumbnails_[kBaseShapesCount + 0] = std::move(p);
+        }
+        // 14: Sample & Glide (segments linéaires)
+        {
+            juce::Path p;
+            p.startNewSubPath(0.0f, 0.75f);
+            p.lineTo(0.28f, 0.2f);
+            p.lineTo(0.58f, 0.85f);
+            p.lineTo(0.82f, 0.3f);
+            p.lineTo(1.0f, 0.55f);
+            thumbnails_[kBaseShapesCount + 1] = std::move(p);
+        }
+        // 15: Smooth Random (courbe organique fluide)
+        {
+            juce::Path p;
+            p.startNewSubPath(0.0f, 0.7f);
+            p.cubicTo(0.15f, 0.7f, 0.2f, 0.15f, 0.35f, 0.15f);
+            p.cubicTo(0.5f, 0.15f, 0.55f, 0.85f, 0.7f, 0.85f);
+            p.cubicTo(0.85f, 0.85f, 0.9f, 0.35f, 1.0f, 0.35f);
+            thumbnails_[kBaseShapesCount + 2] = std::move(p);
+        }
+        // 16: Random Walk (dérive brownienne)
+        {
+            juce::Path p;
+            p.startNewSubPath(0.0f, 0.6f);
+            p.lineTo(0.16f, 0.45f);
+            p.lineTo(0.33f, 0.55f);
+            p.lineTo(0.5f, 0.3f);
+            p.lineTo(0.66f, 0.4f);
+            p.lineTo(0.83f, 0.15f);
+            p.lineTo(1.0f, 0.25f);
+            thumbnails_[kBaseShapesCount + 3] = std::move(p);
+        }
     }
 
     juce::Rectangle<float> getCellBounds(int index) const noexcept {
-        const int total = static_cast<int>(kNumShapes);
+        const int total = static_cast<int>(totalShapeCount());
         const float w = static_cast<float>(juce::jmax(1, getWidth()));
         const float h = static_cast<float>(juce::jmax(1, getHeight()));
 
-        // 1 ligne si la barre est large (ratio >= 8), sinon 2 lignes
         const int rows = ((w / h) >= 8.0f) ? 1 : 2;
         const int cols = (total + rows - 1) / rows;
 
@@ -146,23 +207,13 @@ private:
     }
 
     int indexAt(juce::Point<float> pos) const noexcept {
-        for (int i = 0; i < static_cast<int>(kNumShapes); ++i) {
+        const int total = static_cast<int>(totalShapeCount());
+        for (int i = 0; i < total; ++i) {
             if (getCellBounds(i).contains(pos)) {
                 return i;
             }
         }
         return -1;
-    }
-
-    std::pair<int, int> computeGridDimensions() const noexcept {
-        const int total = static_cast<int>(kNumShapes);
-        const float w = static_cast<float>(juce::jmax(1, getWidth()));
-        const float h = static_cast<float>(juce::jmax(1, getHeight()));
-        const float ratio = w / h;
-
-        const int rows = (ratio >= 8.0f) ? 1 : (ratio >= 2.2f ? 2 : 3);
-        const int cols = (total + rows - 1) / rows;
-        return { rows, cols };
     }
 
     void updateHover(juce::Point<float> pos) {
@@ -174,7 +225,18 @@ private:
     }
 
     void selectShape(int index) {
-        store_.setBaseValue(params::ParamId::Osc1Shape, static_cast<float>(index));
+        if (ids_.categoryId.has_value()) {
+            if (index >= static_cast<int>(kBaseShapesCount)) {
+                const int stochCat = (index - static_cast<int>(kBaseShapesCount)) + 1;
+                store_.setBaseValue(*ids_.categoryId, static_cast<float>(stochCat));
+            } else {
+                store_.setBaseValue(*ids_.categoryId, 0.0f);
+                store_.setBaseValue(ids_.shape, static_cast<float>(index));
+            }
+        } else {
+            store_.setBaseValue(ids_.shape, static_cast<float>(index));
+        }
+
         repaint();
         if (onShapeChanged) {
             onShapeChanged();
@@ -182,7 +244,8 @@ private:
     }
 
     params::ParameterStore& store_;
-    std::array<juce::Path, kNumShapes> thumbnails_{};
+    ShapeParamIds ids_;
+    std::array<juce::Path, kMaxTotalShapes> thumbnails_{};
     int hoveredIndex_{ -1 };
 };
 

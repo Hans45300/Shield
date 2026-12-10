@@ -3,6 +3,7 @@
 #include "audio/AudioEngine.h"
 #include "common/Simd.h"
 #include "common/Types.h"
+#include "modulation/ModulationTypes.h"
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
 #include "presets/PresetData.h"
@@ -50,6 +51,8 @@ public:
     const params::ParameterStore& parameterStore() const noexcept { return parameterStore_; }
     params::SnapshotChannel& snapshotChannel() noexcept { return snapshotChannel_; }
     juce::MidiKeyboardState& keyboardState() noexcept { return keyboardState_; }
+    mod::ModulationRoutingTable& modulationTable() noexcept { return modRoutingTable_; }
+
 
 private:
 #if defined(_MSC_VER)
@@ -67,6 +70,7 @@ private:
     audio::AudioEngine audioEngine_{};
     presets::PresetDocument currentPreset_{};
     juce::MidiKeyboardState keyboardState_{};
+    mod::ModulationRoutingTable modRoutingTable_{};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessor)
 };

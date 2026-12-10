@@ -20,7 +20,9 @@ enum class DisplayMode : std::uint8_t {
     Semitones,
     Cents,
     Decibels,
-    Choice
+    Choice,
+    TimeSec,
+    Toggle
 };
 
 // Métadonnées statiques immuables d'un paramètre
@@ -155,6 +157,28 @@ private:
         registerParam(ParamId::Lfo1Shape,        "LFO 1 Shape",         0.0f, 10.0f,    0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Lfo1Rate,         "LFO 1 Rate",          0.01f, 100.0f,  1.0f,   DisplayMode::FrequencyHz, false);
         registerParam(ParamId::Lfo1Depth,        "LFO 1 Depth",         0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+
+        // LFO 1 Shape & Processors
+        registerParam(ParamId::Lfo1Category,     "LFO 1 Category",     0.0f,  4.0f,    0.0f,  DisplayMode::Choice,     false);
+        registerParam(ParamId::Lfo1ShapeParam,   "LFO 1 Shape Param",  0.0f,  1.0f,    0.5f,  DisplayMode::Percentage, false);
+        registerParam(ParamId::Lfo1EdgeSlew,     "LFO 1 Edge Slew",    0.0f,  1.0f,    0.0f,  DisplayMode::Percentage, false);
+        registerParam(ParamId::Lfo1PhaseOffset,  "LFO 1 Phase",        0.0f,  1.0f,    0.0f,  DisplayMode::Percentage, false);
+        registerParam(ParamId::Lfo1PhaseStretch, "LFO 1 Stretch",      0.1f,  8.0f,    1.0f,  DisplayMode::Linear,     false);
+        registerParam(ParamId::Lfo1Skew,         "LFO 1 Skew",         0.05f, 0.95f,   0.5f,  DisplayMode::Percentage, false);
+        registerParam(ParamId::Lfo1Bend,         "LFO 1 Bend",        -0.98f, 0.98f,   0.0f,  DisplayMode::Percentage, false);
+        registerParam(ParamId::Lfo1Fold,         "LFO 1 Fold",         1.0f,  12.0f,   1.0f,  DisplayMode::Linear,     false);
+        registerParam(ParamId::Lfo1Rectify,      "LFO 1 Rectify",      0.0f,  1.0f,    0.0f,  DisplayMode::Percentage, false);
+
+        // LFO 1 Timing & Behavior
+        registerParam(ParamId::Lfo1TriggerMode,  "LFO 1 Trigger",      0.0f,  2.0f,    1.0f,  DisplayMode::Choice,     false);
+        registerParam(ParamId::Lfo1RateMode,     "LFO 1 Rate Mode",    0.0f,  2.0f,    0.0f,  DisplayMode::Choice,     false);
+        registerParam(ParamId::Lfo1PeriodSec,    "LFO 1 Period",       0.002f, 60.0f,  1.0f,  DisplayMode::TimeSec,    false);
+        registerParam(ParamId::Lfo1Division,     "LFO 1 Division",     0.0f,  13.0f,   6.0f,  DisplayMode::Choice,     false); // 6 = Quarter
+        registerParam(ParamId::Lfo1Modifier,     "LFO 1 Modifier",     0.0f,  2.0f,    0.0f,  DisplayMode::Choice,     false);
+        registerParam(ParamId::Lfo1FadeIn,       "LFO 1 Fade In",      0.0f,  10.0f,   0.0f,  DisplayMode::TimeSec,    false);
+        registerParam(ParamId::Lfo1OutputSlew,   "LFO 1 Slew",         0.0f,  500.0f,  0.0f,  DisplayMode::Linear,     false);
+        registerParam(ParamId::Lfo1Bipolar,      "LFO 1 Bipolar",      0.0f,  1.0f,    1.0f,  DisplayMode::Toggle,     false);
+        registerParam(ParamId::Lfo1OneShot,      "LFO 1 One-Shot",     0.0f,  1.0f,    0.0f,  DisplayMode::Toggle,     false);
 
         // Spatial & Master
         registerParam(ParamId::SpatialWidth,     "Spatial Width",       0.0f, 2.0f,     1.0f,   DisplayMode::Percentage,  false);

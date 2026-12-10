@@ -153,7 +153,8 @@ shield_link_module(shield_parameters PUBLIC shield_common)
 
 # --- Couche 3 : Moteurs purs DSP & Modulation ---
 shield_add_module(shield_dsp "src/dsp")
-shield_link_module(shield_dsp PUBLIC shield_common shield_parameters juce::juce_dsp)
+shield_link_module(shield_dsp PUBLIC shield_common shield_parameters juce::juce_dsp juce::juce_audio_processors juce::juce_graphics)
+shield_link_module(shield_dsp PRIVATE chowdsp::chowdsp_dsp_utils chowdsp::chowdsp_filters chowdsp::chowdsp_sources)
 shield_link_module(shield_dsp PRIVATE chowdsp::chowdsp_dsp_utils chowdsp::chowdsp_filters chowdsp::chowdsp_sources)
 
 shield_add_module(shield_modulation "src/modulation")
@@ -216,7 +217,6 @@ target_compile_definitions(Shield PUBLIC
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_ASIO=${SHIELD_HAS_ASIO}
-    JUCE_DISPLAY_SPLASH_SCREEN=0
     # Sous Linux, évite la dépendance obligatoire à GTK3 pour les boîtes de dialogue natives
     $<$<PLATFORM_ID:Linux>:JUCE_USE_XSHM=1 JUCE_USE_XRENDER=1 JUCE_USE_XCURSOR=1>
 )

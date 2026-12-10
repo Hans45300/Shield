@@ -6,8 +6,10 @@
 #include "dsp/filters/SvfFilter.h"
 #include "dsp/oscillators/Oscillator.h"
 #include "dsp/voices/StereoVoice.h"
+#include "modulation/AdvancedLfo.h"
 #include "modulation/DahdsrEnvelope.h"
-#include "modulation/ShapeLfo.h"
+#include "modulation/ModulationMatrix.h"
+#include "modulation/ModulationTypes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
@@ -24,8 +26,6 @@ enum class VoiceMode : std::uint8_t {
     Legato
 };
 
-// Orchestrateur temps réel du moteur de synthèse Shield.
-// Gère les 16 voix stéréo, résout les modulations et publie les Snapshots lock-free.
 class AudioEngine {
 public:
     AudioEngine() noexcept = default;
@@ -38,6 +38,7 @@ public:
             ampEnvs_[i].prepare(sampleRate_);
             voiceAges_[i] = 0;
             voiceMidiNotes_[i] = -1;
+            voiceVelocities_[i] = static_cast<Sample>(1.0);
         }
 
         globalLfo1_.prepare(sampleRate_);
@@ -51,6 +52,7 @@ public:
             ampEnvs_[i].reset();
             voiceAges_[i] = 0;
             voiceMidiNotes_[i] = -1;
+            voiceVelocities_[i] = static_cast<Sample>(1.0);
         }
         globalLfo1_.reset();
         heldNotesCount_ = 0;
@@ -65,7 +67,9 @@ public:
 
     VoiceMode voiceMode() const noexcept { return voiceMode_; }
 
-    // --- Événements MIDI Temps Réel (Zéro allocation) ---
+    void setModWheel(Sample normalizedValue) noexcept {
+        modWheel_ = math::clamp(normalizedValue, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
+    }
 
     void noteOn(int midiNote, Sample velocity, const params::ParameterStore& store) noexcept {
         const Sample vel = math::clamp(velocity, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
@@ -75,7 +79,7 @@ public:
         }
 
         const mod::DahdsrParams envParams = readEnvParams(store);
-        const mod::ShapeLfoParams lfoParams = readLfoParams(store);
+        const mod::AdvancedLfoParams lfoParams = readAdvancedLfoParams(store);
 
         if (voiceMode_ == VoiceMode::Mono || voiceMode_ == VoiceMode::Legato) {
             pushHeldNote(midiNote);
@@ -84,6 +88,7 @@ public:
             voices_[0].noteOn(static_cast<Sample>(midiNote), vel, !isLegatoTransition);
             ampEnvs_[0].noteOn(envParams, !isLegatoTransition);
             voiceMidiNotes_[0] = midiNote;
+            voiceVelocities_[0] = vel;
             voiceAges_[0] = ++ageCounter_;
 
             if (!isLegatoTransition) {
@@ -92,11 +97,11 @@ public:
             return;
         }
 
-        // Mode Polyphonique (jusqu'à 16 voix)
         const std::size_t voiceIdx = allocatePolyVoice(midiNote);
         voices_[voiceIdx].noteOn(static_cast<Sample>(midiNote), vel, true);
         ampEnvs_[voiceIdx].noteOn(envParams, true);
         voiceMidiNotes_[voiceIdx] = midiNote;
+        voiceVelocities_[voiceIdx] = vel;
         voiceAges_[voiceIdx] = ++ageCounter_;
         globalLfo1_.noteOn(lfoParams);
     }
@@ -105,7 +110,6 @@ public:
         if (voiceMode_ == VoiceMode::Mono || voiceMode_ == VoiceMode::Legato) {
             removeHeldNote(midiNote);
             if (heldNotesCount_ > 0) {
-                // Retour à la dernière note encore maintenue (last-note priority)
                 const int fallbackNote = heldNotes_[heldNotesCount_ - 1];
                 const bool retrigger = (voiceMode_ == VoiceMode::Mono);
                 voices_[0].noteOn(static_cast<Sample>(fallbackNote), static_cast<Sample>(1.0), retrigger);
@@ -124,10 +128,9 @@ public:
             }
         }
     }
-
-    // --- Traitement d'un bloc audio stéréo complet ---
-
     void processBlock(const params::ParameterStore& store,
+                      const mod::ModulationRoutingTable& modTable,
+                      const mod::TransportInfo& transport,
                       params::SnapshotChannel& snapshotChannel,
                       Sample* alignedOutL,
                       Sample* alignedOutR,
@@ -136,11 +139,9 @@ public:
             return;
         }
 
-        // 1. Mise à zéro des buffers de sortie stéréo (SIMD)
         clearAlignedBuffer(alignedOutL, numSamples);
         clearAlignedBuffer(alignedOutR, numSamples);
 
-        // 2. Lecture des paramètres de base depuis le ParameterStore
         const auto shapeIndex = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Osc1Shape));
         dsp::BaseShapeParams baseShape{};
         baseShape.type = (shapeIndex < static_cast<std::uint8_t>(dsp::BaseShapeType::Count))
@@ -149,18 +150,16 @@ public:
         baseShape.shapeParam = store.getBaseValue(params::ParamId::Osc1ShapeParam);
         baseShape.bandLimited = true;
 
-        const Sample edgeSlew = store.getBaseValue(params::ParamId::Osc1EdgeSlew);
-
         dsp::VoiceBlockParams voiceParams{};
         voiceParams.oscShape = baseShape;
-        voiceParams.oscEdgeSlew = edgeSlew;
+        voiceParams.oscEdgeSlew = store.getBaseValue(params::ParamId::Osc1EdgeSlew);
         voiceParams.oscInput.pitchSemis = store.getBaseValue(params::ParamId::Osc1PitchSemis);
         voiceParams.oscInput.pitchCents = store.getBaseValue(params::ParamId::Osc1PitchCents);
         voiceParams.oscInput.phaseOffset = store.getBaseValue(params::ParamId::Osc1PhaseOffset);
         voiceParams.oscInput.phaseStretch = store.getBaseValue(params::ParamId::Osc1PhaseStretch);
+        voiceParams.oscInput.skew = store.getBaseValue(params::ParamId::Osc1Skew);
         voiceParams.oscInput.bend = store.getBaseValue(params::ParamId::Osc1Bend);
         voiceParams.oscInput.fold = store.getBaseValue(params::ParamId::Osc1Fold);
-        voiceParams.oscInput.skew    = store.getBaseValue(params::ParamId::Osc1Skew);
         voiceParams.oscInput.rectify = store.getBaseValue(params::ParamId::Osc1Rectify);
         voiceParams.oscInput.level = store.getBaseValue(params::ParamId::Osc1Level);
 
@@ -177,12 +176,11 @@ public:
         voiceParams.randomSpread = store.getBaseValue(params::ParamId::SpatialRandomPos);
 
         const mod::DahdsrParams envParams = readEnvParams(store);
-        const mod::ShapeLfoParams lfoParams = readLfoParams(store);
+        const mod::AdvancedLfoParams lfoParams = readAdvancedLfoParams(store);
 
-        // 3. Calcul du LFO global sur le bloc (utilisable en modulation audio-rate)
-        globalLfo1_.fillBuffer(lfoParams, lfoBuffer_.data(), numSamples);
+        globalLfo1_.fillBuffer(lfoParams, transport, lfoBuffer_.data(), numSamples);
+        clearAlignedBuffer(envBuffer_.data(), numSamples);
 
-        // 4. Traitement de chaque voix active et libération automatique à la fin du Release
         std::size_t lastActiveVoice = 0;
         for (std::size_t v = 0; v < kMaxPolyphony; ++v) {
             if (!voices_[v].isActive()) {
@@ -192,25 +190,51 @@ public:
             ampEnvs_[v].fillBuffer(envParams, envBuffer_.data(), numSamples);
             voiceParams.ampEnvelopeBuffer = envBuffer_.data();
 
+            mod::VoiceModSources sources{
+                .env1Buffer = envBuffer_.data(),
+                .lfo1Buffer = lfoBuffer_.data(),
+                .velocity   = voiceVelocities_[v],
+                .modWheel   = modWheel_
+            };
+
+            voiceParams.oscInput.pitchModSemis   = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1PitchSemis,   modPitchBuf_.data(),   numSamples) ? modPitchBuf_.data()   : nullptr;
+            voiceParams.oscInput.phaseMod        = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1PhaseOffset,  modPhaseBuf_.data(),   numSamples) ? modPhaseBuf_.data()   : nullptr;
+            voiceParams.oscInput.phaseStretchMod = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1PhaseStretch, modStretchBuf_.data(), numSamples) ? modStretchBuf_.data() : nullptr;
+            voiceParams.oscInput.bendMod         = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1Bend,         modBendBuf_.data(),    numSamples) ? modBendBuf_.data()    : nullptr;
+            voiceParams.oscInput.foldMod         = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1Fold,         modFoldBuf_.data(),    numSamples) ? modFoldBuf_.data()    : nullptr;
+            voiceParams.filterCutoffModHz        = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Filter1Cutoff,    modCutoffBuf_.data(),  numSamples) ? modCutoffBuf_.data()  : nullptr;
+
             voices_[v].renderAndAccumulate(voiceParams, alignedOutL, alignedOutR, numSamples);
             lastActiveVoice = v;
 
-            // Si l'enveloppe d'amplitude a fini sa phase Release, on désactive la voix
             if (!ampEnvs_[v].isActive()) {
                 voices_[v].kill();
                 voiceMidiNotes_[v] = -1;
             }
         }
 
-        // 5. Application du gain maître (SIMD)
         const Sample masterGain = store.getBaseValue(params::ParamId::MasterGain);
         applyGain(alignedOutL, masterGain, numSamples);
         applyGain(alignedOutR, masterGain, numSamples);
 
-        // 6. Publication des 5 Snapshots immuables vers l'UI (Lock-Free)
-        publishSnapshots(store, snapshotChannel, alignedOutL, numSamples, lastActiveVoice);
+        mod::VoiceModSources snapshotSources{
+            .env1Buffer = envBuffer_.data(),
+            .lfo1Buffer = lfoBuffer_.data(),
+            .velocity   = voiceVelocities_[lastActiveVoice],
+            .modWheel   = modWheel_
+        };
+
+        publishSnapshots(store, modTable, snapshotSources, snapshotChannel, alignedOutL, numSamples, lastActiveVoice);
     }
 
+    void processBlock(const params::ParameterStore& store,
+                      params::SnapshotChannel& snapshotChannel,
+                      Sample* alignedOutL,
+                      Sample* alignedOutR,
+                      std::size_t numSamples) noexcept {
+        static const mod::ModulationRoutingTable kEmptyTable{};
+        processBlock(store, kEmptyTable, mod::TransportInfo{}, snapshotChannel, alignedOutL, alignedOutR, numSamples);
+    }
 private:
     static mod::DahdsrParams readEnvParams(const params::ParameterStore& store) noexcept {
         return mod::DahdsrParams{
@@ -224,36 +248,77 @@ private:
         };
     }
 
-    static mod::ShapeLfoParams readLfoParams(const params::ParameterStore& store) noexcept {
+    static mod::AdvancedLfoParams readAdvancedLfoParams(const params::ParameterStore& store) noexcept {
+        mod::AdvancedLfoParams p{};
+
+        const auto catIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Lfo1Category));
+        p.category = (catIdx <= 4) ? static_cast<mod::LfoShapeCategory>(catIdx) : mod::LfoShapeCategory::DeterministicWave;
+
         const auto shapeIndex = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Lfo1Shape));
-        mod::ShapeLfoParams p{};
         p.shapeChain.base.type = (shapeIndex < static_cast<std::uint8_t>(dsp::BaseShapeType::Count))
             ? static_cast<dsp::BaseShapeType>(shapeIndex)
             : dsp::BaseShapeType::Sine;
-        p.rateHz = store.getBaseValue(params::ParamId::Lfo1Rate);
-        p.bipolar = true;
-        p.retrigger = true;
+        p.shapeChain.base.shapeParam = store.getBaseValue(params::ParamId::Lfo1ShapeParam);
+        p.shapeChain.edgeSlewPreviewAmount = store.getBaseValue(params::ParamId::Lfo1EdgeSlew);
+
+        const float phaseOffset  = store.getBaseValue(params::ParamId::Lfo1PhaseOffset);
+        const float phaseStretch = store.getBaseValue(params::ParamId::Lfo1PhaseStretch);
+        const float skew         = store.getBaseValue(params::ParamId::Lfo1Skew);
+        const float bend         = store.getBaseValue(params::ParamId::Lfo1Bend);
+        const float fold         = store.getBaseValue(params::ParamId::Lfo1Fold);
+        const float rectify      = store.getBaseValue(params::ParamId::Lfo1Rectify);
+
+        p.shapeChain.processors[0] = { dsp::ShapeProcessorType::PhaseOffset,  phaseOffset != 0.0f,           phaseOffset,  0.0f };
+        p.shapeChain.processors[1] = { dsp::ShapeProcessorType::PhaseStretch, phaseStretch != 1.0f,          phaseStretch, 0.0f };
+        p.shapeChain.processors[2] = { dsp::ShapeProcessorType::Skew,         std::abs(skew - 0.5f) > 1e-4f, skew,         0.0f };
+        p.shapeChain.processors[3] = { dsp::ShapeProcessorType::Bend,         bend != 0.0f,                  bend,         0.0f };
+        p.shapeChain.processors[4] = { dsp::ShapeProcessorType::Fold,         fold > 1.001f,                 fold,         0.0f };
+        p.shapeChain.processors[5] = { dsp::ShapeProcessorType::Rectify,      rectify > 1e-4f,               rectify,      0.0f };
+
+        const auto trigIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Lfo1TriggerMode));
+        p.triggerMode = (trigIdx < static_cast<std::uint8_t>(mod::LfoTriggerMode::Count))
+            ? static_cast<mod::LfoTriggerMode>(trigIdx) : mod::LfoTriggerMode::Retrigger;
+
+        const auto rateModeIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Lfo1RateMode));
+        p.rateMode = (rateModeIdx < static_cast<std::uint8_t>(mod::LfoRateMode::Count))
+            ? static_cast<mod::LfoRateMode>(rateModeIdx) : mod::LfoRateMode::FrequencyHz;
+
+        p.rateHz        = store.getBaseValue(params::ParamId::Lfo1Rate);
+        p.periodSeconds = store.getBaseValue(params::ParamId::Lfo1PeriodSec);
+
+        const auto divIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Lfo1Division));
+        p.division = (divIdx < static_cast<std::uint8_t>(mod::LfoTempoDivision::Count))
+            ? static_cast<mod::LfoTempoDivision>(divIdx) : mod::LfoTempoDivision::Quarter;
+
+        const auto modIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Lfo1Modifier));
+        p.modifier = (modIdx < static_cast<std::uint8_t>(mod::LfoTempoModifier::Count))
+            ? static_cast<mod::LfoTempoModifier>(modIdx) : mod::LfoTempoModifier::Straight;
+
+        p.fadeInSeconds = store.getBaseValue(params::ParamId::Lfo1FadeIn);
+        p.outputSlewMs  = store.getBaseValue(params::ParamId::Lfo1OutputSlew);
+        p.bipolar       = store.getBaseValue(params::ParamId::Lfo1Bipolar) >= 0.5f;
+        p.oneShot       = store.getBaseValue(params::ParamId::Lfo1OneShot) >= 0.5f;
+
         return p;
     }
 
     std::size_t allocatePolyVoice(int midiNote) noexcept {
-        // 1. Réutiliser une voix déjà sur la même note (évite l'empilement sur une note répétée)
         for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
             if (voices_[i].isActive() && voiceMidiNotes_[i] == midiNote) {
                 return i;
             }
         }
-        // 2. Chercher une voix totalement libre
         for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
             if (!voices_[i].isActive()) {
                 return i;
             }
         }
-        // 3. Voice stealing : privilégier la voix la plus ancienne déjà en phase Release
+
         std::size_t oldestReleaseIdx = kMaxPolyphony;
         std::uint64_t oldestReleaseAge = UINT64_MAX;
         std::size_t oldestAnyIdx = 0;
         std::uint64_t oldestAnyAge = UINT64_MAX;
+
         for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
             if (voiceAges_[i] < oldestAnyAge) {
                 oldestAnyAge = voiceAges_[i];
@@ -263,37 +328,39 @@ private:
                 oldestReleaseAge = voiceAges_[i];
                 oldestReleaseIdx = i;
             }
-    }
-    return (oldestReleaseIdx < kMaxPolyphony) ? oldestReleaseIdx : oldestAnyIdx;
-}
+        }
 
-void pushHeldNote(int midiNote) noexcept {
-    removeHeldNote(midiNote);
-    if (heldNotesCount_ < heldNotes_.size()) {
-        heldNotes_[heldNotesCount_++] = midiNote;
+        return (oldestReleaseIdx < kMaxPolyphony) ? oldestReleaseIdx : oldestAnyIdx;
     }
-}
 
-void removeHeldNote(int midiNote) noexcept {
-    for (std::size_t i = 0; i < heldNotesCount_; ++i) {
-        if (heldNotes_[i] == midiNote) {
-            for (std::size_t j = i; j + 1 < heldNotesCount_; ++j) {
-                heldNotes_[j] = heldNotes_[j + 1];
-            }
-            --heldNotesCount_;
-            return;
+    void pushHeldNote(int midiNote) noexcept {
+        removeHeldNote(midiNote);
+        if (heldNotesCount_ < heldNotes_.size()) {
+            heldNotes_[heldNotesCount_++] = midiNote;
         }
     }
-}
+
+    void removeHeldNote(int midiNote) noexcept {
+        for (std::size_t i = 0; i < heldNotesCount_; ++i) {
+            if (heldNotes_[i] == midiNote) {
+                for (std::size_t j = i; j + 1 < heldNotesCount_; ++j) {
+                    heldNotes_[j] = heldNotes_[j + 1];
+                }
+                --heldNotesCount_;
+                return;
+            }
+        }
+    }
 
     void publishSnapshots(const params::ParameterStore& store,
+                          const mod::ModulationRoutingTable& modTable,
+                          const mod::VoiceModSources& lastSources,
                           params::SnapshotChannel& channel,
                           const Sample* outL,
                           std::size_t numSamples,
                           std::size_t lastActiveVoice) const noexcept {
         auto& snap = channel.writeBuffer();
 
-        // 1. Voice & Spatial Snapshots
         std::uint8_t activeCount = 0;
         const Sample basePan = store.getBaseValue(params::ParamId::Osc1Pan);
         const Sample randomSpread = store.getBaseValue(params::ParamId::SpatialRandomPos);
@@ -310,28 +377,24 @@ void removeHeldNote(int midiNote) noexcept {
         }
         snap.voices.activeVoiceCount = activeCount;
 
-        // 2. Modulation Snapshot
-        for (std::size_t p = 0; p < params::kNumParameters; ++p) {
-            snap.modulation.modulatedValues[p] = store.getBaseValue(static_cast<params::ParamId>(p));
-        }
+        const std::size_t lastSampleIdx = (numSamples > 0) ? (numSamples - 1) : 0;
+        modMatrix_.computeSnapshotValues(modTable, store, lastSources, lastSampleIdx, snap.modulation.modulatedValues);
         snap.modulation.env1Value = ampEnvs_[lastActiveVoice].currentValue();
         snap.modulation.env1Phase = ampEnvs_[lastActiveVoice].stageProgress();
         snap.modulation.lfo1Phase = globalLfo1_.currentPhase();
         snap.modulation.lfo1Value = globalLfo1_.currentValue();
 
-        // 3. Filter Snapshot
         const auto filterIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Filter1Type));
         const auto filterType = (filterIdx < static_cast<std::uint8_t>(dsp::FilterType::Count))
             ? static_cast<dsp::FilterType>(filterIdx)
             : dsp::FilterType::Lowpass;
-        const Sample cutoff = store.getBaseValue(params::ParamId::Filter1Cutoff);
-        const Sample res = store.getBaseValue(params::ParamId::Filter1Resonance);
+        const Sample modCutoff = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Cutoff)];
+        const Sample modRes = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Resonance)];
 
-        snap.filter.modulatedCutoffHz = cutoff;
-        snap.filter.modulatedResonance = res;
-        dsp::SvfFilter::evaluateMagnitudeResponse(filterType, cutoff, res, sampleRate_, snap.filter.magnitudeResponse);
+        snap.filter.modulatedCutoffHz = modCutoff;
+        snap.filter.modulatedResonance = modRes;
+        dsp::SvfFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate_, snap.filter.magnitudeResponse);
 
-        // 4. Waveform Snapshot (sous-échantillonnage déterministe du bloc courant)
         const std::size_t step = std::max<std::size_t>(1, numSamples / params::kSnapshotWaveformPoints);
         for (std::size_t i = 0; i < params::kSnapshotWaveformPoints; ++i) {
             const std::size_t srcIdx = std::min(i * step, numSamples - 1);
@@ -371,6 +434,12 @@ void removeHeldNote(int midiNote) noexcept {
 #endif
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> envBuffer_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> lfoBuffer_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modPitchBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modPhaseBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modStretchBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modBendBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modFoldBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modCutoffBuf_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
@@ -381,10 +450,13 @@ void removeHeldNote(int midiNote) noexcept {
     std::array<dsp::StereoVoice, kMaxPolyphony> voices_{};
     std::array<mod::DahdsrEnvelope, kMaxPolyphony> ampEnvs_{};
     std::array<int, kMaxPolyphony> voiceMidiNotes_{};
+    std::array<Sample, kMaxPolyphony> voiceVelocities_{};
     std::array<std::uint64_t, kMaxPolyphony> voiceAges_{};
     std::uint64_t ageCounter_{ 0 };
 
-    mod::ShapeLfo globalLfo1_{};
+    mod::AdvancedLfo globalLfo1_{};
+    mod::ModulationMatrix modMatrix_{};
+    Sample modWheel_{ static_cast<Sample>(0.0) };
 
     std::array<int, 32> heldNotes_{};
     std::size_t heldNotesCount_{ 0 };
