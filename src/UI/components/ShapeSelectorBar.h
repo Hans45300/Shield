@@ -194,14 +194,32 @@ private:
         const float w = static_cast<float>(juce::jmax(1, getWidth()));
         const float h = static_cast<float>(juce::jmax(1, getHeight()));
 
-        const int rows = ((w / h) >= 8.0f) ? 1 : 2;
-        const int cols = (total + rows - 1) / rows;
+        // Cherche le nombre de colonnes donnant des vignettes proches du ratio idéal 1.8:1
+        constexpr float kIdealCellRatio = 1.8f;
+        int bestCols = 1;
+        int bestRows = total;
+        float bestScore = 1e9f;
 
-        const float cellW = w / static_cast<float>(cols);
-        const float cellH = h / static_cast<float>(rows);
+        for (int c = 1; c <= total; ++c) {
+            const int r = (total + c - 1) / c;
+            // Évite les grilles trop vides sur la dernière ligne
+            if ((r - 1) * c >= total) {
+                continue;
+            }
+            const float cellRatio = (w / static_cast<float>(c)) / (h / static_cast<float>(r));
+            const float score = std::abs(std::log(cellRatio / kIdealCellRatio));
+            if (score < bestScore) {
+                bestScore = score;
+                bestCols = c;
+                bestRows = r;
+            }
+        }
 
-        const int col = index % cols;
-        const int row = index / cols;
+        const float cellW = w / static_cast<float>(bestCols);
+        const float cellH = h / static_cast<float>(bestRows);
+
+        const int col = index % bestCols;
+        const int row = index / bestCols;
 
         return { static_cast<float>(col) * cellW, static_cast<float>(row) * cellH, cellW, cellH };
     }

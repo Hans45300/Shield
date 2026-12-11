@@ -70,26 +70,31 @@ public:
     }
 
     void resized() override {
-        auto area = getLocalBounds().reduced(6, 4);
+        auto area = getLocalBounds().reduced(6, 6);
 
-        auto lfoArea = area.removeFromLeft(54);
-        lfoLabel_.setBounds(lfoArea.removeFromTop(14));
-        lfoRateSlider_.setBounds(lfoArea.withSizeKeepingCentre(36, 36));
+        // Cache l'ancien mini-knob LFO1 de la barre (remplacé par LfoPanel à gauche)
+        lfoLabel_.setVisible(false);
+        lfoRateSlider_.setVisible(false);
 
-        area.removeFromLeft(6);
-        const int slotW = area.getWidth() / static_cast<int>(kVisibleSlots);
+        const int rowH = area.getHeight() / static_cast<int>(kVisibleSlots);
 
         for (std::size_t i = 0; i < kVisibleSlots; ++i) {
-            auto cell = area.removeFromLeft(slotW).reduced(4, 2);
-            auto knobArea = cell.removeFromRight(40);
-            slotControls_[i].depthSlider.setBounds(knobArea.withSizeKeepingCentre(36, 36));
+            auto row = area.removeFromTop(rowH).reduced(2, 2);
 
-            cell.removeFromRight(4);
-            const int halfH = cell.getHeight() / 2;
-            slotControls_[i].sourceBox.setBounds(cell.removeFromTop(halfH).reduced(0, 1));
-            slotControls_[i].destBox.setBounds(cell.reduced(0, 1));
+            // Potentiomètre Depth à droite
+            auto knobArea = row.removeFromRight(36);
+            slotControls_[i].depthSlider.setBounds(knobArea.withSizeKeepingCentre(32, 32));
+            row.removeFromRight(6);
+
+            // Source (gauche) et Destination (droite) côte à côte
+            const int halfW = row.getWidth() / 2;
+            slotControls_[i].sourceBox.setBounds(row.removeFromLeft(halfW).reduced(0, 2));
+            row.removeFromLeft(4);
+            slotControls_[i].destBox.setBounds(row.reduced(0, 2));
         }
     }
+
+    std::function<void()> onModulationChanged;
 
 private:
     static params::ParamId destIndexToParamId(int idx) noexcept {
@@ -122,6 +127,7 @@ private:
             state.depth = static_cast<Sample>(row.depthSlider.getValue());
         }
         table_.setSlot(idx, state);
+        if (onModulationChanged) onModulationChanged();
     }
 
     struct SlotControls {

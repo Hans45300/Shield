@@ -34,8 +34,8 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     }
 
     mod::TransportInfo transport{};
-    if (auto* playHead = getPlayHead()) {
-        if (const auto pos = playHead->getPosition()) {
+    if (auto* currentPlayHead = getPlayHead()) {
+        if (const auto pos = currentPlayHead->getPosition()) {
             if (const auto bpm = pos->getBpm()) transport.bpm = *bpm;
             if (const auto ppq = pos->getPpqPosition()) transport.ppqPosition = *ppq;
             transport.isPlaying = pos->getIsPlaying();

@@ -4,12 +4,13 @@
 #include "parameters/ParameterIds.h"
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 
 namespace shield::mod {
 
-inline constexpr std::size_t kMaxModulationSlots = 16;
+inline constexpr std::size_t kMaxModulationSlots = 256;
 
 enum class ModSource : std::uint8_t {
     None = 0,
@@ -20,15 +21,14 @@ enum class ModSource : std::uint8_t {
     Count
 };
 
-// Représentation POD d'une connexion (utilisée pour les snapshots, presets et tests)
 struct ModSlotState {
     ModSource source{ ModSource::None };
     params::ParamId destination{ params::ParamId::Filter1Cutoff };
-    Sample depth{ static_cast<Sample>(0.0) }; // [-1.0, +1.0] proportionnel à la plage du paramètre cible
+    Sample depth{ static_cast<Sample>(0.0) }; // [-1.0, +1.0]
     bool enabled{ false };
 };
 
-// Stockage lock-free partagé entre UI/Presets et AudioEngine
+// Stockage lock-free partagé entre UI/Presets et AudioEngine (256 connexions)
 class ModulationRoutingTable {
 public:
     ModulationRoutingTable() noexcept = default;
@@ -42,6 +42,13 @@ public:
         s.destination.store(static_cast<std::uint16_t>(state.destination), std::memory_order_relaxed);
         s.depth.store(state.depth, std::memory_order_relaxed);
         s.enabled.store(state.enabled, std::memory_order_release);
+
+        if (state.enabled && state.source != ModSource::None) {
+            const std::size_t currentMax = activeHighWaterMark_.load(std::memory_order_relaxed);
+            if (index + 1 > currentMax) {
+                activeHighWaterMark_.store(index + 1, std::memory_order_release);
+            }
+        }
     }
 
     ModSlotState getSlot(std::size_t index) const noexcept {
@@ -57,10 +64,33 @@ public:
         return out;
     }
 
+    // Borne haute des slots utilisés pour éviter de parcourir les slots vierges en fin de table
+    std::size_t highWaterMark() const noexcept {
+        return activeHighWaterMark_.load(std::memory_order_acquire);
+    }
+
+    template <std::size_t N>
+    bool isAnyTargetModulated(const std::array<params::ParamId, N>& targets) const noexcept {
+        const std::size_t limit = highWaterMark();
+        for (std::size_t s = 0; s < limit; ++s) {
+            const ModSlotState slot = getSlot(s);
+            if (!slot.enabled || slot.source == ModSource::None) {
+                continue;
+            }
+            for (const auto target : targets) {
+                if (slot.destination == target) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     void clearAll() noexcept {
         for (std::size_t i = 0; i < kMaxModulationSlots; ++i) {
             setSlot(i, ModSlotState{});
         }
+        activeHighWaterMark_.store(0, std::memory_order_release);
     }
 
 private:
@@ -72,6 +102,7 @@ private:
     };
 
     std::array<AtomicSlot, kMaxModulationSlots> slots_{};
+    std::atomic<std::size_t> activeHighWaterMark_{ 0 };
 };
 
 } // namespace shield::mod

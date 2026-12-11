@@ -1,0 +1,324 @@
+#pragma once
+
+#include "modulation/ModulationTypes.h"
+#include "parameters/ParameterIds.h"
+#include "parameters/ParameterStore.h"
+#include <functional>
+#include <juce_gui_basics/juce_gui_basics.h>
+#include <vector>
+#include <memory>
+
+namespace shield::ui {
+
+class ModulationDragOverlay : public juce::Component {
+public:
+    ModulationDragOverlay(params::ParameterStore& store, mod::ModulationRoutingTable& table)
+        : store_(store), table_(table) {
+        setInterceptsMouseClicks(false, false);
+        setAlwaysOnTop(true);
+    }
+
+    ~ModulationDragOverlay() override {
+        for (auto& t : targets_) {
+            if (t.control != nullptr) {
+                t.control->removeMouseListener(this);
+            }
+        }
+    }
+
+    std::function<void()> onRoutingChanged;
+
+    void registerTarget(juce::Slider& slider, params::ParamId paramId) {
+        targets_.push_back({ &slider, paramId });
+        slider.addMouseListener(this, false);
+    }
+
+    // Appelé par ModSourceBadge lors d'un glisser-déposer
+    void beginSourceDrag(mod::ModSource source, juce::Point<float> startPosInOverlay) {
+        isDragging_ = true;
+        dragSource_ = source;
+        dragStartPos_ = startPosInOverlay;
+        dragCurrentPos_ = startPosInOverlay;
+        hoveredTarget_ = nullptr;
+        repaint();
+    }
+
+    void updateSourceDrag(juce::Point<float> currentPosInOverlay) {
+        if (!isDragging_) {
+            return;
+        }
+        dragCurrentPos_ = currentPosInOverlay;
+        hoveredTarget_ = findTargetAt(currentPosInOverlay);
+        repaint();
+    }
+
+    void endSourceDrag(juce::Point<float> endPosInOverlay) {
+        if (!isDragging_) {
+            return;
+        }
+        if (auto* target = findTargetAt(endPosInOverlay)) {
+            connectOrBumpModulation(dragSource_, target->paramId);
+        }
+        isDragging_ = false;
+        hoveredTarget_ = nullptr;
+        repaint();
+    }
+
+    static juce::String getSourceName(mod::ModSource src) {
+        switch (src) {
+            case mod::ModSource::Env1:     return "ENV 1";
+            case mod::ModSource::Lfo1:     return "LFO 1";
+            case mod::ModSource::Velocity: return "VELOCITY";
+            case mod::ModSource::ModWheel: return "MOD WHEEL";
+            default:                       return "NONE";
+        }
+    }
+    void paint(juce::Graphics& g) override {
+        if (!isDragging_) {
+            return;
+        }
+
+        const auto amber = juce::Colour(0xfff59e0b);
+
+        // 1. Halo lumineux sur le potentiomètre cible survolé
+     if (hoveredTarget_ != nullptr && hoveredTarget_->control != nullptr) {
+         const auto targetBounds = getLocalArea(hoveredTarget_->control, hoveredTarget_->control->getLocalBounds()).toFloat().expanded(3.0f);
+         g.setColour(amber.withAlpha(0.22f));
+
+         if (dynamic_cast<juce::Slider*>(hoveredTarget_->control) != nullptr) {
+             g.fillEllipse(targetBounds);
+             g.setColour(amber);
+             g.drawEllipse(targetBounds, 1.8f);
+         } else {
+             g.fillRoundedRectangle(targetBounds, 5.0f);
+             g.setColour(amber);
+             g.drawRoundedRectangle(targetBounds, 5.0f, 1.8f);
+         }
+     }
+
+        // 2. Courbe de Bézier lumineuse reliant la pastille source au curseur
+        juce::Path cable;
+        cable.startNewSubPath(dragStartPos_);
+        const float midY = (dragStartPos_.y + dragCurrentPos_.y) * 0.5f;
+        cable.cubicTo(dragStartPos_.x, midY, dragCurrentPos_.x, midY, dragCurrentPos_.x, dragCurrentPos_.y);
+
+        g.setColour(amber.withAlpha(0.35f));
+        g.strokePath(cable, juce::PathStrokeType(5.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour(amber);
+        g.strokePath(cable, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+        // 3. Point lumineux au bout du curseur
+        g.fillEllipse(dragCurrentPos_.x - 4.0f, dragCurrentPos_.y - 4.0f, 8.0f, 8.0f);
+    }
+
+private:
+    struct TargetEntry {
+        juce::Component* control{ nullptr };
+        params::ParamId paramId{};
+    };
+
+    void registerTarget(juce::Component& control, params::ParamId paramId) {
+        targets_.push_back({ &control, paramId });
+        control.addMouseListener(this, false);
+    }
+
+    TargetEntry* findTargetAt(juce::Point<float> posInOverlay) noexcept {
+        for (auto& entry : targets_) {
+            if (entry.slider != nullptr && entry.slider->isShowing()) {
+                const auto bounds = getLocalArea(entry.slider, entry.slider->getLocalBounds()).toFloat();
+                if (bounds.expanded(3.0f).contains(posInOverlay)) {
+                    return &entry;
+                }
+            }
+        }
+        return nullptr;
+    }
+
+    void connectOrBumpModulation(mod::ModSource source, params::ParamId dest) {
+        const std::size_t limit = table_.highWaterMark();
+        int freeSlot = -1;
+
+        for (std::size_t i = 0; i < mod::kMaxModulationSlots; ++i) {
+            const auto slot = table_.getSlot(i);
+            if (slot.enabled && slot.source == source && slot.destination == dest) {
+                // Déjà connecté : on renforce légèrement la profondeur si elle était nulle
+                if (std::abs(slot.depth) < 0.05f) {
+                    auto updated = slot;
+                    updated.depth = 0.25f;
+                    table_.setSlot(i, updated);
+                    if (onRoutingChanged) onRoutingChanged();
+                }
+                return;
+            }
+            if (freeSlot < 0 && !slot.enabled) {
+                freeSlot = static_cast<int>(i);
+            }
+            if (i >= limit && freeSlot >= 0) {
+                break;
+            }
+        }
+
+        if (freeSlot >= 0) {
+            table_.setSlot(static_cast<std::size_t>(freeSlot), mod::ModSlotState{
+                .source = source,
+                .destination = dest,
+                .depth = 0.25f, // Profondeur musicale par défaut (+25 %)
+                .enabled = true
+            });
+            if (onRoutingChanged) {
+                onRoutingChanged();
+            }
+        }
+    }
+
+    // Clic droit sur un potentiomètre modulé -> Menu de gestion des modulations
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (!e.mods.isPopupMenu()) {
+            return;
+        }
+
+        auto* control = e.eventComponent ;
+        if (control == nullptr) {
+            return;
+        }
+
+        params::ParamId targetId{};
+        bool found = false;
+        for (const auto& t : targets_) {
+            if (t.control == e.eventComponent) {
+                targetId = t.paramId;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            return;
+        }
+
+        // Recherche tous les slots actifs sur ce potentiomètre
+        std::vector<std::size_t> activeSlots;
+        const std::size_t limit = table_.highWaterMark();
+        for (std::size_t i = 0; i < limit; ++i) {
+            const auto s = table_.getSlot(i);
+            if (s.enabled && s.source != mod::ModSource::None && s.destination == targetId) {
+                activeSlots.push_back(i);
+            }
+        }
+
+        if (activeSlots.empty()) {
+            return;
+        }
+
+        juce::PopupMenu menu;
+        for (std::size_t k = 0; k < activeSlots.size(); ++k) {
+            const std::size_t slotIdx = activeSlots[k];
+            const auto s = table_.getSlot(slotIdx);
+            const juce::String pctStr = juce::String(s.depth * 100.0f, 1) + "%";
+            const juce::String label = getSourceName(s.source) + " (" + (s.depth >= 0.0f ? "+" : "") + pctStr + ")";
+
+            juce::PopupMenu sub;
+            sub.addItem(static_cast<int>(slotIdx * 10 + 1), "Set Depth (%)...");
+            sub.addSeparator();
+            sub.addItem(static_cast<int>(slotIdx * 10 + 2), "+10% Depth");
+            sub.addItem(static_cast<int>(slotIdx * 10 + 3), "-10% Depth");
+            sub.addItem(static_cast<int>(slotIdx * 10 + 4), "Invert Polarity");
+            sub.addSeparator();
+            sub.addItem(static_cast<int>(slotIdx * 10 + 5), "Remove Modulation");
+
+            menu.addSubMenu(label, sub);
+        }
+
+        menu.addSeparator();
+        menu.addItem(99999, "Clear All Modulations on Control");
+
+        menu.showMenuAsync(juce::PopupMenu::Options(), [this, activeSlots](int res) {
+            if (res == 0) {
+                return;
+            }
+            if (res == 99999) {
+                for (std::size_t slotIdx : activeSlots) {
+                    table_.setSlot(slotIdx, mod::ModSlotState{});
+                }
+                if (onRoutingChanged) onRoutingChanged();
+                return;
+            }
+
+            const std::size_t slotIdx = static_cast<std::size_t>(res / 10);
+            const int action = res % 10;
+            auto s = table_.getSlot(slotIdx);
+
+            if (action == 1) {
+                // Boîte de saisie directe en pourcentage [-100.0 .. +100.0] façon HelmBoy
+                auto* aw = new juce::AlertWindow("Set Modulation Depth",
+                                                 getSourceName(s.source) + " depth (-100% to +100%):",
+                                                 juce::MessageBoxIconType::NoIcon);
+                aw->addTextEditor("depthPct", juce::String(s.depth * 100.0f, 1), "Depth (%):");
+                aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+                aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+
+                aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw, slotIdx](int result) {
+                    std::unique_ptr<juce::AlertWindow> cleanup(aw);
+                    if (result == 1) {
+                        const float pct = aw->getTextEditorContents("depthPct").getFloatValue();
+                        auto updated = table_.getSlot(slotIdx);
+                        updated.depth = juce::jlimit(-1.0f, 1.0f, pct * 0.01f);
+                        table_.setSlot(slotIdx, updated);
+                        if (onRoutingChanged) {
+                            onRoutingChanged();
+                        }
+                    }
+                }));
+                return;
+            }
+
+            if (action == 2)      s.depth = juce::jlimit(-1.0f, 1.0f, s.depth + 0.10f);
+            else if (action == 3) s.depth = juce::jlimit(-1.0f, 1.0f, s.depth - 0.10f);
+            else if (action == 4) s.depth = -s.depth;
+            else if (action == 5) s = mod::ModSlotState{};
+
+            table_.setSlot(slotIdx, s);
+            if (onRoutingChanged) {
+                onRoutingChanged();
+            }
+        });
+    }
+
+    // Shift + Molette sur un potentiomètre modulé -> Ajuste la profondeur en direct
+    void mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& wheel) override {
+        if (!e.mods.isShiftDown() || std::abs(wheel.deltaY) < 0.001f) {
+            return;
+        }
+        auto* slider = dynamic_cast<juce::Slider*>(e.eventComponent);
+        if (slider == nullptr) {
+            return;
+        }
+
+        for (const auto& t : targets_) {
+            if (t.slider == slider) {
+                const std::size_t limit = table_.highWaterMark();
+                for (std::size_t i = 0; i < limit; ++i) {
+                    auto s = table_.getSlot(i);
+                    if (s.enabled && s.source != mod::ModSource::None && s.destination == t.paramId) {
+                        s.depth = juce::jlimit(-1.0f, 1.0f, s.depth + wheel.deltaY * 0.15f);
+                        table_.setSlot(i, s);
+                        if (onRoutingChanged) onRoutingChanged();
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    }
+
+    params::ParameterStore& store_;
+    mod::ModulationRoutingTable& table_;
+    std::vector<TargetEntry> targets_;
+
+    bool isDragging_{ false };
+    mod::ModSource dragSource_{ mod::ModSource::None };
+    juce::Point<float> dragStartPos_{};
+    juce::Point<float> dragCurrentPos_{};
+    TargetEntry* hoveredTarget_{ nullptr };
+};
+
+} // namespace shield::ui

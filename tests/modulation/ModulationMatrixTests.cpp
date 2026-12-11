@@ -13,16 +13,16 @@ using namespace shield::mod;
 using namespace shield::params;
 using Catch::Approx;
 
-TEST_CASE("ModulationMatrix - Short-circuits when target has no active slots", "[modulation][matrix]") {
+TEST_CASE("ModulationMatrix - Returns nullptr for unmodulated targets", "[modulation][matrix]") {
     ParameterStore store;
     ModulationRoutingTable table;
     ModulationMatrix matrix;
 
     VoiceModSources sources{};
-    alignas(simd::kAlignment) std::array<Sample, 64> dest{};
+    matrix.evaluateVoice(table, store, sources, 64);
 
-    const bool active = matrix.resolveAudioRateTarget(table, store, sources, ParamId::Osc1Fold, dest.data(), dest.size());
-    REQUIRE_FALSE(active);
+    REQUIRE(matrix.getBuffer(ParamId::Osc1Fold) == nullptr);
+    REQUIRE(matrix.getBlockValue(ParamId::Filter1Resonance, 0.25f) == Approx(0.25f));
 }
 
 TEST_CASE("ModulationMatrix - Resolves multi-source audio-rate modulation with clamping on odd blocks", "[modulation][matrix][audiorate]") {
@@ -39,7 +39,6 @@ TEST_CASE("ModulationMatrix - Resolves multi-source audio-rate modulation with c
 
     alignas(simd::kAlignment) std::array<Sample, 256> envBuf{};
     alignas(simd::kAlignment) std::array<Sample, 256> lfoBuf{};
-    alignas(simd::kAlignment) std::array<Sample, 256> dest{};
 
     for (std::size_t i = 0; i < oddBlockSize; ++i) {
         const Sample t = static_cast<Sample>(i) / static_cast<Sample>(oddBlockSize - 1);
@@ -52,14 +51,59 @@ TEST_CASE("ModulationMatrix - Resolves multi-source audio-rate modulation with c
     sources.lfo1Buffer = lfoBuf.data();
 
     ModulationMatrix matrix;
-    const bool active = matrix.resolveAudioRateTarget(table, store, sources, ParamId::Osc1Fold, dest.data(), oddBlockSize);
-    REQUIRE(active);
+    matrix.evaluateVoice(table, store, sources, oddBlockSize);
+
+    const Sample* foldBuf = matrix.getBuffer(ParamId::Osc1Fold);
+    REQUIRE(foldBuf != nullptr);
 
     // À i = 0 : env=0, lfo=0 -> reste à la valeur de base (2.0)
-    REQUIRE(dest[0] == Approx(2.0f).margin(1e-5f));
+    REQUIRE(foldBuf[0] == Approx(2.0f).margin(1e-5f));
 
     // À i = oddBlockSize - 1 : 2.0 + 5.5 + 5.5 = 13.0 -> doit être clampé à 12.0
-    REQUIRE(dest[oddBlockSize - 1] == Approx(12.0f).margin(1e-5f));
+    REQUIRE(foldBuf[oddBlockSize - 1] == Approx(12.0f).margin(1e-5f));
+}
+
+TEST_CASE("ModulationMatrix - Evaluates logarithmic octave scaling for FrequencyHz targets", "[modulation][matrix][log]") {
+    constexpr std::size_t blockSize = 16;
+
+    ParameterStore store;
+    store.setBaseValue(ParamId::Filter1Cutoff, 1000.0f); // Plage [20 Hz, 20 000 Hz]
+
+    ModulationRoutingTable table;
+    // +0.5 sur la plage logarithmique = +50% du nombre total d'octaves
+    table.setSlot(0, ModSlotState{ ModSource::ModWheel, ParamId::Filter1Cutoff, 0.5f, true });
+
+    VoiceModSources sources{};
+    sources.modWheel = 1.0f;
+
+    ModulationMatrix matrix;
+    matrix.evaluateVoice(table, store, sources, blockSize);
+
+    const Sample* cutoffBuf = matrix.getBuffer(ParamId::Filter1Cutoff);
+    REQUIRE(cutoffBuf != nullptr);
+
+    // 1000 Hz * sqrt(20000 / 20) = 1000 * sqrt(1000) ~ 31622.7 -> clampé à 20000 Hz
+    REQUIRE(cutoffBuf[0] == Approx(20000.0f).margin(1e-2f));
+}
+
+TEST_CASE("ModulationMatrix - Supports high slot indices up to 256 without allocation", "[modulation][matrix][pool]") {
+    ParameterStore store;
+    store.setBaseValue(ParamId::Osc1Bend, 0.0f);
+
+    ModulationRoutingTable table;
+    // Place un routage actif tout au bout de la table (slot 200)
+    table.setSlot(200, ModSlotState{ ModSource::Velocity, ParamId::Osc1Bend, 0.5f, true });
+    REQUIRE(table.highWaterMark() == 201);
+
+    VoiceModSources sources{};
+    sources.velocity = 1.0f;
+
+    ModulationMatrix matrix;
+    matrix.evaluateVoice(table, store, sources, 32);
+
+    const Sample* bendBuf = matrix.getBuffer(ParamId::Osc1Bend);
+    REQUIRE(bendBuf != nullptr);
+    REQUIRE(bendBuf[0] == Approx(0.98f).margin(1e-5f));
 }
 
 TEST_CASE("ModulationMatrix - Computes snapshot values accurately across parameters", "[modulation][matrix][snapshots]") {

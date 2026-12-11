@@ -36,63 +36,82 @@ public:
                           float rotaryStartAngle,
                           float rotaryEndAngle,
                           juce::Slider& slider) override {
-        const auto bounds = juce::Rectangle<int>(x, y, width, height).toFloat().reduced(4.0f);
-        const float radius = juce::jmin(bounds.getWidth(), bounds.getHeight()) * 0.5f;
-        const auto centre = bounds.getCentre();
+        const float boundsSize = static_cast<float>(juce::jmin(width, height));
+        const float halfSize   = boundsSize * 0.5f;
+        if (halfSize <= 4.0f) {
+            return;
+        }
 
+        // Épaisseurs proportionnelles au diamètre
+        const float trackThickness = juce::jmax(1.3f, halfSize * 0.11f);
+        const float modThickness   = juce::jmax(1.1f, halfSize * 0.085f);
+
+        // Réserve l'espace de l'anneau de modulation externe pour qu'il ne dépasse jamais des bounds
+        const float radius     = halfSize - (modThickness * 2.0f) - 1.0f;
+        const float modRadius  = radius + modThickness * 1.25f;
+        const float bodyRadius = juce::jmax(3.0f, radius - trackThickness * 1.1f);
+        if (radius <= 2.0f) {
+            return;
+        }
+
+        const float centreX = static_cast<float>(x) + static_cast<float>(width) * 0.5f;
+        const float centreY = static_cast<float>(y) + static_cast<float>(height) * 0.5f;
         const float angle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
         const bool isBipolar = static_cast<bool>(slider.getProperties().getWithDefault("bipolar", false));
-        const float zeroAngle = rotaryStartAngle + 0.5f * (rotaryEndAngle - rotaryStartAngle);
-
-        // 1. Fond subtil du corps du potentiomètre
-        const float bodyRadius = radius - 6.0f;
-        g.setColour(juce::Colour(0xff161b22));
-        g.fillEllipse(centre.x - bodyRadius, centre.y - bodyRadius, bodyRadius * 2.0f, bodyRadius * 2.0f);
-        g.setColour(juce::Colour(0xff262e3a));
-        g.drawEllipse(centre.x - bodyRadius, centre.y - bodyRadius, bodyRadius * 2.0f, bodyRadius * 2.0f, 1.0f);
-
-        // 2. Piste de fond très fine (1.8 px)
-        const float trackRadius = radius - 3.5f;
-        juce::Path trackPath;
-        trackPath.addCentredArc(centre.x, centre.y, trackRadius, trackRadius,
-                                0.0f, rotaryStartAngle, rotaryEndAngle, true);
-        g.setColour(juce::Colour(0xff2d3748));
-        g.strokePath(trackPath, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-
-        // 3. Partie inférieure à la valeur beaucoup plus visible (3.5 px lumineux)
-        const float activeStart = isBipolar ? juce::jmin(zeroAngle, angle) : rotaryStartAngle;
-        const float activeEnd   = isBipolar ? juce::jmax(zeroAngle, angle) : angle;
-
-        if (std::abs(activeEnd - activeStart) > 0.005f) {
-            juce::Path valuePath;
-            valuePath.addCentredArc(centre.x, centre.y, trackRadius, trackRadius,
-                                    0.0f, activeStart, activeEnd, true);
-            g.setColour(juce::Colour(0xff38bdf8));
-            g.strokePath(valuePath, juce::PathStrokeType(3.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        }
-
-        // 4. Second Path externe dédié à l'affichage des modulations
         const float modOffset = static_cast<float>(slider.getProperties().getWithDefault("modOffset", 0.0f));
-        if (std::abs(modOffset) > 0.002f) {
-            const float modPos = juce::jlimit(0.0f, 1.0f, sliderPosProportional + modOffset);
-            const float modAngle = rotaryStartAngle + modPos * (rotaryEndAngle - rotaryStartAngle);
-            const float modRadius = radius - 0.5f;
 
-            juce::Path modPath;
-            modPath.addCentredArc(centre.x, centre.y, modRadius, modRadius,
-                                  0.0f, juce::jmin(angle, modAngle), juce::jmax(angle, modAngle), true);
-            g.setColour(juce::Colour(0xfff59e0b)); // Ambre lumineux pour la modulation
-            g.strokePath(modPath, juce::PathStrokeType(2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        // 1. Arc de fond (plage totale)
+        juce::Path backgroundArc;
+        backgroundArc.addCentredArc(centreX, centreY, radius, radius, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
+        g.setColour(juce::Colour(0xff262e3a));
+        g.strokePath(backgroundArc, juce::PathStrokeType(trackThickness, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+        // 2. Arc de valeur active (cyan lumineux)
+        const float originAngle = isBipolar
+            ? (rotaryStartAngle + 0.5f * (rotaryEndAngle - rotaryStartAngle))
+            : rotaryStartAngle;
+
+        if (std::abs(angle - originAngle) > 0.005f) {
+            juce::Path valueArc;
+            valueArc.addCentredArc(centreX, centreY, radius, radius, 0.0f,
+                                   std::min(originAngle, angle),
+                                   std::max(originAngle, angle),
+                                   true);
+            g.setColour(juce::Colour(0xff38bdf8));
+            g.strokePath(valueArc, juce::PathStrokeType(trackThickness * 1.15f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
 
-        // 5. Curseur rectangulaire fin (remplace le cercle bleu)
+        // 3. Arc externe de modulation dynamique (ambre lumineux)
+        if (std::abs(modOffset) > 0.002f) {
+            const float modProp = juce::jlimit(0.0f, 1.0f, sliderPosProportional + modOffset);
+            const float modAngle = rotaryStartAngle + modProp * (rotaryEndAngle - rotaryStartAngle);
+
+            if (std::abs(modAngle - angle) > 0.005f) {
+                juce::Path modArc;
+                modArc.addCentredArc(centreX, centreY, modRadius, modRadius, 0.0f,
+                                     std::min(angle, modAngle),
+                                     std::max(angle, modAngle),
+                                     true);
+                g.setColour(juce::Colour(0xfff59e0b));
+                g.strokePath(modArc, juce::PathStrokeType(modThickness, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            }
+        }
+
+        // 4. Corps central sombre du bouton
+        g.setColour(juce::Colour(0xff161b24));
+        g.fillEllipse(centreX - bodyRadius, centreY - bodyRadius, bodyRadius * 2.0f, bodyRadius * 2.0f);
+        g.setColour(juce::Colour(0xff2d3748));
+        g.drawEllipse(centreX - bodyRadius, centreY - bodyRadius, bodyRadius * 2.0f, bodyRadius * 2.0f, 1.0f);
+
+        // 5. Aiguille fine proportionnelle
+        const float pointerThickness = juce::jmax(1.2f, radius * 0.09f);
+        const float pointerLength    = bodyRadius * 0.72f;
         juce::Path pointer;
-        const float pointerLength = bodyRadius * 0.58f;
-        const float pointerThickness = 2.0f;
-        pointer.addRectangle(-pointerThickness * 0.5f, -bodyRadius + 2.0f, pointerThickness, pointerLength);
+        pointer.addRoundedRectangle(-pointerThickness * 0.5f, -bodyRadius + 1.5f, pointerThickness, pointerLength, pointerThickness * 0.5f);
+        pointer.applyTransform(juce::AffineTransform::rotation(angle).translated(centreX, centreY));
 
         g.setColour(juce::Colour(0xfff8fafc));
-        g.fillPath(pointer, juce::AffineTransform::rotation(angle).translated(centre.x, centre.y));
+        g.fillPath(pointer);
     }
 
     // Générateur de sérigraphies vectorielles (juce::Path) pour chaque paramètre

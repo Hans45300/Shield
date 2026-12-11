@@ -22,6 +22,7 @@ struct VoiceBlockParams {
     Sample filterResonance{ static_cast<Sample>(0.0) };
     Sample filterDrive{ static_cast<Sample>(1.0) };
     const Sample* filterCutoffModHz{ nullptr }; // Audio-rate
+    const Sample* filterResonanceMod{ nullptr };
 
     Sample pan{ static_cast<Sample>(0.0) };
     Sample width{ static_cast<Sample>(1.0) };
@@ -89,7 +90,11 @@ public:
             return;
         }
 
-        // 1. Génération stéréo dès l'oscillateur
+        const Sample effectiveResonance = (params.filterResonanceMod != nullptr)
+            ? params.filterResonanceMod[0]
+            : params.filterResonance;
+
+            // 1. Génération stéréo dès l'oscillateur
         OscillatorBlockInput oscIn = params.oscInput;
         oscIn.baseMidiNote = midiNote_;
         osc_.processBlockStereo(params.oscShape,
@@ -102,7 +107,7 @@ public:
         // 2. Filtrage stéréo indépendant L & R (supporte la modulation audio-rate du Cutoff)
         filterL_.processBlock(params.filterType,
                               params.filterCutoffHz,
-                              params.filterResonance,
+                              effectiveResonance,
                               params.filterDrive,
                               params.filterCutoffModHz,
                               voiceBufL_.data(),
@@ -110,7 +115,7 @@ public:
 
         filterR_.processBlock(params.filterType,
                               params.filterCutoffHz,
-                              params.filterResonance,
+                              effectiveResonance,
                               params.filterDrive,
                               params.filterCutoffModHz,
                               voiceBufR_.data(),

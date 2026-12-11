@@ -42,6 +42,7 @@ public:
         }
 
         globalLfo1_.prepare(sampleRate_);
+        modMatrix_.prepare(kMaxBlockSize);
         ageCounter_ = 0;
         heldNotesCount_ = 0;
     }
@@ -151,18 +152,7 @@ public:
         baseShape.bandLimited = true;
 
         dsp::VoiceBlockParams voiceParams{};
-        voiceParams.oscShape = baseShape;
-        voiceParams.oscEdgeSlew = store.getBaseValue(params::ParamId::Osc1EdgeSlew);
-        voiceParams.oscInput.pitchSemis = store.getBaseValue(params::ParamId::Osc1PitchSemis);
-        voiceParams.oscInput.pitchCents = store.getBaseValue(params::ParamId::Osc1PitchCents);
-        voiceParams.oscInput.phaseOffset = store.getBaseValue(params::ParamId::Osc1PhaseOffset);
-        voiceParams.oscInput.phaseStretch = store.getBaseValue(params::ParamId::Osc1PhaseStretch);
-        voiceParams.oscInput.skew = store.getBaseValue(params::ParamId::Osc1Skew);
-        voiceParams.oscInput.bend = store.getBaseValue(params::ParamId::Osc1Bend);
-        voiceParams.oscInput.fold = store.getBaseValue(params::ParamId::Osc1Fold);
-        voiceParams.oscInput.rectify = store.getBaseValue(params::ParamId::Osc1Rectify);
-        voiceParams.oscInput.level = store.getBaseValue(params::ParamId::Osc1Level);
-
+  
         const auto filterIndex = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Filter1Type));
         voiceParams.filterType = (filterIndex < static_cast<std::uint8_t>(dsp::FilterType::Count))
             ? static_cast<dsp::FilterType>(filterIndex)
@@ -197,12 +187,47 @@ public:
                 .modWheel   = modWheel_
             };
 
-            voiceParams.oscInput.pitchModSemis   = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1PitchSemis,   modPitchBuf_.data(),   numSamples) ? modPitchBuf_.data()   : nullptr;
-            voiceParams.oscInput.phaseMod        = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1PhaseOffset,  modPhaseBuf_.data(),   numSamples) ? modPhaseBuf_.data()   : nullptr;
-            voiceParams.oscInput.phaseStretchMod = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1PhaseStretch, modStretchBuf_.data(), numSamples) ? modStretchBuf_.data() : nullptr;
-            voiceParams.oscInput.bendMod         = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1Bend,         modBendBuf_.data(),    numSamples) ? modBendBuf_.data()    : nullptr;
-            voiceParams.oscInput.foldMod         = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Osc1Fold,         modFoldBuf_.data(),    numSamples) ? modFoldBuf_.data()    : nullptr;
-            voiceParams.filterCutoffModHz        = modMatrix_.resolveAudioRateTarget(modTable, store, sources, params::ParamId::Filter1Cutoff,    modCutoffBuf_.data(),  numSamples) ? modCutoffBuf_.data()  : nullptr;
+            modMatrix_.evaluateVoice(modTable, store, sources, numSamples);
+
+            voiceParams.pan          = modMatrix_.getBlockValue(params::ParamId::Osc1Pan, store.getBaseValue(params::ParamId::Osc1Pan));
+            voiceParams.width        = modMatrix_.getBlockValue(params::ParamId::SpatialWidth, store.getBaseValue(params::ParamId::SpatialWidth));
+            voiceParams.randomSpread = modMatrix_.getBlockValue(params::ParamId::SpatialRandomPos, store.getBaseValue(params::ParamId::SpatialRandomPos));
+
+            // 1. Forme de base & paramètres scalaires (modulables par bloc)
+            const auto shapeIndex = static_cast<std::uint8_t>(
+                modMatrix_.getBlockValue(params::ParamId::Osc1Shape, store.getBaseValue(params::ParamId::Osc1Shape)));
+            voiceParams.oscShape.type = (shapeIndex < static_cast<std::uint8_t>(dsp::BaseShapeType::Count))
+                ? static_cast<dsp::BaseShapeType>(shapeIndex)
+                : dsp::BaseShapeType::Saw;
+            voiceParams.oscShape.shapeParam = modMatrix_.getBlockValue(params::ParamId::Osc1ShapeParam, store.getBaseValue(params::ParamId::Osc1ShapeParam));
+            voiceParams.oscShape.bandLimited = true;
+            voiceParams.oscEdgeSlew = modMatrix_.getBlockValue(params::ParamId::Osc1EdgeSlew, store.getBaseValue(params::ParamId::Osc1EdgeSlew));
+
+            // 2. Entrées oscillateur (scalaires par bloc + buffers audio-rate)
+            voiceParams.oscInput.pitchSemis      = store.getBaseValue(params::ParamId::Osc1PitchSemis);
+            voiceParams.oscInput.pitchModSemis   = modMatrix_.getBuffer(params::ParamId::Osc1PitchSemis);
+            voiceParams.oscInput.pitchCents      = modMatrix_.getBlockValue(params::ParamId::Osc1PitchCents, store.getBaseValue(params::ParamId::Osc1PitchCents));
+            voiceParams.oscInput.phaseOffset     = store.getBaseValue(params::ParamId::Osc1PhaseOffset);
+            voiceParams.oscInput.phaseMod        = modMatrix_.getBuffer(params::ParamId::Osc1PhaseOffset);
+            voiceParams.oscInput.phaseStretch    = store.getBaseValue(params::ParamId::Osc1PhaseStretch);
+            voiceParams.oscInput.phaseStretchMod = modMatrix_.getBuffer(params::ParamId::Osc1PhaseStretch);
+            voiceParams.oscInput.skew            = modMatrix_.getBlockValue(params::ParamId::Osc1Skew, store.getBaseValue(params::ParamId::Osc1Skew));
+            voiceParams.oscInput.bend            = store.getBaseValue(params::ParamId::Osc1Bend);
+            voiceParams.oscInput.bendMod         = modMatrix_.getBuffer(params::ParamId::Osc1Bend);
+            voiceParams.oscInput.fold            = store.getBaseValue(params::ParamId::Osc1Fold);
+            voiceParams.oscInput.foldMod         = modMatrix_.getBuffer(params::ParamId::Osc1Fold);
+            voiceParams.oscInput.rectify         = modMatrix_.getBlockValue(params::ParamId::Osc1Rectify, store.getBaseValue(params::ParamId::Osc1Rectify));
+            voiceParams.oscInput.level           = modMatrix_.getBlockValue(params::ParamId::Osc1Level, store.getBaseValue(params::ParamId::Osc1Level));
+
+
+            const auto filterIndex = static_cast<std::uint8_t>(
+                modMatrix_.getBlockValue(params::ParamId::Filter1Type, store.getBaseValue(params::ParamId::Filter1Type)));
+            voiceParams.filterType = (filterIndex < static_cast<std::uint8_t>(dsp::FilterType::Count))
+                ? static_cast<dsp::FilterType>(filterIndex)
+                : dsp::FilterType::Lowpass;
+            voiceParams.filterCutoffModHz        = modMatrix_.getBuffer(params::ParamId::Filter1Cutoff);
+            voiceParams.filterResonanceMod       = modMatrix_.getBuffer(params::ParamId::Filter1Resonance);
+            voiceParams.filterDrive              = modMatrix_.getBlockValue(params::ParamId::Filter1Drive, store.getBaseValue(params::ParamId::Filter1Drive));
 
             voices_[v].renderAndAccumulate(voiceParams, alignedOutL, alignedOutR, numSamples);
             lastActiveVoice = v;
@@ -235,6 +260,7 @@ public:
         static const mod::ModulationRoutingTable kEmptyTable{};
         processBlock(store, kEmptyTable, mod::TransportInfo{}, snapshotChannel, alignedOutL, alignedOutR, numSamples);
     }
+
 private:
     static mod::DahdsrParams readEnvParams(const params::ParameterStore& store) noexcept {
         return mod::DahdsrParams{
@@ -434,12 +460,7 @@ private:
 #endif
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> envBuffer_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> lfoBuffer_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modPitchBuf_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modPhaseBuf_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modStretchBuf_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modBendBuf_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modFoldBuf_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> modCutoffBuf_{};
+
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif

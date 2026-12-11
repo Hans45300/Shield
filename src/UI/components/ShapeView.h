@@ -25,9 +25,10 @@ public:
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         liveWaveform_ = snap.waveform.samples;
         modulatedParams_ = snap.modulation.modulatedValues;
-        hasModulatedParams_ = true;
         if (ids_.categoryId.has_value()) {
             livePhase_ = snap.modulation.lfo1Phase;
+            stochHistory_[stochWritePos_] = snap.modulation.lfo1Value;
+            stochWritePos_ = (stochWritePos_ + 1) % stochHistory_.size();
         }
         repaint();
     }
@@ -94,10 +95,23 @@ public:
         }
 
         // 4. Live phase cursor (LFO view)
+        // 4. Curseur de phase (mobile en périodique, fixe à droite = "présent" en stochastique)
         if (ids_.categoryId.has_value() && livePhase_ >= 0.0f) {
-            const float cursorX = plotArea.getX() + juce::jlimit(0.0f, 1.0f, livePhase_) * plotArea.getWidth();
-            g.setColour(juce::Colour(0xccf59e0b));
-            g.drawLine(cursorX, plotArea.getY(), cursorX, plotArea.getBottom(), 1.5f);
+            const int cat = static_cast<int>(store_.getBaseValue(*ids_.categoryId));
+            if (cat == 0) {
+                const float cursorX = plotArea.getX() + juce::jlimit(0.0f, 1.0f, livePhase_) * plotArea.getWidth();
+                g.setColour(juce::Colour(0xccf59e0b));
+                g.drawLine(cursorX, plotArea.getY(), cursorX, plotArea.getBottom(), 1.5f);
+            } else {
+                const float presentX = plotArea.getRight();
+                g.setColour(juce::Colour(0x99f59e0b));
+                g.drawLine(presentX, plotArea.getY(), presentX, plotArea.getBottom(), 1.5f);
+
+                const std::size_t lastIdx = (stochWritePos_ + stochHistory_.size() - 1) % stochHistory_.size();
+                const float presentY = midY - juce::jlimit(-1.0f, 1.0f, stochHistory_[lastIdx]) * halfH;
+                g.setColour(juce::Colour(0xfff59e0b));
+                g.fillEllipse(presentX - 3.0f, presentY - 3.0f, 6.0f, 6.0f);
+            }
         }
     }
     void mouseDown(const juce::MouseEvent& e) override {
@@ -186,6 +200,14 @@ public:
         repaint();
     }
 
+    void setModulationActive(bool active) noexcept {
+        if (hasModulatedParams_ != active) {
+            hasModulatedParams_ = active;
+            repaint();
+        }
+    }
+
+
 private:
     void evaluatePreviewCurve(bool useModulated, std::array<Sample, 256>& outPreview) const noexcept {
         const dsp::ShapeChainConfig cfg = buildChainConfig(useModulated);
@@ -193,37 +215,13 @@ private:
         if (ids_.categoryId.has_value()) {
             const int cat = static_cast<int>(store_.getBaseValue(*ids_.categoryId));
             if (cat > 0 && cat <= 4) {
-                mod::StochasticShapes previewStoch;
-                previewStoch.initSeed(0x51E1DULL);
-                const auto stochCat = static_cast<mod::LfoShapeCategory>(cat);
-
-                constexpr float kPreviewCycles = 8.0f;
                 for (std::size_t i = 0; i < outPreview.size(); ++i) {
-                    const float totalPhase = (static_cast<float>(i) / static_cast<float>(outPreview.size())) * kPreviewCycles;
-                    Sample p = totalPhase - std::floor(totalPhase);
-
-                    for (const auto& proc : cfg.processors) {
-                        if (!proc.enabled) continue;
-                        if (proc.type == dsp::ShapeProcessorType::PhaseOffset)  p = dsp::ShapeProcessors::processPhaseOffset(p, proc.param1);
-                        if (proc.type == dsp::ShapeProcessorType::PhaseStretch) p = dsp::ShapeProcessors::processPhaseStretch(p, proc.param1);
-                        if (proc.type == dsp::ShapeProcessorType::Skew)         p = dsp::ShapeProcessors::processSkew(p, proc.param1);
-                    }
-
-                    Sample val = previewStoch.tick(stochCat, p);
-
-                    for (const auto& proc : cfg.processors) {
-                        if (!proc.enabled) continue;
-                        if (proc.type == dsp::ShapeProcessorType::Bend)    val = dsp::ShapeProcessors::processBend(val, proc.param1);
-                        if (proc.type == dsp::ShapeProcessorType::Fold)    val = dsp::ShapeProcessors::processFold(val, proc.param1);
-                        if (proc.type == dsp::ShapeProcessorType::Rectify) val = dsp::ShapeProcessors::processRectify(val, proc.param1);
-                    }
-
-                    outPreview[i] = val;
+                    const std::size_t histIdx = (stochWritePos_ + (i * stochHistory_.size()) / outPreview.size()) % stochHistory_.size();
+                    outPreview[i] = stochHistory_[histIdx];
                 }
                 return;
             }
         }
-
         dsp::ShapeEngine::evaluatePreview(cfg, outPreview);
     }
 
@@ -264,6 +262,10 @@ private:
     ShapeParamIds ids_;
     std::array<Sample, params::kSnapshotWaveformPoints> liveWaveform_{};
     std::array<Sample, params::kNumParameters> modulatedParams_{};
+    std::uint64_t stochCycleCounter_{ 0 };
+    std::array<float, 128> stochHistory_{};
+    std::size_t stochWritePos_{ 0 };
+    float prevLivePhase_{ 0.0f };
     bool hasModulatedParams_{ false };
     float livePhase_{ -1.0f };
     juce::Point<float> lastMousePos_{};

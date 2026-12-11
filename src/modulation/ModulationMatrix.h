@@ -6,98 +6,157 @@
 #include "modulation/ModulationTypes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <vector>
 
 namespace shield::mod {
 
-// Buffers d'entrée des sources disponibles pour un bloc audio d'une voix
+inline constexpr std::size_t kModBufferPoolSize = 128;
+
 struct VoiceModSources {
-    const Sample* env1Buffer{ nullptr }; // [0.0, 1.0] par échantillon
-    const Sample* lfo1Buffer{ nullptr }; // [-1.0, +1.0] ou [0.0, 1.0] par échantillon
+    const Sample* env1Buffer{ nullptr };
+    const Sample* lfo1Buffer{ nullptr };
     Sample velocity{ static_cast<Sample>(1.0) };
     Sample modWheel{ static_cast<Sample>(0.0) };
 };
 
-// Résolveur temps réel de la matrice de modulation (SIMD-first, zéro allocation).
 class ModulationMatrix {
 public:
-    ModulationMatrix() noexcept = default;
+    ModulationMatrix() {
+        prepare(kMaxBlockSize);
+    }
 
-    // Évalue la somme des modulations actives pour une destination donnée sur numSamples.
-    // Retourne true si au moins un slot actif cible cette destination (permet d'éviter le calcul inutile sinon).
-    bool resolveAudioRateTarget(const ModulationRoutingTable& table,
-                                const params::ParameterStore& store,
-                                const VoiceModSources& sources,
-                                params::ParamId targetId,
-                                Sample* alignedDestBuffer,
-                                std::size_t numSamples) const noexcept {
-        if (numSamples == 0) {
-            return false;
+    void prepare(std::size_t maxBlockSize = kMaxBlockSize) {
+        const std::size_t alignElems = simd::kAlignment / sizeof(Sample);
+        // Arrondit chaque buffer à un multiple de simd::kWidth pour préserver l'alignement
+        stride_ = ((std::max<std::size_t>(maxBlockSize, kMaxBlockSize) + simd::kWidth - 1) / simd::kWidth) * simd::kWidth;
+        rawStorage_.assign(kModBufferPoolSize * stride_ + alignElems, static_cast<Sample>(0.0));
+
+        const auto rawAddr = reinterpret_cast<std::uintptr_t>(rawStorage_.data());
+        const auto alignedAddr = (rawAddr + simd::kAlignment - 1) & ~(static_cast<std::uintptr_t>(simd::kAlignment) - 1);
+        alignedBase_ = reinterpret_cast<Sample*>(alignedAddr);
+    }
+
+    void evaluateVoice(const ModulationRoutingTable& table,
+                       const params::ParameterStore& store,
+                       const VoiceModSources& sources,
+                       std::size_t numSamples) noexcept {
+        targetBuffers_.fill(nullptr);
+        usedBufferCount_ = 0;
+
+        if (numSamples == 0 || alignedBase_ == nullptr) {
+            return;
         }
 
-        const auto& meta = store.getMeta(targetId);
-        const Sample baseVal = store.getBaseValue(targetId);
-        const Sample range = meta.maxValue - meta.minValue;
-
-        bool hasModulation = false;
-
-        // 1. Initialise le buffer cible avec la valeur de base (SIMD)
-        const simd::Batch<Sample> baseBatch(baseVal);
-        std::size_t i = 0;
+        const std::size_t limit = table.highWaterMark();
         const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
-        for (; i < vecEnd; i += simd::kWidth) {
-            simd::store(&alignedDestBuffer[i], baseBatch);
-        }
-        for (; i < numSamples; ++i) {
-            alignedDestBuffer[i] = baseVal;
-        }
 
-        // 2. Accumule la contribution de chaque slot actif ciblant targetId
-        for (std::size_t s = 0; s < kMaxModulationSlots; ++s) {
+        for (std::size_t s = 0; s < limit; ++s) {
             const ModSlotState slot = table.getSlot(s);
-            if (!slot.enabled || slot.source == ModSource::None || slot.destination != targetId) {
+            if (!slot.enabled || slot.source == ModSource::None) {
                 continue;
             }
             if (math::abs(slot.depth) < static_cast<Sample>(1e-5)) {
                 continue;
             }
 
-            hasModulation = true;
-            const Sample scaledDepth = slot.depth * range;
-            accumulateSource(slot.source, sources, scaledDepth, alignedDestBuffer, numSamples);
+            const auto dstIdx = static_cast<std::size_t>(slot.destination);
+            if (dstIdx >= params::kNumParameters) {
+                continue;
+            }
+
+            const auto& meta = store.getMeta(slot.destination);
+            const bool isLogFreq = (meta.displayMode == params::DisplayMode::FrequencyHz && meta.minValue > static_cast<Sample>(0.0));
+
+            Sample* destBuf = targetBuffers_[dstIdx];
+            if (destBuf == nullptr) {
+                if (usedBufferCount_ >= kModBufferPoolSize) {
+                    continue;
+                }
+                destBuf = getPoolBuffer(usedBufferCount_);
+                usedDestinations_[usedBufferCount_] = slot.destination;
+                ++usedBufferCount_;
+                targetBuffers_[dstIdx] = destBuf;
+
+                const Sample baseVal = store.getBaseValue(slot.destination);
+                const Sample initVal = isLogFreq
+                    ? std::log2(math::clamp(baseVal, meta.minValue, meta.maxValue))
+                    : baseVal;
+
+                const simd::Batch<Sample> initBatch(initVal);
+                std::size_t i = 0;
+                for (; i < vecEnd; i += simd::kWidth) {
+                    simd::store(&destBuf[i], initBatch);
+                }
+                for (; i < numSamples; ++i) {
+                    destBuf[i] = initVal;
+                }
+            }
+
+            const Sample scaledDepth = isLogFreq
+                ? slot.depth * (std::log2(meta.maxValue) - std::log2(meta.minValue))
+                : slot.depth * (meta.maxValue - meta.minValue);
+
+            accumulateSource(slot.source, sources, scaledDepth, destBuf, numSamples);
         }
 
-        if (!hasModulation) {
-            return false;
-        }
+        for (std::size_t b = 0; b < usedBufferCount_; ++b) {
+            const auto id = usedDestinations_[b];
+            const auto& meta = store.getMeta(id);
+            Sample* buf = getPoolBuffer(b);
 
-        // 3. Clamp final aux bornes légales du paramètre (SIMD)
-        const simd::Batch<Sample> minBatch(meta.minValue);
-        const simd::Batch<Sample> maxBatch(meta.maxValue);
-        i = 0;
-        for (; i < vecEnd; i += simd::kWidth) {
-            const auto v = simd::load(&alignedDestBuffer[i]);
-            simd::store(&alignedDestBuffer[i], math::clamp(v, minBatch, maxBatch));
+            if (meta.displayMode == params::DisplayMode::FrequencyHz && meta.minValue > static_cast<Sample>(0.0)) {
+                const Sample logMin = std::log2(meta.minValue);
+                const Sample logMax = std::log2(meta.maxValue);
+                for (std::size_t i = 0; i < numSamples; ++i) {
+                    const Sample oct = math::clamp(buf[i], logMin, logMax);
+                    buf[i] = math::clamp(std::exp2(oct), meta.minValue, meta.maxValue);
+                }
+            } else {
+                const simd::Batch<Sample> minBatch(meta.minValue);
+                const simd::Batch<Sample> maxBatch(meta.maxValue);
+                std::size_t i = 0;
+                for (; i < vecEnd; i += simd::kWidth) {
+                    simd::store(&buf[i], math::clamp(simd::load(&buf[i]), minBatch, maxBatch));
+                }
+                for (; i < numSamples; ++i) {
+                    buf[i] = math::clamp(buf[i], meta.minValue, meta.maxValue);
+                }
+            }
         }
-        for (; i < numSamples; ++i) {
-            alignedDestBuffer[i] = math::clamp(alignedDestBuffer[i], meta.minValue, meta.maxValue);
-        }
-
-        return true;
     }
 
-    // Calcule le tableau complet des valeurs modulées instantanées (pour ModulationSnapshot / arcs UI)
+    const Sample* getBuffer(params::ParamId id) const noexcept {
+        return targetBuffers_[static_cast<std::size_t>(id)];
+    }
+
+    Sample getBlockValue(params::ParamId id, Sample baseValue) const noexcept {
+        const Sample* buf = targetBuffers_[static_cast<std::size_t>(id)];
+        return (buf != nullptr) ? buf[0] : baseValue;
+    }
     void computeSnapshotValues(const ModulationRoutingTable& table,
                                const params::ParameterStore& store,
                                const VoiceModSources& sources,
                                std::size_t sampleIndex,
                                std::array<Sample, params::kNumParameters>& outModulated) const noexcept {
         for (std::size_t p = 0; p < params::kNumParameters; ++p) {
-            outModulated[p] = store.getBaseValue(static_cast<params::ParamId>(p));
+            const auto id = static_cast<params::ParamId>(p);
+            const auto& meta = store.getMeta(id);
+            const Sample base = store.getBaseValue(id);
+
+            if (meta.displayMode == params::DisplayMode::FrequencyHz && meta.minValue > static_cast<Sample>(0.0)) {
+                outModulated[p] = std::log2(math::clamp(base, meta.minValue, meta.maxValue));
+            } else {
+                outModulated[p] = base;
+            }
         }
 
-        for (std::size_t s = 0; s < kMaxModulationSlots; ++s) {
+        const std::size_t limit = table.highWaterMark();
+        for (std::size_t s = 0; s < limit; ++s) {
             const ModSlotState slot = table.getSlot(s);
             if (!slot.enabled || slot.source == ModSource::None) {
                 continue;
@@ -110,16 +169,33 @@ public:
 
             const auto& meta = store.getMeta(slot.destination);
             const Sample srcVal = readScalarSource(slot.source, sources, sampleIndex);
-            outModulated[dstIdx] += srcVal * slot.depth * (meta.maxValue - meta.minValue);
+
+            if (meta.displayMode == params::DisplayMode::FrequencyHz && meta.minValue > static_cast<Sample>(0.0)) {
+                const Sample octRange = std::log2(meta.maxValue) - std::log2(meta.minValue);
+                outModulated[dstIdx] += srcVal * slot.depth * octRange;
+            } else {
+                outModulated[dstIdx] += srcVal * slot.depth * (meta.maxValue - meta.minValue);
+            }
         }
 
         for (std::size_t p = 0; p < params::kNumParameters; ++p) {
-            const auto& meta = store.getMeta(static_cast<params::ParamId>(p));
-            outModulated[p] = math::clamp(outModulated[p], meta.minValue, meta.maxValue);
+            const auto id = static_cast<params::ParamId>(p);
+            const auto& meta = store.getMeta(id);
+
+            if (meta.displayMode == params::DisplayMode::FrequencyHz && meta.minValue > static_cast<Sample>(0.0)) {
+                const Sample oct = math::clamp(outModulated[p], std::log2(meta.minValue), std::log2(meta.maxValue));
+                outModulated[p] = math::clamp(std::exp2(oct), meta.minValue, meta.maxValue);
+            } else {
+                outModulated[p] = math::clamp(outModulated[p], meta.minValue, meta.maxValue);
+            }
         }
     }
 
 private:
+    Sample* getPoolBuffer(std::size_t poolIdx) noexcept {
+        return alignedBase_ + (poolIdx * stride_);
+    }
+
     static Sample readScalarSource(ModSource src, const VoiceModSources& sources, std::size_t idx) noexcept {
         switch (src) {
             case ModSource::Env1:     return (sources.env1Buffer != nullptr) ? sources.env1Buffer[idx] : static_cast<Sample>(0.0);
@@ -172,6 +248,14 @@ private:
             }
         }
     }
+
+    std::size_t stride_{ kMaxBlockSize };
+    std::vector<Sample> rawStorage_{};
+    Sample* alignedBase_{ nullptr };
+
+    std::array<Sample*, params::kNumParameters> targetBuffers_{};
+    std::array<params::ParamId, kModBufferPoolSize> usedDestinations_{};
+    std::size_t usedBufferCount_{ 0 };
 };
 
 } // namespace shield::mod
