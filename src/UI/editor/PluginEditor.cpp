@@ -10,6 +10,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       modDragOverlay_(processor.parameterStore(), processor.modulationTable()),
       osc1Panel_(processor.parameterStore(), ShapeParamIds::forOsc1(), "OSC 1"),
       lfoPanel_(processor.parameterStore(), modDragOverlay_),
+      filterPanel_(processor.parameterStore()),
       env1Badge_(modDragOverlay_, mod::ModSource::Env1, "ENV 1"),
       velBadge_(modDragOverlay_, mod::ModSource::Velocity, "VEL"),
       modWheelBadge_(modDragOverlay_, mod::ModSource::ModWheel, "MOD"),
@@ -23,15 +24,15 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         setSize(1080, 660);
         setLookAndFeel(&lookAndFeel_);
         osc1Panel_.registerModulationTargets(modDragOverlay_);
-        modDragOverlay_.registerTarget(cutoffSlider_,    params::ParamId::Filter1Cutoff);
-        modDragOverlay_.registerTarget(resonanceSlider_, params::ParamId::Filter1Resonance);
-        modDragOverlay_.registerTarget(driveSlider_,     params::ParamId::Filter1Drive);
-        modDragOverlay_.registerTarget(widthSlider_,     params::ParamId::SpatialWidth);
+        lfoPanel_.registerModulationTargets(modDragOverlay_);
 
         auto refreshAllModStates = [this] {
             const auto& table = processor_.modulationTable();
+            modDragOverlay_.refreshTargetStates();
             osc1Panel_.refreshModulationState(table);
             lfoPanel_.refreshBadgeState(table);
+            lfoPanel_.refreshModulationState(table);
+            filterPanel_.refreshModulationState(table);
 
             auto hasSrc = [&](mod::ModSource src) {
                 const std::size_t limit = table.highWaterMark();
@@ -83,47 +84,16 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
     };
 
-    auto setupFilterKnob = [&](juce::Slider& s,
-                               SilkscreenIcon& icon,
-                               params::ParamId id,
-                               const juce::String& actionHint,
-                               double skew = 1.0,
-                               bool isBipolar = false) {
-        const auto& meta = processor_.parameterStore().getMeta(id);
-        s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-        s.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-        s.setRange(meta.minValue, meta.maxValue, 0.001);
-        s.setDoubleClickReturnValue(true, meta.defaultValue);
-        s.getProperties().set("bipolar", isBipolar);
-
-        if (skew != 1.0) {
-            s.setSkewFactor(skew);
-        }
-
-        s.onValueChange = [this, &s, id] {
-            processor_.parameterStore().setBaseValue(id, static_cast<float>(s.getValue()));
-        };
-        addAndMakeVisible(s);
-        addAndMakeVisible(icon);
-
-        tooltipOverlay_.registerControl(s, ControlHelpInfo{
-            .title = juce::String(meta.displayName.data(), meta.displayName.size()),
-            .valueProvider = [formatParamValue, id] { return formatParamValue(id); },
-            .actionsHint = actionHint
-        });
-    };
-
-    setupFilterKnob(cutoffSlider_,    cutoffIcon_,    params::ParamId::Filter1Cutoff,    "Drag: Cutoff Freq | Double-click: Reset", 0.3);
-    setupFilterKnob(resonanceSlider_, resonanceIcon_, params::ParamId::Filter1Resonance, "Drag: Resonance | Double-click: Reset");
-    setupFilterKnob(driveSlider_,     driveIcon_,     params::ParamId::Filter1Drive,     "Drag: Filter Drive | Double-click: Reset");
-    setupFilterKnob(widthSlider_,     widthIcon_,     params::ParamId::SpatialWidth,     "Drag: Stereo Width | Double-click: Reset");
-
     voiceCounterLabel_.setJustificationType(juce::Justification::centredRight);
     voiceCounterLabel_.setColour(juce::Label::textColourId, juce::Colour(0xff38bdf8));
     addAndMakeVisible(voiceCounterLabel_);
 
     addAndMakeVisible(osc1Panel_);
     addAndMakeVisible(lfoPanel_);
+    addAndMakeVisible(filterPanel_);
+    filterPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
+    filterPanel_.registerModulationTargets(modDragOverlay_);
+
     addAndMakeVisible(midiKeyboard_);
 
     osc1Panel_.registerTooltips(tooltipOverlay_, formatParamValue);
@@ -164,20 +134,8 @@ void ShieldAudioProcessorEditor::paint(juce::Graphics& g) {
     g.setColour(juce::Colour(0xfff8fafc));
     g.setFont(juce::FontOptions(18.0f, juce::Font::bold));
     g.drawText("SHIELD", 16, 12, 110, 26, juce::Justification::centredLeft);
-
-    // Cadre dédié du panneau Filter & Spatial (en haut à droite)
-    if (!filterPanelBounds_.isEmpty()) {
-        const auto fb = filterPanelBounds_.toFloat();
-        g.setColour(juce::Colour(0xff11151c));
-        g.fillRoundedRectangle(fb, 8.0f);
-        g.setColour(juce::Colour(0xff232a35));
-        g.drawRoundedRectangle(fb, 8.0f, 1.0f);
-
-        g.setColour(juce::Colour(0xff38bdf8));
-        g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
-        g.drawText("FILTER & SPATIAL", filterPanelBounds_.getX() + 10, filterPanelBounds_.getY() + 4, 150, 16, juce::Justification::centredLeft);
-    }
 }
+
 void ShieldAudioProcessorEditor::resized() {
     const int margin = juce::jmax(8, getWidth() / 90);
     auto area = getLocalBounds().reduced(margin);
@@ -212,31 +170,7 @@ void ShieldAudioProcessorEditor::resized() {
     upperDeck.removeFromLeft(gap);
 
     const int rightW = static_cast<int>(area.getWidth() * 0.38f);
-    filterPanelBounds_ = upperDeck.removeFromRight(rightW);
-
-    // Placement proportionnel des 4 potentiomètres dans le panneau Filter & Spatial
-    auto filterInner = filterPanelBounds_.reduced(gap);
-    filterInner.removeFromTop(juce::jmax(18, filterInner.getHeight() / 9)); // Place pour le titre
-
-    const int fColW = filterInner.getWidth() / 2;
-    const int fRowH = filterInner.getHeight() / 2;
-
-    auto placeFilterRow = [&](juce::Slider& lS, SilkscreenIcon& lI, juce::Slider& rS, SilkscreenIcon& rI) {
-        auto row = filterInner.removeFromTop(fRowH);
-
-        auto c1 = row.removeFromLeft(fColW).reduced(2);
-        lI.setBounds(c1.removeFromTop(juce::jmax(12, c1.getHeight() / 4)));
-        const int sz1 = juce::jmin(c1.getWidth(), c1.getHeight()) - 2;
-        lS.setBounds(c1.withSizeKeepingCentre(sz1, sz1));
-
-        auto c2 = row.reduced(2);
-        rI.setBounds(c2.removeFromTop(juce::jmax(12, c2.getHeight() / 4)));
-        const int sz2 = juce::jmin(c2.getWidth(), c2.getHeight()) - 2;
-        rS.setBounds(c2.withSizeKeepingCentre(sz2, sz2));
-    };
-
-    placeFilterRow(cutoffSlider_, cutoffIcon_, resonanceSlider_, resonanceIcon_);
-    placeFilterRow(driveSlider_,  driveIcon_,  widthSlider_,     widthIcon_);
+    filterPanel_.setBounds(upperDeck.removeFromRight(rightW));
 
     area.removeFromTop(gap);
 
@@ -262,37 +196,17 @@ void ShieldAudioProcessorEditor::timerCallback() {
                                    juce::dontSendNotification);
 
         osc1Panel_.updateModArcs(snap.modulation.modulatedValues);
+        lfoPanel_.updateModArcs(snap.modulation.modulatedValues);
 
-        auto updateModArc = [&](juce::Slider& slider, params::ParamId id) {
-            const float baseVal = processor_.parameterStore().getBaseValue(id);
-            const float modVal  = snap.modulation.modulatedValues[static_cast<std::size_t>(id)];
-
-            const float normOffset = static_cast<float>(
-                slider.valueToProportionOfLength(modVal) - slider.valueToProportionOfLength(baseVal));
-
-            const float prevOffset = static_cast<float>(slider.getProperties().getWithDefault("modOffset", 0.0f));
-            if (std::abs(normOffset - prevOffset) > 0.001f) {
-                slider.getProperties().set("modOffset", normOffset);
-                slider.repaint();
-            }
-        };
-
-        updateModArc(cutoffSlider_,    params::ParamId::Filter1Cutoff);
-        updateModArc(resonanceSlider_, params::ParamId::Filter1Resonance);
-        updateModArc(driveSlider_,     params::ParamId::Filter1Drive);
-        updateModArc(widthSlider_,     params::ParamId::SpatialWidth);
+        filterPanel_.updateFromSnapshot(snap);
+        filterPanel_.updateModArcs(snap.modulation.modulatedValues);
     }
 }
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {
-    auto& store = processor_.parameterStore();
     osc1Panel_.syncFromStore();
     lfoPanel_.syncFromStore();
-
-    cutoffSlider_.setValue(store.getBaseValue(params::ParamId::Filter1Cutoff), juce::dontSendNotification);
-    resonanceSlider_.setValue(store.getBaseValue(params::ParamId::Filter1Resonance), juce::dontSendNotification);
-    driveSlider_.setValue(store.getBaseValue(params::ParamId::Filter1Drive), juce::dontSendNotification);
-    widthSlider_.setValue(store.getBaseValue(params::ParamId::SpatialWidth), juce::dontSendNotification);
+    filterPanel_.syncFromStore();
 }
 
 } // namespace shield::ui

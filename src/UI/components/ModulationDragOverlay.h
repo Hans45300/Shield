@@ -28,9 +28,9 @@ public:
 
     std::function<void()> onRoutingChanged;
 
-    void registerTarget(juce::Slider& slider, params::ParamId paramId) {
-        targets_.push_back({ &slider, paramId });
-        slider.addMouseListener(this, false);
+    void registerTarget(juce::Component& control, params::ParamId paramId) {
+        targets_.push_back({ &control, paramId });
+        control.addMouseListener(this, false);
     }
 
     // Appelé par ModSourceBadge lors d'un glisser-déposer
@@ -111,28 +111,52 @@ public:
         g.fillEllipse(dragCurrentPos_.x - 4.0f, dragCurrentPos_.y - 4.0f, 8.0f, 8.0f);
     }
 
+    void refreshTargetStates() noexcept {
+        const std::size_t limit = table_.highWaterMark();
+
+        for (auto& entry : targets_) {
+            if (entry.control == nullptr) {
+                continue;
+            }
+            // Les Sliders ont déjà leur anneau ambré externe via modOffset
+            if (dynamic_cast<juce::Slider*>(entry.control) != nullptr) {
+                continue;
+            }
+
+            bool modulated = false;
+            for (std::size_t i = 0; i < limit; ++i) {
+                const auto slot = table_.getSlot(i);
+                if (slot.enabled && slot.source != mod::ModSource::None && slot.destination == entry.paramId) {
+                    modulated = true;
+                    break;
+                }
+            }
+
+            const bool prev = static_cast<bool>(entry.control->getProperties().getWithDefault("isModulated", false));
+            if (prev != modulated) {
+                entry.control->getProperties().set("isModulated", modulated);
+                entry.control->repaint();
+            }
+        }
+    }
+
 private:
     struct TargetEntry {
         juce::Component* control{ nullptr };
         params::ParamId paramId{};
     };
 
-    void registerTarget(juce::Component& control, params::ParamId paramId) {
-        targets_.push_back({ &control, paramId });
-        control.addMouseListener(this, false);
-    }
-
-    TargetEntry* findTargetAt(juce::Point<float> posInOverlay) noexcept {
-        for (auto& entry : targets_) {
-            if (entry.slider != nullptr && entry.slider->isShowing()) {
-                const auto bounds = getLocalArea(entry.slider, entry.slider->getLocalBounds()).toFloat();
-                if (bounds.expanded(3.0f).contains(posInOverlay)) {
-                    return &entry;
-                }
-            }
-        }
-        return nullptr;
-    }
+  TargetEntry* findTargetAt(juce::Point<float> posInOverlay) noexcept {
+      for (auto& entry : targets_) {
+          if (entry.control != nullptr && entry.control->isShowing()) {
+              const auto bounds = getLocalArea(entry.control, entry.control->getLocalBounds()).toFloat();
+              if (bounds.expanded(3.0f).contains(posInOverlay)) {
+                  return &entry;
+              }
+          }
+      }
+      return nullptr;
+  }
 
     void connectOrBumpModulation(mod::ModSource source, params::ParamId dest) {
         const std::size_t limit = table_.highWaterMark();
@@ -146,6 +170,7 @@ private:
                     auto updated = slot;
                     updated.depth = 0.25f;
                     table_.setSlot(i, updated);
+                    refreshTargetStates();
                     if (onRoutingChanged) onRoutingChanged();
                 }
                 return;
@@ -165,6 +190,7 @@ private:
                 .depth = 0.25f, // Profondeur musicale par défaut (+25 %)
                 .enabled = true
             });
+            refreshTargetStates();
             if (onRoutingChanged) {
                 onRoutingChanged();
             }
@@ -239,6 +265,7 @@ private:
                 for (std::size_t slotIdx : activeSlots) {
                     table_.setSlot(slotIdx, mod::ModSlotState{});
                 }
+                refreshTargetStates();
                 if (onRoutingChanged) onRoutingChanged();
                 return;
             }
@@ -263,6 +290,7 @@ private:
                         auto updated = table_.getSlot(slotIdx);
                         updated.depth = juce::jlimit(-1.0f, 1.0f, pct * 0.01f);
                         table_.setSlot(slotIdx, updated);
+                        refreshTargetStates();
                         if (onRoutingChanged) {
                             onRoutingChanged();
                         }
@@ -277,9 +305,8 @@ private:
             else if (action == 5) s = mod::ModSlotState{};
 
             table_.setSlot(slotIdx, s);
-            if (onRoutingChanged) {
-                onRoutingChanged();
-            }
+            refreshTargetStates();
+            if (onRoutingChanged) {onRoutingChanged();}
         });
     }
 
@@ -288,19 +315,20 @@ private:
         if (!e.mods.isShiftDown() || std::abs(wheel.deltaY) < 0.001f) {
             return;
         }
-        auto* slider = dynamic_cast<juce::Slider*>(e.eventComponent);
-        if (slider == nullptr) {
+        auto* control = e.eventComponent;
+        if (control == nullptr) {
             return;
         }
 
         for (const auto& t : targets_) {
-            if (t.slider == slider) {
-                const std::size_t limit = table_.highWaterMark();
+            if (t.control == control) {
+               const std::size_t limit = table_.highWaterMark();
                 for (std::size_t i = 0; i < limit; ++i) {
                     auto s = table_.getSlot(i);
                     if (s.enabled && s.source != mod::ModSource::None && s.destination == t.paramId) {
                         s.depth = juce::jlimit(-1.0f, 1.0f, s.depth + wheel.deltaY * 0.15f);
                         table_.setSlot(i, s);
+                        refreshTargetStates();
                         if (onRoutingChanged) onRoutingChanged();
                         break;
                     }

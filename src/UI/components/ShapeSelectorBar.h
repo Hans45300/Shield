@@ -61,13 +61,15 @@ public:
     void paint(juce::Graphics& g) override {
         const int selectedIndex = getSelectedIndex();
         const std::size_t count = totalShapeCount();
+        const bool isBarModulated = static_cast<bool>(getProperties().getWithDefault("isModulated", false));
 
         for (std::size_t i = 0; i < count; ++i) {
             const int idx = static_cast<int>(i);
             const auto cell = getCellBounds(idx).reduced(1.5f);
 
-            const bool isSelected = (idx == selectedIndex);
-            const bool isHovered  = (idx == hoveredIndex_);
+            const bool isSelected  = (idx == selectedIndex);
+            const bool isHovered   = (idx == hoveredIndex_);
+            const bool isModTarget = (isBarModulated && idx == modulatedIndex_ && !isSelected);
 
             if (isSelected) {
                 g.setColour(juce::Colour(0xff1e293b));
@@ -81,22 +83,30 @@ public:
             const auto activeCol = (idx >= static_cast<int>(kBaseShapesCount))
                 ? juce::Colour(0xfff59e0b)
                 : juce::Colour(0xff38bdf8);
+            const auto amberCol = juce::Colour(0xfff59e0b);
 
             g.setColour(isSelected ? activeCol
-                                   : (isHovered ? juce::Colour(0xff475569) : juce::Colour(0xff212832)));
-            g.drawRoundedRectangle(cell, 4.0f, isSelected ? 1.5f : 1.0f);
+                                   : (isModTarget ? amberCol
+                                                  : (isHovered ? juce::Colour(0xff475569) : juce::Colour(0xff212832))));
+            g.drawRoundedRectangle(cell, 4.0f, (isSelected || isModTarget) ? 1.5f : 1.0f);
 
             const auto plot = cell.reduced(4.5f, 3.5f);
             juce::Path wavePath = thumbnails_[i];
             wavePath.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), false);
 
             g.setColour(isSelected ? activeCol
-                                   : (isHovered ? juce::Colour(0xffe2e8f0) : juce::Colour(0xff64748b)));
-            g.strokePath(wavePath, juce::PathStrokeType(isSelected ? 1.8f : 1.3f,
+                                   : (isModTarget ? amberCol
+                                                  : (isHovered ? juce::Colour(0xffe2e8f0) : juce::Colour(0xff64748b))));
+            g.strokePath(wavePath, juce::PathStrokeType((isSelected || isModTarget) ? 1.8f : 1.3f,
                                                         juce::PathStrokeType::curved,
                                                         juce::PathStrokeType::rounded));
         }
+        if (isBarModulated) {
+            g.setColour(juce::Colour(0xfff59e0b).withAlpha(0.75f));
+            g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(0.5f), 4.5f, 1.3f);
+        }
     }
+
     void mouseMove(const juce::MouseEvent& e) override {
         updateHover(e.position);
     }
@@ -124,6 +134,13 @@ public:
         const int step = (wheel.deltaY > 0.0f) ? -1 : 1;
         const int next = (cur + step + total) % total;
         selectShape(next);
+    }
+
+    void updateModulatedIndex(int modIndex) noexcept {
+        if (modulatedIndex_ != modIndex) {
+            modulatedIndex_ = modIndex;
+            repaint();
+        }
     }
 
 private:
@@ -265,6 +282,7 @@ private:
     ShapeParamIds ids_;
     std::array<juce::Path, kMaxTotalShapes> thumbnails_{};
     int hoveredIndex_{ -1 };
+    int modulatedIndex_{ -1 };
 };
 
 } // namespace shield::ui

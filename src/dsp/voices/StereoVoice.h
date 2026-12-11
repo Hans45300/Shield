@@ -23,6 +23,7 @@ struct VoiceBlockParams {
     Sample filterDrive{ static_cast<Sample>(1.0) };
     const Sample* filterCutoffModHz{ nullptr }; // Audio-rate
     const Sample* filterResonanceMod{ nullptr };
+    FilterSlope filterSlope{FilterSlope::Slope12dB};
 
     Sample pan{ static_cast<Sample>(0.0) };
     Sample width{ static_cast<Sample>(1.0) };
@@ -106,12 +107,14 @@ public:
 
         // 2. Filtrage stéréo indépendant L & R (supporte la modulation audio-rate du Cutoff)
         filterL_.processBlock(params.filterType,
-                              params.filterCutoffHz,
-                              effectiveResonance,
-                              params.filterDrive,
-                              params.filterCutoffModHz,
-                              voiceBufL_.data(),
-                              numSamples);
+                    params.filterCutoffHz,
+                    effectiveResonance,
+                    params.filterDrive,
+                    params.filterCutoffModHz,
+                    voiceBufL_.data(),
+                    numSamples,
+                    params.filterSlope);
+
 
         filterR_.processBlock(params.filterType,
                               params.filterCutoffHz,
@@ -119,7 +122,8 @@ public:
                               params.filterDrive,
                               params.filterCutoffModHz,
                               voiceBufR_.data(),
-                              numSamples);
+                              numSamples,
+                              params.filterSlope);
 
         // 3. Spatial Engine par voix (Width + Pan + Voice Random Position)
         spatial_.processBlock(voiceBufL_.data(),

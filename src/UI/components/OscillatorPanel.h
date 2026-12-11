@@ -44,6 +44,7 @@ public:
 
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         shapeView_.updateFromSnapshot(snap);
+        shapeSelector_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(ids_.shape)]));
     }
 
     void syncFromStore() {
@@ -133,6 +134,7 @@ public:
         dragOverlay.registerTarget(stretchSlider_,    ids_.phaseStretch);
         dragOverlay.registerTarget(skewSlider_,       ids_.skew);
         dragOverlay.registerTarget(rectifySlider_,    ids_.rectify);
+        dragOverlay.registerTarget(shapeSelector_, ids_.shape);
     }
 
     void paint(juce::Graphics& g) override {
@@ -183,9 +185,9 @@ public:
     }
 
     void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
-        const std::array<params::ParamId, 8> shapeTargets = {
-            ids_.shapeParam, ids_.edgeSlew, ids_.phaseOffset, ids_.phaseStretch,
-            ids_.skew, ids_.bend, ids_.fold, ids_.rectify
+        const std::array<params::ParamId, 9> shapeTargets = {
+            ids_.shape, ids_.shapeParam, ids_.edgeSlew, ids_.phaseOffset,
+            ids_.phaseStretch, ids_.skew, ids_.bend, ids_.fold, ids_.rectify
         };
         shapeView_.setModulationActive(table.isAnyTargetModulated(shapeTargets));
     }

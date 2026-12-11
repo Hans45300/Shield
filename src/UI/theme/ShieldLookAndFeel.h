@@ -30,6 +30,32 @@ public:
         setColour(juce::PopupMenu::highlightedBackgroundColourId, juce::Colour(0xff2563eb));
     }
 
+    void drawComboBox(juce::Graphics& g,
+                      int width, int height,
+                      bool isButtonDown,
+                      int buttonX, int buttonY, int buttonW, int buttonH,
+                      juce::ComboBox& box) override {
+        const auto bounds = juce::Rectangle<float>(0.0f, 0.0f, static_cast<float>(width), static_cast<float>(height)).reduced(0.5f);
+        const bool isModulated = static_cast<bool>(box.getProperties().getWithDefault("isModulated", false));
+
+        g.setColour(isButtonDown ? juce::Colour(0xff232b38) : juce::Colour(0xff161b24));
+        g.fillRoundedRectangle(bounds, 4.0f);
+
+        // Bordure ambrée si modulé, sinon gris bleuté discret
+        g.setColour(isModulated ? juce::Colour(0xfff59e0b) : juce::Colour(0xff2d3748));
+        g.drawRoundedRectangle(bounds, 4.0f, isModulated ? 1.5f : 1.0f);
+
+        // Petite flèche déroulante à droite
+        const float arrowX = static_cast<float>(buttonX) + static_cast<float>(buttonW) * 0.5f;
+        const float arrowY = static_cast<float>(buttonY) + static_cast<float>(buttonH) * 0.5f;
+        juce::Path arrow;
+        arrow.addTriangle(arrowX - 3.5f, arrowY - 2.0f,
+                          arrowX + 3.5f, arrowY - 2.0f,
+                          arrowX,        arrowY + 2.5f);
+        g.setColour(isModulated ? juce::Colour(0xfff59e0b) : juce::Colour(0xff94a3b8));
+        g.fillPath(arrow);
+    }
+
     void drawRotarySlider(juce::Graphics& g,
                           int x, int y, int width, int height,
                           float sliderPosProportional,

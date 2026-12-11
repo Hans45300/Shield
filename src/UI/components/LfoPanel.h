@@ -96,6 +96,8 @@ public:
     }
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         shapeView_.updateFromSnapshot(snap);
+        shapeSelector_.updateModulatedIndex(
+            static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Lfo1Shape)]));
     }
 
     void syncFromStore() {
@@ -125,6 +127,26 @@ public:
         oneShotBtn_.setToggleState(store_.getBaseValue(params::ParamId::Lfo1OneShot) >= 0.5f, juce::dontSendNotification);
 
         updateRateControlsVisibility();
+    }
+
+    void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
+        dragOverlay.registerTarget(shapeSelector_,    params::ParamId::Lfo1Shape);
+        dragOverlay.registerTarget(bendSlider_,       params::ParamId::Lfo1Bend);
+        dragOverlay.registerTarget(foldSlider_,       params::ParamId::Lfo1Fold);
+        dragOverlay.registerTarget(shapeParamSlider_, params::ParamId::Lfo1ShapeParam);
+        dragOverlay.registerTarget(slewSlider_,       params::ParamId::Lfo1EdgeSlew);
+        dragOverlay.registerTarget(phaseSlider_,      params::ParamId::Lfo1PhaseOffset);
+        dragOverlay.registerTarget(stretchSlider_,    params::ParamId::Lfo1PhaseStretch);
+        dragOverlay.registerTarget(skewSlider_,       params::ParamId::Lfo1Skew);
+        dragOverlay.registerTarget(rectifySlider_,    params::ParamId::Lfo1Rectify);
+        dragOverlay.registerTarget(rateHzSlider_,     params::ParamId::Lfo1Rate);
+        dragOverlay.registerTarget(periodSecSlider_,  params::ParamId::Lfo1PeriodSec);
+        dragOverlay.registerTarget(fadeInSlider_,     params::ParamId::Lfo1FadeIn);
+        dragOverlay.registerTarget(outSlewSlider_,    params::ParamId::Lfo1OutputSlew);
+        dragOverlay.registerTarget(triggerBox_,       params::ParamId::Lfo1TriggerMode);
+        dragOverlay.registerTarget(rateModeBox_,      params::ParamId::Lfo1RateMode);
+        dragOverlay.registerTarget(divisionBox_,      params::ParamId::Lfo1Division);
+        dragOverlay.registerTarget(modifierBox_,      params::ParamId::Lfo1Modifier);
     }
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
@@ -185,6 +207,43 @@ public:
             }
         }
         dragBadge_.setHasActiveRoutes(active);
+    }
+
+    void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
+        const std::array<params::ParamId, 9> shapeTargets = {
+            params::ParamId::Lfo1Shape, params::ParamId::Lfo1ShapeParam, params::ParamId::Lfo1EdgeSlew,
+            params::ParamId::Lfo1PhaseOffset, params::ParamId::Lfo1PhaseStretch, params::ParamId::Lfo1Skew,
+            params::ParamId::Lfo1Bend, params::ParamId::Lfo1Fold, params::ParamId::Lfo1Rectify
+        };
+        shapeView_.setModulationActive(table.isAnyTargetModulated(shapeTargets));
+    }
+
+    void updateModArcs(const std::array<Sample, params::kNumParameters>& modValues) {
+        auto updateKnob = [&](juce::Slider& slider, params::ParamId id) {
+            const float baseVal = store_.getBaseValue(id);
+            const float modVal  = modValues[static_cast<std::size_t>(id)];
+            const float normOffset = static_cast<float>(
+                slider.valueToProportionOfLength(modVal) - slider.valueToProportionOfLength(baseVal));
+
+            const float prevOffset = static_cast<float>(slider.getProperties().getWithDefault("modOffset", 0.0f));
+            if (std::abs(normOffset - prevOffset) > 0.001f) {
+                slider.getProperties().set("modOffset", normOffset);
+                slider.repaint();
+            }
+        };
+
+        updateKnob(bendSlider_,       params::ParamId::Lfo1Bend);
+        updateKnob(foldSlider_,       params::ParamId::Lfo1Fold);
+        updateKnob(shapeParamSlider_, params::ParamId::Lfo1ShapeParam);
+        updateKnob(slewSlider_,       params::ParamId::Lfo1EdgeSlew);
+        updateKnob(phaseSlider_,      params::ParamId::Lfo1PhaseOffset);
+        updateKnob(stretchSlider_,    params::ParamId::Lfo1PhaseStretch);
+        updateKnob(skewSlider_,       params::ParamId::Lfo1Skew);
+        updateKnob(rectifySlider_,    params::ParamId::Lfo1Rectify);
+        updateKnob(rateHzSlider_,     params::ParamId::Lfo1Rate);
+        updateKnob(periodSecSlider_,  params::ParamId::Lfo1PeriodSec);
+        updateKnob(fadeInSlider_,     params::ParamId::Lfo1FadeIn);
+        updateKnob(outSlewSlider_,    params::ParamId::Lfo1OutputSlew);
     }
 
      void resized() override {
