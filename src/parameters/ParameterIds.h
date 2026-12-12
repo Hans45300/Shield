@@ -30,6 +30,7 @@ enum class ParamId : std::uint16_t {
     Filter1Resonance,
     Filter1Drive,
     Filter1Slope,       // 0 = 12dB, 1 = 18 dB, 2 = 24 dB
+    Filter1Morph,
 
     // --- Enveloppe Ampli (AHDSR) ---
     Env1Attack,
@@ -97,6 +98,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Filter1Resonance: return "filter1.resonance";
         case ParamId::Filter1Drive:     return "filter1.drive";
         case ParamId::Filter1Slope:     return "filter1.slope";
+        case ParamId::Filter1Morph:     return "filter1.morph";
 
         case ParamId::Env1Attack:       return "env1.attack";
         case ParamId::Env1Hold:         return "env1.hold";

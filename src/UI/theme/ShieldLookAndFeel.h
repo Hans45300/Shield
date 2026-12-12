@@ -56,6 +56,109 @@ public:
         g.fillPath(arrow);
     }
 
+    void drawLinearSlider(juce::Graphics& g,
+                          int x, int y, int width, int height,
+                          float sliderPos,
+                          float /*minSliderPos*/,
+                          float /*maxSliderPos*/,
+                          const juce::Slider::SliderStyle style,
+                          juce::Slider& slider) override {
+        const bool isVertical = (style == juce::Slider::LinearVertical || style == juce::Slider::LinearBarVertical);
+        const bool isBipolar  = static_cast<bool>(slider.getProperties().getWithDefault("bipolar", false));
+        const float modOffset = static_cast<float>(slider.getProperties().getWithDefault("modOffset", 0.0f));
+
+        const auto cyanCol  = juce::Colour(0xff38bdf8);
+        const auto amberCol = juce::Colour(0xfff59e0b);
+
+        if (isVertical) {
+            const float trackW = juce::jmax(3.0f, static_cast<float>(width) * 0.22f);
+            const float modW   = juce::jmax(2.0f, trackW * 0.65f);
+            const float cx     = static_cast<float>(x) + static_cast<float>(width) * 0.5f;
+            const float topY   = static_cast<float>(y) + 4.0f;
+            const float botY   = static_cast<float>(y + height) - 4.0f;
+            const float len    = juce::jmax(1.0f, botY - topY);
+
+            // 1. Rail de fond
+            g.setColour(juce::Colour(0xff262e3a));
+            g.fillRoundedRectangle(cx - trackW * 0.5f, topY, trackW, len, trackW * 0.5f);
+
+            // 2. Barre de valeur active (cyan)
+            const float originY = isBipolar ? (topY + len * 0.5f) : botY;
+            const float valY    = juce::jlimit(topY, botY, sliderPos);
+            if (std::abs(valY - originY) > 0.5f) {
+                g.setColour(cyanCol);
+                g.fillRoundedRectangle(cx - trackW * 0.5f,
+                                       std::min(originY, valY),
+                                       trackW,
+                                       std::abs(valY - originY),
+                                       trackW * 0.5f);
+            }
+
+            // 3. Barre externe de modulation dynamique (ambre)
+            if (std::abs(modOffset) > 0.002f) {
+                const float curProp = static_cast<float>(slider.valueToProportionOfLength(slider.getValue()));
+                const float modProp = juce::jlimit(0.0f, 1.0f, curProp + modOffset);
+                const float modY    = botY - modProp * len;
+                if (std::abs(modY - valY) > 0.5f) {
+                    const float modX = cx + trackW * 0.5f + modW * 0.6f;
+                    g.setColour(amberCol);
+                    g.fillRoundedRectangle(modX, std::min(valY, modY), modW, std::abs(modY - valY), modW * 0.5f);
+                }
+            }
+
+            // 4. Curseur horizontal (thumb)
+            const float thumbW = juce::jmin(static_cast<float>(width) - 4.0f, trackW * 3.2f);
+            const float thumbH = juce::jmax(4.0f, trackW * 1.1f);
+            g.setColour(juce::Colour(0xff161b24));
+            g.fillRoundedRectangle(cx - thumbW * 0.5f, valY - thumbH * 0.5f, thumbW, thumbH, 2.0f);
+            g.setColour(juce::Colour(0xfff8fafc));
+            g.drawRoundedRectangle(cx - thumbW * 0.5f, valY - thumbH * 0.5f, thumbW, thumbH, 2.0f, 1.2f);
+        } else {
+            const float trackH = juce::jmax(3.0f, static_cast<float>(height) * 0.22f);
+            const float modH   = juce::jmax(2.0f, trackH * 0.65f);
+            const float cy     = static_cast<float>(y) + static_cast<float>(height) * 0.5f;
+            const float leftX  = static_cast<float>(x) + 4.0f;
+            const float rightX = static_cast<float>(x + width) - 4.0f;
+            const float len    = juce::jmax(1.0f, rightX - leftX);
+
+            // 1. Rail de fond
+            g.setColour(juce::Colour(0xff262e3a));
+            g.fillRoundedRectangle(leftX, cy - trackH * 0.5f, len, trackH, trackH * 0.5f);
+
+            // 2. Barre de valeur active (cyan)
+            const float originX = isBipolar ? (leftX + len * 0.5f) : leftX;
+            const float valX    = juce::jlimit(leftX, rightX, sliderPos);
+            if (std::abs(valX - originX) > 0.5f) {
+                g.setColour(cyanCol);
+                g.fillRoundedRectangle(std::min(originX, valX),
+                                       cy - trackH * 0.5f,
+                                       std::abs(valX - originX),
+                                       trackH,
+                                       trackH * 0.5f);
+            }
+
+            // 3. Barre parallèle de modulation dynamique (ambre)
+            if (std::abs(modOffset) > 0.002f) {
+                const float curProp = static_cast<float>(slider.valueToProportionOfLength(slider.getValue()));
+                const float modProp = juce::jlimit(0.0f, 1.0f, curProp + modOffset);
+                const float modX    = leftX + modProp * len;
+                if (std::abs(modX - valX) > 0.5f) {
+                    const float modY = cy - trackH * 0.5f - modH * 1.4f;
+                    g.setColour(amberCol);
+                    g.fillRoundedRectangle(std::min(valX, modX), modY, std::abs(modX - valX), modH, modH * 0.5f);
+                }
+            }
+
+            // 4. Curseur vertical (thumb)
+            const float thumbW = juce::jmax(4.0f, trackH * 1.1f);
+            const float thumbH = juce::jmin(static_cast<float>(height) - 4.0f, trackH * 3.2f);
+            g.setColour(juce::Colour(0xff161b24));
+            g.fillRoundedRectangle(valX - thumbW * 0.5f, cy - thumbH * 0.5f, thumbW, thumbH, 2.0f);
+            g.setColour(juce::Colour(0xfff8fafc));
+            g.drawRoundedRectangle(valX - thumbW * 0.5f, cy - thumbH * 0.5f, thumbW, thumbH, 2.0f, 1.2f);
+        }
+    }
+
     void drawRotarySlider(juce::Graphics& g,
                           int x, int y, int width, int height,
                           float sliderPosProportional,

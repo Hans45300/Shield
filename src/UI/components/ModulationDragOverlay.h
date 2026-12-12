@@ -80,21 +80,22 @@ public:
 
         const auto amber = juce::Colour(0xfff59e0b);
 
-        // 1. Halo lumineux sur le potentiomètre cible survolé
-     if (hoveredTarget_ != nullptr && hoveredTarget_->control != nullptr) {
-         const auto targetBounds = getLocalArea(hoveredTarget_->control, hoveredTarget_->control->getLocalBounds()).toFloat().expanded(3.0f);
-         g.setColour(amber.withAlpha(0.22f));
+        // 1. Halo lumineux sur le contrôle cible survolé (ellipse pour Slider rotatif, rectangle sinon)
+        if (hoveredTarget_ != nullptr && hoveredTarget_->control != nullptr) {
+            const auto targetBounds = getLocalArea(hoveredTarget_->control, hoveredTarget_->control->getLocalBounds()).toFloat().expanded(3.0f);
+            g.setColour(amber.withAlpha(0.22f));
 
-         if (dynamic_cast<juce::Slider*>(hoveredTarget_->control) != nullptr) {
-             g.fillEllipse(targetBounds);
-             g.setColour(amber);
-             g.drawEllipse(targetBounds, 1.8f);
-         } else {
-             g.fillRoundedRectangle(targetBounds, 5.0f);
-             g.setColour(amber);
-             g.drawRoundedRectangle(targetBounds, 5.0f, 1.8f);
-         }
-     }
+            auto* hoveredSlider = dynamic_cast<juce::Slider*>(hoveredTarget_->control);
+            if (hoveredSlider != nullptr && hoveredSlider->isRotary()) {
+                g.fillEllipse(targetBounds);
+                g.setColour(amber);
+                g.drawEllipse(targetBounds, 1.8f);
+            } else {
+                g.fillRoundedRectangle(targetBounds, 5.0f);
+                g.setColour(amber);
+                g.drawRoundedRectangle(targetBounds, 5.0f, 1.8f);
+            }
+        }
 
         // 2. Courbe de Bézier lumineuse reliant la pastille source au curseur
         juce::Path cable;

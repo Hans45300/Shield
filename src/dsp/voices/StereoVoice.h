@@ -17,7 +17,7 @@ struct VoiceBlockParams {
     Sample oscEdgeSlew{ static_cast<Sample>(0.0) };
     OscillatorBlockInput oscInput{};
 
-    FilterType filterType{ FilterType::Lowpass };
+    FilterType filterType{ FilterType::Morph };
     Sample filterCutoffHz{ static_cast<Sample>(20000.0) };
     Sample filterResonance{ static_cast<Sample>(0.0) };
     Sample filterDrive{ static_cast<Sample>(1.0) };
@@ -28,7 +28,8 @@ struct VoiceBlockParams {
     Sample pan{ static_cast<Sample>(0.0) };
     Sample width{ static_cast<Sample>(1.0) };
     Sample randomSpread{ static_cast<Sample>(0.0) };
-
+    Sample filterMorph{ static_cast<Sample>(0.0) };
+    const Sample* filterMorphMod{ nullptr };
     const Sample* ampEnvelopeBuffer{ nullptr }; // Enveloppe d'amplitude par échantillon [0, 1]
 };
 
@@ -113,7 +114,9 @@ public:
                     params.filterCutoffModHz,
                     voiceBufL_.data(),
                     numSamples,
-                    params.filterSlope);
+                    params.filterSlope,
+                    params.filterMorph,
+                    params.filterMorphMod);
 
 
         filterR_.processBlock(params.filterType,
@@ -123,8 +126,10 @@ public:
                               params.filterCutoffModHz,
                               voiceBufR_.data(),
                               numSamples,
-                              params.filterSlope);
-
+                              params.filterSlope,
+                              params.filterMorph,
+                             params.filterMorphMod);
+                             
         // 3. Spatial Engine par voix (Width + Pan + Voice Random Position)
         spatial_.processBlock(voiceBufL_.data(),
                               voiceBufR_.data(),

@@ -80,7 +80,7 @@ public:
             return;
         }
 
-        const mod::DahdsrParams envParams = readEnvParams(store);
+        const mod::DahdsrParams envParams = readEnvParams(store, modMatrix_);
         const mod::AdvancedLfoParams lfoParams = readAdvancedLfoParams(store, modMatrix_);
 
         if (voiceMode_ == VoiceMode::Mono || voiceMode_ == VoiceMode::Legato) {
@@ -147,6 +147,8 @@ public:
         dsp::VoiceBlockParams voiceParams{};
         voiceParams.filterCutoffHz  = store.getBaseValue(params::ParamId::Filter1Cutoff);
         voiceParams.filterResonance = store.getBaseValue(params::ParamId::Filter1Resonance);
+        voiceParams.filterMorph    = store.getBaseValue(params::ParamId::Filter1Morph);
+        voiceParams.filterMorphMod = modMatrix_.getBuffer(params::ParamId::Filter1Morph);
 
         mod::VoiceModSources globalSources{};
         globalSources.env1Buffer = envBuffer_.data();
@@ -155,13 +157,11 @@ public:
         globalSources.modWheel   = modWheel_;
         modMatrix_.evaluateVoice(modTable, store, globalSources, numSamples);
 
-        const mod::DahdsrParams envParams = readEnvParams(store);
+        const mod::DahdsrParams envParams = readEnvParams(store, modMatrix_);
         const mod::AdvancedLfoParams lfoParams = readAdvancedLfoParams(store, modMatrix_);
 
         globalLfo1_.fillBuffer(lfoParams, transport, lfoBuffer_.data(), numSamples);
         clearAlignedBuffer(envBuffer_.data(), numSamples);
-
-        std::size_t lastActiveVoice = 0;
 
         for (std::size_t v = 0; v < kMaxPolyphony; ++v) {
             if (!voices_[v].isActive()) {
@@ -215,7 +215,7 @@ public:
                 modMatrix_.getBlockValue(params::ParamId::Filter1Type, store.getBaseValue(params::ParamId::Filter1Type)));
             voiceParams.filterType = (filterIndex < static_cast<std::uint8_t>(dsp::FilterType::Count))
                 ? static_cast<dsp::FilterType>(filterIndex)
-                : dsp::FilterType::Lowpass;
+                : dsp::FilterType::Morph;
             voiceParams.filterCutoffModHz        = modMatrix_.getBuffer(params::ParamId::Filter1Cutoff);
             voiceParams.filterResonanceMod       = modMatrix_.getBuffer(params::ParamId::Filter1Resonance);
             voiceParams.filterDrive              = modMatrix_.getBlockValue(params::ParamId::Filter1Drive, store.getBaseValue(params::ParamId::Filter1Drive));
@@ -226,7 +226,6 @@ public:
                 : dsp::FilterSlope::Slope12dB;
 
             voices_[v].renderAndAccumulate(voiceParams, alignedOutL, alignedOutR, numSamples);
-            lastActiveVoice = v;
 
             if (!ampEnvs_[v].isActive()) {
                 voices_[v].kill();
@@ -241,11 +240,11 @@ public:
         mod::VoiceModSources snapshotSources{
             .env1Buffer = envBuffer_.data(),
             .lfo1Buffer = lfoBuffer_.data(),
-            .velocity   = voiceVelocities_[lastActiveVoice],
+            .velocity   = lastNoteVelocity_,
             .modWheel   = modWheel_
         };
 
-        publishSnapshots(store, modTable, snapshotSources, snapshotChannel, alignedOutL, numSamples, lastActiveVoice);
+        publishSnapshots(store, modTable, snapshotSources, snapshotChannel, alignedOutL, numSamples);
     }
 
     void processBlock(const params::ParameterStore& store,
@@ -258,15 +257,20 @@ public:
     }
 
 private:
-    static mod::DahdsrParams readEnvParams(const params::ParameterStore& store) noexcept {
+    static mod::DahdsrParams readEnvParams(const params::ParameterStore& store,
+                                           const mod::ModulationMatrix& matrix) noexcept {
+        auto getVal = [&](params::ParamId id) noexcept -> float {
+            return matrix.getBlockValue(id, store.getBaseValue(id));
+        };
+
         return mod::DahdsrParams{
-            .delaySec = static_cast<Sample>(0.0),
-            .attackSec = store.getBaseValue(params::ParamId::Env1Attack),
-            .holdSec = store.getBaseValue(params::ParamId::Env1Hold),
-            .decaySec = store.getBaseValue(params::ParamId::Env1Decay),
-            .sustainLevel = store.getBaseValue(params::ParamId::Env1Sustain),
-            .releaseSec = store.getBaseValue(params::ParamId::Env1Release),
-            .curve = static_cast<Sample>(0.0)
+            .delaySec     = static_cast<Sample>(0.0),
+            .attackSec    = getVal(params::ParamId::Env1Attack),
+            .holdSec      = getVal(params::ParamId::Env1Hold),
+            .decaySec     = getVal(params::ParamId::Env1Decay),
+            .sustainLevel = getVal(params::ParamId::Env1Sustain),
+            .releaseSec   = getVal(params::ParamId::Env1Release),
+            .curve        = static_cast<Sample>(0.0)
         };
     }
 
@@ -384,8 +388,7 @@ private:
                           const mod::VoiceModSources& lastSources,
                           params::SnapshotChannel& channel,
                           const Sample* outL,
-                          std::size_t numSamples,
-                          std::size_t lastActiveVoice) const noexcept {
+                          std::size_t numSamples) const noexcept {
         auto& snap = channel.writeBuffer();
 
         std::uint8_t activeCount = 0;
@@ -405,16 +408,36 @@ private:
         snap.voices.activeVoiceCount = activeCount;
 
         const std::size_t lastSampleIdx = (numSamples > 0) ? (numSamples - 1) : 0;
+
+        std::size_t newestVoice = 0;
+        std::uint64_t maxAge = 0;
+        bool anyVoiceActive = false;
+
+        for (std::size_t v = 0; v < kMaxPolyphony; ++v) {
+            if (voices_[v].isActive() && ampEnvs_[v].isActive()) {
+                if (!anyVoiceActive || voiceAges_[v] >= maxAge) {
+                    maxAge = voiceAges_[v];
+                    newestVoice = v;
+                    anyVoiceActive = true;
+                }
+            }
+        }
+
+        if (anyVoiceActive) {
+            snap.modulation.env1Phase = static_cast<Sample>(ampEnvs_[newestVoice].stage());
+            snap.modulation.env1Value = ampEnvs_[newestVoice].currentValue();
+        } else {
+            snap.modulation.env1Phase = static_cast<Sample>(0.0);
+            snap.modulation.env1Value = static_cast<Sample>(0.0);
+        }
         modMatrix_.computeSnapshotValues(modTable, store, lastSources, lastSampleIdx, snap.modulation.modulatedValues);
-        snap.modulation.env1Value = ampEnvs_[lastActiveVoice].currentValue();
-        snap.modulation.env1Phase = ampEnvs_[lastActiveVoice].stageProgress();
         snap.modulation.lfo1Phase = globalLfo1_.currentPhase();
         snap.modulation.lfo1Value = globalLfo1_.currentValue();
 
         const auto filterIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Filter1Type));
         const auto filterType = (filterIdx < static_cast<std::uint8_t>(dsp::FilterType::Count))
             ? static_cast<dsp::FilterType>(filterIdx)
-            : dsp::FilterType::Lowpass;
+            : dsp::FilterType::Morph;
         const Sample modCutoff = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Cutoff)];
         const Sample modRes = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Resonance)];
 

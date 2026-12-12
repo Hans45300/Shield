@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <cmath>
 
 namespace shield::ui {
 
@@ -36,8 +37,8 @@ public:
             return;
         }
 
-        // Position souris directe dans le repère de l'overlay (fiable en HiDPI)
         const auto localPos = getMouseXYRelative().toFloat();
+        const double nowSec = juce::Time::getMillisecondCounterHiRes() * 0.001;
 
         const Entry* hovered = nullptr;
         for (const auto& entry : entries_) {
@@ -50,16 +51,33 @@ public:
             }
         }
 
+        constexpr double kHoverDelaySeconds = 0.55;
+        constexpr double kFadeInSeconds     = 0.18;
+
         if (hovered != currentHovered_) {
             currentHovered_ = hovered;
-            repaint();
-        } else if (currentHovered_ != nullptr) {
+            if (hovered != nullptr) {
+                // Si une infobulle était déjà ouverte, pas de nouveau délai d'attente
+                hoverStartSec_ = (alpha_ > 0.2f) ? (nowSec - kHoverDelaySeconds) : nowSec;
+            }
+        }
+
+        float targetAlpha = 0.0f;
+        if (currentHovered_ != nullptr) {
+            const double elapsed = nowSec - hoverStartSec_;
+            if (elapsed >= kHoverDelaySeconds) {
+                targetAlpha = static_cast<float>(juce::jlimit(0.0, 1.0, (elapsed - kHoverDelaySeconds) / kFadeInSeconds));
+            }
+        }
+
+        if (std::abs(targetAlpha - alpha_) > 0.005f || alpha_ > 0.005f) {
+            alpha_ = targetAlpha;
             repaint();
         }
     }
 
     void paint(juce::Graphics& g) override {
-        if (currentHovered_ == nullptr) {
+        if (currentHovered_ == nullptr || alpha_ <= 0.005f) {
             return;
         }
 
@@ -91,20 +109,20 @@ public:
         const juce::Rectangle<float> box(x, y, boxW, boxH);
 
         // Fond HUD translucide + bordure subtile
-        g.setColour(juce::Colour(0xb80f172a));
+        g.setColour(juce::Colour(0xb80f172a).withMultipliedAlpha(alpha_));
         g.fillRoundedRectangle(box, 6.0f);
-        g.setColour(juce::Colour(0x9938bdf8));
+        g.setColour(juce::Colour(0x9938bdf8).withMultipliedAlpha(alpha_));
         g.drawRoundedRectangle(box, 6.0f, 1.0f);
 
         auto textArea = box.reduced(10.0f, 7.0f);
 
         // Titre
-        g.setColour(juce::Colour(0xfff8fafc));
+        g.setColour(juce::Colour(0xfff8fafc).withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(12.5f, juce::Font::bold));
         g.drawText(info.title, textArea.removeFromTop(18.0f), juce::Justification::centredLeft, true);
 
         // Valeurs (1 ligne par paramètre)
-        g.setColour(juce::Colour(0xff38bdf8));
+        g.setColour(juce::Colour(0xff38bdf8).withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(11.5f));
         for (const auto& line : valueLines) {
             if (line.isNotEmpty()) {
@@ -113,7 +131,7 @@ public:
         }
 
         // Actions souris
-        g.setColour(juce::Colour(0xff94a3b8));
+        g.setColour(juce::Colour(0xff94a3b8).withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(10.5f));
         for (const auto& hint : hintLines) {
             if (hint.isNotEmpty()) {
@@ -132,13 +150,16 @@ private:
     const Entry* currentHovered_{ nullptr };
 
     void syncBoundsWithParent() {
-    if (auto* parent = getParentComponent()) {
-        if (getBounds() != parent->getLocalBounds()) {
-            setBounds(parent->getLocalBounds());
+        if (auto* parent = getParentComponent()) {
+            if (getBounds() != parent->getLocalBounds()) {
+                setBounds(parent->getLocalBounds());
+            }
+            toFront(false);
         }
-        toFront(false);
     }
-}
+
+    double hoverStartSec_{ 0.0 };
+    float alpha_{ 0.0f };
 
 
 };

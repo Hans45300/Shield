@@ -12,10 +12,8 @@
 namespace shield::dsp {
 
 enum class FilterType : std::uint8_t {
-    Lowpass = 0,
-    Highpass,
-    Bandpass,
-    Notch,
+    Morph = 0, // Morphing continu LP (0.0) -> BP (0.5) -> HP (1.0)
+    Notch,     // Filtre Notch (réjecteur de bande)
     Count
 };
 
@@ -26,8 +24,6 @@ enum class FilterSlope : std::uint8_t {
     Count
 };
 
-// Filtre ZDF State Variable Filter (topologie Cytomic / Simper) avec saturation analogique
-// et pentes commutables 12 / 18 / 24 dB/oct.
 class SvfFilter {
 public:
     SvfFilter() noexcept = default;
@@ -46,6 +42,21 @@ public:
         onePoleState_ = static_cast<Sample>(0.0);
     }
 
+    static void computeMorphWeights(Sample morph, Sample& wLp, Sample& wBp, Sample& wHp) noexcept {
+        const Sample m = math::clamp(morph, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
+        if (m <= static_cast<Sample>(0.5)) {
+            const Sample t = m * static_cast<Sample>(2.0);
+            wLp = static_cast<Sample>(1.0) - t;
+            wBp = t;
+            wHp = static_cast<Sample>(0.0);
+        } else {
+            const Sample t = (m - static_cast<Sample>(0.5)) * static_cast<Sample>(2.0);
+            wLp = static_cast<Sample>(0.0);
+            wBp = static_cast<Sample>(1.0) - t;
+            wHp = t;
+        }
+    }
+
     void processBlock(FilterType type,
                       Sample baseCutoffHz,
                       Sample resonance,
@@ -53,7 +64,9 @@ public:
                       const Sample* cutoffModHz,
                       Sample* alignedBuffer,
                       std::size_t numSamples,
-                      FilterSlope slope = FilterSlope::Slope12dB) noexcept {
+                      FilterSlope slope = FilterSlope::Slope12dB,
+                      Sample baseMorph = static_cast<Sample>(0.0),
+                      const Sample* morphMod = nullptr) noexcept {
         if (numSamples == 0) {
             return;
         }
@@ -63,9 +76,13 @@ public:
         const Sample k = static_cast<Sample>(2.0) - static_cast<Sample>(1.96) * clampedRes;
         const Sample safeDrive = std::max(static_cast<Sample>(0.1), drive);
 
-        // Pré-calcul des coefficients si le Cutoff est statique sur le bloc
-        Sample staticCut = math::clamp(baseCutoffHz, static_cast<Sample>(20.0), maxFreq);
-        Sample staticG = std::tan(static_cast<Sample>(3.14159265358979323846) * staticCut * invSampleRate_);
+        const Sample staticCut = math::clamp(baseCutoffHz, static_cast<Sample>(20.0), maxFreq);
+        const Sample staticG = std::tan(static_cast<Sample>(3.14159265358979323846) * staticCut * invSampleRate_);
+
+        Sample staticWLp = static_cast<Sample>(1.0);
+        Sample staticWBp = static_cast<Sample>(0.0);
+        Sample staticWHp = static_cast<Sample>(0.0);
+        computeMorphWeights(baseMorph, staticWLp, staticWBp, staticWHp);
 
         constexpr Sample kButterworthK = static_cast<Sample>(1.41421356237309504880);
 
@@ -78,7 +95,14 @@ public:
                 ? std::tan(static_cast<Sample>(3.14159265358979323846) * cut * invSampleRate_)
                 : staticG;
 
-            // --- ÉTAGE 1 : 2 pôles ZDF avec résonance et saturation ---
+            Sample wLp = staticWLp;
+            Sample wBp = staticWBp;
+            Sample wHp = staticWHp;
+            if (morphMod != nullptr && type == FilterType::Morph) {
+                computeMorphWeights(morphMod[i], wLp, wBp, wHp);
+            }
+
+            // --- ÉTAGE 1 : 2 pôles ZDF ---
             const Sample a1 = static_cast<Sample>(1.0) / (static_cast<Sample>(1.0) + g * (g + k));
             const Sample a2 = g * a1;
             const Sample a3 = g * a2;
@@ -95,19 +119,23 @@ public:
             ic1eq_ = static_cast<Sample>(2.0) * v1 - ic1eq_;
             ic2eq_ = static_cast<Sample>(2.0) * v2 - ic2eq_;
 
-            Sample out = selectOutput(type, v0, v1, v2, k);
+            Sample out = selectOutput(type, v0, v1, v2, k, wLp, wBp, wHp);
 
             // --- ÉTAGE 2 OPTIONNEL (18 dB ou 24 dB) ---
             if (slope == FilterSlope::Slope18dB) {
-                // 1 pôle ZDF supplémentaire (+6 dB/oct -> 18 dB/oct)
                 const Sample g1 = g / (static_cast<Sample>(1.0) + g);
                 const Sample v1p = (out - onePoleState_) * g1;
                 const Sample lp1p = v1p + onePoleState_;
                 onePoleState_ = lp1p + v1p;
 
-                out = (type == FilterType::Highpass) ? (out - lp1p) : lp1p;
+                if (type == FilterType::Morph) {
+                    const Sample hp1p = out - lp1p;
+                    out = (wLp + wBp * static_cast<Sample>(0.5)) * lp1p
+                        + (wHp + wBp * static_cast<Sample>(0.5)) * hp1p;
+                } else {
+                    out = lp1p;
+                }
             } else if (slope == FilterSlope::Slope24dB) {
-                // 2e étage 2 pôles ZDF amorti Butterworth (+12 dB/oct -> 24 dB/oct)
                 const Sample b1 = static_cast<Sample>(1.0) / (static_cast<Sample>(1.0) + g * (g + kButterworthK));
                 const Sample b2 = g * b1;
                 const Sample b3 = g * b2;
@@ -119,19 +147,20 @@ public:
                 ic1eqStage2_ = static_cast<Sample>(2.0) * s1 - ic1eqStage2_;
                 ic2eqStage2_ = static_cast<Sample>(2.0) * s2 - ic2eqStage2_;
 
-                out = selectOutput(type, out, s1, s2, kButterworthK);
+                out = selectOutput(type, out, s1, s2, kButterworthK, wLp, wBp, wHp);
             }
 
             alignedBuffer[i] = out;
         }
     }
 
-    // Évalue la réponse fréquentielle (magnitude linéaire) sur un tableau de fréquences (Hz)
     static void evaluateMagnitudeResponse(FilterType type,
                                           Sample cutoffHz,
                                           Sample resonance,
                                           Sample sampleRate,
-                                          std::span<Sample> outMagnitudes) noexcept {
+                                          std::span<Sample> outMagnitudes,
+                                          FilterSlope slope = FilterSlope::Slope12dB,
+                                          Sample morph = static_cast<Sample>(0.0)) noexcept {
         const std::size_t count = outMagnitudes.size();
         if (count == 0) {
             return;
@@ -143,9 +172,15 @@ public:
         const Sample clampedRes = math::clamp(resonance, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
         const Sample k = static_cast<Sample>(2.0) - static_cast<Sample>(1.96) * clampedRes;
 
+        Sample wLp = static_cast<Sample>(1.0);
+        Sample wBp = static_cast<Sample>(0.0);
+        Sample wHp = static_cast<Sample>(0.0);
+        computeMorphWeights(morph, wLp, wBp, wHp);
+
         constexpr Sample kMinFreq = static_cast<Sample>(20.0);
         constexpr Sample kMaxFreq = static_cast<Sample>(20000.0);
         const Sample logRatio = std::log2(kMaxFreq / kMinFreq);
+        constexpr Sample kButterworthK = static_cast<Sample>(1.41421356237309504880);
 
         for (std::size_t i = 0; i < count; ++i) {
             const Sample norm = (count > 1)
@@ -157,44 +192,44 @@ public:
             const std::complex<Sample> zInv = std::polar(static_cast<Sample>(1.0), -w);
             const std::complex<Sample> s = (static_cast<Sample>(1.0) - zInv) / (static_cast<Sample>(1.0) + zInv);
 
-            const std::complex<Sample> denom = (s * s) + (k * g) * s + (g * g);
-            std::complex<Sample> num{};
+            const std::complex<Sample> denom1 = (s * s) + (k * g) * s + (g * g);
+            const std::complex<Sample> num1 = (type == FilterType::Notch)
+                ? ((s * s) + (g * g))
+                : (wLp * (g * g) + wBp * (g * s) + wHp * (s * s));
 
-            switch (type) {
-                case FilterType::Highpass: num = s * s; break;
-                case FilterType::Bandpass: num = g * s; break;
-                case FilterType::Notch:    num = (s * s) + (g * g); break;
-                case FilterType::Lowpass:
-                default:                   num = std::complex<Sample>(g * g, static_cast<Sample>(0.0)); break;
+            std::complex<Sample> H = num1 / denom1;
+
+            if (slope == FilterSlope::Slope18dB) {
+                const std::complex<Sample> num1p = (type == FilterType::Notch)
+                    ? std::complex<Sample>(g, static_cast<Sample>(0.0))
+                    : ((wLp + wBp * static_cast<Sample>(0.5)) * g + (wHp + wBp * static_cast<Sample>(0.5)) * s);
+                H *= num1p / (s + g);
+            } else if (slope == FilterSlope::Slope24dB) {
+                const std::complex<Sample> denom2 = (s * s) + (kButterworthK * g) * s + (g * g);
+                H *= (num1 / denom2);
             }
 
-            outMagnitudes[i] = std::abs(num / denom);
+            outMagnitudes[i] = std::abs(H);
         }
     }
 
 private:
-    static Sample selectOutput(FilterType type, Sample v0, Sample v1, Sample v2, Sample k) noexcept {
-        switch (type) {
-            case FilterType::Highpass: return v0 - k * v1 - v2;
-            case FilterType::Bandpass: return v1;
-            case FilterType::Notch:    return v0 - k * v1;
-            case FilterType::Lowpass:
-            default:                   return v2;
+    static Sample selectOutput(FilterType type, Sample v0, Sample v1, Sample v2, Sample k,
+                               Sample wLp, Sample wBp, Sample wHp) noexcept {
+        if (type == FilterType::Notch) {
+            return v0 - k * v1;
         }
+        const Sample hp = v0 - k * v1 - v2;
+        return wLp * v2 + wBp * v1 + wHp * hp;
     }
 
     Sample sampleRate_{ static_cast<Sample>(48000.0) };
     Sample invSampleRate_{ static_cast<Sample>(1.0 / 48000.0) };
 
-    // État étage 1 (12 dB)
     Sample ic1eq_{ static_cast<Sample>(0.0) };
     Sample ic2eq_{ static_cast<Sample>(0.0) };
-
-    // État étage 2 (24 dB)
     Sample ic1eqStage2_{ static_cast<Sample>(0.0) };
     Sample ic2eqStage2_{ static_cast<Sample>(0.0) };
-
-    // État 1 pôle (18 dB)
     Sample onePoleState_{ static_cast<Sample>(0.0) };
 };
 

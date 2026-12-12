@@ -11,7 +11,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       osc1Panel_(processor.parameterStore(), ShapeParamIds::forOsc1(), "OSC 1"),
       lfoPanel_(processor.parameterStore(), modDragOverlay_),
       filterPanel_(processor.parameterStore()),
-      env1Badge_(modDragOverlay_, mod::ModSource::Env1, "ENV 1"),
+      env1Panel_(processor.parameterStore(), modDragOverlay_),
       velBadge_(modDragOverlay_, mod::ModSource::Velocity, "VEL"),
       modWheelBadge_(modDragOverlay_, mod::ModSource::ModWheel, "MOD"),
       midiKeyboard_(processor.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
@@ -29,6 +29,8 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         auto refreshAllModStates = [this] {
             const auto& table = processor_.modulationTable();
             modDragOverlay_.refreshTargetStates();
+            env1Panel_.refreshBadgeState(table);
+            env1Panel_.refreshModulationState(table);
             osc1Panel_.refreshModulationState(table);
             lfoPanel_.refreshBadgeState(table);
             lfoPanel_.refreshModulationState(table);
@@ -42,20 +44,20 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
                 }
                 return false;
             };
-            env1Badge_.setHasActiveRoutes(hasSrc(mod::ModSource::Env1));
             velBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::Velocity));
             modWheelBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::ModWheel));
         };
 
+
         modDragOverlay_.onRoutingChanged = refreshAllModStates;
 
-        addAndMakeVisible(env1Badge_);
+        addAndMakeVisible(env1Panel_);
+        env1Panel_.registerModulationTargets(modDragOverlay_);
         addAndMakeVisible(velBadge_);
         addAndMakeVisible(modWheelBadge_);
         addAndMakeVisible(modDragOverlay_);
         addAndMakeVisible(tooltipOverlay_);
         modDragOverlay_.toFront(false);
-        tooltipOverlay_.toFront(false);
 
     auto formatParamValue = [this](params::ParamId id) -> juce::String {
         const auto& meta = processor_.parameterStore().getMeta(id);
@@ -91,15 +93,14 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     addAndMakeVisible(osc1Panel_);
     addAndMakeVisible(lfoPanel_);
     addAndMakeVisible(filterPanel_);
-    filterPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
     filterPanel_.registerModulationTargets(modDragOverlay_);
 
     addAndMakeVisible(midiKeyboard_);
 
     osc1Panel_.registerTooltips(tooltipOverlay_, formatParamValue);
+    filterPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
     lfoPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
-
-    addAndMakeVisible(tooltipOverlay_);
+    env1Panel_.registerTooltips(tooltipOverlay_, formatParamValue);
     tooltipOverlay_.toFront(false);
 
     syncControlsFromStore();
@@ -147,7 +148,6 @@ void ShieldAudioProcessorEditor::resized() {
 
     auto badgeArea = topBar.withTrimmedLeft(110);
     const int badgeW = juce::jmax(64, area.getWidth() / 15);
-    env1Badge_.setBounds(badgeArea.removeFromLeft(badgeW).reduced(2));
     velBadge_.setBounds(badgeArea.removeFromLeft(badgeW).reduced(2));
     modWheelBadge_.setBounds(badgeArea.removeFromLeft(badgeW).reduced(2));
 
@@ -177,6 +177,7 @@ void ShieldAudioProcessorEditor::resized() {
     // Ligne inférieure : LFO 1 (62 % gauche) + Matrice de Modulation (38 % droite)
     lfoPanel_.setBounds(area.removeFromLeft(leftW));
     area.removeFromLeft(gap);
+    env1Panel_.setBounds(area.removeFromRight(rightW));
 
     // 4. Overlay HUD Tooltip plein écran
     tooltipOverlay_.setBounds(getLocalBounds());
@@ -191,6 +192,8 @@ void ShieldAudioProcessorEditor::timerCallback() {
         const auto& snap = processor_.snapshotChannel().readBuffer();
 
         osc1Panel_.updateFromSnapshot(snap);
+        env1Panel_.updateFromSnapshot(snap);
+        env1Panel_.updateModArcs(snap.modulation.modulatedValues);
         lfoPanel_.updateFromSnapshot(snap);
         voiceCounterLabel_.setText("Voices: " + juce::String(snap.voices.activeVoiceCount) + " / 16",
                                    juce::dontSendNotification);
@@ -205,6 +208,7 @@ void ShieldAudioProcessorEditor::timerCallback() {
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {
     osc1Panel_.syncFromStore();
+    env1Panel_.syncFromStore();
     lfoPanel_.syncFromStore();
     filterPanel_.syncFromStore();
 }

@@ -4,33 +4,39 @@
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
 #include "ui/components/HoverTooltipOverlay.h"
+#include "ui/components/IconChoiceBar.h"
 #include "ui/components/ModSourceBadge.h"
 #include "ui/components/ModulationDragOverlay.h"
 #include "ui/components/ShapeParamIds.h"
 #include "ui/components/ShapeSelectorBar.h"
 #include "ui/components/ShapeView.h"
 #include "ui/components/SilkscreenIcon.h"
+#include <array>
+#include <cmath>
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <vector>
 
 namespace shield::ui {
 
 class LfoPanel : public juce::Component {
 public:
-    explicit LfoPanel(params::ParameterStore& store, ModulationDragOverlay& dragOverlay)
+    LfoPanel(params::ParameterStore& store, ModulationDragOverlay& dragOverlay)
         : store_(store),
+          dragBadge_(dragOverlay, mod::ModSource::Lfo1, "LFO 1"),
           shapeSelector_(store, ShapeParamIds::forLfo1()),
           shapeView_(store, ShapeParamIds::forLfo1()),
-          dragBadge_(dragOverlay, mod::ModSource::Lfo1, "LFO 1") {
-        shapeSelector_.onShapeChanged = [this] { shapeView_.repaint(); };
-        shapeView_.onParameterChanged = [this] { syncFromStore(); };
-        
+          triggerBar_(store, params::ParamId::Lfo1TriggerMode, buildTriggerItems()),
+          rateModeBar_(store, params::ParamId::Lfo1RateMode, buildRateModeItems()),
+          modifierBar_(store, params::ParamId::Lfo1Modifier, buildModifierItems()) {
         addAndMakeVisible(dragBadge_);
 
+        shapeSelector_.onShapeChanged = [this] { shapeView_.repaint(); };
+        shapeView_.onParameterChanged = [this] { syncFromStore(); };
         addAndMakeVisible(shapeSelector_);
         addAndMakeVisible(shapeView_);
 
-        // 8 mini-knobs de forme (identiques à OSC 1 en X / Y)
+        // 8 mini-knobs de forme (X = Gauche, Y = Droite)
         setupKnob(bendSlider_,       bendIcon_,       params::ParamId::Lfo1Bend,         true);
         setupKnob(foldSlider_,       foldIcon_,       params::ParamId::Lfo1Fold,         false);
         setupKnob(shapeParamSlider_, shapeParamIcon_, params::ParamId::Lfo1ShapeParam,   false);
@@ -40,25 +46,16 @@ public:
         setupKnob(skewSlider_,       skewIcon_,       params::ParamId::Lfo1Skew,         false);
         setupKnob(rectifySlider_,    rectifyIcon_,    params::ParamId::Lfo1Rectify,      false);
 
-        // 3 mini-knobs temporels (Rate Hz, Period Sec, Fade In, Output Slew)
+        // Mini-knobs temporels (Rate Hz, Period Sec, Fade In, Output Slew)
         setupKnob(rateHzSlider_,     rateIcon_,       params::ParamId::Lfo1Rate,         false, 0.35);
         setupKnob(periodSecSlider_,  rateIcon_,       params::ParamId::Lfo1PeriodSec,    false, 0.35);
         setupKnob(fadeInSlider_,     fadeIcon_,       params::ParamId::Lfo1FadeIn,       false, 0.4);
         setupKnob(outSlewSlider_,    outSlewIcon_,    params::ParamId::Lfo1OutputSlew,   false, 0.4);
 
-        // Sélecteurs de synchronisation & rythme
-        triggerBox_.addItemList({ "Free", "Retrig", "Playhead" }, 1);
-        triggerBox_.onChange = [this] {
-            store_.setBaseValue(params::ParamId::Lfo1TriggerMode, static_cast<float>(triggerBox_.getSelectedItemIndex()));
-        };
-        addAndMakeVisible(triggerBox_);
+        addAndMakeVisible(triggerBar_);
 
-        rateModeBox_.addItemList({ "Hz", "Sec", "Tempo" }, 1);
-        rateModeBox_.onChange = [this] {
-            store_.setBaseValue(params::ParamId::Lfo1RateMode, static_cast<float>(rateModeBox_.getSelectedItemIndex()));
-            updateRateControlsVisibility();
-        };
-        addAndMakeVisible(rateModeBox_);
+        rateModeBar_.onSelectionChanged = [this] { updateRateControlsVisibility(); };
+        addAndMakeVisible(rateModeBar_);
 
         divisionBox_.addItemList({
             "64 Beats", "32 Beats", "16 Beats", "8 Beats", "4 (Whole)", "2 (Half)",
@@ -69,12 +66,7 @@ public:
             store_.setBaseValue(params::ParamId::Lfo1Division, static_cast<float>(divisionBox_.getSelectedItemIndex()));
         };
         addAndMakeVisible(divisionBox_);
-
-        modifierBox_.addItemList({ "Straight", "Dotted", "Triplet" }, 1);
-        modifierBox_.onChange = [this] {
-            store_.setBaseValue(params::ParamId::Lfo1Modifier, static_cast<float>(modifierBox_.getSelectedItemIndex()));
-        };
-        addAndMakeVisible(modifierBox_);
+        addAndMakeVisible(modifierBar_);
 
         bipolarBtn_.setButtonText("BI");
         bipolarBtn_.setClickingTogglesState(true);
@@ -96,13 +88,18 @@ public:
     }
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         shapeView_.updateFromSnapshot(snap);
-        shapeSelector_.updateModulatedIndex(
-            static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Lfo1Shape)]));
+        shapeSelector_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Lfo1Shape)]));
+        triggerBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Lfo1TriggerMode)]));
+        rateModeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Lfo1RateMode)]));
+        modifierBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Lfo1Modifier)]));
     }
 
     void syncFromStore() {
         shapeSelector_.repaint();
         shapeView_.repaint();
+        triggerBar_.repaint();
+        rateModeBar_.repaint();
+        modifierBar_.repaint();
 
         bendSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Bend), juce::dontSendNotification);
         foldSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Fold), juce::dontSendNotification);
@@ -118,82 +115,11 @@ public:
         fadeInSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1FadeIn), juce::dontSendNotification);
         outSlewSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1OutputSlew), juce::dontSendNotification);
 
-        triggerBox_.setSelectedItemIndex(static_cast<int>(store_.getBaseValue(params::ParamId::Lfo1TriggerMode)), juce::dontSendNotification);
-        rateModeBox_.setSelectedItemIndex(static_cast<int>(store_.getBaseValue(params::ParamId::Lfo1RateMode)), juce::dontSendNotification);
         divisionBox_.setSelectedItemIndex(static_cast<int>(store_.getBaseValue(params::ParamId::Lfo1Division)), juce::dontSendNotification);
-        modifierBox_.setSelectedItemIndex(static_cast<int>(store_.getBaseValue(params::ParamId::Lfo1Modifier)), juce::dontSendNotification);
-
         bipolarBtn_.setToggleState(store_.getBaseValue(params::ParamId::Lfo1Bipolar) >= 0.5f, juce::dontSendNotification);
         oneShotBtn_.setToggleState(store_.getBaseValue(params::ParamId::Lfo1OneShot) >= 0.5f, juce::dontSendNotification);
 
         updateRateControlsVisibility();
-    }
-
-    void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
-        dragOverlay.registerTarget(shapeSelector_,    params::ParamId::Lfo1Shape);
-        dragOverlay.registerTarget(bendSlider_,       params::ParamId::Lfo1Bend);
-        dragOverlay.registerTarget(foldSlider_,       params::ParamId::Lfo1Fold);
-        dragOverlay.registerTarget(shapeParamSlider_, params::ParamId::Lfo1ShapeParam);
-        dragOverlay.registerTarget(slewSlider_,       params::ParamId::Lfo1EdgeSlew);
-        dragOverlay.registerTarget(phaseSlider_,      params::ParamId::Lfo1PhaseOffset);
-        dragOverlay.registerTarget(stretchSlider_,    params::ParamId::Lfo1PhaseStretch);
-        dragOverlay.registerTarget(skewSlider_,       params::ParamId::Lfo1Skew);
-        dragOverlay.registerTarget(rectifySlider_,    params::ParamId::Lfo1Rectify);
-        dragOverlay.registerTarget(rateHzSlider_,     params::ParamId::Lfo1Rate);
-        dragOverlay.registerTarget(periodSecSlider_,  params::ParamId::Lfo1PeriodSec);
-        dragOverlay.registerTarget(fadeInSlider_,     params::ParamId::Lfo1FadeIn);
-        dragOverlay.registerTarget(outSlewSlider_,    params::ParamId::Lfo1OutputSlew);
-        dragOverlay.registerTarget(triggerBox_,       params::ParamId::Lfo1TriggerMode);
-        dragOverlay.registerTarget(rateModeBox_,      params::ParamId::Lfo1RateMode);
-        dragOverlay.registerTarget(divisionBox_,      params::ParamId::Lfo1Division);
-        dragOverlay.registerTarget(modifierBox_,      params::ParamId::Lfo1Modifier);
-    }
-
-    void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
-        auto reg = [&](juce::Component& comp, params::ParamId id, const juce::String& hint) {
-            const auto& meta = store_.getMeta(id);
-            overlay.registerControl(comp, ControlHelpInfo{
-                .title = juce::String(meta.displayName.data(), meta.displayName.size()),
-                .valueProvider = [fmt, id] { return fmt(id); },
-                .actionsHint = hint
-            });
-        };
-
-        overlay.registerControl(shapeSelector_, ControlHelpInfo{
-            .title = "LFO 1 Waveform / Stochastic",
-            .valueProvider = [this] { return shapeSelector_.getHoveredOrSelectedName(); },
-            .actionsHint = "Click: Select | Wheel: Cycle (Amber = Stochastic)"
-        });
-
-        overlay.registerControl(shapeView_, ControlHelpInfo{
-            .title = "LFO 1 Shape (Direct Manipulation)",
-            .valueProvider = [fmt] {
-                return "Bend: " + fmt(params::ParamId::Lfo1Bend) + " | Fold: " + fmt(params::ParamId::Lfo1Fold) + "\n"
-                     + "Phase: " + fmt(params::ParamId::Lfo1PhaseOffset) + " | Stretch: " + fmt(params::ParamId::Lfo1PhaseStretch);
-            },
-            .actionsHint = "Left: Bend/Fold | Right: Shape/Slew\nShift+Left: Phase/Stretch | Shift+Right: Skew/Rectify"
-        });
-
-        reg(bendSlider_,       params::ParamId::Lfo1Bend,         "Drag: Curve | Double-click: Reset");
-        reg(foldSlider_,       params::ParamId::Lfo1Fold,         "Drag: Wavefold | Double-click: Reset");
-        reg(shapeParamSlider_, params::ParamId::Lfo1ShapeParam,   "Drag: Shape Param | Double-click: Reset");
-        reg(slewSlider_,       params::ParamId::Lfo1EdgeSlew,     "Drag: Edge Slew | Double-click: Reset");
-        reg(phaseSlider_,      params::ParamId::Lfo1PhaseOffset,  "Drag: Phase Offset | Double-click: Reset");
-        reg(stretchSlider_,    params::ParamId::Lfo1PhaseStretch, "Drag: Phase Stretch | Double-click: Reset");
-        reg(skewSlider_,       params::ParamId::Lfo1Skew,         "Drag: Skew Pivot | Double-click: Reset");
-        reg(rectifySlider_,    params::ParamId::Lfo1Rectify,      "Drag: Full-Wave Rectify | Double-click: Reset");
-        reg(rateHzSlider_,     params::ParamId::Lfo1Rate,         "Drag: Frequency (Hz) | Double-click: Reset");
-        reg(periodSecSlider_,  params::ParamId::Lfo1PeriodSec,    "Drag: Cycle Period (s) | Double-click: Reset");
-        reg(fadeInSlider_,     params::ParamId::Lfo1FadeIn,       "Drag: Fade-In Time | Double-click: Reset");
-        reg(outSlewSlider_,    params::ParamId::Lfo1OutputSlew,   "Drag: Output Smoothing | Double-click: Reset");
-    }
-
-    void paint(juce::Graphics& g) override {
-        const auto b = getLocalBounds().toFloat();
-        g.setColour(juce::Colour(0xff11151c));
-        g.fillRoundedRectangle(b, 8.0f);
-        g.setColour(juce::Colour(0xff232a35));
-        g.drawRoundedRectangle(b, 8.0f, 1.0f);
     }
 
     void refreshBadgeState(const mod::ModulationRoutingTable& table) noexcept {
@@ -245,8 +171,103 @@ public:
         updateKnob(fadeInSlider_,     params::ParamId::Lfo1FadeIn);
         updateKnob(outSlewSlider_,    params::ParamId::Lfo1OutputSlew);
     }
+    void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
+        dragOverlay.registerTarget(shapeSelector_,    params::ParamId::Lfo1Shape);
+        dragOverlay.registerTarget(bendSlider_,       params::ParamId::Lfo1Bend);
+        dragOverlay.registerTarget(foldSlider_,       params::ParamId::Lfo1Fold);
+        dragOverlay.registerTarget(shapeParamSlider_, params::ParamId::Lfo1ShapeParam);
+        dragOverlay.registerTarget(slewSlider_,       params::ParamId::Lfo1EdgeSlew);
+        dragOverlay.registerTarget(phaseSlider_,      params::ParamId::Lfo1PhaseOffset);
+        dragOverlay.registerTarget(stretchSlider_,    params::ParamId::Lfo1PhaseStretch);
+        dragOverlay.registerTarget(skewSlider_,       params::ParamId::Lfo1Skew);
+        dragOverlay.registerTarget(rectifySlider_,    params::ParamId::Lfo1Rectify);
+        dragOverlay.registerTarget(rateHzSlider_,     params::ParamId::Lfo1Rate);
+        dragOverlay.registerTarget(periodSecSlider_,  params::ParamId::Lfo1PeriodSec);
+        dragOverlay.registerTarget(fadeInSlider_,     params::ParamId::Lfo1FadeIn);
+        dragOverlay.registerTarget(outSlewSlider_,    params::ParamId::Lfo1OutputSlew);
+        dragOverlay.registerTarget(triggerBar_,       params::ParamId::Lfo1TriggerMode);
+        dragOverlay.registerTarget(rateModeBar_,      params::ParamId::Lfo1RateMode);
+        dragOverlay.registerTarget(divisionBox_,      params::ParamId::Lfo1Division);
+        dragOverlay.registerTarget(modifierBar_,      params::ParamId::Lfo1Modifier);
+    }
 
-     void resized() override {
+    void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
+        auto reg = [&](juce::Component& comp, params::ParamId id, const juce::String& hint) {
+            const auto& meta = store_.getMeta(id);
+            overlay.registerControl(comp, ControlHelpInfo{
+                .title = juce::String(meta.displayName.data(), meta.displayName.size()),
+                .valueProvider = [fmt, id] { return fmt(id); },
+                .actionsHint = hint
+            });
+        };
+
+        overlay.registerControl(dragBadge_, ControlHelpInfo{
+            .title = "LFO 1 Modulation Source",
+            .valueProvider = [] { return "Drag & Drop"; },
+            .actionsHint = "Drag onto any knob or selector to modulate"
+        });
+
+        overlay.registerControl(triggerBar_, ControlHelpInfo{
+            .title = "LFO 1 Trigger Mode",
+            .valueProvider = [this] { return triggerBar_.getHoveredOrSelectedName(); },
+            .actionsHint = "Click: Select (Free / Retrig / Playhead) | Wheel: Cycle"
+        });
+
+        overlay.registerControl(rateModeBar_, ControlHelpInfo{
+            .title = "LFO 1 Rate Mode",
+            .valueProvider = [this] { return rateModeBar_.getHoveredOrSelectedName(); },
+            .actionsHint = "Click: Select (Hz / Seconds / Tempo Sync) | Wheel: Cycle"
+        });
+
+        overlay.registerControl(modifierBar_, ControlHelpInfo{
+            .title = "LFO 1 Tempo Modifier",
+            .valueProvider = [this] { return modifierBar_.getHoveredOrSelectedName(); },
+            .actionsHint = "Click: Select (Straight / Dotted / Triplet) | Wheel: Cycle"
+        });
+
+        overlay.registerControl(shapeSelector_, ControlHelpInfo{
+            .title = "LFO 1 Waveform / Stochastic",
+            .valueProvider = [this] { return shapeSelector_.getHoveredOrSelectedName(); },
+            .actionsHint = "Click: Select | Wheel: Cycle (Amber = Stochastic)"
+        });
+
+        overlay.registerControl(shapeView_, ControlHelpInfo{
+            .title = "LFO 1 Shape (Direct Manipulation)",
+            .valueProvider = [fmt] {
+                return "Bend: "        + fmt(params::ParamId::Lfo1Bend)         + "\n"
+                     + "Fold: "        + fmt(params::ParamId::Lfo1Fold)         + "\n"
+                     + "Shape Param: " + fmt(params::ParamId::Lfo1ShapeParam)   + "\n"
+                     + "Edge Slew: "   + fmt(params::ParamId::Lfo1EdgeSlew)     + "\n"
+                     + "Phase: "       + fmt(params::ParamId::Lfo1PhaseOffset)  + "\n"
+                     + "Stretch: "     + fmt(params::ParamId::Lfo1PhaseStretch) + "\n"
+                     + "Skew: "        + fmt(params::ParamId::Lfo1Skew)         + "\n"
+                     + "Rectify: "     + fmt(params::ParamId::Lfo1Rectify);
+            },
+            .actionsHint = "Left Drag (X/Y): Bend / Fold\nRight Drag (X/Y): Shape / Slew (Click: Reset)\nShift+Left (X/Y): Phase / Stretch\nShift+Right (X/Y): Skew / Rectify"
+        });
+
+        reg(bendSlider_,       params::ParamId::Lfo1Bend,         "Drag: Curve | Double-click: Reset");
+        reg(foldSlider_,       params::ParamId::Lfo1Fold,         "Drag: Wavefold | Double-click: Reset");
+        reg(shapeParamSlider_, params::ParamId::Lfo1ShapeParam,   "Drag: Shape Param | Double-click: Reset");
+        reg(slewSlider_,       params::ParamId::Lfo1EdgeSlew,     "Drag: Edge Slew | Double-click: Reset");
+        reg(phaseSlider_,      params::ParamId::Lfo1PhaseOffset,  "Drag: Phase Offset | Double-click: Reset");
+        reg(stretchSlider_,    params::ParamId::Lfo1PhaseStretch, "Drag: Phase Stretch | Double-click: Reset");
+        reg(skewSlider_,       params::ParamId::Lfo1Skew,         "Drag: Skew Pivot | Double-click: Reset");
+        reg(rectifySlider_,    params::ParamId::Lfo1Rectify,      "Drag: Full-Wave Rectify | Double-click: Reset");
+        reg(rateHzSlider_,     params::ParamId::Lfo1Rate,         "Drag: Frequency (Hz) | Double-click: Reset");
+        reg(periodSecSlider_,  params::ParamId::Lfo1PeriodSec,    "Drag: Cycle Period (s) | Double-click: Reset");
+        reg(fadeInSlider_,     params::ParamId::Lfo1FadeIn,       "Drag: Fade-In Time | Double-click: Reset");
+        reg(outSlewSlider_,    params::ParamId::Lfo1OutputSlew,   "Drag: Output Smoothing | Double-click: Reset");
+    }
+
+    void paint(juce::Graphics& g) override {
+        const auto b = getLocalBounds().toFloat();
+        g.setColour(juce::Colour(0xff11151c));
+        g.fillRoundedRectangle(b, 8.0f);
+        g.setColour(juce::Colour(0xff232a35));
+        g.drawRoundedRectangle(b, 8.0f, 1.0f);
+    }
+    void resized() override {
         const int pad = juce::jmax(4, getHeight() / 36);
         auto area = getLocalBounds().reduced(pad);
 
@@ -261,24 +282,29 @@ public:
         auto timingArea = area.removeFromRight(timingW);
         area.removeFromRight(pad * 2);
 
-        const int comboH = juce::jmax(20, static_cast<int>(timingArea.getHeight() * 0.16f));
+        const int barH = juce::jmax(22, static_cast<int>(timingArea.getHeight() * 0.17f));
 
-        auto topControls = timingArea.removeFromTop(comboH);
-        triggerBox_.setBounds(topControls.removeFromLeft(topControls.getWidth() / 2).reduced(1));
-        rateModeBox_.setBounds(topControls.reduced(1));
-
-        timingArea.removeFromTop(pad);
-        auto midControls = timingArea.removeFromTop(comboH);
-        divisionBox_.setBounds(midControls.removeFromLeft(static_cast<int>(midControls.getWidth() * 0.58f)).reduced(1));
-        modifierBox_.setBounds(midControls.reduced(1));
+        // Ligne 1 : Trigger (Free / Retrig / Playhead) + RateMode (Hz / Sec / Tempo)
+        auto topControls = timingArea.removeFromTop(barH);
+        triggerBar_.setBounds(topControls.removeFromLeft(topControls.getWidth() / 2).reduced(1));
+        rateModeBar_.setBounds(topControls.reduced(1));
 
         timingArea.removeFromTop(pad);
+
+        // Ligne 2 : DivisionBox + ModifierBar (uniquement visible en mode Tempo)
+        auto midControls = timingArea.removeFromTop(barH);
+        divisionBox_.setBounds(midControls.removeFromLeft(static_cast<int>(midControls.getWidth() * 0.56f)).reduced(1));
+        modifierBar_.setBounds(midControls.reduced(1));
+
+        // Ligne du bas : Toggles BI / 1-SHOT
         const int toggleH = juce::jmax(20, static_cast<int>(timingArea.getHeight() * 0.24f));
         auto togglesRow = timingArea.removeFromBottom(toggleH);
         bipolarBtn_.setBounds(togglesRow.removeFromLeft(togglesRow.getWidth() / 2).reduced(2));
         oneShotBtn_.setBounds(togglesRow.reduced(2));
 
         timingArea.removeFromBottom(pad);
+
+        // Knobs temporels (Rate/Period, FadeIn, OutSlew)
         const int kW = timingArea.getWidth() / 3;
         auto placeTimingKnob = [](juce::Rectangle<int> cell, juce::Slider& s, SilkscreenIcon& icon) {
             icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 4)));
@@ -294,7 +320,6 @@ public:
         placeTimingKnob(timingArea, outSlewSlider_, outSlewIcon_);
 
         // --- PARTIE GAUCHE : Même architecture compacte que OscillatorPanel ---
-        // 1. Rangée unique du bas (~22 % de la hauteur) : 8 mini-knobs en 1 ligne x 8 colonnes
         const int knobsH = juce::jmax(36, static_cast<int>(area.getHeight() * 0.22f));
         auto knobsArea = area.removeFromBottom(knobsH);
         const int colW = knobsArea.getWidth() / 8;
@@ -317,7 +342,6 @@ public:
 
         area.removeFromBottom(pad);
 
-        // 2. Zone supérieure : Sélecteur adaptatif à droite (~22 % de largeur) + ShapeView à gauche
         const int selectorW = juce::jmax(60, static_cast<int>(area.getWidth() * 0.22f));
         shapeSelector_.setBounds(area.removeFromRight(selectorW));
         area.removeFromRight(pad);
@@ -325,6 +349,73 @@ public:
     }
 
 private:
+    static std::vector<IconChoiceItem> buildTriggerItems() {
+        juce::Path freeP;
+        freeP.startNewSubPath(0.0f, 0.5f);
+        freeP.cubicTo(0.25f, 0.0f, 0.25f, 0.0f, 0.5f, 0.5f);
+        freeP.cubicTo(0.75f, 1.0f, 0.75f, 1.0f, 1.0f, 0.5f);
+
+        juce::Path retrigP;
+        retrigP.startNewSubPath(0.15f, 0.15f); retrigP.lineTo(0.15f, 0.85f);
+        retrigP.startNewSubPath(0.3f, 0.5f);   retrigP.lineTo(0.9f, 0.5f);
+        retrigP.startNewSubPath(0.65f, 0.25f); retrigP.lineTo(0.9f, 0.5f); retrigP.lineTo(0.65f, 0.75f);
+
+        juce::Path syncP;
+        syncP.addEllipse(0.15f, 0.15f, 0.7f, 0.7f);
+        syncP.startNewSubPath(0.5f, 0.28f); syncP.lineTo(0.5f, 0.52f); syncP.lineTo(0.7f, 0.52f);
+
+        return {
+            { "Free",     std::move(freeP),   true },
+            { "Retrig",   std::move(retrigP), true },
+            { "Playhead", std::move(syncP),   true }
+        };
+    }
+
+    static std::vector<IconChoiceItem> buildRateModeItems() {
+        juce::Path hzP;
+        hzP.startNewSubPath(0.0f, 0.5f);
+        hzP.lineTo(0.2f, 0.15f); hzP.lineTo(0.4f, 0.85f);
+        hzP.lineTo(0.6f, 0.15f); hzP.lineTo(0.8f, 0.85f); hzP.lineTo(1.0f, 0.5f);
+
+        juce::Path secP;
+        secP.startNewSubPath(0.2f, 0.15f); secP.lineTo(0.8f, 0.15f);
+        secP.lineTo(0.2f, 0.85f);          secP.lineTo(0.8f, 0.85f); secP.closeSubPath();
+
+        juce::Path tempoP;
+        tempoP.addEllipse(0.2f, 0.6f, 0.28f, 0.25f);
+        tempoP.startNewSubPath(0.48f, 0.72f); tempoP.lineTo(0.48f, 0.15f); tempoP.lineTo(0.8f, 0.28f);
+
+        return {
+            { "Hz",         std::move(hzP),    true },
+            { "Seconds",    std::move(secP),   true },
+            { "Tempo Sync", std::move(tempoP), true }
+        };
+    }
+
+    static std::vector<IconChoiceItem> buildModifierItems() {
+        juce::Path straightP;
+        straightP.addEllipse(0.28f, 0.6f, 0.3f, 0.25f);
+        straightP.startNewSubPath(0.58f, 0.72f); straightP.lineTo(0.58f, 0.15f);
+
+        juce::Path dottedP;
+        dottedP.addEllipse(0.2f, 0.6f, 0.3f, 0.25f);
+        dottedP.startNewSubPath(0.5f, 0.72f); dottedP.lineTo(0.5f, 0.15f);
+        dottedP.addEllipse(0.7f, 0.68f, 0.14f, 0.14f);
+
+        juce::Path tripletP;
+        tripletP.startNewSubPath(0.15f, 0.35f); tripletP.lineTo(0.15f, 0.2f);
+        tripletP.lineTo(0.85f, 0.2f);           tripletP.lineTo(0.85f, 0.35f);
+        tripletP.addEllipse(0.15f, 0.65f, 0.2f, 0.18f);
+        tripletP.addEllipse(0.42f, 0.65f, 0.2f, 0.18f);
+        tripletP.addEllipse(0.68f, 0.65f, 0.2f, 0.18f);
+
+        return {
+            { "Straight", std::move(straightP), true },
+            { "Dotted",   std::move(dottedP),   true },
+            { "Triplet",  std::move(tripletP),  true }
+        };
+    }
+
     void setupKnob(juce::Slider& s, SilkscreenIcon& icon, params::ParamId id, bool bipolar, double skew = 1.0) {
         const auto& meta = store_.getMeta(id);
         s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
@@ -344,18 +435,23 @@ private:
     }
 
     void updateRateControlsVisibility() {
-        const int mode = rateModeBox_.getSelectedItemIndex();
-        rateHzSlider_.setVisible(mode == 0);
-        periodSecSlider_.setVisible(mode == 1);
-        rateIcon_.setVisible(mode != 2);
-        divisionBox_.setEnabled(mode == 2);
-        modifierBox_.setEnabled(mode == 2);
+        const int mode     = rateModeBar_.getSelectedIndex();
+        const bool isHz    = (mode == 0);
+        const bool isSec   = (mode == 1);
+        const bool isTempo = (mode == 2);
+
+        rateHzSlider_.setVisible(isHz);
+        periodSecSlider_.setVisible(isSec);
+        rateIcon_.setVisible(!isTempo);
+
+        divisionBox_.setVisible(isTempo);
+        modifierBar_.setVisible(isTempo);
     }
 
     params::ParameterStore& store_;
+    ModSourceBadge dragBadge_;
     ShapeSelectorBar shapeSelector_;
     ShapeView shapeView_;
-    ModSourceBadge dragBadge_;
 
     juce::Slider bendSlider_, foldSlider_, shapeParamSlider_, slewSlider_;
     juce::Slider phaseSlider_, stretchSlider_, skewSlider_, rectifySlider_;
@@ -374,10 +470,10 @@ private:
     SilkscreenIcon fadeIcon_{ KnobIconType::Bend };
     SilkscreenIcon outSlewIcon_{ KnobIconType::Slew };
 
-    juce::ComboBox triggerBox_;
-    juce::ComboBox rateModeBox_;
+    IconChoiceBar triggerBar_;
+    IconChoiceBar rateModeBar_;
     juce::ComboBox divisionBox_;
-    juce::ComboBox modifierBox_;
+    IconChoiceBar modifierBar_;
 
     juce::TextButton bipolarBtn_;
     juce::TextButton oneShotBtn_;

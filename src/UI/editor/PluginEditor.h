@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ui/components/EnvelopePanel.h"
 #include "ui/components/FilterPanel.h"
 #include "ui/components/HoverTooltipOverlay.h"
 #include "ui/components/LfoPanel.h"
@@ -39,7 +40,7 @@ private:
     FilterPanel filterPanel_;
 
     ModulationDragOverlay modDragOverlay_;
-    ModSourceBadge env1Badge_;
+    EnvelopePanel env1Panel_;
     ModSourceBadge velBadge_;
     ModSourceBadge modWheelBadge_;
     juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };

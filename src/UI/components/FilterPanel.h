@@ -15,6 +15,7 @@
 #include <complex>
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <vector>
 
 namespace shield::ui {
 
@@ -53,12 +54,10 @@ public:
             return;
         }
 
-        // Ligne de référence 0 dB
         const float zeroDbY = plot.getY() + plot.getHeight() * 0.34f;
         g.setColour(juce::Colour(0x28ffffff));
         g.drawHorizontalLine(static_cast<int>(zeroDbY), plot.getX(), plot.getRight());
 
-        // Repères logarithmiques discrets (100 Hz, 1 kHz, 10 kHz)
         constexpr float kFreqMarkers[3] = { 100.0f, 1000.0f, 10000.0f };
         for (float f : kFreqMarkers) {
             const float normX = std::log2(f / 20.0f) / std::log2(20000.0f / 20.0f);
@@ -71,9 +70,10 @@ public:
         const auto baseSlope = static_cast<dsp::FilterSlope>(static_cast<int>(store_.getBaseValue(params::ParamId::Filter1Slope)));
         const float baseCut  = store_.getBaseValue(params::ParamId::Filter1Cutoff);
         const float baseRes  = store_.getBaseValue(params::ParamId::Filter1Resonance);
+        const float baseMrph = store_.getBaseValue(params::ParamId::Filter1Morph);
 
         juce::Path baseFill;
-        juce::Path baseStroke = buildResponsePath(plot, zeroDbY, baseType, baseSlope, baseCut, baseRes, &baseFill);
+        juce::Path baseStroke = buildResponsePath(plot, zeroDbY, baseType, baseSlope, baseCut, baseRes, baseMrph, &baseFill);
 
         g.setColour(juce::Colour(0x2238bdf8));
         g.fillPath(baseFill);
@@ -86,8 +86,9 @@ public:
             const auto modSlope = static_cast<dsp::FilterSlope>(static_cast<int>(modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Slope)]));
             const float modCut  = modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Cutoff)];
             const float modRes  = modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Resonance)];
+            const float modMrph = modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Morph)];
 
-            juce::Path modStroke = buildResponsePath(plot, zeroDbY, modType, modSlope, modCut, modRes, nullptr);
+            juce::Path modStroke = buildResponsePath(plot, zeroDbY, modType, modSlope, modCut, modRes, modMrph, nullptr);
             g.setColour(juce::Colour(0xfff59e0b));
             g.strokePath(modStroke, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
@@ -137,6 +138,7 @@ private:
                                            dsp::FilterSlope slope,
                                            float cutoffHz,
                                            float resonance,
+                                           float morph,
                                            float freqHz,
                                            float sampleRate = 48000.0f) noexcept {
         const float clampedCut = juce::jlimit(20.0f, sampleRate * 0.45f, cutoffHz);
@@ -144,23 +146,24 @@ private:
         const float res = juce::jlimit(0.0f, 1.0f, resonance);
         const float k = 2.0f - 1.96f * res;
 
+        float wLp = 1.0f, wBp = 0.0f, wHp = 0.0f;
+        dsp::SvfFilter::computeMorphWeights(morph, wLp, wBp, wHp);
+
         const float w = 2.0f * 3.14159265f * freqHz / sampleRate;
         const std::complex<float> zInv = std::polar(1.0f, -w);
         const std::complex<float> s = (1.0f - zInv) / (1.0f + zInv);
 
         const std::complex<float> denom1 = (s * s) + (k * g) * s + (g * g);
-        std::complex<float> num1{};
-        switch (type) {
-            case dsp::FilterType::Highpass: num1 = s * s; break;
-            case dsp::FilterType::Bandpass: num1 = g * s; break;
-            case dsp::FilterType::Notch:    num1 = (s * s) + (g * g); break;
-            case dsp::FilterType::Lowpass:
-            default:                        num1 = std::complex<float>(g * g, 0.0f); break;
-        }
+        const std::complex<float> num1 = (type == dsp::FilterType::Notch)
+            ? ((s * s) + (g * g))
+            : (wLp * (g * g) + wBp * (g * s) + wHp * (s * s));
+
         std::complex<float> H = num1 / denom1;
 
         if (slope == dsp::FilterSlope::Slope18dB) {
-            const std::complex<float> num1p = (type == dsp::FilterType::Highpass) ? s : std::complex<float>(g, 0.0f);
+            const std::complex<float> num1p = (type == dsp::FilterType::Notch)
+                ? std::complex<float>(g, 0.0f)
+                : ((wLp + wBp * 0.5f) * g + (wHp + wBp * 0.5f) * s);
             H *= num1p / (s + g);
         } else if (slope == dsp::FilterSlope::Slope24dB) {
             constexpr float kButterworth = 1.41421356f;
@@ -178,6 +181,7 @@ private:
                                         dsp::FilterSlope slope,
                                         float cutoffHz,
                                         float resonance,
+                                        float morph,
                                         juce::Path* outFill) {
         constexpr std::size_t kPoints = 96;
         constexpr float kMinFreq = 20.0f;
@@ -195,7 +199,7 @@ private:
         for (std::size_t i = 0; i < kPoints; ++i) {
             const float normX = static_cast<float>(i) / static_cast<float>(kPoints - 1);
             const float freq = kMinFreq * std::exp2(normX * logRatio);
-            const float db = juce::jlimit(-36.0f, 18.0f, computeCytomicMagnitudeDb(type, slope, cutoffHz, resonance, freq));
+            const float db = juce::jlimit(-36.0f, 18.0f, computeCytomicMagnitudeDb(type, slope, cutoffHz, resonance, morph, freq));
 
             const float x = plot.getX() + normX * plot.getWidth();
             const float y = (db >= 0.0f)
@@ -227,15 +231,27 @@ public:
     explicit FilterPanel(params::ParameterStore& store)
         : store_(store),
           responseView_(store),
-          slopeBar_(store, params::ParamId::Filter1Slope, buildSlopeItems()),
           typeBar_(store, params::ParamId::Filter1Type, buildTypeItems()) {
         responseView_.onParameterChanged = [this] { syncFromStore(); };
         addAndMakeVisible(responseView_);
 
-        slopeBar_.onSelectionChanged = [this] { responseView_.repaint(); };
-        typeBar_.onSelectionChanged  = [this] { responseView_.repaint(); };
-        addAndMakeVisible(slopeBar_);
+        typeBar_.onSelectionChanged = [this] {
+            updateMorphVisibility();
+            responseView_.repaint();
+        };
         addAndMakeVisible(typeBar_);
+
+        // Curseur linéaire horizontal de Morphing (0 = LP, 0.5 = BP, 1.0 = HP)
+        const auto& morphMeta = store_.getMeta(params::ParamId::Filter1Morph);
+        morphSlider_.setSliderStyle(juce::Slider::LinearHorizontal);
+        morphSlider_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
+        morphSlider_.setRange(morphMeta.minValue, morphMeta.maxValue, 0.001);
+        morphSlider_.setDoubleClickReturnValue(true, morphMeta.defaultValue);
+        morphSlider_.onValueChange = [this] {
+            store_.setBaseValue(params::ParamId::Filter1Morph, static_cast<float>(morphSlider_.getValue()));
+            responseView_.repaint();
+        };
+        addAndMakeVisible(morphSlider_);
 
         setupKnob(cutoffSlider_,    cutoffIcon_,    params::ParamId::Filter1Cutoff,    0.3);
         setupKnob(resonanceSlider_, resonanceIcon_, params::ParamId::Filter1Resonance, 1.0);
@@ -247,24 +263,25 @@ public:
 
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         responseView_.updateFromSnapshot(snap);
-        slopeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Slope)]));
         typeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Type)]));
     }
 
     void syncFromStore() {
-        slopeBar_.repaint();
         typeBar_.repaint();
+        morphSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1Morph), juce::dontSendNotification);
         cutoffSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1Cutoff), juce::dontSendNotification);
         resonanceSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1Resonance), juce::dontSendNotification);
         driveSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1Drive), juce::dontSendNotification);
         widthSlider_.setValue(store_.getBaseValue(params::ParamId::SpatialWidth), juce::dontSendNotification);
+        updateMorphVisibility();
         responseView_.repaint();
     }
 
     void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
-        const std::array<params::ParamId, 4> curveTargets = {
+        const std::array<params::ParamId, 5> curveTargets = {
             params::ParamId::Filter1Type,
             params::ParamId::Filter1Slope,
+            params::ParamId::Filter1Morph,
             params::ParamId::Filter1Cutoff,
             params::ParamId::Filter1Resonance
         };
@@ -272,7 +289,7 @@ public:
     }
 
     void updateModArcs(const std::array<Sample, params::kNumParameters>& modValues) {
-        auto updateKnob = [&](juce::Slider& slider, params::ParamId id) {
+        auto updateSlider = [&](juce::Slider& slider, params::ParamId id) {
             const float baseVal = store_.getBaseValue(id);
             const float modVal  = modValues[static_cast<std::size_t>(id)];
             const float normOffset = static_cast<float>(
@@ -285,15 +302,16 @@ public:
             }
         };
 
-        updateKnob(cutoffSlider_,    params::ParamId::Filter1Cutoff);
-        updateKnob(resonanceSlider_, params::ParamId::Filter1Resonance);
-        updateKnob(driveSlider_,     params::ParamId::Filter1Drive);
-        updateKnob(widthSlider_,     params::ParamId::SpatialWidth);
+        updateSlider(morphSlider_,     params::ParamId::Filter1Morph);
+        updateSlider(cutoffSlider_,    params::ParamId::Filter1Cutoff);
+        updateSlider(resonanceSlider_, params::ParamId::Filter1Resonance);
+        updateSlider(driveSlider_,     params::ParamId::Filter1Drive);
+        updateSlider(widthSlider_,     params::ParamId::SpatialWidth);
     }
 
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
-        dragOverlay.registerTarget(slopeBar_,        params::ParamId::Filter1Slope);
         dragOverlay.registerTarget(typeBar_,         params::ParamId::Filter1Type);
+        dragOverlay.registerTarget(morphSlider_,     params::ParamId::Filter1Morph);
         dragOverlay.registerTarget(cutoffSlider_,    params::ParamId::Filter1Cutoff);
         dragOverlay.registerTarget(resonanceSlider_, params::ParamId::Filter1Resonance);
         dragOverlay.registerTarget(driveSlider_,     params::ParamId::Filter1Drive);
@@ -310,22 +328,18 @@ public:
             });
         };
 
-        overlay.registerControl(slopeBar_, ControlHelpInfo{
-            .title = "Filter 1 Slope",
-            .valueProvider = [this] { return slopeBar_.getHoveredOrSelectedName(); },
-            .actionsHint = "Click: Select Slope (12 / 18 / 24 dB) | Wheel: Cycle"
+        overlay.registerControl(typeBar_, ControlHelpInfo{
+            .title = "Filter 1 Mode",
+            .valueProvider = [this] { return typeBar_.getHoveredOrSelectedName(); },
+            .actionsHint = "Click: Select (SVF Morph / Notch) | Wheel: Cycle"
         });
 
-        overlay.registerControl(typeBar_, ControlHelpInfo{
-            .title = "Filter 1 Topology",
-            .valueProvider = [this] { return typeBar_.getHoveredOrSelectedName(); },
-            .actionsHint = "Click: Select Mode (LP / HP / BP / Notch) | Wheel: Cycle"
-        });
+        reg(morphSlider_, params::ParamId::Filter1Morph, "Drag: Morph (0% LP -> 50% BP -> 100% HP) | Double-click: LP");
 
         overlay.registerControl(responseView_, ControlHelpInfo{
             .title = "Filter 1 Frequency Response",
             .valueProvider = [this, fmt] {
-                return slopeBar_.getHoveredOrSelectedName() + " " + typeBar_.getHoveredOrSelectedName() + "\n"
+                return typeBar_.getHoveredOrSelectedName() + "\n"
                      + "Cutoff: "    + fmt(params::ParamId::Filter1Cutoff)    + "\n"
                      + "Resonance: " + fmt(params::ParamId::Filter1Resonance) + "\n"
                      + "Drive: "     + fmt(params::ParamId::Filter1Drive);
@@ -338,7 +352,6 @@ public:
         reg(driveSlider_,     params::ParamId::Filter1Drive,     "Drag: Filter Drive | Double-click: Reset");
         reg(widthSlider_,     params::ParamId::SpatialWidth,     "Drag: Stereo Width | Double-click: Reset");
     }
-
     void paint(juce::Graphics& g) override {
         const auto b = getLocalBounds().toFloat();
         g.setColour(juce::Colour(0xff11151c));
@@ -348,28 +361,30 @@ public:
 
         g.setColour(juce::Colour(0xff38bdf8));
         g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
-        g.drawText("FILTER", 10, 4, 80, 18, juce::Justification::centredLeft);
+        g.drawText("FILTER", 10, 4, 60, 18, juce::Justification::centredLeft);
     }
 
     void resized() override {
         const int pad = juce::jmax(4, getHeight() / 36);
         auto area = getLocalBounds().reduced(pad);
 
-        // 1. En-tête : titre "FILTER" à gauche + Pentes (3 vignettes) + Modes (4 vignettes) à droite
+        // 1. En-tête : titre "FILTER" à gauche + Pentes (3) + Type (2 : Morph / Notch) à droite
         const int headerH = juce::jmax(20, getHeight() / 10);
         auto header = area.removeFromTop(headerH);
-        header.removeFromLeft(56);
-
-        const int totalBarsW = header.getWidth();
-        const int typeBarW   = static_cast<int>(totalBarsW * 0.56f);
-        typeBar_.setBounds(header.removeFromRight(typeBarW));
+        header.removeFromLeft(50);
+        typeBar_.setBounds(header.removeFromRight(juce::jmax(64, header.getWidth() / 2)));
         header.removeFromRight(pad);
-        slopeBar_.setBounds(header);
 
         area.removeFromTop(pad);
 
-        // 2. Rangée du bas : 4 mini-knobs en 1 ligne
-        const int knobsH = juce::jmax(38, static_cast<int>(area.getHeight() * 0.25f));
+        // 2. Barre linéaire de Morphing LP -> BP -> HP (visible uniquement en mode SVF Morph)
+        const int morphH = juce::jmax(16, static_cast<int>(area.getHeight() * 0.11f));
+        auto morphRow = area.removeFromTop(morphH);
+        morphSlider_.setBounds(morphRow);
+        area.removeFromTop(pad);
+
+        // 3. Rangée du bas : 4 mini-knobs en 1 ligne
+        const int knobsH = juce::jmax(36, static_cast<int>(area.getHeight() * 0.28f));
         auto knobsArea = area.removeFromBottom(knobsH);
         const int colW = knobsArea.getWidth() / 4;
 
@@ -387,49 +402,31 @@ public:
 
         area.removeFromBottom(pad);
 
-        // 3. Courbe de réponse fréquentielle interactive
+        // 4. Courbe de réponse fréquentielle interactive
         responseView_.setBounds(area);
     }
 
 private:
-    static std::vector<IconChoiceItem> buildSlopeItems() {
-        // 3 courbes de coupure de plus en plus raides (12 dB, 18 dB, 24 dB)
-        juce::Path p12;
-        p12.startNewSubPath(0.0f, 0.25f); p12.lineTo(0.45f, 0.25f); p12.lineTo(1.0f, 0.65f);
 
-        juce::Path p18;
-        p18.startNewSubPath(0.0f, 0.25f); p18.lineTo(0.45f, 0.25f); p18.lineTo(0.85f, 0.85f);
+    static std::vector<IconChoiceItem> buildTypeItems() {
+        // 0 : SVF Morph (courbe continue LP -> BP -> HP)
+        juce::Path morphIcon;
+        morphIcon.startNewSubPath(0.0f, 0.3f); morphIcon.lineTo(0.45f, 0.3f); morphIcon.lineTo(0.85f, 0.9f);
+        morphIcon.startNewSubPath(0.15f, 0.9f); morphIcon.lineTo(0.55f, 0.3f); morphIcon.lineTo(1.0f, 0.3f);
 
-        juce::Path p24;
-        p24.startNewSubPath(0.0f, 0.25f); p24.lineTo(0.45f, 0.25f); p24.lineTo(0.68f, 0.95f);
+        // 1 : Notch (réjecteur de bande)
+        juce::Path notchIcon;
+        notchIcon.startNewSubPath(0.0f, 0.25f); notchIcon.lineTo(0.35f, 0.25f); notchIcon.lineTo(0.5f, 0.95f);
+        notchIcon.lineTo(0.65f, 0.25f); notchIcon.lineTo(1.0f, 0.25f);
 
         return {
-            { "12 dB/oct", std::move(p12), false },
-            { "18 dB/oct", std::move(p18), false },
-            { "24 dB/oct", std::move(p24), false }
+            { "SVF Morph (LP - BP - HP)", std::move(morphIcon), false },
+            { "Notch",                    std::move(notchIcon), false }
         };
     }
 
-    static std::vector<IconChoiceItem> buildTypeItems() {
-        juce::Path lp;
-        lp.startNewSubPath(0.0f, 0.3f); lp.lineTo(0.55f, 0.3f); lp.lineTo(1.0f, 0.9f);
-
-        juce::Path hp;
-        hp.startNewSubPath(0.0f, 0.9f); hp.lineTo(0.45f, 0.3f); hp.lineTo(1.0f, 0.3f);
-
-        juce::Path bp;
-        bp.startNewSubPath(0.0f, 0.9f); bp.lineTo(0.45f, 0.2f); bp.lineTo(0.55f, 0.2f); bp.lineTo(1.0f, 0.9f);
-
-        juce::Path notch;
-        notch.startNewSubPath(0.0f, 0.25f); notch.lineTo(0.35f, 0.25f); notch.lineTo(0.5f, 0.95f);
-        notch.lineTo(0.65f, 0.25f); notch.lineTo(1.0f, 0.25f);
-
-        return {
-            { "Lowpass",  std::move(lp),    false },
-            { "Highpass", std::move(hp),    false },
-            { "Bandpass", std::move(bp),    false },
-            { "Notch",    std::move(notch), false }
-        };
+    void updateMorphVisibility() {
+        morphSlider_.setVisible(typeBar_.getSelectedIndex() == 0);
     }
 
     void setupKnob(juce::Slider& s, SilkscreenIcon& icon, params::ParamId id, double skew) {
@@ -451,8 +448,8 @@ private:
 
     params::ParameterStore& store_;
     FilterResponseView responseView_;
-    IconChoiceBar slopeBar_;
     IconChoiceBar typeBar_;
+    juce::Slider morphSlider_;
 
     juce::Slider cutoffSlider_, resonanceSlider_, driveSlider_, widthSlider_;
     SilkscreenIcon cutoffIcon_{ KnobIconType::Cutoff };

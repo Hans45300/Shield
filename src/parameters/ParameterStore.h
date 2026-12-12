@@ -141,11 +141,12 @@ private:
         registerParam(ParamId::Osc1Pan,          "Osc 1 Pan",          -1.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
 
         // Filtre 1 (Cutoff marqué audio-rate)
-        registerParam(ParamId::Filter1Type,      "Filter 1 Type",       0.0f, 3.0f,     0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::Filter1Type,      "Filter 1 Type",       0.0f, 1.0f,     0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Filter1Cutoff,    "Filter 1 Cutoff",    20.0f, 20000.0f, 20000.0f, DisplayMode::FrequencyHz, true);
         registerParam(ParamId::Filter1Resonance, "Filter 1 Resonance",  0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Filter1Drive,     "Filter 1 Drive",      1.0f, 10.0f,    1.0f,   DisplayMode::Linear,      false);
         registerParam(ParamId::Filter1Slope,     "Filter 1 Slope",      0.0f, 2.0f,    0.0f,    DisplayMode::Choice,      false);
+        registerParam(ParamId::Filter1Morph,     "Filter 1 Morph",      0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
 
         // Enveloppe 1
         registerParam(ParamId::Env1Attack,       "Env 1 Attack",        0.001f, 10.0f,  0.01f,  DisplayMode::TimeMs,      false);
