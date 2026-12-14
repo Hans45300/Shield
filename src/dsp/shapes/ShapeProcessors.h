@@ -79,9 +79,9 @@ public:
     // Fold : wavefolder triangulaire continu dans [-1, 1]
     // drive >= 1.0 (1.0 = aucun repliement, > 1.0 replie aux seuils ±1)
     template <typename T>
-    static T processFold(const T& sample, const T& drive) noexcept {
+    static T processFold(const T& sample, const T& drive, const T& offset = T(0.0)) noexcept {
         const T d = math::clamp(drive, T(static_cast<Sample>(1.0)), T(static_cast<Sample>(12.0)));
-        const T x = sample * d;
+        const T x = (sample + offset) * d;
 
         // Repliement triangulaire exact sans boucle (wavefolder Serge/Buchla mathématique)
         // Transforme x en onde triangulaire bornée dans [-1, 1]
@@ -89,8 +89,8 @@ public:
         const T one(static_cast<Sample>(1.0));
         const T four(static_cast<Sample>(4.0));
 
-        const T shifted = x * quarter + quarter;
-        const T wrapped = shifted - math::floor(shifted);
+        const T phase = x * quarter + quarter;
+        const T wrapped = phase - math::floor(phase);
         return one - four * math::abs(wrapped - T(static_cast<Sample>(0.5)));
     }
 

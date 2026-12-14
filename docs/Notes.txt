@@ -1,0 +1,14 @@
+Interaction entre oscillateurs
+- RM
+- FM
+- XM
+
+Filtre :
+Env Depth
+
+MIDI :
+Ch Aftertch
+Poly AfterTch
+P Wheel
+Velocity
+Pitch (Note)

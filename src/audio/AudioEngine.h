@@ -72,7 +72,23 @@ public:
         modWheel_ = math::clamp(normalizedValue, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
     }
 
+    void setPitchWheel(Sample bipolarValue) noexcept {
+        pitchWheel_ = math::clamp(bipolarValue, static_cast<Sample>(-1.0), static_cast<Sample>(1.0));
+    }
+
+    void setChannelAftertouch(Sample normalizedValue) noexcept {
+        channelAftertouch_ = math::clamp(normalizedValue, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
+    }
+
+    void setPolyAftertouch(int midiNote, Sample normalizedValue) noexcept {
+        if (midiNote >= 0 && midiNote < 128) {
+            notePolyAftertouch_[static_cast<std::size_t>(midiNote)] =
+                math::clamp(normalizedValue, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
+        }
+    }
+
     void noteOn(int midiNote, Sample velocity, const params::ParameterStore& store) noexcept {
+        notePolyAftertouch_[static_cast<std::size_t>(midiNote & 0x7F)] = static_cast<Sample>(0.0);
         const Sample vel = math::clamp(velocity, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
         lastNoteVelocity_ = velocity;
         if (vel <= static_cast<Sample>(0.0)) {
@@ -149,12 +165,17 @@ public:
         voiceParams.filterResonance = store.getBaseValue(params::ParamId::Filter1Resonance);
         voiceParams.filterMorph    = store.getBaseValue(params::ParamId::Filter1Morph);
         voiceParams.filterMorphMod = modMatrix_.getBuffer(params::ParamId::Filter1Morph);
+        voiceParams.filterKeyTrack = modMatrix_.getBlockValue(params::ParamId::Filter1KeyTrack, store.getBaseValue(params::ParamId::Filter1KeyTrack));
 
         mod::VoiceModSources globalSources{};
-        globalSources.env1Buffer = envBuffer_.data();
-        globalSources.lfo1Buffer = lfoBuffer_.data();
-        globalSources.velocity   = lastNoteVelocity_;
-        globalSources.modWheel   = modWheel_;
+        globalSources.env1Buffer        = envBuffer_.data();
+        globalSources.lfo1Buffer        = lfoBuffer_.data();
+        globalSources.velocity          = lastNoteVelocity_;
+        globalSources.modWheel          = modWheel_;
+        globalSources.pitchWheel        = pitchWheel_;
+        globalSources.channelAftertouch = channelAftertouch_;
+        globalSources.polyAftertouch    = notePolyAftertouch_[static_cast<std::size_t>(lastMidiNote_ & 0x7F)];
+        globalSources.note              = static_cast<Sample>(lastMidiNote_ - 60) * static_cast<Sample>(1.0 / 60.0);
         modMatrix_.evaluateVoice(modTable, store, globalSources, numSamples);
 
         const mod::DahdsrParams envParams = readEnvParams(store, modMatrix_);
@@ -171,11 +192,23 @@ public:
             ampEnvs_[v].fillBuffer(envParams, envBuffer_.data(), numSamples);
             voiceParams.ampEnvelopeBuffer = envBuffer_.data();
 
+            const int noteNum = voiceMidiNotes_[v];
+            const Sample polyAt = (noteNum >= 0 && noteNum < 128)
+                ? notePolyAftertouch_[static_cast<std::size_t>(noteNum)]
+                : static_cast<Sample>(0.0);
+            const Sample normNote = (noteNum >= 0)
+                ? static_cast<Sample>(noteNum - 60) * static_cast<Sample>(1.0 / 60.0)
+                : static_cast<Sample>(0.0);
+
             mod::VoiceModSources sources{
-                .env1Buffer = envBuffer_.data(),
-                .lfo1Buffer = lfoBuffer_.data(),
-                .velocity   = voiceVelocities_[v],
-                .modWheel   = modWheel_
+                .env1Buffer        = envBuffer_.data(),
+                .lfo1Buffer        = lfoBuffer_.data(),
+                .velocity          = voiceVelocities_[v],
+                .modWheel          = modWheel_,
+                .pitchWheel        = pitchWheel_,
+                .channelAftertouch = channelAftertouch_,
+                .polyAftertouch    = polyAt,
+                .note              = normNote
             };
 
             modMatrix_.evaluateVoice(modTable, store, sources, numSamples);
@@ -207,6 +240,10 @@ public:
             voiceParams.oscInput.bendMod         = modMatrix_.getBuffer(params::ParamId::Osc1Bend);
             voiceParams.oscInput.fold            = store.getBaseValue(params::ParamId::Osc1Fold);
             voiceParams.oscInput.foldMod         = modMatrix_.getBuffer(params::ParamId::Osc1Fold);
+            voiceParams.oscInput.foldOffset      = modMatrix_.getBlockValue(params::ParamId::Osc1FoldOffset, store.getBaseValue(params::ParamId::Osc1FoldOffset));
+            voiceParams.oscInput.unisonVoices    = static_cast<std::uint8_t>(std::round(modMatrix_.getBlockValue(params::ParamId::Osc1UnisonVoices, store.getBaseValue(params::ParamId::Osc1UnisonVoices))));
+            voiceParams.oscInput.unisonDetune    = modMatrix_.getBlockValue(params::ParamId::Osc1UnisonDetune, store.getBaseValue(params::ParamId::Osc1UnisonDetune));
+            voiceParams.oscInput.unisonHarmonize = modMatrix_.getBlockValue(params::ParamId::Osc1UnisonHarmonize, store.getBaseValue(params::ParamId::Osc1UnisonHarmonize));
             voiceParams.oscInput.rectify         = modMatrix_.getBlockValue(params::ParamId::Osc1Rectify, store.getBaseValue(params::ParamId::Osc1Rectify));
             voiceParams.oscInput.level           = modMatrix_.getBlockValue(params::ParamId::Osc1Level, store.getBaseValue(params::ParamId::Osc1Level));
 
@@ -237,11 +274,20 @@ public:
         applyGain(alignedOutL, masterGain, numSamples);
         applyGain(alignedOutR, masterGain, numSamples);
 
+        const Sample lastPolyAt = (lastMidiNote_ >= 0 && lastMidiNote_ < 128)
+            ? notePolyAftertouch_[static_cast<std::size_t>(lastMidiNote_)]
+            : static_cast<Sample>(0.0);
+        const Sample lastNormNote = static_cast<Sample>(lastMidiNote_ - 60) * static_cast<Sample>(1.0 / 60.0);
+
         mod::VoiceModSources snapshotSources{
-            .env1Buffer = envBuffer_.data(),
-            .lfo1Buffer = lfoBuffer_.data(),
-            .velocity   = lastNoteVelocity_,
-            .modWheel   = modWheel_
+            .env1Buffer        = envBuffer_.data(),
+            .lfo1Buffer        = lfoBuffer_.data(),
+            .velocity          = lastNoteVelocity_,
+            .modWheel          = modWheel_,
+            .pitchWheel        = pitchWheel_,
+            .channelAftertouch = channelAftertouch_,
+            .polyAftertouch    = lastPolyAt,
+            .note              = lastNormNote
         };
 
         publishSnapshots(store, modTable, snapshotSources, snapshotChannel, alignedOutL, numSamples);
@@ -297,13 +343,15 @@ private:
         const float skew         = getVal(params::ParamId::Lfo1Skew);
         const float bend         = getVal(params::ParamId::Lfo1Bend);
         const float fold         = getVal(params::ParamId::Lfo1Fold);
+        const float foldOffset   = getVal(params::ParamId::Lfo1FoldOffset);
         const float rectify      = getVal(params::ParamId::Lfo1Rectify);
+        const float amplitude    = getVal(params::ParamId::Lfo1Depth);
 
         p.shapeChain.processors[0] = { dsp::ShapeProcessorType::PhaseOffset,  phaseOffset != 0.0f,           phaseOffset,  0.0f };
         p.shapeChain.processors[1] = { dsp::ShapeProcessorType::PhaseStretch, phaseStretch != 1.0f,          phaseStretch, 0.0f };
         p.shapeChain.processors[2] = { dsp::ShapeProcessorType::Skew,         std::abs(skew - 0.5f) > 1e-4f, skew,         0.0f };
         p.shapeChain.processors[3] = { dsp::ShapeProcessorType::Bend,         bend != 0.0f,                  bend,         0.0f };
-        p.shapeChain.processors[4] = { dsp::ShapeProcessorType::Fold,         fold > 1.001f,                 fold,         0.0f };
+        p.shapeChain.processors[4] = { dsp::ShapeProcessorType::Fold,         fold > 1.001f || std::abs(foldOffset) > 1e-4f,                 fold,         foldOffset };
         p.shapeChain.processors[5] = { dsp::ShapeProcessorType::Rectify,      rectify > 1e-4f,               rectify,      0.0f };
 
         const auto trigIdx = static_cast<std::uint8_t>(getVal(params::ParamId::Lfo1TriggerMode));
@@ -329,7 +377,8 @@ private:
         p.outputSlewMs  = getVal(params::ParamId::Lfo1OutputSlew);
         p.bipolar       = getVal(params::ParamId::Lfo1Bipolar) >= 0.5f;
         p.oneShot       = getVal(params::ParamId::Lfo1OneShot) >= 0.5f;
-
+        p.amplitude     = amplitude;
+        
         return p;
     }
 
@@ -506,6 +555,12 @@ private:
 
     std::array<int, 32> heldNotes_{};
     std::size_t heldNotesCount_{ 0 };
+
+    Sample pitchWheel_{ static_cast<Sample>(0.0) };
+    Sample channelAftertouch_{ static_cast<Sample>(0.0) };
+    std::array<Sample, 128> notePolyAftertouch_{};
+    int lastMidiNote_{ 60 };
+
 };
 
 } // namespace shield::audio

@@ -89,7 +89,7 @@ public:
                 for (const auto& proc : params.shapeChain.processors) {
                     if (!proc.enabled) continue;
                     if (proc.type == dsp::ShapeProcessorType::Bend)    val = dsp::ShapeProcessors::processBend(val, proc.param1);
-                    if (proc.type == dsp::ShapeProcessorType::Fold)    val = dsp::ShapeProcessors::processFold(val, proc.param1);
+                    if (proc.type == dsp::ShapeProcessorType::Fold) val = dsp::ShapeProcessors::processFold(val, proc.param1, proc.param2);
                     if (proc.type == dsp::ShapeProcessorType::Rectify) val = dsp::ShapeProcessors::processRectify(val, proc.param1);
                 }
                 alignedDest[i] = val;
@@ -110,6 +110,19 @@ public:
             }
             for (; i < numSamples; ++i) {
                 alignedDest[i] = (alignedDest[i] + static_cast<Sample>(1.0)) * static_cast<Sample>(0.5);
+            }
+        }
+
+        // 5. Application de l'amplitude globale (Depth)
+        if (std::abs(params.amplitude - static_cast<Sample>(1.0)) > static_cast<Sample>(1e-5)) {
+            const simd::Batch<Sample> ampBatch(params.amplitude);
+            std::size_t i = 0;
+            const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
+            for (; i < vecEnd; i += simd::kWidth) {
+                simd::store(&alignedDest[i], simd::load(&alignedDest[i]) * ampBatch);
+            }
+            for (; i < numSamples; ++i) {
+                alignedDest[i] *= params.amplitude;
             }
         }
 

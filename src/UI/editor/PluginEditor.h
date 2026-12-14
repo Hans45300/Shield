@@ -3,6 +3,7 @@
 #include "ui/components/EnvelopePanel.h"
 #include "ui/components/FilterPanel.h"
 #include "ui/components/HoverTooltipOverlay.h"
+#include "ui/components/IconChoiceBar.h"
 #include "ui/components/LfoPanel.h"
 #include "ui/components/ModSourceBadge.h"
 #include "ui/components/ModulationDragOverlay.h"
@@ -22,6 +23,7 @@ class ShieldAudioProcessorEditor : public juce::AudioProcessorEditor,
                                    private juce::Timer {
 public:
     explicit ShieldAudioProcessorEditor(app::ShieldAudioProcessor& processor);
+
     ~ShieldAudioProcessorEditor() override;
 
     void parentHierarchyChanged() override;
@@ -35,6 +37,8 @@ private:
     app::ShieldAudioProcessor& processor_;
     ShieldLookAndFeel lookAndFeel_;
 
+    IconChoiceBar themeSelector_;
+
     OscillatorPanel osc1Panel_;
 
     FilterPanel filterPanel_;
@@ -43,6 +47,10 @@ private:
     EnvelopePanel env1Panel_;
     ModSourceBadge velBadge_;
     ModSourceBadge modWheelBadge_;
+    ModSourceBadge pitchWheelBadge_;
+    ModSourceBadge chanAtBadge_;
+    ModSourceBadge polyAtBadge_;
+    ModSourceBadge noteBadge_;
     juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };
 
     LfoPanel lfoPanel_;

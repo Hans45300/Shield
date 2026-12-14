@@ -42,11 +42,12 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
+        const auto& c = theme::current();
         const auto bounds = getLocalBounds().toFloat().reduced(2.0f);
 
-        g.setColour(juce::Colour(0xff14181f));
+        g.setColour(c.plotBg);
         g.fillRoundedRectangle(bounds, 6.0f);
-        g.setColour(juce::Colour(0xff252c37));
+        g.setColour(c.borderSubtle);
         g.drawRoundedRectangle(bounds, 6.0f, 1.2f);
 
         const auto plot = bounds.reduced(8.0f, 8.0f);
@@ -55,7 +56,7 @@ public:
         }
 
         const float zeroDbY = plot.getY() + plot.getHeight() * 0.34f;
-        g.setColour(juce::Colour(0x28ffffff));
+        g.setColour(juce::Colour(c.plotGrid));
         g.drawHorizontalLine(static_cast<int>(zeroDbY), plot.getX(), plot.getRight());
 
         constexpr float kFreqMarkers[3] = { 100.0f, 1000.0f, 10000.0f };
@@ -75,10 +76,10 @@ public:
         juce::Path baseFill;
         juce::Path baseStroke = buildResponsePath(plot, zeroDbY, baseType, baseSlope, baseCut, baseRes, baseMrph, &baseFill);
 
-        g.setColour(juce::Colour(0x2238bdf8));
+        g.setColour(juce::Colour(c.accentCyanFill));
         g.fillPath(baseFill);
-        g.setColour(juce::Colour(0xff38bdf8));
-        g.strokePath(baseStroke, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour(juce::Colour(c.accentCyan));
+        g.strokePath(baseStroke, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
         // 2. Courbe modulée en direct (ambre)
         if (hasModulation_) {
@@ -89,8 +90,8 @@ public:
             const float modMrph = modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Morph)];
 
             juce::Path modStroke = buildResponsePath(plot, zeroDbY, modType, modSlope, modCut, modRes, modMrph, nullptr);
-            g.setColour(juce::Colour(0xfff59e0b));
-            g.strokePath(modStroke, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            g.setColour(juce::Colour(c.modAmber));
+            g.strokePath(modStroke, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
     }
 
@@ -257,7 +258,7 @@ public:
         setupKnob(resonanceSlider_, resonanceIcon_, params::ParamId::Filter1Resonance, 1.0);
         setupKnob(driveSlider_,     driveIcon_,     params::ParamId::Filter1Drive,     1.0);
         setupKnob(widthSlider_,     widthIcon_,     params::ParamId::SpatialWidth,     1.0);
-
+        setupKnob(keyTrackSlider_,    keyTrackIcon_,  params::ParamId::Filter1KeyTrack,  1.0);
         syncFromStore();
     }
 
@@ -273,17 +274,19 @@ public:
         resonanceSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1Resonance), juce::dontSendNotification);
         driveSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1Drive), juce::dontSendNotification);
         widthSlider_.setValue(store_.getBaseValue(params::ParamId::SpatialWidth), juce::dontSendNotification);
+        keyTrackSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1KeyTrack), juce::dontSendNotification);
         updateMorphVisibility();
         responseView_.repaint();
     }
 
     void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
-        const std::array<params::ParamId, 5> curveTargets = {
+        const std::array<params::ParamId, 6> curveTargets = {
             params::ParamId::Filter1Type,
             params::ParamId::Filter1Slope,
             params::ParamId::Filter1Morph,
             params::ParamId::Filter1Cutoff,
-            params::ParamId::Filter1Resonance
+            params::ParamId::Filter1Resonance,
+            params::ParamId::Filter1KeyTrack
         };
         responseView_.setModulationActive(table.isAnyTargetModulated(curveTargets));
     }
@@ -307,6 +310,7 @@ public:
         updateSlider(resonanceSlider_, params::ParamId::Filter1Resonance);
         updateSlider(driveSlider_,     params::ParamId::Filter1Drive);
         updateSlider(widthSlider_,     params::ParamId::SpatialWidth);
+        updateSlider(keyTrackSlider_,  params::ParamId::Filter1KeyTrack);
     }
 
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
@@ -316,6 +320,7 @@ public:
         dragOverlay.registerTarget(resonanceSlider_, params::ParamId::Filter1Resonance);
         dragOverlay.registerTarget(driveSlider_,     params::ParamId::Filter1Drive);
         dragOverlay.registerTarget(widthSlider_,     params::ParamId::SpatialWidth);
+        dragOverlay.registerTarget(keyTrackSlider_,  params::ParamId::Filter1KeyTrack);
     }
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
@@ -342,8 +347,10 @@ public:
                 return typeBar_.getHoveredOrSelectedName() + "\n"
                      + "Cutoff: "    + fmt(params::ParamId::Filter1Cutoff)    + "\n"
                      + "Resonance: " + fmt(params::ParamId::Filter1Resonance) + "\n"
-                     + "Drive: "     + fmt(params::ParamId::Filter1Drive);
-            },
+                     + "Drive: "     + fmt(params::ParamId::Filter1Drive) + "\n"
+                     + "Type: "      + fmt(params::ParamId::Filter1Type) + "\n"
+                     + "Morph: "     + fmt(params::ParamId::Filter1Morph) + "\n"
+                     + "Key Track: " + fmt(params::ParamId::Filter1KeyTrack); },
             .actionsHint = "Drag X: Cutoff | Drag Y: Resonance\nWheel: Drive | Double-click: Reset"
         });
 
@@ -351,15 +358,18 @@ public:
         reg(resonanceSlider_, params::ParamId::Filter1Resonance, "Drag: Resonance | Double-click: Reset");
         reg(driveSlider_,     params::ParamId::Filter1Drive,     "Drag: Filter Drive | Double-click: Reset");
         reg(widthSlider_,     params::ParamId::SpatialWidth,     "Drag: Stereo Width | Double-click: Reset");
+        reg(keyTrackSlider_,    params::ParamId::Filter1KeyTrack,   "Drag: Key Track | Double-click: Reset");
+        reg(morphSlider_,   params::ParamId::Filter1Morph,  "Drag: LP/BP/HP Morp | Double-Click: Reset");
     }
     void paint(juce::Graphics& g) override {
+        const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
-        g.setColour(juce::Colour(0xff11151c));
+        g.setColour(juce::Colour(c.panelBg));
         g.fillRoundedRectangle(b, 8.0f);
-        g.setColour(juce::Colour(0xff232a35));
+        g.setColour(juce::Colour(c.borderSubtle));
         g.drawRoundedRectangle(b, 8.0f, 1.0f);
 
-        g.setColour(juce::Colour(0xff38bdf8));
+        g.setColour(juce::Colour(c.accentCyan));
         g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
         g.drawText("FILTER", 10, 4, 60, 18, juce::Justification::centredLeft);
     }
@@ -398,6 +408,7 @@ public:
         placeKnobCol(cutoffSlider_,    cutoffIcon_);
         placeKnobCol(resonanceSlider_, resonanceIcon_);
         placeKnobCol(driveSlider_,     driveIcon_);
+        placeKnobCol(keyTrackSlider_,  keyTrackIcon_);
         placeKnobCol(widthSlider_,     widthIcon_);
 
         area.removeFromBottom(pad);
@@ -450,12 +461,12 @@ private:
     FilterResponseView responseView_;
     IconChoiceBar typeBar_;
     juce::Slider morphSlider_;
-
-    juce::Slider cutoffSlider_, resonanceSlider_, driveSlider_, widthSlider_;
+    juce::Slider cutoffSlider_, resonanceSlider_, driveSlider_, widthSlider_, keyTrackSlider_;
     SilkscreenIcon cutoffIcon_{ KnobIconType::Cutoff };
     SilkscreenIcon resonanceIcon_{ KnobIconType::Resonance };
     SilkscreenIcon driveIcon_{ KnobIconType::Drive };
     SilkscreenIcon widthIcon_{ KnobIconType::Width };
+    SilkscreenIcon keyTrackIcon_{ KnobIconType::KeyTrack };
 };
 
 } // namespace shield::ui

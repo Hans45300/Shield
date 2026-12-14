@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ui/theme/ShieldThemeColors.h"
 #include "modulation/ModulationTypes.h"
 #include "ui/components/ModulationDragOverlay.h"
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -22,29 +23,30 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
-        const auto b = getLocalBounds().toFloat().reduced(1.0f);
-        const auto amber = juce::Colour(0xfff59e0b);
+        const auto& c = theme::current();
+        const auto bounds = getLocalBounds().toFloat().reduced(0.5f);
 
-        g.setColour(isMouseOverOrDragging() ? juce::Colour(0xff262f3d) : juce::Colour(0xff19202b));
-        g.fillRoundedRectangle(b, 4.0f);
+        const bool hovered = isMouseOver();
+        g.setColour(hasActiveRoutes_ ? c.modAmberFill : (hovered ? c.controlHover : c.controlBg));
+        g.fillRoundedRectangle(bounds, 4.5f);
 
-        g.setColour(hasActiveRoutes_ ? amber : juce::Colour(0xff384454));
-        g.drawRoundedRectangle(b, 4.0f, hasActiveRoutes_ ? 1.3f : 1.0f);
+        g.setColour(hasActiveRoutes_ ? c.modAmber : (hovered ? c.accentCyan : c.borderMid));
+        g.drawRoundedRectangle(bounds, 4.5f, hasActiveRoutes_ ? 1.4f : 1.0f);
 
-        // Petite poignée de drag (4 points) à gauche
-        const float dotX = b.getX() + 5.0f;
-        const float midY = b.getCentreY();
-        g.setColour(hasActiveRoutes_ ? amber : juce::Colour(0xff94a3b8));
-        g.fillEllipse(dotX, midY - 2.5f, 2.0f, 2.0f);
-        g.fillEllipse(dotX, midY + 0.5f, 2.0f, 2.0f);
-        g.fillEllipse(dotX + 3.5f, midY - 2.5f, 2.0f, 2.0f);
-        g.fillEllipse(dotX + 3.5f, midY + 0.5f, 2.0f, 2.0f);
+        // Poignée de glissement (6 points) à gauche
+        g.setColour(hasActiveRoutes_ ? c.modAmber : c.textMuted);
+        const float gx = bounds.getX() + 5.0f;
+        const float cy = bounds.getCentreY();
+        for (int row = -1; row <= 1; ++row) {
+            for (int col = 0; col < 2; ++col) {
+                g.fillEllipse(gx + static_cast<float>(col) * 3.0f, cy + static_cast<float>(row) * 3.0f - 1.0f, 1.8f, 1.8f);
+            }
+        }
 
-        // Libellé compact de la source
-        auto textArea = b.withTrimmedLeft(11.0f);
-        g.setColour(hasActiveRoutes_ ? amber : juce::Colour(0xffe2e8f0));
-        g.setFont(juce::FontOptions(10.5f, juce::Font::bold));
-        g.drawText(label_, textArea.toNearestInt(), juce::Justification::centredLeft, false);
+        // Texte de la source
+        g.setColour(hasActiveRoutes_ ? c.modAmber : c.textPrimary);
+        g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
+        g.drawText(label_, bounds.withTrimmedLeft(12.0f).reduced(2.0f, 0.0f), juce::Justification::centred);
     }
 
     void mouseDown(const juce::MouseEvent&) override {

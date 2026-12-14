@@ -96,6 +96,7 @@ struct AdvancedLfoParams {
     Sample startPhase{ static_cast<Sample>(0.0) };
     Sample fadeInSeconds{ static_cast<Sample>(0.0) };
     Sample outputSlewMs{ static_cast<Sample>(0.0) };
+    Sample amplitude{ static_cast<Sample>(1.0)};
 
     bool bipolar{ true };
     bool oneShot{ false };

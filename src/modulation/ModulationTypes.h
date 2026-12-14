@@ -18,6 +18,10 @@ enum class ModSource : std::uint8_t {
     Lfo1,
     Velocity,
     ModWheel,
+    PitchWheel,        // Bipolaire [-1.0, +1.0]
+    ChannelAftertouch, // Unipolaire [0.0, 1.0]
+    PolyAftertouch,    // Unipolaire [0.0, 1.0] par note/voix
+    Note,              // Bipolaire [-1.0, +1.0] centré sur C4 (MIDI 60)
     Count
 };
 

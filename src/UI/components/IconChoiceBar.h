@@ -49,13 +49,11 @@ public:
             return;
         }
 
+        const auto& c = theme::current();
         const int selectedIndex = getSelectedIndex();
         const bool isBarModulated = static_cast<bool>(getProperties().getWithDefault("isModulated", false));
         const float cellW = static_cast<float>(getWidth()) / static_cast<float>(count);
         const float cellH = static_cast<float>(getHeight());
-
-        const auto cyanCol  = juce::Colour(0xff38bdf8);
-        const auto amberCol = juce::Colour(0xfff59e0b);
 
         for (int i = 0; i < count; ++i) {
             const auto cell = juce::Rectangle<float>(static_cast<float>(i) * cellW, 0.0f, cellW, cellH).reduced(1.5f);
@@ -63,13 +61,13 @@ public:
             const bool isHovered   = (i == hoveredIndex_);
             const bool isModTarget = (isBarModulated && i == modulatedIndex_ && !isSelected);
 
-            g.setColour(isSelected ? juce::Colour(0xff1e293b)
-                                   : (isHovered ? juce::Colour(0xff18202c) : juce::Colour(0xff11161d)));
+            g.setColour(isSelected ? c.controlHover
+                                   : (isHovered ? c.subPanelBg : c.plotBg));
             g.fillRoundedRectangle(cell, 4.0f);
 
-            g.setColour(isSelected ? cyanCol
-                                   : (isModTarget ? amberCol
-                                                  : (isHovered ? juce::Colour(0xff475569) : juce::Colour(0xff212832))));
+            g.setColour(isSelected ? c.accentCyan
+                                   : (isModTarget ? c.modAmber
+                                                  : (isHovered ? c.borderMid : c.borderSubtle)));
             g.drawRoundedRectangle(cell, 4.0f, (isSelected || isModTarget) ? 1.4f : 1.0f);
 
             const auto& item = items_[static_cast<std::size_t>(i)];
@@ -78,9 +76,9 @@ public:
                 juce::Path p = item.iconPath;
                 p.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), item.preserveAspect);
 
-                g.setColour(isSelected ? cyanCol
-                                       : (isModTarget ? amberCol
-                                                      : (isHovered ? juce::Colour(0xffe2e8f0) : juce::Colour(0xff64748b))));
+                g.setColour(isSelected ? c.accentCyan
+                                       : (isModTarget ? c.modAmber
+                                                      : (isHovered ? c.textSecondary : c.textMuted)));
                 g.strokePath(p, juce::PathStrokeType((isSelected || isModTarget) ? 1.7f : 1.3f,
                                                      juce::PathStrokeType::curved,
                                                      juce::PathStrokeType::rounded));
@@ -88,7 +86,7 @@ public:
         }
 
         if (isBarModulated) {
-            g.setColour(amberCol.withAlpha(0.75f));
+            g.setColour(c.modAmber.withAlpha(0.75f));
             g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(0.5f), 4.5f, 1.3f);
         }
     }

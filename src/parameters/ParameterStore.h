@@ -125,6 +125,8 @@ private:
     }
 
     void initMetadata() noexcept {
+        registerParam(ParamId::UiTheme, "UI Theme", 0.0f, 1.0f, 0.0f, DisplayMode::Choice, false);
+
         // Oscillateur 1 (les 6 paramètres audio-rate sont explicitement marqués true)
         registerParam(ParamId::Osc1Shape,        "Osc 1 Shape",         0.0f, 12.0f,    2.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Osc1ShapeParam,   "Osc 1 Shape Param",   0.0f, 1.0f,     0.5f,   DisplayMode::Percentage,  false);
@@ -139,14 +141,19 @@ private:
         registerParam(ParamId::Osc1Rectify,      "Osc 1 Rectify",       0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc1Level,        "Osc 1 Level",         0.0f, 1.0f,     0.8f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc1Pan,          "Osc 1 Pan",          -1.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc1FoldOffset,      "Osc 1 Fold Offset",      -1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Osc1UnisonVoices,    "Osc 1 Unison Voices",     1.0f, 8.0f, 1.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::Osc1UnisonDetune,    "Osc 1 Unison Detune",     0.0f, 1.0f, 0.2f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Osc1UnisonHarmonize, "Osc 1 Unison Harmonize",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
 
         // Filtre 1 (Cutoff marqué audio-rate)
         registerParam(ParamId::Filter1Type,      "Filter 1 Type",       0.0f, 1.0f,     0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Filter1Cutoff,    "Filter 1 Cutoff",    20.0f, 20000.0f, 20000.0f, DisplayMode::FrequencyHz, true);
         registerParam(ParamId::Filter1Resonance, "Filter 1 Resonance",  0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Filter1Drive,     "Filter 1 Drive",      1.0f, 10.0f,    1.0f,   DisplayMode::Linear,      false);
-        registerParam(ParamId::Filter1Slope,     "Filter 1 Slope",      0.0f, 2.0f,    0.0f,    DisplayMode::Choice,      false);
+        registerParam(ParamId::Filter1Slope,     "Filter 1 Slope",      0.0f, 2.0f,     0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Filter1Morph,     "Filter 1 Morph",      0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
+        registerParam(ParamId::Filter1KeyTrack,  "Filter 1 Key Track",  0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
 
         // Enveloppe 1
         registerParam(ParamId::Env1Attack,       "Env 1 Attack",        0.001f, 10.0f,  0.01f,  DisplayMode::TimeMs,      false);
@@ -169,6 +176,7 @@ private:
         registerParam(ParamId::Lfo1Skew,         "LFO 1 Skew",         0.05f, 0.95f,   0.5f,  DisplayMode::Percentage, false);
         registerParam(ParamId::Lfo1Bend,         "LFO 1 Bend",        -0.98f, 0.98f,   0.0f,  DisplayMode::Percentage, false);
         registerParam(ParamId::Lfo1Fold,         "LFO 1 Fold",         1.0f,  12.0f,   1.0f,  DisplayMode::Linear,     false);
+        registerParam(ParamId::Lfo1FoldOffset,   "LFO 1 Fold Offset", -1.0f,   1.0f,   0.0f,  DisplayMode::Percentage, false);
         registerParam(ParamId::Lfo1Rectify,      "LFO 1 Rectify",      0.0f,  1.0f,    0.0f,  DisplayMode::Percentage, false);
 
         // LFO 1 Timing & Behavior

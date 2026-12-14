@@ -23,6 +23,11 @@ enum class ParamId : std::uint16_t {
     Osc1Rectify,         // Audio-rate
     Osc1Level,
     Osc1Pan,
+    Osc1FoldOffset,
+    Osc1UnisonVoices,
+    Osc1UnisonDetune,
+    Osc1UnisonHarmonize,
+
 
     // --- Filtre 1 ---
     Filter1Type,
@@ -31,6 +36,7 @@ enum class ParamId : std::uint16_t {
     Filter1Drive,
     Filter1Slope,       // 0 = 12dB, 1 = 18 dB, 2 = 24 dB
     Filter1Morph,
+    Filter1KeyTrack,
 
     // --- Enveloppe Ampli (AHDSR) ---
     Env1Attack,
@@ -53,6 +59,7 @@ enum class ParamId : std::uint16_t {
     Lfo1Skew,
     Lfo1Bend,
     Lfo1Fold,
+    Lfo1FoldOffset,
     Lfo1Rectify,
 
     Lfo1TriggerMode,   // 0: Free, 1: Retrigger, 2: SyncToPlayhead
@@ -70,6 +77,8 @@ enum class ParamId : std::uint16_t {
     SpatialRandomPos,
     MasterGain,
 
+    UiTheme,
+
     Count
 };
 
@@ -79,6 +88,7 @@ inline constexpr std::size_t kNumParameters = static_cast<std::size_t>(ParamId::
 // Ne jamais modifier une clé existante afin de garantir la compatibilité ascendante des presets.
 constexpr std::string_view getStableKey(ParamId id) noexcept {
     switch (id) {
+        case ParamId::UiTheme:          return "ui.theme";
         case ParamId::Osc1Shape:        return "osc1.shape";
         case ParamId::Osc1ShapeParam:   return "osc1.shape_param";
         case ParamId::Osc1EdgeSlew:     return "osc1.edge_slew";
@@ -92,6 +102,10 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Osc1Pan:          return "osc1.pan";
         case ParamId::Osc1Skew:         return "osc1.skew";
         case ParamId::Osc1Rectify: return "osc1.rectify";
+        case ParamId::Osc1FoldOffset:   return "osc1.fold_offset";
+        case ParamId::Osc1UnisonVoices: return "osc1.unison_voices";
+        case ParamId::Osc1UnisonDetune: return "osc1.unison_detune";
+        case ParamId::Osc1UnisonHarmonize:  return "osc1.unison_harmonize";
 
         case ParamId::Filter1Type:      return "filter1.type";
         case ParamId::Filter1Cutoff:    return "filter1.cutoff";
@@ -99,6 +113,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Filter1Drive:     return "filter1.drive";
         case ParamId::Filter1Slope:     return "filter1.slope";
         case ParamId::Filter1Morph:     return "filter1.morph";
+        case ParamId::Filter1KeyTrack:   return "filter1.key_track";
 
         case ParamId::Env1Attack:       return "env1.attack";
         case ParamId::Env1Hold:         return "env1.hold";
@@ -117,6 +132,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Lfo1Skew:         return "lfo1.phase_skew";
         case ParamId::Lfo1Bend:         return "lfo1.bend";
         case ParamId::Lfo1Fold:         return "lfo1.fold";
+        case ParamId::Lfo1FoldOffset:         return "lfo1.fold_offset";
         case ParamId::Lfo1Rectify:      return "lfo1.rectify";
         case ParamId::Lfo1TriggerMode:  return "lfo1.trigger_mode";
         case ParamId::Lfo1RateMode:     return "lfo1.rate_mode";

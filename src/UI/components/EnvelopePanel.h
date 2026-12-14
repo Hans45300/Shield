@@ -41,11 +41,12 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
+        const auto& c = theme::current();
         const auto bounds = getLocalBounds().toFloat().reduced(2.0f);
 
-        g.setColour(juce::Colour(0xff14181f));
+        g.setColour(c.plotBg);
         g.fillRoundedRectangle(bounds, 6.0f);
-        g.setColour(juce::Colour(0xff252c37));
+        g.setColour(c.borderSubtle);
         g.drawRoundedRectangle(bounds, 6.0f, 1.2f);
 
         const auto plot = bounds.reduced(10.0f, 10.0f);
@@ -61,7 +62,7 @@ public:
 
         const auto pts = computeGeometry(plot, atk, hld, dec, sus, rel);
 
-        g.setColour(juce::Colour(0x18ffffff));
+        g.setColour(c.plotGrid);
         g.drawVerticalLine(static_cast<int>(pts[1].x), plot.getY(), plot.getBottom());
         g.drawVerticalLine(static_cast<int>(pts[2].x), plot.getY(), plot.getBottom());
         g.drawVerticalLine(static_cast<int>(pts[3].x), plot.getY(), plot.getBottom());
@@ -76,7 +77,7 @@ public:
         fillPath.lineTo(pts[0].x, plot.getBottom());
         fillPath.closeSubPath();
 
-        g.setColour(juce::Colour(0x2238bdf8));
+        g.setColour(c.accentCyanFill);
         g.fillPath(fillPath);
 
         juce::Path strokePath;
@@ -84,8 +85,8 @@ public:
         for (std::size_t i = 1; i < pts.size(); ++i) {
             strokePath.lineTo(pts[i]);
         }
-        g.setColour(juce::Colour(0xff38bdf8));
-        g.strokePath(strokePath, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour(c.accentCyan);
+        g.strokePath(strokePath, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
         if (hasModulation_) {
             const float mAtk = modulatedParams_[static_cast<std::size_t>(params::ParamId::Env1Attack)];
@@ -100,20 +101,20 @@ public:
             for (std::size_t i = 1; i < modPts.size(); ++i) {
                 modPath.lineTo(modPts[i]);
             }
-            g.setColour(juce::Colour(0xfff59e0b));
-            g.strokePath(modPath, juce::PathStrokeType(1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            g.setColour(c.modAmber);
+            g.strokePath(modPath, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
 
         constexpr int kInteractiveHandles[4] = { 1, 2, 3, 5 };
         for (int idx : kInteractiveHandles) {
             const bool active = (dragHandle_ == idx || hoveredHandle_ == idx);
-            const float r = active ? 4.8f : 3.5f;
+            const float r = active ? 4.0f : 2.8f;
             const auto p = pts[static_cast<std::size_t>(idx)];
 
-            g.setColour(juce::Colour(0xff0f141c));
+            g.setColour(c.panelBg);
             g.fillEllipse(p.x - r, p.y - r, r * 2.0f, r * 2.0f);
-            g.setColour(active ? juce::Colour(0xfff8fafc) : juce::Colour(0xff38bdf8));
-            g.drawEllipse(p.x - r, p.y - r, r * 2.0f, r * 2.0f, active ? 1.8f : 1.4f);
+            g.setColour(active ? c.textPrimary : c.accentCyan);
+            g.drawEllipse(p.x - r, p.y - r, r * 2.0f, r * 2.0f, active ? 1.5f : 1.1f);
         }
 
         if (liveStage_ > 0 && liveLevel_ > 0.001f) {
@@ -134,12 +135,13 @@ public:
                 liveX = pts[4].x + frac * (pts[5].x - pts[4].x);
             }
 
-            g.setColour(juce::Colour(0x5538bdf8));
+            g.setColour(c.accentCyan.withAlpha(0.35f));
             g.fillEllipse(liveX - 6.0f, liveY - 6.0f, 12.0f, 12.0f);
-            g.setColour(juce::Colour(0xfff8fafc));
+            g.setColour(c.textPrimary);
             g.fillEllipse(liveX - 3.0f, liveY - 3.0f, 6.0f, 6.0f);
         }
     }
+
     void mouseMove(const juce::MouseEvent& e) override {
         const int h = findHandleAt(e.position);
         if (h != hoveredHandle_) {
@@ -398,13 +400,14 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
+        const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
-        g.setColour(juce::Colour(0xff11151c));
+        g.setColour(c.panelBg);
         g.fillRoundedRectangle(b, 8.0f);
-        g.setColour(juce::Colour(0xff232a35));
+        g.setColour(c.borderSubtle);
         g.drawRoundedRectangle(b, 8.0f, 1.0f);
 
-        g.setColour(juce::Colour(0xff64748b));
+        g.setColour(c.textMuted);
         g.setFont(juce::FontOptions(10.5f, juce::Font::bold));
         g.drawText("AMP AHDSR", getWidth() - 95, 5, 85, 16, juce::Justification::centredRight);
     }
@@ -460,9 +463,19 @@ private:
             lbl->setText(shortName, juce::dontSendNotification);
             lbl->setJustificationType(juce::Justification::centred);
             lbl->setFont(juce::FontOptions(10.0f, juce::Font::bold));
-            lbl->setColour(juce::Label::textColourId, juce::Colour(0xff94a3b8));
+            lbl->setColour(juce::Label::textColourId, theme::current().textMuted);
             addAndMakeVisible(*lbl);
         }
+    }
+
+    void lookAndFeelChanged() override {
+        const auto col = theme::current().textMuted;
+        attackLabel_.setColour(juce::Label::textColourId, col);
+        holdLabel_.setColour(juce::Label::textColourId, col);
+        decayLabel_.setColour(juce::Label::textColourId, col);
+        sustainLabel_.setColour(juce::Label::textColourId, col);
+        releaseLabel_.setColour(juce::Label::textColourId, col);
+        repaint();
     }
 
     juce::Label* getLabelFor(params::ParamId id) noexcept {

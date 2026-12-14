@@ -12,11 +12,19 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       lfoPanel_(processor.parameterStore(), modDragOverlay_),
       filterPanel_(processor.parameterStore()),
       env1Panel_(processor.parameterStore(), modDragOverlay_),
+      themeSelector_(processor.parameterStore(), params::ParamId::UiTheme, {
+          { "Dark Theme",  ShieldIconFactory::createIconPath(KnobIconType::ThemeDark),  true },
+          { "Light Theme", ShieldIconFactory::createIconPath(KnobIconType::ThemeLight), true }
+      }),
       velBadge_(modDragOverlay_, mod::ModSource::Velocity, "VEL"),
       modWheelBadge_(modDragOverlay_, mod::ModSource::ModWheel, "MOD"),
+      pitchWheelBadge_(modDragOverlay_, mod::ModSource::PitchWheel, "PB"),
+      chanAtBadge_(modDragOverlay_, mod::ModSource::ChannelAftertouch, "AT"),
+      polyAtBadge_(modDragOverlay_, mod::ModSource::PolyAftertouch, "POLY AT"),
+      noteBadge_(modDragOverlay_, mod::ModSource::Note, "NOTE"),
       midiKeyboard_(processor.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
+
         setResizable(true, true);
-        
         setResizeLimits(860, 525, 2160, 1320);
         if (auto* editorConstrainer = getConstrainer()) {
             editorConstrainer->setFixedAspectRatio(1080.0 / 660.0);
@@ -44,10 +52,22 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
                 }
                 return false;
             };
+            pitchWheelBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::PitchWheel));
             velBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::Velocity));
             modWheelBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::ModWheel));
+            chanAtBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::ChannelAftertouch));
+            polyAtBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::PolyAftertouch));
+            noteBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::Note));
         };
 
+        themeSelector_.onSelectionChanged = [this] {
+            const bool isLight = (themeSelector_.getSelectedIndex() == 1);
+            theme::ThemeState::setMode(isLight ? theme::ThemeMode::Light : theme::ThemeMode::Dark);
+            lookAndFeel_.applyThemeColours();
+            sendLookAndFeelChange();
+            repaint();
+        };
+        addAndMakeVisible(themeSelector_);
 
         modDragOverlay_.onRoutingChanged = refreshAllModStates;
 
@@ -55,9 +75,14 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         env1Panel_.registerModulationTargets(modDragOverlay_);
         addAndMakeVisible(velBadge_);
         addAndMakeVisible(modWheelBadge_);
+        addAndMakeVisible(pitchWheelBadge_);
+        addAndMakeVisible(chanAtBadge_);
+        addAndMakeVisible(polyAtBadge_);
+        addAndMakeVisible(noteBadge_);
         addAndMakeVisible(modDragOverlay_);
         addAndMakeVisible(tooltipOverlay_);
         modDragOverlay_.toFront(false);
+
 
     auto formatParamValue = [this](params::ParamId id) -> juce::String {
         const auto& meta = processor_.parameterStore().getMeta(id);
@@ -101,6 +126,22 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     filterPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
     lfoPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
     env1Panel_.registerTooltips(tooltipOverlay_, formatParamValue);
+
+    auto regBadgeTooltip = [&](ModSourceBadge& badge, const juce::String& title, const juce::String& desc) {
+        tooltipOverlay_.registerControl(badge, ControlHelpInfo{
+            .title = title,
+            .valueProvider = [desc] { return desc; },
+            .actionsHint = "Drag onto any knob or selector to modulate"
+        });
+    };
+
+    regBadgeTooltip(velBadge_,        "MIDI Note Velocity",       "Unipolar [0% .. 100%]");
+    regBadgeTooltip(modWheelBadge_,   "MIDI Mod Wheel (CC1)",     "Unipolar [0% .. 100%]");
+    regBadgeTooltip(pitchWheelBadge_, "MIDI Pitch Bend Wheel",    "Bipolar [-100% .. +100%]");
+    regBadgeTooltip(chanAtBadge_,     "MIDI Channel Aftertouch",  "Unipolar [0% .. 100%]");
+    regBadgeTooltip(polyAtBadge_,     "MIDI Polyphonic Aftertouch","Per-Note [0% .. 100%]");
+    regBadgeTooltip(noteBadge_,       "MIDI Key / Note Tracking", "Bipolar (Center = C4)");
+
     tooltipOverlay_.toFront(false);
 
     syncControlsFromStore();
@@ -129,28 +170,46 @@ void ShieldAudioProcessorEditor::parentHierarchyChanged() {
 }
 
 void ShieldAudioProcessorEditor::paint(juce::Graphics& g) {
-    g.fillAll(juce::Colour(0xff0b0e13));
+    const auto& c = theme::current();
+    g.fillAll(c.windowBg);
 
-    // Titre principal
-    g.setColour(juce::Colour(0xfff8fafc));
-    g.setFont(juce::FontOptions(18.0f, juce::Font::bold));
-    g.drawText("SHIELD", 16, 12, 110, 26, juce::Justification::centredLeft);
+    const int topH = juce::jmax(36, getHeight() / 16);
+    auto topBar = getLocalBounds().removeFromTop(topH);
+
+    g.setColour(c.panelBg);
+    g.fillRect(topBar);
+    g.setColour(c.borderSubtle);
+    g.drawHorizontalLine(topBar.getBottom(), 0.0f, static_cast<float>(getWidth()));
+
+    g.setColour(c.accentCyan);
+    g.setFont(juce::FontOptions(16.0f, juce::Font::bold));
+    g.drawText("SHIELD", topBar.withTrimmedLeft(14), juce::Justification::centredLeft);
 }
 
 void ShieldAudioProcessorEditor::resized() {
     const int margin = juce::jmax(8, getWidth() / 90);
-    auto area = getLocalBounds().reduced(margin);
+    auto area = getLocalBounds();
 
-    // 1. Barre supérieure (~4.5 % de la hauteur)
-    const int topBarH = juce::jmax(26, static_cast<int>(area.getHeight() * 0.045f));
-    auto topBar = area.removeFromTop(topBarH);
-    voiceCounterLabel_.setBounds(topBar.removeFromRight(juce::jmax(120, area.getWidth() / 7)));
+    // 1. Barre supérieure (hauteur fixe proportionnelle, jamais rognée)
+    const int topH = juce::jmax(36, getHeight() / 16);
+    auto topBar = area.removeFromTop(topH).reduced(12, 5);
 
-    auto badgeArea = topBar.withTrimmedLeft(110);
-    const int badgeW = juce::jmax(64, area.getWidth() / 15);
-    velBadge_.setBounds(badgeArea.removeFromLeft(badgeW).reduced(2));
-    modWheelBadge_.setBounds(badgeArea.removeFromLeft(badgeW).reduced(2));
+    // Droite : Thème (Lune/Soleil) + Compteur de voix
+    themeSelector_.setBounds(topBar.removeFromRight(58));
+    topBar.removeFromRight(10);
+    voiceCounterLabel_.setBounds(topBar.removeFromRight(115));
 
+    // Centre/Gauche : Pastilles globales VEL et MOD (après le titre "SHIELD")
+    auto placeBadge = [&](ModSourceBadge& badge, int w) {
+        badge.setBounds(topBar.removeFromLeft(w));
+        topBar.removeFromLeft(5);
+    };
+    placeBadge(velBadge_,        48);
+    placeBadge(modWheelBadge_,   50);
+    placeBadge(pitchWheelBadge_, 44);
+    placeBadge(chanAtBadge_,     44);
+    placeBadge(polyAtBadge_,     68);
+    placeBadge(noteBadge_,       52);
     const int gap = juce::jmax(6, margin * 3 / 4);
     area.removeFromTop(gap);
 
@@ -163,15 +222,13 @@ void ShieldAudioProcessorEditor::resized() {
     const int halfH = (area.getHeight() - gap) / 2;
     const int leftW = static_cast<int>(area.getWidth() * 0.62f);
 
-    // Ligne supérieure : OSC 1 compact (34 % de la largeur) + Filter & Spatial (38 % à droite)
+    // Ligne supérieure : OSC 1 (46 %) + espace central libre + Filter & Spatial (36 %)
     auto upperDeck = area.removeFromTop(halfH);
-    const int oscW = static_cast<int>(area.getWidth() * 0.34f);
+    const int oscW   = static_cast<int>(area.getWidth() * 0.46f);
+    const int rightW = static_cast<int>(area.getWidth() * 0.36f);
+
     osc1Panel_.setBounds(upperDeck.removeFromLeft(oscW));
-    upperDeck.removeFromLeft(gap);
-
-    const int rightW = static_cast<int>(area.getWidth() * 0.38f);
     filterPanel_.setBounds(upperDeck.removeFromRight(rightW));
-
     area.removeFromTop(gap);
 
     // Ligne inférieure : LFO 1 (62 % gauche) + Matrice de Modulation (38 % droite)

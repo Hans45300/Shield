@@ -59,6 +59,7 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
+        const auto& c = theme::current();
         const int selectedIndex = getSelectedIndex();
         const std::size_t count = totalShapeCount();
         const bool isBarModulated = static_cast<bool>(getProperties().getWithDefault("isModulated", false));
@@ -71,23 +72,15 @@ public:
             const bool isHovered   = (idx == hoveredIndex_);
             const bool isModTarget = (isBarModulated && idx == modulatedIndex_ && !isSelected);
 
-            if (isSelected) {
-                g.setColour(juce::Colour(0xff1e293b));
-            } else if (isHovered) {
-                g.setColour(juce::Colour(0xff18202c));
-            } else {
-                g.setColour(juce::Colour(0xff11161d));
-            }
+            g.setColour(isSelected ? c.controlHover
+                                   : (isHovered ? c.subPanelBg : c.plotBg));
             g.fillRoundedRectangle(cell, 4.0f);
 
-            const auto activeCol = (idx >= static_cast<int>(kBaseShapesCount))
-                ? juce::Colour(0xfff59e0b)
-                : juce::Colour(0xff38bdf8);
-            const auto amberCol = juce::Colour(0xfff59e0b);
+            const auto activeCol = (idx >= static_cast<int>(kBaseShapesCount)) ? c.modAmber : c.accentCyan;
 
             g.setColour(isSelected ? activeCol
-                                   : (isModTarget ? amberCol
-                                                  : (isHovered ? juce::Colour(0xff475569) : juce::Colour(0xff212832))));
+                                   : (isModTarget ? c.modAmber
+                                                  : (isHovered ? c.borderMid : c.borderSubtle)));
             g.drawRoundedRectangle(cell, 4.0f, (isSelected || isModTarget) ? 1.5f : 1.0f);
 
             const auto plot = cell.reduced(4.5f, 3.5f);
@@ -95,14 +88,15 @@ public:
             wavePath.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), false);
 
             g.setColour(isSelected ? activeCol
-                                   : (isModTarget ? amberCol
-                                                  : (isHovered ? juce::Colour(0xffe2e8f0) : juce::Colour(0xff64748b))));
+                                   : (isModTarget ? c.modAmber
+                                                  : (isHovered ? c.textSecondary : c.textMuted)));
             g.strokePath(wavePath, juce::PathStrokeType((isSelected || isModTarget) ? 1.8f : 1.3f,
                                                         juce::PathStrokeType::curved,
                                                         juce::PathStrokeType::rounded));
         }
+
         if (isBarModulated) {
-            g.setColour(juce::Colour(0xfff59e0b).withAlpha(0.75f));
+            g.setColour(c.modAmber.withAlpha(0.75f));
             g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(0.5f), 4.5f, 1.3f);
         }
     }

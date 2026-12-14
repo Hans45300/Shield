@@ -20,8 +20,12 @@ inline constexpr std::size_t kModBufferPoolSize = 128;
 struct VoiceModSources {
     const Sample* env1Buffer{ nullptr };
     const Sample* lfo1Buffer{ nullptr };
-    Sample velocity{ static_cast<Sample>(1.0) };
+    Sample velocity{ static_cast<Sample>(0.0) };
     Sample modWheel{ static_cast<Sample>(0.0) };
+    Sample pitchWheel{ static_cast<Sample>(0.0) };
+    Sample channelAftertouch{ static_cast<Sample>(0.0) };
+    Sample polyAftertouch{ static_cast<Sample>(0.0) };
+    Sample note{ static_cast<Sample>(0.0) };
 };
 
 class ModulationMatrix {
@@ -198,11 +202,15 @@ private:
 
     static Sample readScalarSource(ModSource src, const VoiceModSources& sources, std::size_t idx) noexcept {
         switch (src) {
-            case ModSource::Env1:     return (sources.env1Buffer != nullptr) ? sources.env1Buffer[idx] : static_cast<Sample>(0.0);
-            case ModSource::Lfo1:     return (sources.lfo1Buffer != nullptr) ? sources.lfo1Buffer[idx] : static_cast<Sample>(0.0);
-            case ModSource::Velocity: return sources.velocity;
-            case ModSource::ModWheel: return sources.modWheel;
-            default:                  return static_cast<Sample>(0.0);
+            case ModSource::Env1:              return (sources.env1Buffer != nullptr) ? sources.env1Buffer[idx] : static_cast<Sample>(0.0);
+            case ModSource::Lfo1:              return (sources.lfo1Buffer != nullptr) ? sources.lfo1Buffer[idx] : static_cast<Sample>(0.0);
+            case ModSource::Velocity:          return sources.velocity;
+            case ModSource::ModWheel:          return sources.modWheel;
+            case ModSource::PitchWheel:        return sources.pitchWheel;
+            case ModSource::ChannelAftertouch: return sources.channelAftertouch;
+            case ModSource::PolyAftertouch:    return sources.polyAftertouch;
+            case ModSource::Note:              return sources.note;
+            default:                           return static_cast<Sample>(0.0);
         }
     }
 
@@ -217,14 +225,16 @@ private:
         const Sample* srcBuf = nullptr;
         Sample scalarVal = static_cast<Sample>(0.0);
 
-        if (src == ModSource::Env1) {
-            srcBuf = sources.env1Buffer;
-        } else if (src == ModSource::Lfo1) {
-            srcBuf = sources.lfo1Buffer;
-        } else if (src == ModSource::Velocity) {
-            scalarVal = sources.velocity;
-        } else if (src == ModSource::ModWheel) {
-            scalarVal = sources.modWheel;
+        switch (src) {
+            case ModSource::Env1:              srcBuf = sources.env1Buffer; break;
+            case ModSource::Lfo1:              srcBuf = sources.lfo1Buffer; break;
+            case ModSource::Velocity:          scalarVal = sources.velocity; break;
+            case ModSource::ModWheel:          scalarVal = sources.modWheel; break;
+            case ModSource::PitchWheel:        scalarVal = sources.pitchWheel; break;
+            case ModSource::ChannelAftertouch: scalarVal = sources.channelAftertouch; break;
+            case ModSource::PolyAftertouch:    scalarVal = sources.polyAftertouch; break;
+            case ModSource::Note:              scalarVal = sources.note; break;
+            default:                           break;
         }
 
         if (srcBuf != nullptr) {

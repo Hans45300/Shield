@@ -80,6 +80,15 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         else if (msg.isController() && msg.getControllerNumber() == 1) {
             audioEngine_.setModWheel(static_cast<Sample>(msg.getControllerValue()) / 127.0f);
         }
+        else if (msg.isPitchWheel()) {
+            // JUCE getPitchWheelValue() renvoie [0 .. 16383], centre = 8192
+            const float normBipolar = (static_cast<float>(msg.getPitchWheelValue()) - 8192.0f) / 8192.0f;
+            audioEngine_.setPitchWheel(normBipolar);
+        } else if (msg.isChannelPressure()) {
+            audioEngine_.setChannelAftertouch(static_cast<float>(msg.getChannelPressureValue()) / 127.0f);
+        } else if (msg.isAftertouch()) {
+            audioEngine_.setPolyAftertouch(msg.getNoteNumber(), static_cast<float>(msg.getAfterTouchValue()) / 127.0f);
+        }
     }
 
     // Traitement du reste du bloc après le dernier événement MIDI

@@ -39,6 +39,7 @@ public:
         // 8 mini-knobs de forme (X = Gauche, Y = Droite)
         setupKnob(bendSlider_,       bendIcon_,       params::ParamId::Lfo1Bend,         true);
         setupKnob(foldSlider_,       foldIcon_,       params::ParamId::Lfo1Fold,         false);
+        setupKnob(foldOffsetSlider_, foldOffsetIcon_, params::ParamId::Lfo1FoldOffset,   false);
         setupKnob(shapeParamSlider_, shapeParamIcon_, params::ParamId::Lfo1ShapeParam,   false);
         setupKnob(slewSlider_,       slewIcon_,       params::ParamId::Lfo1EdgeSlew,     false);
         setupKnob(phaseSlider_,      phaseIcon_,      params::ParamId::Lfo1PhaseOffset,  false);
@@ -51,6 +52,7 @@ public:
         setupKnob(periodSecSlider_,  rateIcon_,       params::ParamId::Lfo1PeriodSec,    false, 0.35);
         setupKnob(fadeInSlider_,     fadeIcon_,       params::ParamId::Lfo1FadeIn,       false, 0.4);
         setupKnob(outSlewSlider_,    outSlewIcon_,    params::ParamId::Lfo1OutputSlew,   false, 0.4);
+        setupKnob(depthSlider_,      depthIcon_,      params::ParamId::Lfo1Depth,        false);
 
         addAndMakeVisible(triggerBar_);
 
@@ -73,6 +75,7 @@ public:
         bipolarBtn_.setColour(juce::TextButton::buttonOnColourId, juce::Colour(0xfff59e0b).withAlpha(0.35f));
         bipolarBtn_.onClick = [this] {
             store_.setBaseValue(params::ParamId::Lfo1Bipolar, bipolarBtn_.getToggleState() ? 1.0f : 0.0f);
+            shapeView_.repaint();
         };
         addAndMakeVisible(bipolarBtn_);
 
@@ -103,12 +106,14 @@ public:
 
         bendSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Bend), juce::dontSendNotification);
         foldSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Fold), juce::dontSendNotification);
+        foldOffsetSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1FoldOffset), juce::dontSendNotification);
         shapeParamSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1ShapeParam), juce::dontSendNotification);
         slewSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1EdgeSlew), juce::dontSendNotification);
         phaseSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1PhaseOffset), juce::dontSendNotification);
         stretchSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1PhaseStretch), juce::dontSendNotification);
         skewSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Skew), juce::dontSendNotification);
         rectifySlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Rectify), juce::dontSendNotification);
+        depthSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Depth), juce::dontSendNotification);
 
         rateHzSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Rate), juce::dontSendNotification);
         periodSecSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1PeriodSec), juce::dontSendNotification);
@@ -136,10 +141,11 @@ public:
     }
 
     void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
-        const std::array<params::ParamId, 9> shapeTargets = {
+        const std::array<params::ParamId, 11> shapeTargets = {
             params::ParamId::Lfo1Shape, params::ParamId::Lfo1ShapeParam, params::ParamId::Lfo1EdgeSlew,
             params::ParamId::Lfo1PhaseOffset, params::ParamId::Lfo1PhaseStretch, params::ParamId::Lfo1Skew,
-            params::ParamId::Lfo1Bend, params::ParamId::Lfo1Fold, params::ParamId::Lfo1Rectify
+            params::ParamId::Lfo1Bend, params::ParamId::Lfo1Fold, params::ParamId::Lfo1Rectify,
+            params::ParamId::Lfo1FoldOffset, params::ParamId::Lfo1Bipolar
         };
         shapeView_.setModulationActive(table.isAnyTargetModulated(shapeTargets));
     }
@@ -160,6 +166,7 @@ public:
 
         updateKnob(bendSlider_,       params::ParamId::Lfo1Bend);
         updateKnob(foldSlider_,       params::ParamId::Lfo1Fold);
+        updateKnob(foldOffsetSlider_, params::ParamId::Lfo1FoldOffset);
         updateKnob(shapeParamSlider_, params::ParamId::Lfo1ShapeParam);
         updateKnob(slewSlider_,       params::ParamId::Lfo1EdgeSlew);
         updateKnob(phaseSlider_,      params::ParamId::Lfo1PhaseOffset);
@@ -170,11 +177,13 @@ public:
         updateKnob(periodSecSlider_,  params::ParamId::Lfo1PeriodSec);
         updateKnob(fadeInSlider_,     params::ParamId::Lfo1FadeIn);
         updateKnob(outSlewSlider_,    params::ParamId::Lfo1OutputSlew);
+        updateKnob(depthSlider_,       params::ParamId::Lfo1Depth);
     }
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
         dragOverlay.registerTarget(shapeSelector_,    params::ParamId::Lfo1Shape);
         dragOverlay.registerTarget(bendSlider_,       params::ParamId::Lfo1Bend);
         dragOverlay.registerTarget(foldSlider_,       params::ParamId::Lfo1Fold);
+        dragOverlay.registerTarget(foldOffsetSlider_, params::ParamId::Lfo1FoldOffset);
         dragOverlay.registerTarget(shapeParamSlider_, params::ParamId::Lfo1ShapeParam);
         dragOverlay.registerTarget(slewSlider_,       params::ParamId::Lfo1EdgeSlew);
         dragOverlay.registerTarget(phaseSlider_,      params::ParamId::Lfo1PhaseOffset);
@@ -189,6 +198,7 @@ public:
         dragOverlay.registerTarget(rateModeBar_,      params::ParamId::Lfo1RateMode);
         dragOverlay.registerTarget(divisionBox_,      params::ParamId::Lfo1Division);
         dragOverlay.registerTarget(modifierBar_,      params::ParamId::Lfo1Modifier);
+        dragOverlay.registerTarget(depthSlider_,       params::ParamId::Lfo1Depth);
     }
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
@@ -236,18 +246,21 @@ public:
             .valueProvider = [fmt] {
                 return "Bend: "        + fmt(params::ParamId::Lfo1Bend)         + "\n"
                      + "Fold: "        + fmt(params::ParamId::Lfo1Fold)         + "\n"
+                     + "Fold Offset: " + fmt(params::ParamId::Lfo1FoldOffset)   + "\n"
                      + "Shape Param: " + fmt(params::ParamId::Lfo1ShapeParam)   + "\n"
                      + "Edge Slew: "   + fmt(params::ParamId::Lfo1EdgeSlew)     + "\n"
                      + "Phase: "       + fmt(params::ParamId::Lfo1PhaseOffset)  + "\n"
                      + "Stretch: "     + fmt(params::ParamId::Lfo1PhaseStretch) + "\n"
                      + "Skew: "        + fmt(params::ParamId::Lfo1Skew)         + "\n"
-                     + "Rectify: "     + fmt(params::ParamId::Lfo1Rectify);
+                     + "Rectify: "     + fmt(params::ParamId::Lfo1Rectify)      + "\n"
+                     + "Depth: "       + fmt(params::ParamId::Lfo1Depth);
             },
             .actionsHint = "Left Drag (X/Y): Bend / Fold\nRight Drag (X/Y): Shape / Slew (Click: Reset)\nShift+Left (X/Y): Phase / Stretch\nShift+Right (X/Y): Skew / Rectify"
         });
 
         reg(bendSlider_,       params::ParamId::Lfo1Bend,         "Drag: Curve | Double-click: Reset");
         reg(foldSlider_,       params::ParamId::Lfo1Fold,         "Drag: Wavefold | Double-click: Reset");
+        reg(foldOffsetSlider_, params::ParamId::Lfo1FoldOffset,   "Drag: Fold Offset | Double-click: Reset");
         reg(shapeParamSlider_, params::ParamId::Lfo1ShapeParam,   "Drag: Shape Param | Double-click: Reset");
         reg(slewSlider_,       params::ParamId::Lfo1EdgeSlew,     "Drag: Edge Slew | Double-click: Reset");
         reg(phaseSlider_,      params::ParamId::Lfo1PhaseOffset,  "Drag: Phase Offset | Double-click: Reset");
@@ -258,15 +271,18 @@ public:
         reg(periodSecSlider_,  params::ParamId::Lfo1PeriodSec,    "Drag: Cycle Period (s) | Double-click: Reset");
         reg(fadeInSlider_,     params::ParamId::Lfo1FadeIn,       "Drag: Fade-In Time | Double-click: Reset");
         reg(outSlewSlider_,    params::ParamId::Lfo1OutputSlew,   "Drag: Output Smoothing | Double-click: Reset");
+        reg(depthSlider_,      params::ParamId::Lfo1Depth,        "Drag: Depth | Double-click: Reset");
     }
 
     void paint(juce::Graphics& g) override {
+        const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
-        g.setColour(juce::Colour(0xff11151c));
+        g.setColour(c.panelBg);
         g.fillRoundedRectangle(b, 8.0f);
-        g.setColour(juce::Colour(0xff232a35));
+        g.setColour(c.borderSubtle);
         g.drawRoundedRectangle(b, 8.0f, 1.0f);
     }
+
     void resized() override {
         const int pad = juce::jmax(4, getHeight() / 36);
         auto area = getLocalBounds().reduced(pad);
@@ -304,25 +320,31 @@ public:
 
         timingArea.removeFromBottom(pad);
 
-        // Knobs temporels (Rate/Period, FadeIn, OutSlew)
-        const int kW = timingArea.getWidth() / 3;
+        // Knobs temporels (Rate/Period si non-Tempo, FadeIn, OutSlew, Depth/Amplitude)
+        const bool isTempo = (rateModeBar_.getSelectedIndex() == 2);
+        const int numTimingCols = isTempo ? 3 : 4;
+        const int kW = timingArea.getWidth() / numTimingCols;
+
         auto placeTimingKnob = [](juce::Rectangle<int> cell, juce::Slider& s, SilkscreenIcon& icon) {
             icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 4)));
-            const int sz = juce::jmin(cell.getHeight(), cell.getWidth()) - 2;
+            const int sz = juce::jlimit(18, 28, juce::jmin(cell.getHeight(), cell.getWidth()) - 2);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
-        auto rateCell = timingArea.removeFromLeft(kW);
-        placeTimingKnob(rateCell, rateHzSlider_, rateIcon_);
-        periodSecSlider_.setBounds(rateHzSlider_.getBounds());
+        if (!isTempo) {
+            auto rateCell = timingArea.removeFromLeft(kW);
+            placeTimingKnob(rateCell, rateHzSlider_, rateIcon_);
+            periodSecSlider_.setBounds(rateHzSlider_.getBounds());
+        }
 
         placeTimingKnob(timingArea.removeFromLeft(kW), fadeInSlider_, fadeIcon_);
-        placeTimingKnob(timingArea, outSlewSlider_, outSlewIcon_);
+        placeTimingKnob(timingArea.removeFromLeft(kW), outSlewSlider_, outSlewIcon_);
+        placeTimingKnob(timingArea,                    depthSlider_,   depthIcon_);
 
-        // --- PARTIE GAUCHE : Même architecture compacte que OscillatorPanel ---
+        // --- PARTIE GAUCHE : Forme d'onde & 9 modificateurs ---
         const int knobsH = juce::jmax(36, static_cast<int>(area.getHeight() * 0.22f));
         auto knobsArea = area.removeFromBottom(knobsH);
-        const int colW = knobsArea.getWidth() / 8;
+        const int colW = knobsArea.getWidth() / 9;
 
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW).reduced(1, 0);
@@ -333,6 +355,7 @@ public:
 
         placeKnobCol(bendSlider_,       bendIcon_);
         placeKnobCol(foldSlider_,       foldIcon_);
+        placeKnobCol(foldOffsetSlider_, foldOffsetIcon_);
         placeKnobCol(shapeParamSlider_, shapeParamIcon_);
         placeKnobCol(slewSlider_,       slewIcon_);
         placeKnobCol(phaseSlider_,      phaseIcon_);
@@ -342,7 +365,7 @@ public:
 
         area.removeFromBottom(pad);
 
-        const int selectorW = juce::jmax(60, static_cast<int>(area.getWidth() * 0.22f));
+        const int selectorW = juce::jmax(76, static_cast<int>(area.getWidth() * 0.29f));
         shapeSelector_.setBounds(area.removeFromRight(selectorW));
         area.removeFromRight(pad);
         shapeView_.setBounds(area);
@@ -446,6 +469,7 @@ private:
 
         divisionBox_.setVisible(isTempo);
         modifierBar_.setVisible(isTempo);
+        resized();
     }
 
     params::ParameterStore& store_;
@@ -453,8 +477,8 @@ private:
     ShapeSelectorBar shapeSelector_;
     ShapeView shapeView_;
 
-    juce::Slider bendSlider_, foldSlider_, shapeParamSlider_, slewSlider_;
-    juce::Slider phaseSlider_, stretchSlider_, skewSlider_, rectifySlider_;
+    juce::Slider bendSlider_, foldSlider_, foldOffsetSlider_, shapeParamSlider_, slewSlider_;
+    juce::Slider phaseSlider_, stretchSlider_, skewSlider_, rectifySlider_, depthSlider_;
 
     SilkscreenIcon bendIcon_{ KnobIconType::Bend };
     SilkscreenIcon foldIcon_{ KnobIconType::Fold };
@@ -464,6 +488,8 @@ private:
     SilkscreenIcon stretchIcon_{ KnobIconType::Stretch };
     SilkscreenIcon skewIcon_{ KnobIconType::Skew };
     SilkscreenIcon rectifyIcon_{ KnobIconType::Rectify };
+    SilkscreenIcon foldOffsetIcon_{ KnobIconType::FoldOffset };
+    SilkscreenIcon depthIcon_{ KnobIconType::Width };
 
     juce::Slider rateHzSlider_, periodSecSlider_, fadeInSlider_, outSlewSlider_;
     SilkscreenIcon rateIcon_{ KnobIconType::Phase };

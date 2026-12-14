@@ -34,86 +34,66 @@ public:
     }
 
     void paint(juce::Graphics& g) override {
-        const auto bounds = getLocalBounds().toFloat().reduced(4.0f);
+        const auto& c = theme::current();
+        const auto bounds = getLocalBounds().toFloat().reduced(2.0f);
 
-        g.setColour(juce::Colour(0xff14181f));
-        g.fillRoundedRectangle(bounds, 8.0f);
+        g.setColour(c.plotBg);
+        g.fillRoundedRectangle(bounds, 6.0f);
+        g.setColour(c.borderSubtle);
+        g.drawRoundedRectangle(bounds, 6.0f, 1.2f);
 
-        g.setColour(juce::Colour(0xff252c37));
-        g.drawRoundedRectangle(bounds, 8.0f, 1.5f);
-
-        const float midY = bounds.getCentreY();
-        const float midX = bounds.getCentreX();
-        g.setColour(juce::Colour(0x33ffffff));
-        g.drawHorizontalLine(static_cast<int>(midY), bounds.getX() + 8.0f, bounds.getRight() - 8.0f);
-        g.drawVerticalLine(static_cast<int>(midX), bounds.getY() + 8.0f, bounds.getBottom() - 8.0f);
-
-        const auto plotArea = bounds.reduced(12.0f, 16.0f);
-        const float halfH = plotArea.getHeight() * 0.5f;
-
-        // 1. Live audio output waveform (Oscillator view only)
-        if (!ids_.categoryId.has_value()) {
-            juce::Path livePath;
-            for (std::size_t i = 0; i < liveWaveform_.size(); ++i) {
-                const float x = plotArea.getX() + (static_cast<float>(i) / static_cast<float>(liveWaveform_.size() - 1)) * plotArea.getWidth();
-                const float y = midY - juce::jlimit(-1.2f, 1.2f, liveWaveform_[i]) * halfH;
-                if (i == 0) livePath.startNewSubPath(x, y);
-                else        livePath.lineTo(x, y);
-            }
-            g.setColour(juce::Colour(0x4438bdf8));
-            g.strokePath(livePath, juce::PathStrokeType(1.5f));
+        const auto plot = bounds.reduced(8.0f, 10.0f);
+        if (plot.getWidth() <= 4.0f || plot.getHeight() <= 4.0f) {
+            return;
         }
 
-        // 2. Base static shape curve (cyan)
+        const float midY = plot.getCentreY();
+        const float halfH = plot.getHeight() * 0.46f;
+        g.setColour(c.plotGrid);
+        g.drawHorizontalLine(static_cast<int>(midY), plot.getX(), plot.getRight());
+
+        auto makePaths = [&](const std::array<Sample, 256>& samples, juce::Path& stroke, juce::Path* fill) {
+            if (fill != nullptr) {
+                fill->startNewSubPath(plot.getX(), midY);
+            }
+            for (std::size_t i = 0; i < samples.size(); ++i) {
+                const float normX = static_cast<float>(i) / static_cast<float>(samples.size() - 1);
+                const float x = plot.getX() + normX * plot.getWidth();
+                const float y = midY - samples[i] * halfH;
+                if (i == 0) stroke.startNewSubPath(x, y);
+                else        stroke.lineTo(x, y);
+                if (fill != nullptr) fill->lineTo(x, y);
+            }
+            if (fill != nullptr) {
+                fill->lineTo(plot.getRight(), midY);
+                fill->closeSubPath();
+            }
+        };
+
+        // 1. Courbe de base (cyan)
         std::array<Sample, 256> basePreview{};
         evaluatePreviewCurve(false, basePreview);
 
-        juce::Path basePath;
-        for (std::size_t i = 0; i < basePreview.size(); ++i) {
-            const float x = plotArea.getX() + (static_cast<float>(i) / static_cast<float>(basePreview.size() - 1)) * plotArea.getWidth();
-            const float y = midY - basePreview[i] * halfH;
-            if (i == 0) basePath.startNewSubPath(x, y);
-            else        basePath.lineTo(x, y);
-        }
-        g.setColour(juce::Colour(0xff38bdf8));
-        g.strokePath(basePath, juce::PathStrokeType(2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        juce::Path baseStroke, baseFill;
+        makePaths(basePreview, baseStroke, &baseFill);
 
-        // 3. Modulated curve in real time (amber)
+        g.setColour(c.accentCyanFill);
+        g.fillPath(baseFill);
+        g.setColour(c.accentCyan);
+        g.strokePath(baseStroke, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+        // 2. Courbe modulée en direct (ambre)
         if (hasModulatedParams_) {
             std::array<Sample, 256> modPreview{};
             evaluatePreviewCurve(true, modPreview);
 
-            juce::Path modPath;
-            for (std::size_t i = 0; i < modPreview.size(); ++i) {
-                const float x = plotArea.getX() + (static_cast<float>(i) / static_cast<float>(modPreview.size() - 1)) * plotArea.getWidth();
-                const float y = midY - modPreview[i] * halfH;
-                if (i == 0) modPath.startNewSubPath(x, y);
-                else        modPath.lineTo(x, y);
-            }
-            g.setColour(juce::Colour(0xfff59e0b));
-            g.strokePath(modPath, juce::PathStrokeType(2.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        }
-
-        // 4. Live phase cursor (LFO view)
-        // 4. Curseur de phase (mobile en périodique, fixe à droite = "présent" en stochastique)
-        if (ids_.categoryId.has_value() && livePhase_ >= 0.0f) {
-            const int cat = static_cast<int>(store_.getBaseValue(*ids_.categoryId));
-            if (cat == 0) {
-                const float cursorX = plotArea.getX() + juce::jlimit(0.0f, 1.0f, livePhase_) * plotArea.getWidth();
-                g.setColour(juce::Colour(0xccf59e0b));
-                g.drawLine(cursorX, plotArea.getY(), cursorX, plotArea.getBottom(), 1.5f);
-            } else {
-                const float presentX = plotArea.getRight();
-                g.setColour(juce::Colour(0x99f59e0b));
-                g.drawLine(presentX, plotArea.getY(), presentX, plotArea.getBottom(), 1.5f);
-
-                const std::size_t lastIdx = (stochWritePos_ + stochHistory_.size() - 1) % stochHistory_.size();
-                const float presentY = midY - juce::jlimit(-1.0f, 1.0f, stochHistory_[lastIdx]) * halfH;
-                g.setColour(juce::Colour(0xfff59e0b));
-                g.fillEllipse(presentX - 3.0f, presentY - 3.0f, 6.0f, 6.0f);
-            }
+            juce::Path modStroke;
+            makePaths(modPreview, modStroke, nullptr);
+            g.setColour(c.modAmber);
+            g.strokePath(modStroke, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
     }
+
     void mouseDown(const juce::MouseEvent& e) override {
         lastMousePos_ = e.position;
     }
@@ -223,8 +203,24 @@ private:
             }
         }
         dsp::ShapeEngine::evaluatePreview(cfg, outPreview);
-    }
 
+        auto readVal = [this, useModulated](params::ParamId id) noexcept -> float {
+            if (useModulated && hasModulatedParams_) {
+                return modulatedParams_[static_cast<std::size_t>(id)];
+            }
+            return store_.getBaseValue(id);
+        };
+
+        if (ids_.amplitudeId.has_value()) {
+            const float amp = readVal(*ids_.amplitudeId);
+            const bool isBipolar = !ids_.bipolarId.has_value() || (readVal(*ids_.bipolarId) >= 0.5f);
+
+            for (auto& s : outPreview) {
+                const float v = isBipolar ? s : ((s + 1.0f) * 0.5f);
+                s = v * amp;
+            }
+        }
+    }
 
     dsp::ShapeChainConfig buildChainConfig(bool useModulated) const noexcept {
         auto readVal = [this, useModulated](params::ParamId id) noexcept -> float {
@@ -247,13 +243,14 @@ private:
         const float skew         = readVal(ids_.skew);
         const float bend         = readVal(ids_.bend);
         const float fold         = readVal(ids_.fold);
+        const float foldOffset   = ids_.foldOffsetId.has_value() ? readVal(*ids_.foldOffsetId) : 0.0f;
         const float rectify      = readVal(ids_.rectify);
 
         cfg.processors[0] = { dsp::ShapeProcessorType::PhaseOffset,  phaseOffset != 0.0f,           phaseOffset,  0.0f };
         cfg.processors[1] = { dsp::ShapeProcessorType::PhaseStretch, phaseStretch != 1.0f,          phaseStretch, 0.0f };
         cfg.processors[2] = { dsp::ShapeProcessorType::Skew,         std::abs(skew - 0.5f) > 1e-4f, skew,         0.0f };
         cfg.processors[3] = { dsp::ShapeProcessorType::Bend,         bend != 0.0f,                  bend,         0.0f };
-        cfg.processors[4] = { dsp::ShapeProcessorType::Fold,         fold > 1.001f,                 fold,         0.0f };
+        cfg.processors[4] = { dsp::ShapeProcessorType::Fold,         fold > 1.001f || std::abs(foldOffset) > 1e-4f, fold, foldOffset };
         cfg.processors[5] = { dsp::ShapeProcessorType::Rectify,      rectify > 1e-4f,               rectify,      0.0f };
         return cfg;
     }

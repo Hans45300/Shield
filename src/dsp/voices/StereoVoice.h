@@ -8,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cmath>
 
 namespace shield::dsp {
 
@@ -24,6 +25,7 @@ struct VoiceBlockParams {
     const Sample* filterCutoffModHz{ nullptr }; // Audio-rate
     const Sample* filterResonanceMod{ nullptr };
     FilterSlope filterSlope{FilterSlope::Slope12dB};
+    Sample filterKeyTrack{ static_cast<Sample>(0.0) };
 
     Sample pan{ static_cast<Sample>(0.0) };
     Sample width{ static_cast<Sample>(1.0) };
@@ -106,31 +108,50 @@ public:
                                 voiceBufR_.data(),
                                 numSamples);
 
-        // 2. Filtrage stéréo indépendant L & R (supporte la modulation audio-rate du Cutoff)
+        // 2. Calcul du Key Tracking par voix (référence C4 = MIDI 60)
+        const Sample keyFactor = (std::abs(params.filterKeyTrack) > static_cast<Sample>(1e-5))
+            ? std::exp2(params.filterKeyTrack * (midiNote_ - static_cast<Sample>(60.0)) * static_cast<Sample>(1.0 / 12.0))
+            : static_cast<Sample>(1.0);
+
+        const Sample effectiveCutoffHz = params.filterCutoffHz * keyFactor;
+        const Sample* effectiveCutoffMod = params.filterCutoffModHz;
+
+        if (params.filterCutoffModHz != nullptr && std::abs(keyFactor - static_cast<Sample>(1.0)) > static_cast<Sample>(1e-5)) {
+            const simd::Batch<Sample> keyBatch(keyFactor);
+            std::size_t k = 0;
+            const std::size_t vecEndK = numSamples - (numSamples % simd::kWidth);
+            for (; k < vecEndK; k += simd::kWidth) {
+                simd::store(&voiceCutoffBuf_[k], simd::load(&params.filterCutoffModHz[k]) * keyBatch);
+            }
+            for (; k < numSamples; ++k) {
+                voiceCutoffBuf_[k] = params.filterCutoffModHz[k] * keyFactor;
+            }
+            effectiveCutoffMod = voiceCutoffBuf_.data();
+        }
+
+        // 3. Filtrage stéréo indépendant L & R
         filterL_.processBlock(params.filterType,
-                    params.filterCutoffHz,
-                    effectiveResonance,
-                    params.filterDrive,
-                    params.filterCutoffModHz,
-                    voiceBufL_.data(),
-                    numSamples,
-                    params.filterSlope,
-                    params.filterMorph,
-                    params.filterMorphMod);
-
-
-        filterR_.processBlock(params.filterType,
-                              params.filterCutoffHz,
+                              effectiveCutoffHz,
                               effectiveResonance,
                               params.filterDrive,
-                              params.filterCutoffModHz,
+                              effectiveCutoffMod,
+                              voiceBufL_.data(),
+                              numSamples,
+                              params.filterSlope,
+                              params.filterMorph,
+                              params.filterMorphMod);
+
+        filterR_.processBlock(params.filterType,
+                              effectiveCutoffHz,
+                              effectiveResonance,
+                              params.filterDrive,
+                              effectiveCutoffMod,
                               voiceBufR_.data(),
                               numSamples,
                               params.filterSlope,
                               params.filterMorph,
-                             params.filterMorphMod);
-                             
-        // 3. Spatial Engine par voix (Width + Pan + Voice Random Position)
+                              params.filterMorphMod);
+        // 4. Spatial Engine par voix (Width + Pan + Voice Random Position)
         spatial_.processBlock(voiceBufL_.data(),
                               voiceBufR_.data(),
                               numSamples,
@@ -138,7 +159,7 @@ public:
                               params.width,
                               params.randomSpread);
 
-        // 4. Application de l'enveloppe d'amplitude + vélocité et accumulation SIMD dans le bus maître
+        // 5. Application de l'enveloppe d'amplitude + vélocité et accumulation SIMD dans le bus maître
         const simd::Batch<Sample> velBatch(velocity_);
         std::size_t i = 0;
         const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
@@ -179,6 +200,7 @@ private:
 #endif
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceBufL_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceBufR_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBuf_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
