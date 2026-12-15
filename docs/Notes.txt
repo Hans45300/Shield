@@ -2,3 +2,70 @@ Interaction entre oscillateurs
 - RM
 - FM
 - XM
+
+# Contexte du projet : Synthétiseur logiciel **Shield** (C++20 / JUCE / SIMD)
+
+Tu vas m'assister dans le développement continu de **Shield**, un synthétiseur logiciel polyphonique moderne en **C++20** basé sur **JUCE**, **xsimd**, un moteur audio temps réel **lock-free** et une interface vectorielle redimensionnable en thème **Dark / Light**.
+
+---
+
+## 1. Architecture actuelle du projet (`D:\git\Shield` / `G:\git\Shield`)
+
+### Moteur DSP & Audio (`src/dsp/`, `src/audio/`, `src/modulation/`)
+- **Oscillateurs stéréo (`Oscillator.h`, `ShapeEngine.h`, `BaseShapes.h`, `ShapeProcessors.h`)** :
+  - 2 oscillateurs principaux (**OSC 1**, **OSC 2**) + 1 sous-oscillateur complet (**SUB**) partageant la même chaîne anti-aliasée (13 formes de base PolyBLEP/PolyBLAMP, déformation phase/amplitude, unison stéréo `1..8` voix avec `Detune` et `Harmonize`).
+  - **SUB** : réglé par défaut à `-1` octave (`-12` demi-tons) avec bascule `-2 OCT` (`ParamId::SubOctaveDown`), sans contrôles de Pitch/Tune.
+  - **Noise Engine (`NoiseEngine.h`)** : générateur de bruit multi-couleur (`White`, `Pink`, `Brown`), `Rate` (Sample & Hold jusqu'à 24 kHz), `Density` granulaire (`0..1`), et filtre résonant `SvfFilter` intégré (`Resonance`, `Drive`).
+  - Mixage stéréo mutualisé (`StereoMixHelpers.h`) de `OSC 1`, `OSC 2`, `SUB` et `NOISE` avec `Level` (`0..1`) et `Pan` (`-1..+1` à puissance constante) avant filtrage.
+- **Filtre ZDF SVF (`SvfFilter.h`, `StereoVoice.h`)** :
+  - Double filtre ZDF SVF stéréo (12/24 dB, mode `Morph` continu LP/BP/HP/Notch, `Drive`, `KeyTrack` exponentiel centré sur C4 / MIDI 60, modulation audio-rate du Cutoff et de la Résonance).
+  - Moteur spatial par voix (`SpatialProcessor.h` : `Width`, `RandomSpread`) et `MasterGain` modulable.
+- **Modes de jeu (`AudioEngine.h`)** :
+  - Sélecteur `VoiceMode` (`Poly` / `Mono` / `Legato`) avec pile de notes MIDI tenues.
+- **Modulation (`ModulationTypes.h`, `ModulationMatrix.h`, `AdvancedLfo.h`, `DahdsrEnvelope.h`)** :
+  - Matrice lock-free à **256 slots** (`ModulationRoutingTable`) supportant la modulation audio-rate et par bloc (modulation logarithmique en octaves `log2`/`exp2` sur les paramètres `FrequencyHz`).
+  - **8 LFO actifs** : **6 LFO monophoniques** (`LFO 1` .. `LFO 6`) + **2 LFO polyphoniques par voix** (`PLFO 1` .. `PLFO 2`), indexés via `LfoField` / `lfoParamId(...)` `constexpr`, évalués à la demande (`isSourceActive`), avec ondes déterministes + 4 formes stochastiques, synchro tempo DAW/Hz/Sec, `FadeIn`, `OutputSlew`, `Depth`, `Bipolar`, `OneShot`.
+  - **Sources MIDI expressives** : `Velocity`, `ModWheel`, `PitchWheel`, `ChannelAftertouch`, `PolyAftertouch` par note, `Note` / Key Tracking.
+  - **Enveloppe actuelle** : `Env1` (`AMP AHDSR`, 5 étages).
+- **Paramètres, Snapshots & Presets (`src/parameters/`, `src/presets/`)** :
+  - `ParameterStore.h` : stockage atomique centralisé avec métadonnées `constexpr` (`min`, `max`, `default`, `DisplayMode`).
+  - `Snapshots.h` : triple-buffer lock-free (`SnapshotChannel`) publiant la sortie stéréo `samples` / `samplesR`, crêtes `peakL` / `peakR`, réponse du filtre, valeurs modulées et phases/valeurs des 8 LFO.
+  - `PresetSerializer` (schéma JSON v2) & `PresetManager` : scan des banques (sous-dossiers), auto-refresh par signature d'arborescence, favoris persistants (`favorites.json`), tags, notes/description, choix du dossier racine, import/export de presets individuels (`.json`) et de banques (`.shieldbank.json`), et sauvegarde complète des routes de modulation.
+
+### Interface Utilisateur (`src/UI/` — majuscules pour compatibilité Linux/Windows)
+- **Thème & LookAndFeel (`src/UI/theme/`)** : `ShieldThemeColors.h` (`Dark` / `Light`), `ShieldIconFactory.h`, `ShieldSliderLookAndFeel.h`, `ShieldLookAndFeel.h`.
+- **Bindings & Helpers mutualisés (`src/UI/bindings/`)** :
+  - `ModuleBindings.h` (`ShapeParamIds`, `OscillatorBinding`, `SubBinding`, `NoiseBinding`, `LfoBinding::forIndex(0..7)`, `EnvelopeBinding`).
+  - `UiBindingHelpers.h` (`setupKnob` / `setupFader`, `setLogarithmicRange` exact pour courbes log/exp, `initPanels`, `syncPanels`, `updatePanelsFromSnapshot`, `refreshPanelsModState` sur `std::tuple` via C++20 `requires`).
+- **Items réutilisables (`src/UI/items/`)** : `ShapeView.h`, `ShapeSelectorBar.h`, `IconChoiceBar.h`, `IconToggleButton.h`, `ModSourceBadge.h`, `SilkscreenIcon.h`, `PresetBar.h`, `ModulationDragOverlay.h` (câble Bézier ambré + menus contextuels clic-droit symétriques sur destinations ET étiquettes sources), `HoverTooltipOverlay.h`.
+- **Panneaux (`src/UI/panels/`) & Éditeur (`src/UI/editor/PluginEditor.h/.cpp`)** :
+  - Fenêtre redimensionnable à ratio fixe (`1600x860` par défaut).
+  - **Barre supérieure** : pastilles MIDI (`VEL`, `MOD`, `PB`, `AT`, `POLY AT`, `NOTE`), barre de presets (`PresetBar`), sélecteur `Poly / Mono / Legato`, compteur de voix et sélecteur de thème Lune/Soleil.
+  - **Zone gauche (3 rangées)** :
+    - Rangée 1 : `OSC 1` | `OscilloscopePanel` (modes `SCOPE` L Cyan / R Ambre, `SCOPE XY` Lissajous, `SPECTRUM` 28 bandes EQ + `MasterGain` & crête-mètres L/R) | `OSC 2`.
+    - Rangée 2 : `SUB` (`SubPanel`) | `FILTER` (`FilterPanel`) | `NOISE` (`NoisePanel`).
+    - Rangée 3 : `MIXER` (`MixerPanel` 4 tranches : `OSC 1`, `OSC 2`, `SUB`, `NOISE`) | `AMP AHDSR` (`EnvelopePanel`).
+  - **Zone droite** : grille 2 colonnes × 4 lignes affichant simultanément les **8 `LfoPanel`** (6 mono `LFO 1..6` + 2 poly `PLFO 1..2`).
+  - **Overlay** : `PresetBrowserOverlay` (recherche, filtres banque/tag/favoris, édition métadonnées/notes, import/export, choix dossier racine).
+
+---
+
+## 2. Règles de travail & Conventions du projet
+1. **Architecture C++20 header-only / modulaire** : zéro allocation dynamique, zéro verrou, SIMD (`Simd.h`) sur le thread audio temps réel.
+2. **Mutualisation systématique** : réutiliser et factoriser les helpers (`constexpr`, templates variadiques, `UiBindingHelpers.h`, `ModuleBindings.h`) plutôt que dupliquer le code entre instances multiples.
+3. **Précision & format des réponses** : fournir des blocs de code ciblés (< 200 lignes par bloc pour éviter toute coupure de mise en forme), complets et compilables sous MSVC `/W4` sans warning (`BuildAndTest.ps1`). Respecter la casse exacte `UI/` dans les `#include`.
+4. **Demande de contexte avant modification** : demander les extraits de fichiers exacts avant toute édition si leurs signatures n'ont pas encore été vues dans la session.
+
+---
+
+## 3. Objectif prioritaire de cette session : Architecture 6 Enveloppes
+Mettre en place l'architecture complète à **6 enveloppes** en mutualisant les paramètres, le moteur DSP et l'UI :
+1. **`ENV 1` (`AMP`)** : reste strictement en **5 étages (`AHDSR`)** (pas de stage `Delay` sur l'amplification pour préserver la jouabilité immédiate).
+2. **`ENV 2` (`FILTER`)** : enveloppe **6 étages (`DAHDSR`)** dédiée/assignable au filtre (et routable dans la matrice).
+3. **`ENV 3` à `ENV 6` (`MOD 1` .. `MOD 4`)** : **4 enveloppes de modulation 6 étages (`DAHDSR`)** routables vers n'importe quel paramètre via la matrice de modulation.
+4. **Mutualisation** :
+   - Définir `EnvField` / `envParamId(idx, field)` `constexpr` dans `ParameterIds.h` et enregistrer les métadonnées dans `ParameterStore.h` (sans `Delay` pour `AMP`, avec `Delay` pour les 5 enveloppes `DAHDSR`).
+   - Étendre `ModSource`, `PresetSerializer`, `AudioEngine` (évaluation polyphonique à la demande via `isSourceActive`, `DahdsrEnvelope` supportant déjà `delaySec`) et `EnvelopeBinding::forIndex(0..5)` (`delay` reste `std::nullopt` pour `AMP` et renseigné pour `FILTER` / `MOD 1..4`).
+   - Intégrer les 6 enveloppes dans l'UI (rangée 3 à droite du `MIXER`) et mettre à jour `ModulationDragOverlay::getSourceName`.
+
+Confirmes-tu que tu as bien intégré tout ce contexte et peux-tu me demander les premiers fichiers à inspecter (`EnvelopePanel.h`, `DahdsrEnvelope.h`, etc.) pour démarrer ?
