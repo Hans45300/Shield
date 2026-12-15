@@ -11,6 +11,7 @@
 namespace shield::mod {
 
 inline constexpr std::size_t kMaxModulationSlots = 256;
+inline constexpr std::size_t kNumEnvelopes       = 6;
 inline constexpr std::size_t kNumMonoLfos        = 6;
 inline constexpr std::size_t kNumPolyLfos        = 2;
 inline constexpr std::size_t kTotalLfos          = kNumMonoLfos + kNumPolyLfos; // 8
@@ -18,6 +19,11 @@ inline constexpr std::size_t kTotalLfos          = kNumMonoLfos + kNumPolyLfos; 
 enum class ModSource : std::uint8_t {
     None = 0,
     Env1,
+    Env2,
+    Env3,
+    Env4,
+    Env5,
+    Env6,
     Lfo1,
     Lfo2,
     Lfo3,
@@ -28,12 +34,28 @@ enum class ModSource : std::uint8_t {
     PolyLfo2,
     Velocity,
     ModWheel,
-    PitchWheel,        // Bipolaire [-1.0, +1.0]
-    ChannelAftertouch, // Unipolaire [0.0, 1.0]
-    PolyAftertouch,    // Unipolaire [0.0, 1.0] par note/voix
-    Note,              // Bipolaire [-1.0, +1.0] centré sur C4 (MIDI 60)
+    PitchWheel,
+    ChannelAftertouch,
+    PolyAftertouch,
+    Note,
     Count
 };
+
+constexpr bool isEnvSource(ModSource src) noexcept {
+    const auto v = static_cast<std::uint8_t>(src);
+    return v >= static_cast<std::uint8_t>(ModSource::Env1)
+        && v <= static_cast<std::uint8_t>(ModSource::Env6);
+}
+
+constexpr std::size_t envIndexFromSource(ModSource src) noexcept {
+    return static_cast<std::size_t>(src) - static_cast<std::size_t>(ModSource::Env1);
+}
+
+constexpr ModSource envSourceFromIndex(std::size_t idx) noexcept {
+    return (idx < kNumEnvelopes)
+        ? static_cast<ModSource>(static_cast<std::uint8_t>(ModSource::Env1) + static_cast<std::uint8_t>(idx))
+        : ModSource::None;
+}
 
 constexpr bool isLfoSource(ModSource src) noexcept {
     const auto v = static_cast<std::uint8_t>(src);

@@ -53,27 +53,38 @@ public:
         const auto& c = theme::current();
         const int selectedIndex = getSelectedIndex();
         const bool isBarModulated = static_cast<bool>(getProperties().getWithDefault("isModulated", false));
-        const float cellW = static_cast<float>(getWidth()) / static_cast<float>(count);
-        const float cellH = static_cast<float>(getHeight());
+        const auto barBounds = getLocalBounds().toFloat();
+        const float cellW = barBounds.getWidth() / static_cast<float>(count);
+        const float cellH = barBounds.getHeight();
 
         for (int i = 0; i < count; ++i) {
-            const auto cell = juce::Rectangle<float>(static_cast<float>(i) * cellW, 0.0f, cellW, cellH).reduced(1.5f);
+            const float x0 = std::round(static_cast<float>(i) * cellW);
+            const float x1 = std::round(static_cast<float>(i + 1) * cellW);
+            const auto cell = juce::Rectangle<float>(x0, 0.0f, x1 - x0, cellH);
+
             const bool isSelected  = (i == selectedIndex);
             const bool isHovered   = (i == hoveredIndex_);
             const bool isModTarget = (isBarModulated && i == modulatedIndex_ && !isSelected);
 
             g.setColour(isSelected ? c.controlHover
                                    : (isHovered ? c.subPanelBg : c.plotBg));
-            g.fillRoundedRectangle(cell, 4.0f);
+            g.fillRect(cell);
 
-            g.setColour(isSelected ? c.accentCyan
-                                   : (isModTarget ? c.modAmber
-                                                  : (isHovered ? c.borderMid : c.borderSubtle)));
-            g.drawRoundedRectangle(cell, 4.0f, (isSelected || isModTarget) ? 1.4f : 1.0f);
+            if (i > 0) {
+                g.setColour(c.borderSubtle);
+                g.drawLine(x0, 0.0f, x0, cellH, 1.0f);
+            }
+
+            if (isSelected || isModTarget) {
+                g.setColour(isSelected ? c.accentCyan : c.modAmber);
+                g.drawRect(cell.reduced(0.5f), 1.5f);
+            }
 
             const auto& item = items_[static_cast<std::size_t>(i)];
             if (!item.iconPath.isEmpty()) {
-                const auto plot = cell.reduced(4.0f, 3.5f);
+                const float padX = juce::jmin(3.0f, cell.getWidth() * 0.14f);
+                const float padY = juce::jmin(2.5f, cell.getHeight() * 0.14f);
+                const auto plot = cell.reduced(padX, padY);
                 juce::Path p = item.iconPath;
                 p.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), item.preserveAspect);
 
@@ -86,10 +97,8 @@ public:
             }
         }
 
-        if (isBarModulated) {
-            g.setColour(c.modAmber.withAlpha(0.75f));
-            g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(0.5f), 4.5f, 1.3f);
-        }
+        g.setColour(isBarModulated ? c.modAmber : c.borderSubtle);
+        g.drawRect(barBounds, isBarModulated ? 1.5f : 1.0f);
     }
 
     void mouseMove(const juce::MouseEvent& e) override {

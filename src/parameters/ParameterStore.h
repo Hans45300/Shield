@@ -199,14 +199,52 @@ private:
         registerParam(ParamId::Filter1Drive,     "Filter 1 Drive",      1.0f, 10.0f,    1.0f,   DisplayMode::Linear,      false);
         registerParam(ParamId::Filter1Slope,     "Filter 1 Slope",      0.0f, 2.0f,     0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Filter1Morph,     "Filter 1 Morph",      0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
-        registerParam(ParamId::Filter1KeyTrack,  "Filter 1 Key Track",  0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Filter1KeyTrack,  "Filter 1 Key Track",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Filter1EnvAmount, "Filter 1 Env Amount",-1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
 
         // Enveloppe 1
-        registerParam(ParamId::Env1Attack,       "Env 1 Attack",        0.001f, 10.0f,  0.01f,  DisplayMode::TimeMs,      false);
-        registerParam(ParamId::Env1Hold,         "Env 1 Hold",          0.0f, 5.0f,     0.0f,   DisplayMode::TimeMs,      false);
-        registerParam(ParamId::Env1Decay,        "Env 1 Decay",         0.001f, 10.0f,  0.3f,   DisplayMode::TimeMs,      false);
-        registerParam(ParamId::Env1Sustain,      "Env 1 Sustain",       0.0f, 1.0f,     0.8f,   DisplayMode::Percentage,  false);
-        registerParam(ParamId::Env1Release,      "Env 1 Release",       0.001f, 15.0f,  0.25f,  DisplayMode::TimeMs,      false);
+        // Enveloppe 1 (AMP - 5 étages AHDSR)
+        registerParam(ParamId::Env1Attack,  "Env 1 Attack",  0.001f, 10.0f, 0.01f, DisplayMode::TimeMs,     false);
+        registerParam(ParamId::Env1Hold,    "Env 1 Hold",    0.0f,   5.0f,  0.0f,  DisplayMode::TimeMs,     false);
+        registerParam(ParamId::Env1Decay,   "Env 1 Decay",   0.001f, 10.0f, 0.3f,  DisplayMode::TimeMs,     false);
+        registerParam(ParamId::Env1Sustain, "Env 1 Sustain", 0.0f,   1.0f,  0.8f,  DisplayMode::Percentage, false);
+        registerParam(ParamId::Env1Release, "Env 1 Release", 0.001f, 15.0f, 0.25f, DisplayMode::TimeMs,     false);
+
+        // Enveloppes 2..6 (FILTER & MOD 1..4 - 6 étages DAHDSR)
+        static constexpr std::array<std::string_view, 5> kEnvNames = {
+            "Env 2", "Env 3", "Env 4", "Env 5", "Env 6"
+        };
+        static constexpr std::array<std::string_view, kParamsPerDahdsr> kEnvSuffixes = {
+            "Delay", "Attack", "Hold", "Decay", "Sustain", "Release"
+        };
+        struct EnvLabel {
+            char data[20]{};
+            std::size_t len{ 0 };
+            constexpr std::string_view view() const noexcept { return { data, len }; }
+        };
+        static constexpr auto kEnvLabels = []() constexpr {
+            std::array<std::array<EnvLabel, kParamsPerDahdsr>, 5> table{};
+            for (std::size_t i = 0; i < 5; ++i) {
+                for (std::size_t f = 0; f < kParamsPerDahdsr; ++f) {
+                    auto& dst = table[i][f];
+                    for (char c : kEnvNames[i]) dst.data[dst.len++] = c;
+                    dst.data[dst.len++] = ' ';
+                    for (char c : kEnvSuffixes[f]) dst.data[dst.len++] = c;
+                }
+            }
+            return table;
+        }();
+
+        for (std::size_t envIdx = 1; envIdx < kNumEnvelopes; ++envIdx) {
+            const auto& lbls = kEnvLabels[envIdx - 1];
+            auto lbl = [&](EnvField f) noexcept { return lbls[static_cast<std::size_t>(f)].view(); };
+            registerParam(envParamId(envIdx, EnvField::Delay),   lbl(EnvField::Delay),   0.0f,   10.0f, 0.0f,  DisplayMode::TimeMs,     false);
+            registerParam(envParamId(envIdx, EnvField::Attack),  lbl(EnvField::Attack),  0.001f, 10.0f, 0.01f, DisplayMode::TimeMs,     false);
+            registerParam(envParamId(envIdx, EnvField::Hold),    lbl(EnvField::Hold),    0.0f,   5.0f,  0.0f,  DisplayMode::TimeMs,     false);
+            registerParam(envParamId(envIdx, EnvField::Decay),   lbl(EnvField::Decay),   0.001f, 10.0f, 0.35f, DisplayMode::TimeMs,     false);
+            registerParam(envParamId(envIdx, EnvField::Sustain), lbl(EnvField::Sustain), 0.0f,   1.0f,  0.0f,  DisplayMode::Percentage, false);
+            registerParam(envParamId(envIdx, EnvField::Release), lbl(EnvField::Release), 0.001f, 15.0f, 0.25f, DisplayMode::TimeMs,     false);
+        }
 
         static constexpr std::array<std::string_view, 8> kLfoPrefixes = {
             "LFO 1", "LFO 2", "LFO 3", "LFO 4", "LFO 5", "LFO 6", "Poly LFO 1", "Poly LFO 2"

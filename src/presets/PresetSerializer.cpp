@@ -11,14 +11,19 @@ namespace {
 constexpr std::string_view modSourceToKey(mod::ModSource src) noexcept {
     switch (src) {
         case mod::ModSource::Env1:              return "env1";
+        case mod::ModSource::Env2:              return "env2";
+        case mod::ModSource::Env3:              return "env3";
+        case mod::ModSource::Env4:              return "env4";
+        case mod::ModSource::Env5:              return "env5";
+        case mod::ModSource::Env6:              return "env6";
         case mod::ModSource::Lfo1:              return "lfo1";
         case mod::ModSource::Lfo2:              return "lfo2";
         case mod::ModSource::Lfo3:              return "lfo3";
         case mod::ModSource::Lfo4:              return "lfo4";
         case mod::ModSource::Lfo5:              return "lfo5";
         case mod::ModSource::Lfo6:              return "lfo6";
-        case mod::ModSource::PolyLfo1:              return "plfo1";
-        case mod::ModSource::PolyLfo2:              return "plfo2";
+        case mod::ModSource::PolyLfo1:          return "plfo1";
+        case mod::ModSource::PolyLfo2:          return "plfo2";
         case mod::ModSource::Velocity:          return "velocity";
         case mod::ModSource::ModWheel:          return "mod_wheel";
         case mod::ModSource::PitchWheel:        return "pitch_wheel";
@@ -31,14 +36,19 @@ constexpr std::string_view modSourceToKey(mod::ModSource src) noexcept {
 
 mod::ModSource modSourceFromKey(std::string_view key) noexcept {
     if (key == "env1")               return mod::ModSource::Env1;
+    if (key == "env2")               return mod::ModSource::Env2;
+    if (key == "env3")               return mod::ModSource::Env3;
+    if (key == "env4")               return mod::ModSource::Env4;
+    if (key == "env5")               return mod::ModSource::Env5;
+    if (key == "env6")               return mod::ModSource::Env6;
     if (key == "lfo1")               return mod::ModSource::Lfo1;
     if (key == "lfo2")               return mod::ModSource::Lfo2;
     if (key == "lfo3")               return mod::ModSource::Lfo3;
     if (key == "lfo4")               return mod::ModSource::Lfo4;
     if (key == "lfo5")               return mod::ModSource::Lfo5;
     if (key == "lfo6")               return mod::ModSource::Lfo6;
-    if (key == "plfo1")               return mod::ModSource::PolyLfo1;
-    if (key == "plfo2")               return mod::ModSource::PolyLfo2;
+    if (key == "plfo1")              return mod::ModSource::PolyLfo1;
+    if (key == "plfo2")              return mod::ModSource::PolyLfo2;
     if (key == "velocity")           return mod::ModSource::Velocity;
     if (key == "mod_wheel")          return mod::ModSource::ModWheel;
     if (key == "pitch_wheel")        return mod::ModSource::PitchWheel;

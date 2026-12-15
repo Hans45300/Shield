@@ -51,14 +51,13 @@ private:
     FilterPanel filterPanel_;
     NoisePanel noisePanel_;
     MixerPanel mixerPanel_;
-    EnvelopePanel env1Panel_;
+    std::array<std::unique_ptr<EnvelopePanel>, 6> envPanels_;
 
     auto panelList() noexcept {
         return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_,
-                        noisePanel_, mixerPanel_, env1Panel_,
-                        scopePanel_);
+                        noisePanel_, mixerPanel_, scopePanel_);
     }
-
+    
     ModulationDragOverlay modDragOverlay_;
     ModSourceBadge velBadge_;
     ModSourceBadge modWheelBadge_;

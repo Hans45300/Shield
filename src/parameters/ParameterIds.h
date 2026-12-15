@@ -83,13 +83,21 @@ enum class ParamId : std::uint16_t {
     Filter1Slope,       // 0 = 12dB, 1 = 18 dB, 2 = 24 dB
     Filter1Morph,
     Filter1KeyTrack,
-
-    // --- Enveloppe Ampli (AHDSR) ---
+    Filter1EnvAmount,
+    
+    // --- Enveloppe 1 : AMP (5 étages AHDSR) ---
     Env1Attack,
     Env1Hold,
     Env1Decay,
     Env1Sustain,
     Env1Release,
+
+    // --- Enveloppes 2..6 : FILTER & MOD 1..4 (6 étages DAHDSR chacune) ---
+    Env2Delay, Env2Attack, Env2Hold, Env2Decay, Env2Sustain, Env2Release,
+    Env3Delay, Env3Attack, Env3Hold, Env3Decay, Env3Sustain, Env3Release,
+    Env4Delay, Env4Attack, Env4Hold, Env4Decay, Env4Sustain, Env4Release,
+    Env5Delay, Env5Attack, Env5Hold, Env5Decay, Env5Sustain, Env5Release,
+    Env6Delay, Env6Attack, Env6Hold, Env6Decay, Env6Sustain, Env6Release,
 
     // --- LFO 1 ---
     Lfo1Shape,
@@ -191,6 +199,33 @@ inline constexpr std::array<std::array<std::string_view, kParamsPerLfo>, 7> kLfo
     { "plfo2.shape","plfo2.rate","plfo2.depth","plfo2.category","plfo2.shape_param","plfo2.edge_slew","plfo2.phase_offset","plfo2.phase_stretch","plfo2.phase_skew","plfo2.bend","plfo2.fold","plfo2.fold_offset","plfo2.rectify","plfo2.trigger_mode","plfo2.rate_mode","plfo2.period_sec","plfo2.division","plfo2.modifier","plfo2.fade_in","plfo2.output_slew","plfo2.bipolar","plfo2.one_shot" }
 }};
 
+enum class EnvField : std::uint16_t {
+    Delay = 0, Attack, Hold, Decay, Sustain, Release,
+    Count
+};
+
+inline constexpr std::size_t kNumEnvelopes       = 6;
+inline constexpr std::uint16_t kParamsPerDahdsr  = static_cast<std::uint16_t>(EnvField::Count); // 6
+
+constexpr ParamId envParamId(std::size_t envIdx, EnvField field) noexcept {
+    const auto f = static_cast<std::uint16_t>(field);
+    if (envIdx == 0) {
+        // ENV 1 (AMP) n'a pas de Delay : field >= Attack (1) -> offset (f - 1)
+        const auto offset = (f > 0) ? static_cast<std::uint16_t>(f - 1) : static_cast<std::uint16_t>(0);
+        return static_cast<ParamId>(static_cast<std::uint16_t>(ParamId::Env1Attack) + offset);
+    }
+    return static_cast<ParamId>(static_cast<std::uint16_t>(ParamId::Env2Delay)
+                                + static_cast<std::uint16_t>(envIdx - 1) * kParamsPerDahdsr + f);
+}
+
+inline constexpr std::array<std::array<std::string_view, kParamsPerDahdsr>, 5> kEnvKeys = {{
+    { "env2.delay", "env2.attack", "env2.hold", "env2.decay", "env2.sustain", "env2.release" },
+    { "env3.delay", "env3.attack", "env3.hold", "env3.decay", "env3.sustain", "env3.release" },
+    { "env4.delay", "env4.attack", "env4.hold", "env4.decay", "env4.sustain", "env4.release" },
+    { "env5.delay", "env5.attack", "env5.hold", "env5.decay", "env5.sustain", "env5.release" },
+    { "env6.delay", "env6.attack", "env6.hold", "env6.decay", "env6.sustain", "env6.release" }
+}};
+
 constexpr std::string_view getStableKey(ParamId id) noexcept {
     const auto rawId = static_cast<std::uint16_t>(id);
     const auto lfo2Start = static_cast<std::uint16_t>(ParamId::Lfo2Shape);
@@ -198,6 +233,13 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
     if (rawId >= lfo2Start && rawId <= lfoEnd) {
         const auto offset = rawId - lfo2Start;
         return kLfoKeys[offset / kParamsPerLfo][offset % kParamsPerLfo];
+    }
+
+    const auto env2Start = static_cast<std::uint16_t>(ParamId::Env2Delay);
+    const auto envEnd    = static_cast<std::uint16_t>(ParamId::Env6Release);
+    if (rawId >= env2Start && rawId <= envEnd) {
+        const auto offset = rawId - env2Start;
+        return kEnvKeys[offset / kParamsPerDahdsr][offset % kParamsPerDahdsr];
     }
 
     switch (id) {
@@ -270,6 +312,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Filter1Slope:     return "filter1.slope";
         case ParamId::Filter1Morph:     return "filter1.morph";
         case ParamId::Filter1KeyTrack:   return "filter1.key_track";
+        case ParamId::Filter1EnvAmount:  return "filter1.env_amount";
 
         case ParamId::Env1Attack:       return "env1.attack";
         case ParamId::Env1Hold:         return "env1.hold";

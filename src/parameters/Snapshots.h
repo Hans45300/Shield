@@ -29,11 +29,11 @@ struct FilterSnapshot {
     Sample modulatedResonance{ static_cast<Sample>(0.0) };
 };
 
-// 3. Modulation Snapshot (valeurs modulées résolues pour les anneaux visuels des potentiomètres)
 struct ModulationSnapshot {
     std::array<Sample, kNumParameters> modulatedValues{};
-    Sample env1Phase{ static_cast<Sample>(0.0) };
-    Sample env1Value{ static_cast<Sample>(0.0) };
+    std::array<Sample, 6> envPhase{};
+    std::array<Sample, 6> envStageProgress{};
+    std::array<Sample, 6> envValue{};
     std::array<Sample, 8> lfoPhase{};
     std::array<Sample, 8> lfoValue{};
 };

@@ -72,6 +72,11 @@ public:
     static juce::String getSourceName(mod::ModSource src) {
         switch (src) {
             case mod::ModSource::Env1:              return "ENV 1";
+            case mod::ModSource::Env2:              return "ENV 2";
+            case mod::ModSource::Env3:              return "ENV 3";
+            case mod::ModSource::Env4:              return "ENV 4";
+            case mod::ModSource::Env5:              return "ENV 5";
+            case mod::ModSource::Env6:              return "ENV 6";
             case mod::ModSource::Lfo1:              return "LFO 1";
             case mod::ModSource::Lfo2:              return "LFO 2";
             case mod::ModSource::Lfo3:              return "LFO 3";

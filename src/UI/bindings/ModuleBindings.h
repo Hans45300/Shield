@@ -240,29 +240,42 @@ struct LfoBinding {
 };
 
 struct EnvelopeBinding {
-    const char* title{ "AMP AHDSR" };
+    std::size_t envIndex{ 0 };
+    const char* title{ "AMP" };
     const char* badgeLabel{ "ENV 1" };
     mod::ModSource source{ mod::ModSource::Env1 };
-    std::optional<params::ParamId> delay{ std::nullopt }; // Prêt pour l'évolution DAHDSR
+    std::optional<params::ParamId> delay{ std::nullopt }; // std::nullopt pour AMP (AHDSR), renseigné pour DAHDSR
     params::ParamId attack;
     params::ParamId hold;
     params::ParamId decay;
     params::ParamId sustain;
     params::ParamId release;
 
-    static constexpr EnvelopeBinding forEnv1() noexcept {
+    static constexpr EnvelopeBinding forIndex(std::size_t idx) noexcept {
+        using params::EnvField;
+        using params::envParamId;
+        constexpr std::array<const char*, 6> kTitles = {
+            "AMP", "FILTER", "MOD 1", "MOD 2", "MOD 3", "MOD 4"
+        };
+        constexpr std::array<const char*, 6> kBadges = {
+            "ENV 1", "ENV 2", "ENV 3", "ENV 4", "ENV 5", "ENV 6"
+        };
+        const std::size_t safeIdx = (idx < 6) ? idx : 0;
         return {
-            "AMP AHDSR",
-            "ENV 1",
-            mod::ModSource::Env1,
-            std::nullopt,
-            params::ParamId::Env1Attack,
-            params::ParamId::Env1Hold,
-            params::ParamId::Env1Decay,
-            params::ParamId::Env1Sustain,
-            params::ParamId::Env1Release
+            safeIdx,
+            kTitles[safeIdx],
+            kBadges[safeIdx],
+            mod::envSourceFromIndex(safeIdx),
+            (safeIdx == 0) ? std::nullopt : std::optional<params::ParamId>(envParamId(safeIdx, EnvField::Delay)),
+            envParamId(safeIdx, EnvField::Attack),
+            envParamId(safeIdx, EnvField::Hold),
+            envParamId(safeIdx, EnvField::Decay),
+            envParamId(safeIdx, EnvField::Sustain),
+            envParamId(safeIdx, EnvField::Release)
         };
     }
+
+    static constexpr EnvelopeBinding forEnv1() noexcept { return forIndex(0); }
 };
 
 } // namespace shield::ui

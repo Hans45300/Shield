@@ -1,0 +1,240 @@
+#pragma once
+
+#include "common/Simd.h"
+#include "common/Types.h"
+#include "dsp/filters/SvfFilter.h"
+#include "dsp/oscillators/NoiseEngine.h"
+#include "dsp/oscillators/Oscillator.h"
+#include "dsp/voices/StereoVoice.h"
+#include "modulation/AdvancedLfo.h"
+#include "modulation/DahdsrEnvelope.h"
+#include "modulation/ModulationMatrix.h"
+#include "parameters/ParameterIds.h"
+#include "parameters/ParameterStore.h"
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+namespace shield::audio {
+
+class AudioParameterReader {
+public:
+    static mod::DahdsrParams readEnvParamsByIndex(const params::ParameterStore& store,
+                                                  const mod::ModulationMatrix& matrix,
+                                                  std::size_t envIdx) noexcept {
+        using params::EnvField;
+        using params::envParamId;
+        auto getVal = [&](EnvField f) noexcept -> Sample {
+            const auto id = envParamId(envIdx, f);
+            return matrix.getBlockValue(id, store.getBaseValue(id));
+        };
+
+        return mod::DahdsrParams{
+            .delaySec     = (envIdx == 0) ? static_cast<Sample>(0.0) : getVal(EnvField::Delay),
+            .attackSec    = getVal(EnvField::Attack),
+            .holdSec      = getVal(EnvField::Hold),
+            .decaySec     = getVal(EnvField::Decay),
+            .sustainLevel = getVal(EnvField::Sustain),
+            .releaseSec   = getVal(EnvField::Release),
+            .curve        = static_cast<Sample>(0.0)
+        };
+    }
+
+    static mod::AdvancedLfoParams readLfoParamsByIndex(const params::ParameterStore& store,
+                                                       const mod::ModulationMatrix& modMatrix,
+                                                       std::size_t idx) noexcept {
+        using params::LfoField;
+        using params::lfoParamId;
+        auto val = [&](LfoField f) noexcept {
+            const auto id = lfoParamId(idx, f);
+            return modMatrix.getBlockValue(id, store.getBaseValue(id));
+        };
+
+        mod::AdvancedLfoParams p{};
+        const auto catIdx = static_cast<std::uint8_t>(val(LfoField::Category));
+        p.category = (catIdx <= static_cast<std::uint8_t>(mod::LfoShapeCategory::RandomWalk))
+            ? static_cast<mod::LfoShapeCategory>(catIdx) : mod::LfoShapeCategory::DeterministicWave;
+
+        p.shapeChain.base.type = static_cast<dsp::BaseShapeType>(static_cast<int>(val(LfoField::Shape)));
+        p.shapeChain.base.shapeParam = val(LfoField::ShapeParam);
+        p.shapeChain.base.bandLimited = false;
+        p.shapeChain.edgeSlewTimeSeconds = val(LfoField::EdgeSlew) * static_cast<Sample>(0.02);
+
+        const Sample phaseOfs = val(LfoField::PhaseOffset);
+        const Sample stretch  = val(LfoField::PhaseStretch);
+        const Sample skew     = val(LfoField::Skew);
+        const Sample bend     = val(LfoField::Bend);
+        const Sample fold     = val(LfoField::Fold);
+        const Sample foldOfs  = val(LfoField::FoldOffset);
+        const Sample rectify  = val(LfoField::Rectify);
+
+        p.shapeChain.processors[0] = { dsp::ShapeProcessorType::PhaseOffset,  std::abs(phaseOfs) > 1e-4f, phaseOfs, 0.0f };
+        p.shapeChain.processors[1] = { dsp::ShapeProcessorType::PhaseStretch, std::abs(stretch - 1.0f) > 1e-4f, stretch, 0.0f };
+        p.shapeChain.processors[2] = { dsp::ShapeProcessorType::Skew,         std::abs(skew - 0.5f) > 1e-4f, skew, 0.0f };
+        p.shapeChain.processors[3] = { dsp::ShapeProcessorType::Bend,         std::abs(bend) > 1e-4f, bend, 0.0f };
+        p.shapeChain.processors[4] = { dsp::ShapeProcessorType::Fold,         fold > 1.001f || std::abs(foldOfs) > 1e-4f, fold, foldOfs };
+        p.shapeChain.processors[5] = { dsp::ShapeProcessorType::Rectify,      rectify > 1e-4f, rectify, 0.0f };
+
+        p.triggerMode   = static_cast<mod::LfoTriggerMode>(static_cast<int>(val(LfoField::TriggerMode)));
+        p.rateMode      = static_cast<mod::LfoRateMode>(static_cast<int>(val(LfoField::RateMode)));
+        p.rateHz        = val(LfoField::Rate);
+        p.periodSeconds = val(LfoField::PeriodSec);
+        p.division      = static_cast<mod::LfoTempoDivision>(static_cast<int>(val(LfoField::Division)));
+        p.modifier      = static_cast<mod::LfoTempoModifier>(static_cast<int>(val(LfoField::Modifier)));
+        p.fadeInSeconds = val(LfoField::FadeIn);
+        p.outputSlewMs  = val(LfoField::OutputSlew);
+        p.amplitude     = val(LfoField::Depth);
+        p.bipolar       = (val(LfoField::Bipolar) >= 0.5f);
+        p.oneShot       = (val(LfoField::OneShot) >= 0.5f);
+        return p;
+    }
+    static dsp::VoiceBlockParams buildVoiceBlockParams(const params::ParameterStore& store,
+                                                       const mod::ModulationMatrix& matrix,
+                                                       const Sample* ampEnvBuffer,
+                                                       const Sample* env2Buffer,
+                                                       std::size_t numSamples,
+                                                       Sample* scratchCutoffBuf) noexcept {
+        using params::ParamId;
+        dsp::VoiceBlockParams vp{};
+        vp.ampEnvelopeBuffer = ampEnvBuffer;
+
+        vp.width        = matrix.getBlockValue(ParamId::SpatialWidth, store.getBaseValue(ParamId::SpatialWidth));
+        vp.randomSpread = matrix.getBlockValue(ParamId::SpatialRandomPos, store.getBaseValue(ParamId::SpatialRandomPos));
+
+        const auto osc1 = readOsc(store, matrix,
+            ParamId::Osc1Shape, ParamId::Osc1ShapeParam, ParamId::Osc1EdgeSlew,
+            ParamId::Osc1PitchSemis, ParamId::Osc1PitchCents,
+            ParamId::Osc1PhaseOffset, ParamId::Osc1PhaseStretch,
+            ParamId::Osc1Skew, ParamId::Osc1Bend, ParamId::Osc1Fold, ParamId::Osc1FoldOffset,
+            ParamId::Osc1UnisonVoices, ParamId::Osc1UnisonDetune, ParamId::Osc1UnisonHarmonize,
+            ParamId::Osc1Rectify, ParamId::Osc1Level, ParamId::Osc1Pan);
+        vp.oscShape = osc1.shape; vp.oscEdgeSlew = osc1.edgeSlew; vp.oscInput = osc1.input; vp.pan = osc1.pan;
+
+        const auto osc2 = readOsc(store, matrix,
+            ParamId::Osc2Shape, ParamId::Osc2ShapeParam, ParamId::Osc2EdgeSlew,
+            ParamId::Osc2PitchSemis, ParamId::Osc2PitchCents,
+            ParamId::Osc2PhaseOffset, ParamId::Osc2PhaseStretch,
+            ParamId::Osc2Skew, ParamId::Osc2Bend, ParamId::Osc2Fold, ParamId::Osc2FoldOffset,
+            ParamId::Osc2UnisonVoices, ParamId::Osc2UnisonDetune, ParamId::Osc2UnisonHarmonize,
+            ParamId::Osc2Rectify, ParamId::Osc2Level, ParamId::Osc2Pan);
+        vp.osc2Shape = osc2.shape; vp.osc2EdgeSlew = osc2.edgeSlew; vp.osc2Input = osc2.input; vp.osc2Pan = osc2.pan;
+
+        const auto sub = readOsc(store, matrix,
+            ParamId::SubShape, ParamId::SubShapeParam, ParamId::SubEdgeSlew,
+            ParamId::SubOctaveDown, ParamId::SubOctaveDown,
+            ParamId::SubPhaseOffset, ParamId::SubPhaseStretch,
+            ParamId::SubSkew, ParamId::SubBend, ParamId::SubFold, ParamId::SubFoldOffset,
+            ParamId::SubUnisonVoices, ParamId::SubUnisonDetune, ParamId::SubUnisonHarmonize,
+            ParamId::SubRectify, ParamId::SubLevel, ParamId::SubPan);
+        const bool octDown = matrix.getBlockValue(ParamId::SubOctaveDown, store.getBaseValue(ParamId::SubOctaveDown)) >= 0.5f;
+        vp.subShape = sub.shape; vp.subEdgeSlew = sub.edgeSlew; vp.subInput = sub.input; vp.subPan = sub.pan;
+        vp.subInput.pitchSemis = octDown ? static_cast<Sample>(-24.0) : static_cast<Sample>(-12.0);
+        vp.subInput.pitchCents = static_cast<Sample>(0.0);
+        vp.subInput.pitchModSemis = nullptr;
+
+        const auto noiseIdx = static_cast<std::uint8_t>(matrix.getBlockValue(ParamId::NoiseColor, store.getBaseValue(ParamId::NoiseColor)));
+        vp.noise.color = (noiseIdx < static_cast<std::uint8_t>(dsp::NoiseColorType::Count))
+            ? static_cast<dsp::NoiseColorType>(noiseIdx) : dsp::NoiseColorType::White;
+        vp.noise.rateHz    = matrix.getBlockValue(ParamId::NoiseRate, store.getBaseValue(ParamId::NoiseRate));
+        vp.noise.density   = matrix.getBlockValue(ParamId::NoiseDensity, store.getBaseValue(ParamId::NoiseDensity));
+        vp.noise.resonance = matrix.getBlockValue(ParamId::NoiseResonance, store.getBaseValue(ParamId::NoiseResonance));
+        vp.noise.drive     = matrix.getBlockValue(ParamId::NoiseDrive, store.getBaseValue(ParamId::NoiseDrive));
+        vp.noise.level     = matrix.getBlockValue(ParamId::NoiseLevel, store.getBaseValue(ParamId::NoiseLevel));
+        vp.noise.pan       = matrix.getBlockValue(ParamId::NoisePan, store.getBaseValue(ParamId::NoisePan));
+
+        const auto fltIdx = static_cast<std::uint8_t>(matrix.getBlockValue(ParamId::Filter1Type, store.getBaseValue(ParamId::Filter1Type)));
+        vp.filterType         = (fltIdx < static_cast<std::uint8_t>(dsp::FilterType::Count)) ? static_cast<dsp::FilterType>(fltIdx) : dsp::FilterType::Morph;
+        vp.filterCutoffHz     = store.getBaseValue(ParamId::Filter1Cutoff);
+        vp.filterCutoffModHz  = resolveFilterCutoffMod(store, matrix, env2Buffer, numSamples, scratchCutoffBuf);
+        vp.filterResonance    = store.getBaseValue(ParamId::Filter1Resonance);
+        vp.filterResonanceMod = matrix.getBuffer(ParamId::Filter1Resonance);
+        vp.filterDrive        = matrix.getBlockValue(ParamId::Filter1Drive, store.getBaseValue(ParamId::Filter1Drive));
+        const auto slpIdx     = static_cast<std::uint8_t>(matrix.getBlockValue(ParamId::Filter1Slope, store.getBaseValue(ParamId::Filter1Slope)));
+        vp.filterSlope        = (slpIdx < static_cast<std::uint8_t>(dsp::FilterSlope::Count)) ? static_cast<dsp::FilterSlope>(slpIdx) : dsp::FilterSlope::Slope12dB;
+        vp.filterMorph        = store.getBaseValue(ParamId::Filter1Morph);
+        vp.filterMorphMod     = matrix.getBuffer(ParamId::Filter1Morph);
+        vp.filterKeyTrack     = matrix.getBlockValue(ParamId::Filter1KeyTrack, store.getBaseValue(ParamId::Filter1KeyTrack));
+
+        return vp;
+    }
+
+private:
+    struct OscReadResult {
+        dsp::BaseShapeParams shape{};
+        Sample edgeSlew{ static_cast<Sample>(0.0) };
+        dsp::OscillatorBlockInput input{};
+        Sample pan{ static_cast<Sample>(0.0) };
+    };
+
+    static OscReadResult readOsc(const params::ParameterStore& store, const mod::ModulationMatrix& matrix,
+                                 params::ParamId shapeId, params::ParamId shapeParamId, params::ParamId edgeSlewId,
+                                 params::ParamId pitchSemisId, params::ParamId pitchCentsId,
+                                 params::ParamId phaseOffsetId, params::ParamId phaseStretchId,
+                                 params::ParamId skewId, params::ParamId bendId, params::ParamId foldId, params::ParamId foldOffsetId,
+                                 params::ParamId unisonVoicesId, params::ParamId unisonDetuneId, params::ParamId unisonHarmId,
+                                 params::ParamId rectifyId, params::ParamId levelId, params::ParamId panId) noexcept {
+        OscReadResult res{};
+        const auto shapeIdx = static_cast<std::uint8_t>(matrix.getBlockValue(shapeId, store.getBaseValue(shapeId)));
+        res.shape.type = (shapeIdx < static_cast<std::uint8_t>(dsp::BaseShapeType::Count))
+            ? static_cast<dsp::BaseShapeType>(shapeIdx) : dsp::BaseShapeType::Saw;
+        res.shape.shapeParam  = matrix.getBlockValue(shapeParamId, store.getBaseValue(shapeParamId));
+        res.shape.bandLimited = true;
+        res.edgeSlew          = matrix.getBlockValue(edgeSlewId, store.getBaseValue(edgeSlewId));
+
+        res.input.pitchSemis      = store.getBaseValue(pitchSemisId);
+        res.input.pitchModSemis   = matrix.getBuffer(pitchSemisId);
+        res.input.pitchCents      = matrix.getBlockValue(pitchCentsId, store.getBaseValue(pitchCentsId));
+        res.input.phaseOffset     = store.getBaseValue(phaseOffsetId);
+        res.input.phaseMod        = matrix.getBuffer(phaseOffsetId);
+        res.input.phaseStretch    = store.getBaseValue(phaseStretchId);
+        res.input.phaseStretchMod = matrix.getBuffer(phaseStretchId);
+        res.input.skew            = matrix.getBlockValue(skewId, store.getBaseValue(skewId));
+        res.input.bend            = store.getBaseValue(bendId);
+        res.input.bendMod         = matrix.getBuffer(bendId);
+        res.input.fold            = store.getBaseValue(foldId);
+        res.input.foldMod         = matrix.getBuffer(foldId);
+        res.input.foldOffset      = matrix.getBlockValue(foldOffsetId, store.getBaseValue(foldOffsetId));
+        res.input.unisonVoices    = static_cast<std::uint8_t>(std::round(matrix.getBlockValue(unisonVoicesId, store.getBaseValue(unisonVoicesId))));
+        res.input.unisonDetune    = matrix.getBlockValue(unisonDetuneId, store.getBaseValue(unisonDetuneId));
+        res.input.unisonHarmonize = matrix.getBlockValue(unisonHarmId, store.getBaseValue(unisonHarmId));
+        res.input.rectify         = matrix.getBlockValue(rectifyId, store.getBaseValue(rectifyId));
+        res.input.level           = matrix.getBlockValue(levelId, store.getBaseValue(levelId));
+        res.pan                   = matrix.getBlockValue(panId, store.getBaseValue(panId));
+        return res;
+    }
+
+    static const Sample* resolveFilterCutoffMod(const params::ParameterStore& store,
+                                                const mod::ModulationMatrix& matrix,
+                                                const Sample* env2Buffer,
+                                                std::size_t numSamples,
+                                                Sample* alignedScratch) noexcept {
+        using params::ParamId;
+        const Sample envAmt = matrix.getBlockValue(ParamId::Filter1EnvAmount, store.getBaseValue(ParamId::Filter1EnvAmount));
+        const Sample* matrixBuf = matrix.getBuffer(ParamId::Filter1Cutoff);
+
+        if (env2Buffer == nullptr || std::abs(envAmt) < static_cast<Sample>(1e-5)) {
+            return matrixBuf;
+        }
+
+        const auto& meta = store.getMeta(ParamId::Filter1Cutoff);
+        const Sample octRange = std::log2(meta.maxValue) - std::log2(meta.minValue);
+        const Sample baseCut  = std::clamp(store.getBaseValue(ParamId::Filter1Cutoff), meta.minValue, meta.maxValue);
+
+        if (matrixBuf != nullptr) {
+            for (std::size_t i = 0; i < numSamples; ++i) {
+                const Sample modHz = matrixBuf[i] * std::exp2(env2Buffer[i] * envAmt * octRange);
+                alignedScratch[i] = std::clamp(modHz, meta.minValue, meta.maxValue);
+            }
+        } else {
+            for (std::size_t i = 0; i < numSamples; ++i) {
+                const Sample modHz = baseCut * std::exp2(env2Buffer[i] * envAmt * octRange);
+                alignedScratch[i] = std::clamp(modHz, meta.minValue, meta.maxValue);
+            }
+        }
+        return alignedScratch;
+    }
+
+
+};
+
+} // namespace shield::audio

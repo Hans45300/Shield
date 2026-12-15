@@ -66,7 +66,12 @@ public:
 
         for (std::size_t i = 0; i < count; ++i) {
             const int idx = static_cast<int>(i);
-            const auto cell = getCellBounds(idx).reduced(1.5f);
+            const auto rawCell = getCellBounds(idx);
+            const float x0 = std::round(rawCell.getX());
+            const float y0 = std::round(rawCell.getY());
+            const float x1 = std::round(rawCell.getRight());
+            const float y1 = std::round(rawCell.getBottom());
+            const auto cell = juce::Rectangle<float>(x0, y0, x1 - x0, y1 - y0);
 
             const bool isSelected  = (idx == selectedIndex);
             const bool isHovered   = (idx == hoveredIndex_);
@@ -74,16 +79,21 @@ public:
 
             g.setColour(isSelected ? c.controlHover
                                    : (isHovered ? c.subPanelBg : c.plotBg));
-            g.fillRoundedRectangle(cell, 4.0f);
+            g.fillRect(cell);
+
+            g.setColour(c.borderSubtle);
+            g.drawRect(cell, 1.0f);
 
             const auto activeCol = (idx >= static_cast<int>(kBaseShapesCount)) ? c.modAmber : c.accentCyan;
 
-            g.setColour(isSelected ? activeCol
-                                   : (isModTarget ? c.modAmber
-                                                  : (isHovered ? c.borderMid : c.borderSubtle)));
-            g.drawRoundedRectangle(cell, 4.0f, (isSelected || isModTarget) ? 1.5f : 1.0f);
+            if (isSelected || isModTarget) {
+                g.setColour(isSelected ? activeCol : c.modAmber);
+                g.drawRect(cell.reduced(0.5f), 1.5f);
+            }
 
-            const auto plot = cell.reduced(4.5f, 3.5f);
+            const float padX = juce::jmin(3.0f, cell.getWidth() * 0.14f);
+            const float padY = juce::jmin(2.5f, cell.getHeight() * 0.14f);
+            const auto plot = cell.reduced(padX, padY);
             juce::Path wavePath = thumbnails_[i];
             wavePath.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), false);
 
@@ -96,8 +106,8 @@ public:
         }
 
         if (isBarModulated) {
-            g.setColour(c.modAmber.withAlpha(0.75f));
-            g.drawRoundedRectangle(getLocalBounds().toFloat().reduced(0.5f), 4.5f, 1.3f);
+            g.setColour(c.modAmber.withAlpha(0.85f));
+            g.drawRect(getLocalBounds().toFloat(), 1.5f);
         }
     }
 
