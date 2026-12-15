@@ -116,7 +116,7 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 }
 
 void ShieldAudioProcessor::getStateInformation(juce::MemoryBlock& destData) {
-    const std::string jsonStr = presets::PresetSerializer::serializeToJson(parameterStore_, currentPreset_);
+    const std::string jsonStr = presets::PresetSerializer::serializeToJson(parameterStore_, currentPreset_, &modRoutingTable_);
     destData.replaceAll(jsonStr.data(), jsonStr.size());
 }
 
@@ -125,7 +125,7 @@ void ShieldAudioProcessor::setStateInformation(const void* data, int sizeInBytes
         return;
     }
     const std::string_view jsonView(static_cast<const char*>(data), static_cast<std::size_t>(sizeInBytes));
-    if (auto loaded = presets::PresetSerializer::deserializeFromJson(jsonView, parameterStore_); loaded.has_value()) {
+    if (auto loaded = presets::PresetSerializer::deserializeFromJson(jsonView, parameterStore_, &modRoutingTable_); loaded.has_value()) {
         currentPreset_ = std::move(loaded.value());
     }
 }

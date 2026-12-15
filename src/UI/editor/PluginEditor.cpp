@@ -8,8 +8,16 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     : AudioProcessorEditor(&processor),
       processor_(processor),
       modDragOverlay_(processor.parameterStore(), processor.modulationTable()),
+      voiceModeSelector_(processor.parameterStore(), params::ParamId::VoiceMode, {
+          { "Poly",   ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
+          { "Mono",   ShieldIconFactory::createIconPath(KnobIconType::OneShot),      true },
+          { "Legato", ShieldIconFactory::createIconPath(KnobIconType::Slew),         true }
+      }),
+      presetBrowser_(processor.presetManager(), processor.parameterStore(),
+                  processor.modulationTable(), processor.currentPreset()),
       osc1Panel_(processor.parameterStore(), OscillatorBinding::forOsc1()),
       osc2Panel_(processor.parameterStore(), OscillatorBinding::forOsc2()),
+      scopePanel_(processor.parameterStore()),
       subPanel_(processor.parameterStore(), SubBinding::forSub()),
       noisePanel_(processor.parameterStore(), NoiseBinding::forNoise()),
       mixerPanel_(processor_.parameterStore(), {
@@ -65,6 +73,88 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
         modDragOverlay_.onRoutingChanged = refreshAllModStates;
 
+        auto updatePresetBarUI = [this] {
+            const auto* entry = processor_.presetManager().currentEntry();
+            const juce::String bank = entry ? juce::String(entry->bank) : juce::String("User");
+            presetBar_.setPresetInfo(bank, processor_.currentPreset().meta.name, processor_.currentPreset().meta.favorite);
+        };
+
+        presetBar_.onPrev = [this, updatePresetBarUI, refreshAllModStates] {
+            if (processor_.presetManager().stepPreset(-1, processor_.parameterStore(), &processor_.modulationTable(), processor_.currentPreset())) {
+                syncControlsFromStore();
+                refreshAllModStates();
+                updatePresetBarUI();
+            }
+        };
+        presetBar_.onNext = [this, updatePresetBarUI, refreshAllModStates] {
+            if (processor_.presetManager().stepPreset(1, processor_.parameterStore(), &processor_.modulationTable(), processor_.currentPreset())) {
+                syncControlsFromStore();
+                refreshAllModStates();
+                updatePresetBarUI();
+            }
+        };
+        presetBar_.onToggleFavorite = [this, updatePresetBarUI] {
+            if (const auto* entry = processor_.presetManager().currentEntry()) {
+                processor_.presetManager().toggleFavorite(entry->id);
+                processor_.currentPreset().meta.favorite = !processor_.currentPreset().meta.favorite;
+                updatePresetBarUI();
+            }
+        };
+        presetBar_.onToggleBrowser = [this] {
+            if (presetBrowser_.isVisible()) {
+                presetBrowser_.setVisible(false);
+            } else {
+                presetBrowser_.setBounds(getLocalBounds());
+                presetBrowser_.openBrowser();
+            }
+        };
+        presetBar_.onSave = [this, updatePresetBarUI] {
+            auto* aw = new juce::AlertWindow("Save Preset", "Save current patch:", juce::MessageBoxIconType::NoIcon);
+            const auto* cur = processor_.presetManager().currentEntry();
+            aw->addTextEditor("bank", cur ? cur->bank : "User", "Bank:");
+            aw->addTextEditor("name", processor_.currentPreset().meta.name, "Preset Name:");
+            aw->addTextEditor("tags", "", "Tags (comma-separated):");
+            aw->addTextEditor("notes", processor_.currentPreset().meta.notes, "Notes:");
+            aw->addButton("Save", 1, juce::KeyPress(juce::KeyPress::returnKey));
+            aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+
+            aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw, updatePresetBarUI](int r) {
+                std::unique_ptr<juce::AlertWindow> cleanup(aw);
+                if (r == 1) {
+                    processor_.currentPreset().meta.name = aw->getTextEditorContents("name").toStdString();
+                    processor_.currentPreset().meta.notes = aw->getTextEditorContents("notes").toStdString();
+
+                    juce::StringArray splitTags;
+                    splitTags.addTokens(aw->getTextEditorContents("tags"), ",", "\"");
+                    if (!splitTags.isEmpty()) {
+                        processor_.currentPreset().meta.tags.clear();
+                        for (auto& t : splitTags) {
+                            if (t.trim().isNotEmpty()) {
+                                processor_.currentPreset().meta.tags.push_back(t.trim().toStdString());
+                            }
+                        }
+                    }
+
+                    processor_.presetManager().savePreset(aw->getTextEditorContents("bank").toStdString(),
+                                                        processor_.currentPreset(),
+                                                        processor_.parameterStore(),
+                                                        &processor_.modulationTable());
+                    updatePresetBarUI();
+                }
+            }));
+        };
+
+        presetBrowser_.onPresetLoaded = [this, updatePresetBarUI, refreshAllModStates] {
+            syncControlsFromStore();
+            refreshAllModStates();
+            updatePresetBarUI();
+        };
+        presetBrowser_.onMetadataChanged = updatePresetBarUI;
+
+        addAndMakeVisible(presetBar_);
+        addAndMakeVisible(voiceModeSelector_);
+        updatePresetBarUI();
+        
         addAndMakeVisible(env1Panel_);
         env1Panel_.registerModulationTargets(modDragOverlay_);
         addAndMakeVisible(velBadge_);
@@ -75,6 +165,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         addAndMakeVisible(noteBadge_);
         addAndMakeVisible(modDragOverlay_);
         addAndMakeVisible(tooltipOverlay_);
+        addChildComponent(presetBrowser_);
         modDragOverlay_.toFront(false);
 
 
@@ -187,12 +278,16 @@ void ShieldAudioProcessorEditor::resized() {
     const int topH = juce::jmax(36, getHeight() / 16);
     auto topBar = area.removeFromTop(topH).reduced(sx(12), juce::jmax(4, topH / 7));
 
-    // Droite : Thème (Lune/Soleil) + Compteur de voix
+    // Droite : Thème (Lune/Soleil) + Compteur de voix + Mode Poly/Mono/Legato
     themeSelector_.setBounds(topBar.removeFromRight(sx(58)));
     topBar.removeFromRight(sx(10));
 
     voiceCounterLabel_.setFont(juce::FontOptions(juce::jlimit(11.0f, 24.0f, static_cast<float>(topH) * 0.34f), juce::Font::bold));
     voiceCounterLabel_.setBounds(topBar.removeFromRight(sx(115)));
+    topBar.removeFromRight(sx(8));
+
+    voiceModeSelector_.setBounds(topBar.removeFromRight(sx(84)));
+    topBar.removeFromRight(sx(12));
 
     // Centre/Gauche : Pastilles globales MIDI proportionnelles
     topBar.removeFromLeft(sx(96));
@@ -207,6 +302,11 @@ void ShieldAudioProcessorEditor::resized() {
     placeBadge(chanAtBadge_,     44);
     placeBadge(polyAtBadge_,     68);
     placeBadge(noteBadge_,       52);
+
+    // Espace restant au centre de la topBar : Barre de Presets
+    topBar.removeFromLeft(sx(8));
+    presetBar_.setBounds(topBar);
+
     const int gap = juce::jmax(6, margin * 3 / 4);
     area.removeFromTop(gap);
 
@@ -222,7 +322,10 @@ void ShieldAudioProcessorEditor::resized() {
     auto row1 = area.removeFromTop(deckH);
     const int oscW = static_cast<int>((row1.getWidth() - gap * 2) * 0.36f);
     osc1Panel_.setBounds(row1.removeFromLeft(oscW));
+    row1.removeFromLeft(gap);
     osc2Panel_.setBounds(row1.removeFromRight(oscW));
+    row1.removeFromRight(gap);
+    scopePanel_.setBounds(row1);
 
     area.removeFromTop(gap);
 
@@ -254,10 +357,17 @@ void ShieldAudioProcessorEditor::resized() {
     tooltipOverlay_.setBounds(getLocalBounds());
     modDragOverlay_.setBounds(getLocalBounds());
     tooltipOverlay_.setBounds(getLocalBounds());
+    presetBrowser_.setBounds(getLocalBounds());
 }
 
 void ShieldAudioProcessorEditor::timerCallback() {
-    tooltipOverlay_.updateFromMouse();
+    if (presetBrowser_.isVisible()) {
+        if (tooltipOverlay_.isVisible()) {
+            tooltipOverlay_.setVisible(false);
+        }
+    } else {
+        tooltipOverlay_.updateFromMouse();
+    }
 
     if (processor_.snapshotChannel().consume()) {
         const auto& snap = processor_.snapshotChannel().readBuffer();
@@ -265,11 +375,14 @@ void ShieldAudioProcessorEditor::timerCallback() {
                                    juce::dontSendNotification);
 
         helpers::updatePanelsFromSnapshot(snap, panelList());
+        voiceModeSelector_.repaint();
     }
 }
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {
     helpers::syncPanels(panelList());
+    themeSelector_.repaint();
+    voiceModeSelector_.repaint();
 }
 
 } // namespace shield::ui

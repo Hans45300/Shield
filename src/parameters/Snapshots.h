@@ -13,8 +13,12 @@ inline constexpr std::size_t kSnapshotWaveformPoints = 256;
 inline constexpr std::size_t kSnapshotFilterBins = 128;
 
 // 1. Waveform Snapshot (sortie temps réel de l'oscillateur / master)
+// 1. Waveform Snapshot (sortie temps réel stéréo + crêtes L/R)
 struct WaveformSnapshot {
     std::array<Sample, kSnapshotWaveformPoints> samples{};
+    std::array<Sample, kSnapshotWaveformPoints> samplesR{};
+    Sample peakL{ static_cast<Sample>(0.0) };
+    Sample peakR{ static_cast<Sample>(0.0) };
     Sample currentPhase{ static_cast<Sample>(0.0) };
 };
 

@@ -240,6 +240,8 @@ private:
         registerParam(ParamId::SpatialWidth,     "Spatial Width",       0.0f, 2.0f,     1.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::SpatialRandomPos, "Voice Spread",        0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::MasterGain,       "Master Gain",         0.0f, 1.5f,     0.8f,   DisplayMode::Percentage,  false);
+
+        registerParam(ParamId::VoiceMode, "Voice Mode", 0.0f, 2.0f, 0.0f, DisplayMode::Choice, false);
     }
 
     std::array<ParameterMeta, kNumParameters> meta_{};

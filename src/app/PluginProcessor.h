@@ -7,6 +7,7 @@
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
 #include "presets/PresetData.h"
+#include "presets/PresetManager.h"
 #include <array>
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -53,6 +54,10 @@ public:
     juce::MidiKeyboardState& keyboardState() noexcept { return keyboardState_; }
     mod::ModulationRoutingTable& modulationTable() noexcept { return modRoutingTable_; }
 
+    presets::PresetManager& presetManager() noexcept { return presetManager_; }
+    presets::PresetDocument& currentPreset() noexcept { return currentPreset_; }
+    const presets::PresetDocument& currentPreset() const noexcept { return currentPreset_; }
+
 
 private:
 #if defined(_MSC_VER)
@@ -71,6 +76,7 @@ private:
     presets::PresetDocument currentPreset_{};
     juce::MidiKeyboardState keyboardState_{};
     mod::ModulationRoutingTable modRoutingTable_{};
+    presets::PresetManager presetManager_{};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessor)
 };

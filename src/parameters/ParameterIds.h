@@ -122,6 +122,8 @@ enum class ParamId : std::uint16_t {
     SpatialRandomPos,
     MasterGain,
 
+    VoiceMode,
+
     UiTheme,
 
     Count
@@ -235,6 +237,8 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::SpatialWidth:     return "spatial.width";
         case ParamId::SpatialRandomPos: return "spatial.random_pos";
         case ParamId::MasterGain:       return "master.gain";
+
+        case ParamId::VoiceMode: return "engine.voice_mode";
 
         default:                        return "unknown";
     }

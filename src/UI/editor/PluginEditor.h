@@ -4,6 +4,7 @@
 #include "UI/items/IconChoiceBar.h"
 #include "UI/items/ModSourceBadge.h"
 #include "UI/items/ModulationDragOverlay.h"
+#include "UI/items/PresetBar.h"
 #include "UI/items/SilkscreenIcon.h"
 #include "UI/panels/EnvelopePanel.h"
 #include "UI/panels/FilterPanel.h"
@@ -11,6 +12,8 @@
 #include "UI/panels/MixerPanel.h"
 #include "UI/panels/NoisePanel.h"
 #include "UI/panels/OscillatorPanel.h"
+#include "UI/panels/OscilloscopePanel.h"
+#include "UI/panels/PresetBrowserOverlay.h"
 #include "UI/panels/SubPanel.h"
 #include "UI/theme/ShieldLookAndFeel.h"
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -43,18 +46,20 @@ private:
     IconChoiceBar themeSelector_;
 
     OscillatorPanel osc1Panel_, osc2Panel_;
+    OscilloscopePanel scopePanel_;
     SubPanel subPanel_;
     FilterPanel filterPanel_;
     NoisePanel noisePanel_;
     MixerPanel mixerPanel_;
+    EnvelopePanel env1Panel_;
 
     auto panelList() noexcept {
         return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_,
-                        noisePanel_, lfoPanel_, mixerPanel_, env1Panel_);
+                        noisePanel_, lfoPanel_, mixerPanel_, env1Panel_,
+                        scopePanel_);
     }
 
     ModulationDragOverlay modDragOverlay_;
-    EnvelopePanel env1Panel_;
     ModSourceBadge velBadge_;
     ModSourceBadge modWheelBadge_;
     ModSourceBadge pitchWheelBadge_;
@@ -67,6 +72,10 @@ private:
     
     juce::MidiKeyboardComponent midiKeyboard_;
     HoverTooltipOverlay tooltipOverlay_;
+
+    PresetBar presetBar_;
+    IconChoiceBar voiceModeSelector_;
+    PresetBrowserOverlay presetBrowser_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessorEditor)
 };

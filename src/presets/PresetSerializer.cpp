@@ -4,13 +4,72 @@
 
 namespace shield::presets {
 
-using json = nlohmann::ordered_json; // ordered_json garantit un diff Git propre et déterministe
+using json = nlohmann::ordered_json;
+
+namespace {
+
+constexpr std::string_view modSourceToKey(mod::ModSource src) noexcept {
+    switch (src) {
+        case mod::ModSource::Env1:              return "env1";
+        case mod::ModSource::Lfo1:              return "lfo1";
+        case mod::ModSource::Velocity:          return "velocity";
+        case mod::ModSource::ModWheel:          return "mod_wheel";
+        case mod::ModSource::PitchWheel:        return "pitch_wheel";
+        case mod::ModSource::ChannelAftertouch: return "channel_aftertouch";
+        case mod::ModSource::PolyAftertouch:    return "poly_aftertouch";
+        case mod::ModSource::Note:              return "note";
+        default:                                return "none";
+    }
+}
+
+mod::ModSource modSourceFromKey(std::string_view key) noexcept {
+    if (key == "env1")               return mod::ModSource::Env1;
+    if (key == "lfo1")               return mod::ModSource::Lfo1;
+    if (key == "velocity")           return mod::ModSource::Velocity;
+    if (key == "mod_wheel")          return mod::ModSource::ModWheel;
+    if (key == "pitch_wheel")        return mod::ModSource::PitchWheel;
+    if (key == "channel_aftertouch") return mod::ModSource::ChannelAftertouch;
+    if (key == "poly_aftertouch")    return mod::ModSource::PolyAftertouch;
+    if (key == "note")               return mod::ModSource::Note;
+    return mod::ModSource::None;
+}
+
+PresetMetadata parseMetaObject(const json& root) {
+    PresetMetadata meta{};
+    if (root.contains("header") && root["header"].is_object()) {
+        const auto& h = root["header"];
+        if (h.contains("version") && h["version"].is_string()) meta.version = h["version"].get<std::string>();
+        if (h.contains("build") && h["build"].is_string()) meta.build = h["build"].get<std::string>();
+        if (h.contains("schema_version") && h["schema_version"].is_number_unsigned()) {
+            meta.schemaVersion = h["schema_version"].get<std::uint32_t>();
+        }
+    }
+    if (root.contains("meta") && root["meta"].is_object()) {
+        const auto& m = root["meta"];
+        if (m.contains("name") && m["name"].is_string()) meta.name = m["name"].get<std::string>();
+        if (m.contains("author") && m["author"].is_string()) meta.author = m["author"].get<std::string>();
+        if (m.contains("category") && m["category"].is_string()) meta.category = m["category"].get<std::string>();
+        if (m.contains("favorite") && m["favorite"].is_boolean()) meta.favorite = m["favorite"].get<bool>();
+        if (m.contains("tags") && m["tags"].is_array()) {
+            for (const auto& t : m["tags"]) {
+                if (t.is_string()) {
+                    meta.tags.push_back(t.get<std::string>());
+                }
+            }
+        }
+        if (m.contains("notes") && m["notes"].is_string()) {
+            meta.notes = m["notes"].get<std::string>();
+        }
+    }
+    return meta;
+}
+
+} // namespace
 
 std::string PresetSerializer::serializeToJson(const params::ParameterStore& store,
-                                              const PresetDocument& doc) {
+                                              const PresetDocument& doc,
+                                              const mod::ModulationRoutingTable* modTable) {
     json root;
-
-    // 1. En-tête de compatibilité (Version, Build, Schema Version)
     root["header"] = {
         { "version", kEngineVersion },
         { "build", kEngineBuild },
@@ -20,78 +79,112 @@ std::string PresetSerializer::serializeToJson(const params::ParameterStore& stor
     root["meta"] = {
         { "name", doc.meta.name },
         { "author", doc.meta.author },
-        { "category", doc.meta.category }
+        { "category", doc.meta.category },
+        { "notes", doc.meta.notes },
+        { "tags", doc.meta.tags },
+        { "favorite", doc.meta.favorite }
     };
 
-    // 2. Paramètres connus (triés selon l'ordre canonique de ParamId)
     json paramsObj = json::object();
     for (std::size_t i = 0; i < params::kNumParameters; ++i) {
         const auto id = static_cast<params::ParamId>(i);
-        const std::string key(params::getStableKey(id));
-        paramsObj[key] = store.getBaseValue(id);
+        if (id == params::ParamId::UiTheme) {
+            continue; // Le thème UI reste une préférence globale, pas écrasé par les presets
+        }
+        paramsObj[std::string(params::getStableKey(id))] = store.getBaseValue(id);
     }
-
-    // 3. Restitution des paramètres inconnus conservés d'une version antérieure/ultérieure
     for (const auto& unknown : doc.unknownParameters) {
         if (!paramsObj.contains(unknown.key)) {
             paramsObj[unknown.key] = unknown.value;
         }
     }
-
     root["parameters"] = std::move(paramsObj);
 
-    return root.dump(2); // Indentation de 2 espaces pour lisibilité humaine et Git
+    json modsArr = json::array();
+    if (modTable != nullptr) {
+        const std::size_t limit = modTable->highWaterMark();
+        for (std::size_t i = 0; i < limit; ++i) {
+            const auto slot = modTable->getSlot(i);
+            if (!slot.enabled || slot.source == mod::ModSource::None) {
+                continue;
+            }
+            modsArr.push_back({
+                { "source", modSourceToKey(slot.source) },
+                { "destination", params::getStableKey(slot.destination) },
+                { "depth", slot.depth },
+                { "enabled", slot.enabled }
+            });
+        }
+    } else {
+        for (const auto& r : doc.modulations) {
+            modsArr.push_back({
+                { "source", r.source },
+                { "destination", r.destinationKey },
+                { "depth", r.depth },
+                { "enabled", r.enabled }
+            });
+        }
+    }
+    root["modulations"] = std::move(modsArr);
+
+    return root.dump(2);
 }
 
 std::optional<PresetDocument> PresetSerializer::deserializeFromJson(std::string_view jsonText,
-                                                                   params::ParameterStore& store) {
+                                                                   params::ParameterStore& store,
+                                                                   mod::ModulationRoutingTable* modTable) {
     json root = json::parse(jsonText, nullptr, false);
     if (root.is_discarded() || !root.is_object()) {
         return std::nullopt;
     }
 
     PresetDocument doc{};
+    doc.meta = parseMetaObject(root);
 
-    if (root.contains("header") && root["header"].is_object()) {
-        const auto& h = root["header"];
-        if (h.contains("version") && h["version"].is_string()) {
-            doc.meta.version = h["version"].get<std::string>();
-        }
-        if (h.contains("build") && h["build"].is_string()) {
-            doc.meta.build = h["build"].get<std::string>();
-        }
-        if (h.contains("schema_version") && h["schema_version"].is_number_unsigned()) {
-            doc.meta.schemaVersion = h["schema_version"].get<std::uint32_t>();
-        }
-    }
-
-    if (root.contains("meta") && root["meta"].is_object()) {
-        const auto& m = root["meta"];
-        if (m.contains("name") && m["name"].is_string()) {
-            doc.meta.name = m["name"].get<std::string>();
-        }
-        if (m.contains("author") && m["author"].is_string()) {
-            doc.meta.author = m["author"].get<std::string>();
-        }
-        if (m.contains("category") && m["category"].is_string()) {
-            doc.meta.category = m["category"].get<std::string>();
-        }
-    }
-
-    // Réinitialise aux valeurs par défaut avant d'appliquer les valeurs du preset
+    const float savedTheme = store.getBaseValue(params::ParamId::UiTheme);
     store.resetToDefaults();
+    store.setBaseValue(params::ParamId::UiTheme, savedTheme);
 
     if (root.contains("parameters") && root["parameters"].is_object()) {
         for (const auto& [key, val] : root["parameters"].items()) {
-            if (!val.is_number()) {
+            if (!val.is_number() || key == "ui.theme") {
                 continue;
             }
             const auto numVal = static_cast<Sample>(val.get<double>());
             if (const auto paramId = store.findByStableKey(key); paramId.has_value()) {
                 store.setBaseValue(paramId.value(), numVal);
             } else {
-                // Conservation intégrale de tout paramètre inconnu
                 doc.unknownParameters.push_back(UnknownParameter{ key, numVal });
+            }
+        }
+    }
+
+    if (modTable != nullptr) {
+        modTable->clearAll();
+    }
+
+    if (root.contains("modulations") && root["modulations"].is_array()) {
+        std::size_t slotIdx = 0;
+        for (const auto& item : root["modulations"]) {
+            if (!item.is_object()) continue;
+            const std::string srcStr = item.value("source", std::string("none"));
+            const std::string dstStr = item.value("destination", std::string(""));
+            const auto depth = static_cast<Sample>(item.value("depth", 0.0));
+            const bool enabled = item.value("enabled", true);
+
+            doc.modulations.push_back(SerializedModRoute{ srcStr, dstStr, depth, enabled });
+
+            if (modTable != nullptr && slotIdx < mod::kMaxModulationSlots) {
+                const mod::ModSource src = modSourceFromKey(srcStr);
+                const auto dstOpt = store.findByStableKey(dstStr);
+                if (src != mod::ModSource::None && dstOpt.has_value()) {
+                    modTable->setSlot(slotIdx++, mod::ModSlotState{
+                        .source = src,
+                        .destination = dstOpt.value(),
+                        .depth = depth,
+                        .enabled = enabled
+                    });
+                }
             }
         }
     }
@@ -100,9 +193,15 @@ std::optional<PresetDocument> PresetSerializer::deserializeFromJson(std::string_
     return doc;
 }
 
+std::optional<PresetMetadata> PresetSerializer::readMetadataOnly(std::string_view jsonText) {
+    json root = json::parse(jsonText, nullptr, false);
+    if (root.is_discarded() || !root.is_object()) {
+        return std::nullopt;
+    }
+    return parseMetaObject(root);
+}
+
 void PresetSerializer::migrateIfNeeded(PresetDocument& doc, params::ParameterStore& /*store*/) {
-    // Exemple de structure évolutive pour les futures versions de schéma :
-    // if (doc.meta.schemaVersion < 2) { ... }
     doc.meta.schemaVersion = kCurrentSchemaVersion;
 }
 

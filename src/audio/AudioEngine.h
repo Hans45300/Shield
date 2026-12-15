@@ -146,6 +146,7 @@ public:
             }
         }
     }
+
     void processBlock(const params::ParameterStore& store,
                       const mod::ModulationRoutingTable& modTable,
                       const mod::TransportInfo& transport,
@@ -155,6 +156,11 @@ public:
                       std::size_t numSamples) noexcept {
         if (numSamples == 0) {
             return;
+        }
+
+        const auto modeIdx = static_cast<int>(std::round(store.getBaseValue(params::ParamId::VoiceMode)));
+        if (modeIdx >= 0 && modeIdx <= 2) {
+            setVoiceMode(static_cast<VoiceMode>(modeIdx));
         }
 
         clearAlignedBuffer(alignedOutL, numSamples);
@@ -297,7 +303,7 @@ public:
             }
         }
 
-        const Sample masterGain = store.getBaseValue(params::ParamId::MasterGain);
+        const Sample masterGain = modMatrix_.getBlockValue(params::ParamId::MasterGain, store.getBaseValue(params::ParamId::MasterGain));
         applyGain(alignedOutL, masterGain, numSamples);
         applyGain(alignedOutR, masterGain, numSamples);
 
@@ -317,7 +323,7 @@ public:
             .note              = lastNormNote
         };
 
-        publishSnapshots(store, modTable, snapshotSources, snapshotChannel, alignedOutL, numSamples);
+        publishSnapshots(store, modTable, snapshotSources, snapshotChannel, alignedOutL, alignedOutR, numSamples);
     }
 
     void processBlock(const params::ParameterStore& store,
@@ -525,7 +531,8 @@ private:
                           const mod::ModulationRoutingTable& modTable,
                           const mod::VoiceModSources& lastSources,
                           params::SnapshotChannel& channel,
-                          const Sample* outL,
+                          const Sample* alignedOutL,
+                          const Sample* alignedOutR,
                           std::size_t numSamples) const noexcept {
         auto& snap = channel.writeBuffer();
 
@@ -583,10 +590,25 @@ private:
         snap.filter.modulatedResonance = modRes;
         dsp::SvfFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate_, snap.filter.magnitudeResponse);
 
-        const std::size_t step = std::max<std::size_t>(1, numSamples / params::kSnapshotWaveformPoints);
-        for (std::size_t i = 0; i < params::kSnapshotWaveformPoints; ++i) {
-            const std::size_t srcIdx = std::min(i * step, numSamples - 1);
-            snap.waveform.samples[i] = outL[srcIdx];
+        Sample peakL = static_cast<Sample>(0.0);
+        Sample peakR = static_cast<Sample>(0.0);
+        for (std::size_t i = 0; i < numSamples; ++i) {
+            peakL = std::max(peakL, std::abs(alignedOutL[i]));
+            peakR = std::max(peakR, std::abs(alignedOutR[i]));
+        }
+        snap.waveform.peakL = peakL;
+        snap.waveform.peakR = peakR;
+
+        const std::size_t copyCount = std::min<std::size_t>(params::kSnapshotWaveformPoints, numSamples);
+        if (copyCount > 0) {
+            if (copyCount < params::kSnapshotWaveformPoints) {
+                const std::size_t shift = params::kSnapshotWaveformPoints - copyCount;
+                std::memmove(snap.waveform.samples.data(), snap.waveform.samples.data() + copyCount, shift * sizeof(Sample));
+                std::memmove(snap.waveform.samplesR.data(), snap.waveform.samplesR.data() + copyCount, shift * sizeof(Sample));
+            }
+            const std::size_t dstOffset = params::kSnapshotWaveformPoints - copyCount;
+            std::memcpy(snap.waveform.samples.data() + dstOffset, alignedOutL + (numSamples - copyCount), copyCount * sizeof(Sample));
+            std::memcpy(snap.waveform.samplesR.data() + dstOffset, alignedOutR + (numSamples - copyCount), copyCount * sizeof(Sample));
         }
 
         channel.publish();
