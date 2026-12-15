@@ -26,7 +26,6 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
           { "SUB",   params::ParamId::SubLevel,   params::ParamId::SubPan },
           { "NOISE", params::ParamId::NoiseLevel, params::ParamId::NoisePan }
       }),
-      lfoPanel_(processor.parameterStore(), modDragOverlay_, LfoBinding::forLfo1()),
       filterPanel_(processor.parameterStore()),
       env1Panel_(processor.parameterStore(), modDragOverlay_, EnvelopeBinding::forEnv1()),
       themeSelector_(processor.parameterStore(), params::ParamId::UiTheme, {
@@ -44,9 +43,9 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         setResizable(true, true);
         setResizeLimits(1020, 540, 2720, 1440);
         if (auto* editorConstrainer = getConstrainer()) {
-            editorConstrainer->setFixedAspectRatio(1360.0 / 720.0);
+            editorConstrainer->setFixedAspectRatio(1600.0 / 860.0);
         }
-        setSize(1360, 720);
+        setSize(1600, 860);
         setLookAndFeel(&lookAndFeel_);
 
     auto refreshAllModStates = [this] {
@@ -60,6 +59,10 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         chanAtBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::ChannelAftertouch));
         polyAtBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::PolyAftertouch));
         noteBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::Note));
+        for(auto& lp : lfoPanels_) {
+            lp->refreshBadgeState(table);
+            lp->refreshModulationState(table);
+        }
     };
 
         themeSelector_.onSelectionChanged = [this] {
@@ -166,8 +169,6 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         addAndMakeVisible(modDragOverlay_);
         addAndMakeVisible(tooltipOverlay_);
         addChildComponent(presetBrowser_);
-        modDragOverlay_.toFront(false);
-
 
     auto formatParamValue = [this](params::ParamId id) -> juce::String {
         const auto& meta = processor_.parameterStore().getMeta(id);
@@ -202,6 +203,13 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
     helpers::initPanels(*this, modDragOverlay_, tooltipOverlay_, formatParamValue, panelList());
 
+    for (std::size_t i = 0; i < lfoPanels_.size(); ++i) {
+        lfoPanels_[i] = std::make_unique<LfoPanel>(processor.parameterStore(), modDragOverlay_, LfoBinding::forIndex(i));
+        addAndMakeVisible(*lfoPanels_[i]);
+        lfoPanels_[i]->registerModulationTargets(modDragOverlay_);
+        lfoPanels_[i]->registerTooltips(tooltipOverlay_, formatParamValue);
+    }
+
     filterPanel_.registerModulationTargets(modDragOverlay_);
 
     addAndMakeVisible(midiKeyboard_);
@@ -221,9 +229,13 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     regBadgeTooltip(polyAtBadge_,     "MIDI Polyphonic Aftertouch","Per-Note [0% .. 100%]");
     regBadgeTooltip(noteBadge_,       "MIDI Key / Note Tracking", "Bipolar (Center = C4)");
 
-    tooltipOverlay_.toFront(false);
 
     syncControlsFromStore();
+
+    modDragOverlay_.toFront(false);
+    tooltipOverlay_.toFront(false);
+    presetBrowser_.toFront(false);
+    resized();
     startTimerHz(60);
 }
 
@@ -315,10 +327,28 @@ void ShieldAudioProcessorEditor::resized() {
     midiKeyboard_.setBounds(area.removeFromBottom(keyboardH));
     area.removeFromBottom(gap);
 
-    // 3. Grille centrale 3 rangées
+ // 3. Séparation Gauche (Modules Synthé) / Droite (8 LFO en 2 colonnes x 4 lignes)
+    const int lfoDockW = static_cast<int>((area.getWidth() - gap) * 0.38f);
+    auto lfoDock = area.removeFromRight(lfoDockW);
+    area.removeFromRight(gap);
+
+    const int lfoColW = (lfoDock.getWidth() - gap) / 2;
+    const int lfoRowH = (lfoDock.getHeight() - gap * 3) / 4;
+    for (std::size_t idx = 0; idx < 8; ++idx) {
+        if (lfoPanels_[idx] == nullptr) continue;
+        const int row = static_cast<int>(idx / 2);
+        const int col = static_cast<int>(idx % 2);
+        const int x = lfoDock.getX() + col * (lfoColW + gap);
+        const int y = lfoDock.getY() + row * (lfoRowH + gap);
+        lfoPanels_[idx]->setBounds(x, y, lfoColW, lfoRowH);
+    }
+
+    // 4. Grille gauche 3 rangées :
+    // Rangée 1 : OSC 1 | SCOPE | OSC 2
+    // Rangée 2 : SUB | FILTER | NOISE
+    // Rangée 3 : MIXER | AMP AHDSR
     const int deckH = (area.getHeight() - gap * 2) / 3;
 
-    // Rangée 1 : OSC 1 (36 %) | [Futur module central] | OSC 2 (36 %)
     auto row1 = area.removeFromTop(deckH);
     const int oscW = static_cast<int>((row1.getWidth() - gap * 2) * 0.36f);
     osc1Panel_.setBounds(row1.removeFromLeft(oscW));
@@ -329,7 +359,6 @@ void ShieldAudioProcessorEditor::resized() {
 
     area.removeFromTop(gap);
 
-    // Rangée 2 : SUB (36 %) | FILTER (36 %) | NOISE (28 %)
     auto row2 = area.removeFromTop(deckH);
     const int subW    = static_cast<int>((row2.getWidth() - gap * 2) * 0.36f);
     const int filterW = static_cast<int>((row2.getWidth() - gap * 2) * 0.36f);
@@ -341,23 +370,11 @@ void ShieldAudioProcessorEditor::resized() {
 
     area.removeFromTop(gap);
 
-    // Rangée 3 : LFO 1 (50 %) | MIXER (18 %) | AMP AHDSR (32 %)
     auto row3 = area;
-    const int totalLowerW = row3.getWidth() - gap * 2;
-    const int leftW = static_cast<int>(totalLowerW * 0.50f);
-    const int mixW  = static_cast<int>(totalLowerW * 0.18f);
-
-    lfoPanel_.setBounds(row3.removeFromLeft(leftW));
-    row3.removeFromLeft(gap);
+    const int mixW = static_cast<int>((row3.getWidth() - gap) * 0.32f);
     mixerPanel_.setBounds(row3.removeFromLeft(mixW));
     row3.removeFromLeft(gap);
     env1Panel_.setBounds(row3);
-
-    // 4. Overlay HUD Tooltip plein écran
-    tooltipOverlay_.setBounds(getLocalBounds());
-    modDragOverlay_.setBounds(getLocalBounds());
-    tooltipOverlay_.setBounds(getLocalBounds());
-    presetBrowser_.setBounds(getLocalBounds());
 }
 
 void ShieldAudioProcessorEditor::timerCallback() {
@@ -366,7 +383,7 @@ void ShieldAudioProcessorEditor::timerCallback() {
             tooltipOverlay_.setVisible(false);
         }
     } else {
-        tooltipOverlay_.updateFromMouse();
+        if (!modDragOverlay_.isDragging()) {tooltipOverlay_.updateFromMouse(); }
     }
 
     if (processor_.snapshotChannel().consume()) {
@@ -376,11 +393,18 @@ void ShieldAudioProcessorEditor::timerCallback() {
 
         helpers::updatePanelsFromSnapshot(snap, panelList());
         voiceModeSelector_.repaint();
+        for(auto& lp : lfoPanels_) {
+            lp->updateFromSnapshot(snap);
+            lp->updateModArcs(snap.modulation.modulatedValues);
+        }
     }
 }
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {
     helpers::syncPanels(panelList());
+        for(auto& lp : lfoPanels_) {
+            lp->syncFromStore();
+        }
     themeSelector_.repaint();
     voiceModeSelector_.repaint();
 }

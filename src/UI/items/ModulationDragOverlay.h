@@ -35,6 +35,10 @@ public:
 
     // Appelé par ModSourceBadge lors d'un glisser-déposer
     void beginSourceDrag(mod::ModSource source, juce::Point<float> startPosInOverlay) {
+        if (auto* parent = getParentComponent()) {
+            setBounds(parent->getLocalBounds());
+        }
+        toFront(false);
         isDragging_ = true;
         dragSource_ = source;
         dragStartPos_ = startPosInOverlay;
@@ -47,6 +51,7 @@ public:
         if (!isDragging_) {
             return;
         }
+        toFront(false);
         dragCurrentPos_ = currentPosInOverlay;
         hoveredTarget_ = findTargetAt(currentPosInOverlay);
         repaint();
@@ -66,13 +71,43 @@ public:
 
     static juce::String getSourceName(mod::ModSource src) {
         switch (src) {
-            case mod::ModSource::Env1:     return "ENV 1";
-            case mod::ModSource::Lfo1:     return "LFO 1";
-            case mod::ModSource::Velocity: return "VELOCITY";
-            case mod::ModSource::ModWheel: return "MOD WHEEL";
-            default:                       return "NONE";
+            case mod::ModSource::Env1:              return "ENV 1";
+            case mod::ModSource::Lfo1:              return "LFO 1";
+            case mod::ModSource::Lfo2:              return "LFO 2";
+            case mod::ModSource::Lfo3:              return "LFO 3";
+            case mod::ModSource::Lfo4:              return "LFO 4";
+            case mod::ModSource::Lfo5:              return "LFO 5";
+            case mod::ModSource::Lfo6:              return "LFO 6";
+            case mod::ModSource::PolyLfo1:          return "PLFO 1";
+            case mod::ModSource::PolyLfo2:          return "PLFO 2";
+            case mod::ModSource::Velocity:          return "VELOCITY";
+            case mod::ModSource::ModWheel:          return "MOD WHEEL";
+            case mod::ModSource::PitchWheel:        return "PITCH BEND";
+            case mod::ModSource::ChannelAftertouch: return "AFTERTOUCH";
+            case mod::ModSource::PolyAftertouch:    return "POLY AT";
+            case mod::ModSource::Note:              return "NOTE TRACK";
+            default:                                return "NONE";
         }
     }
+
+    void openSourceContextMenu(mod::ModSource source) {
+        if (source == mod::ModSource::None) {
+            return;
+        }
+        std::vector<std::size_t> activeSlots;
+        const std::size_t limit = table_.highWaterMark();
+        for (std::size_t i = 0; i < limit; ++i) {
+            const auto s = table_.getSlot(i);
+            if (s.enabled && s.source == source) {
+                activeSlots.push_back(i);
+            }
+        }
+        if (activeSlots.empty()) {
+            return;
+        }
+        showSlotContextMenu(activeSlots, true, "Clear All Modulations from " + getSourceName(source));
+    }
+
     void paint(juce::Graphics& g) override {
         if (!isDragging_) {
             return;
@@ -141,6 +176,8 @@ public:
         }
     }
 
+    bool isDragging() const noexcept { return isDragging_; }
+
 private:
     struct TargetEntry {
         juce::Component* control{ nullptr };
@@ -200,12 +237,7 @@ private:
 
     // Clic droit sur un potentiomètre modulé -> Menu de gestion des modulations
     void mouseDown(const juce::MouseEvent& e) override {
-        if (!e.mods.isPopupMenu()) {
-            return;
-        }
-
-        auto* control = e.eventComponent ;
-        if (control == nullptr) {
+        if (!e.mods.isPopupMenu() || e.eventComponent == nullptr) {
             return;
         }
 
@@ -222,7 +254,6 @@ private:
             return;
         }
 
-        // Recherche tous les slots actifs sur ce potentiomètre
         std::vector<std::size_t> activeSlots;
         const std::size_t limit = table_.highWaterMark();
         for (std::size_t i = 0; i < limit; ++i) {
@@ -232,16 +263,28 @@ private:
             }
         }
 
-        if (activeSlots.empty()) {
-            return;
+        if (!activeSlots.empty()) {
+            showSlotContextMenu(activeSlots, false, "Clear All Modulations on Control");
         }
+    }
 
+    void showSlotContextMenu(const std::vector<std::size_t>& activeSlots,
+                             bool showDestinationAsLabel,
+                             const juce::String& clearAllText) {
         juce::PopupMenu menu;
-        for (std::size_t k = 0; k < activeSlots.size(); ++k) {
-            const std::size_t slotIdx = activeSlots[k];
+        for (std::size_t slotIdx : activeSlots) {
             const auto s = table_.getSlot(slotIdx);
             const juce::String pctStr = juce::String(s.depth * 100.0f, 1) + "%";
-            const juce::String label = getSourceName(s.source) + " (" + (s.depth >= 0.0f ? "+" : "") + pctStr + ")";
+
+            juce::String targetName;
+            if (showDestinationAsLabel) {
+                const auto& meta = store_.getMeta(s.destination);
+                targetName = juce::String(meta.displayName.data(), meta.displayName.size());
+            } else {
+                targetName = getSourceName(s.source);
+            }
+
+            const juce::String label = targetName + " (" + (s.depth >= 0.0f ? "+" : "") + pctStr + ")";
 
             juce::PopupMenu sub;
             sub.addItem(static_cast<int>(slotIdx * 10 + 1), "Set Depth (%)...");
@@ -256,7 +299,7 @@ private:
         }
 
         menu.addSeparator();
-        menu.addItem(99999, "Clear All Modulations on Control");
+        menu.addItem(99999, clearAllText);
 
         menu.showMenuAsync(juce::PopupMenu::Options(), [this, activeSlots](int res) {
             if (res == 0) {
@@ -276,9 +319,10 @@ private:
             auto s = table_.getSlot(slotIdx);
 
             if (action == 1) {
-                // Boîte de saisie directe en pourcentage [-100.0 .. +100.0] façon HelmBoy
+                const auto& meta = store_.getMeta(s.destination);
+                const juce::String dstName(meta.displayName.data(), meta.displayName.size());
                 auto* aw = new juce::AlertWindow("Set Modulation Depth",
-                                                 getSourceName(s.source) + " depth (-100% to +100%):",
+                                                 getSourceName(s.source) + " -> " + dstName + " (-100% to +100%):",
                                                  juce::MessageBoxIconType::NoIcon);
                 aw->addTextEditor("depthPct", juce::String(s.depth * 100.0f, 1), "Depth (%):");
                 aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
@@ -292,9 +336,7 @@ private:
                         updated.depth = juce::jlimit(-1.0f, 1.0f, pct * 0.01f);
                         table_.setSlot(slotIdx, updated);
                         refreshTargetStates();
-                        if (onRoutingChanged) {
-                            onRoutingChanged();
-                        }
+                        if (onRoutingChanged) onRoutingChanged();
                     }
                 }));
                 return;
@@ -307,7 +349,7 @@ private:
 
             table_.setSlot(slotIdx, s);
             refreshTargetStates();
-            if (onRoutingChanged) {onRoutingChanged();}
+            if (onRoutingChanged) onRoutingChanged();
         });
     }
 

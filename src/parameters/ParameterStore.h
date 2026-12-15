@@ -208,33 +208,34 @@ private:
         registerParam(ParamId::Env1Sustain,      "Env 1 Sustain",       0.0f, 1.0f,     0.8f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Env1Release,      "Env 1 Release",       0.001f, 15.0f,  0.25f,  DisplayMode::TimeMs,      false);
 
-        // LFO 1
-        registerParam(ParamId::Lfo1Shape,        "LFO 1 Shape",         0.0f, 10.0f,    0.0f,   DisplayMode::Choice,      false);
-        registerParam(ParamId::Lfo1Rate,         "LFO 1 Rate",          0.01f, 100.0f,  1.0f,   DisplayMode::FrequencyHz, false);
-        registerParam(ParamId::Lfo1Depth,        "LFO 1 Depth",         0.0f, 1.0f,     1.0f,   DisplayMode::Percentage,  false);
-
-        // LFO 1 Shape & Processors
-        registerParam(ParamId::Lfo1Category,     "LFO 1 Category",     0.0f,  4.0f,    0.0f,  DisplayMode::Choice,     false);
-        registerParam(ParamId::Lfo1ShapeParam,   "LFO 1 Shape Param",  0.0f,  1.0f,    0.5f,  DisplayMode::Percentage, false);
-        registerParam(ParamId::Lfo1EdgeSlew,     "LFO 1 Edge Slew",    0.0f,  1.0f,    0.0f,  DisplayMode::Percentage, false);
-        registerParam(ParamId::Lfo1PhaseOffset,  "LFO 1 Phase",        0.0f,  1.0f,    0.0f,  DisplayMode::Percentage, false);
-        registerParam(ParamId::Lfo1PhaseStretch, "LFO 1 Stretch",      0.1f,  8.0f,    1.0f,  DisplayMode::Linear,     false);
-        registerParam(ParamId::Lfo1Skew,         "LFO 1 Skew",         0.05f, 0.95f,   0.5f,  DisplayMode::Percentage, false);
-        registerParam(ParamId::Lfo1Bend,         "LFO 1 Bend",        -0.98f, 0.98f,   0.0f,  DisplayMode::Percentage, false);
-        registerParam(ParamId::Lfo1Fold,         "LFO 1 Fold",         1.0f,  12.0f,   1.0f,  DisplayMode::Linear,     false);
-        registerParam(ParamId::Lfo1FoldOffset,   "LFO 1 Fold Offset", -1.0f,   1.0f,   0.0f,  DisplayMode::Percentage, false);
-        registerParam(ParamId::Lfo1Rectify,      "LFO 1 Rectify",      0.0f,  1.0f,    0.0f,  DisplayMode::Percentage, false);
-
-        // LFO 1 Timing & Behavior
-        registerParam(ParamId::Lfo1TriggerMode,  "LFO 1 Trigger",      0.0f,  2.0f,    1.0f,  DisplayMode::Choice,     false);
-        registerParam(ParamId::Lfo1RateMode,     "LFO 1 Rate Mode",    0.0f,  2.0f,    0.0f,  DisplayMode::Choice,     false);
-        registerParam(ParamId::Lfo1PeriodSec,    "LFO 1 Period",       0.002f, 60.0f,  1.0f,  DisplayMode::TimeSec,    false);
-        registerParam(ParamId::Lfo1Division,     "LFO 1 Division",     0.0f,  13.0f,   6.0f,  DisplayMode::Choice,     false); // 6 = Quarter
-        registerParam(ParamId::Lfo1Modifier,     "LFO 1 Modifier",     0.0f,  2.0f,    0.0f,  DisplayMode::Choice,     false);
-        registerParam(ParamId::Lfo1FadeIn,       "LFO 1 Fade In",      0.0f,  10.0f,   0.0f,  DisplayMode::TimeSec,    false);
-        registerParam(ParamId::Lfo1OutputSlew,   "LFO 1 Slew",         0.0f,  500.0f,  0.0f,  DisplayMode::Linear,     false);
-        registerParam(ParamId::Lfo1Bipolar,      "LFO 1 Bipolar",      0.0f,  1.0f,    1.0f,  DisplayMode::Toggle,     false);
-        registerParam(ParamId::Lfo1OneShot,      "LFO 1 One-Shot",     0.0f,  1.0f,    0.0f,  DisplayMode::Toggle,     false);
+        static constexpr std::array<std::string_view, 8> kLfoDisplayNames = {
+            "LFO 1", "LFO 2", "LFO 3", "LFO 4", "LFO 5", "LFO 6", "Poly LFO 1", "Poly LFO 2"
+        };
+        for (std::size_t idx = 0; idx < 8; ++idx) {
+            const auto base = kLfoDisplayNames[idx];
+            registerParam(lfoParamId(idx, LfoField::Shape),        base, 0.0f,  10.0f,  0.0f, DisplayMode::Choice,      false);
+            registerParam(lfoParamId(idx, LfoField::Rate),         base, 0.01f, 100.0f, 1.0f, DisplayMode::FrequencyHz, false);
+            registerParam(lfoParamId(idx, LfoField::Depth),        base, 0.0f,  1.0f,   1.0f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::Category),     base, 0.0f,  4.0f,   0.0f, DisplayMode::Choice,      false);
+            registerParam(lfoParamId(idx, LfoField::ShapeParam),   base, 0.0f,  1.0f,   0.5f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::EdgeSlew),     base, 0.0f,  1.0f,   0.0f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::PhaseOffset),  base, 0.0f,  1.0f,   0.0f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::PhaseStretch), base, 0.1f,  8.0f,   1.0f, DisplayMode::Linear,      false);
+            registerParam(lfoParamId(idx, LfoField::Skew),         base, 0.05f, 0.95f,  0.5f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::Bend),         base,-0.98f, 0.98f,  0.0f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::Fold),         base, 1.0f,  12.0f,  1.0f, DisplayMode::Linear,      false);
+            registerParam(lfoParamId(idx, LfoField::FoldOffset),   base,-1.0f,  1.0f,   0.0f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::Rectify),      base, 0.0f,  1.0f,   0.0f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::TriggerMode),  base, 0.0f,  2.0f,   1.0f, DisplayMode::Choice,      false);
+            registerParam(lfoParamId(idx, LfoField::RateMode),     base, 0.0f,  2.0f,   0.0f, DisplayMode::Choice,      false);
+            registerParam(lfoParamId(idx, LfoField::PeriodSec),    base, 0.002f,60.0f,  1.0f, DisplayMode::TimeSec,     false);
+            registerParam(lfoParamId(idx, LfoField::Division),     base, 0.0f,  13.0f,  6.0f, DisplayMode::Choice,      false);
+            registerParam(lfoParamId(idx, LfoField::Modifier),     base, 0.0f,  2.0f,   0.0f, DisplayMode::Choice,      false);
+            registerParam(lfoParamId(idx, LfoField::FadeIn),       base, 0.0f,  10.0f,  0.0f, DisplayMode::TimeSec,     false);
+            registerParam(lfoParamId(idx, LfoField::OutputSlew),   base, 0.0f,  500.0f, 0.0f, DisplayMode::Linear,      false);
+            registerParam(lfoParamId(idx, LfoField::Bipolar),      base, 0.0f,  1.0f,   1.0f, DisplayMode::Toggle,      false);
+            registerParam(lfoParamId(idx, LfoField::OneShot),      base, 0.0f,  1.0f,   0.0f, DisplayMode::Toggle,      false);
+        }
 
         // Spatial & Master
         registerParam(ParamId::SpatialWidth,     "Spatial Width",       0.0f, 2.0f,     1.0f,   DisplayMode::Percentage,  false);

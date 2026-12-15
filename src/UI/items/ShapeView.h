@@ -5,7 +5,9 @@
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
+#include "UI/bindings/ModuleBindings.h"
 #include "UI/components/ShapeParamIds.h"
+#include "UI/theme/ShieldThemeColors.h"
 #include <array>
 #include <cmath>
 #include <functional>
@@ -26,8 +28,11 @@ public:
         liveWaveform_ = snap.waveform.samples;
         modulatedParams_ = snap.modulation.modulatedValues;
         if (ids_.categoryId.has_value()) {
-            livePhase_ = snap.modulation.lfo1Phase;
-            stochHistory_[stochWritePos_] = snap.modulation.lfo1Value;
+        if (ids_.categoryId.has_value() && ids_.lfoIndex < snap.modulation.lfoPhase.size()) {
+            livePhase_ = snap.modulation.lfoPhase[ids_.lfoIndex];
+            stochHistory_[stochWritePos_] = snap.modulation.lfoValue[ids_.lfoIndex];
+            stochWritePos_ = (stochWritePos_ + 1) % stochHistory_.size();
+        }
             stochWritePos_ = (stochWritePos_ + 1) % stochHistory_.size();
         }
         repaint();

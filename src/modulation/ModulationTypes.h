@@ -11,11 +11,21 @@
 namespace shield::mod {
 
 inline constexpr std::size_t kMaxModulationSlots = 256;
+inline constexpr std::size_t kNumMonoLfos        = 6;
+inline constexpr std::size_t kNumPolyLfos        = 2;
+inline constexpr std::size_t kTotalLfos          = kNumMonoLfos + kNumPolyLfos; // 8
 
 enum class ModSource : std::uint8_t {
     None = 0,
     Env1,
     Lfo1,
+    Lfo2,
+    Lfo3,
+    Lfo4,
+    Lfo5,
+    Lfo6,
+    PolyLfo1,
+    PolyLfo2,
     Velocity,
     ModWheel,
     PitchWheel,        // Bipolaire [-1.0, +1.0]
@@ -24,6 +34,22 @@ enum class ModSource : std::uint8_t {
     Note,              // Bipolaire [-1.0, +1.0] centré sur C4 (MIDI 60)
     Count
 };
+
+constexpr bool isLfoSource(ModSource src) noexcept {
+    const auto v = static_cast<std::uint8_t>(src);
+    return v >= static_cast<std::uint8_t>(ModSource::Lfo1)
+        && v <= static_cast<std::uint8_t>(ModSource::PolyLfo2);
+}
+
+constexpr std::size_t lfoIndexFromSource(ModSource src) noexcept {
+    return static_cast<std::size_t>(src) - static_cast<std::size_t>(ModSource::Lfo1);
+}
+
+constexpr ModSource lfoSourceFromIndex(std::size_t idx) noexcept {
+    return (idx < kTotalLfos)
+        ? static_cast<ModSource>(static_cast<std::uint8_t>(ModSource::Lfo1) + static_cast<std::uint8_t>(idx))
+        : ModSource::None;
+}
 
 struct ModSlotState {
     ModSource source{ ModSource::None };
@@ -36,6 +62,17 @@ struct ModSlotState {
 class ModulationRoutingTable {
 public:
     ModulationRoutingTable() noexcept = default;
+
+    bool isSourceActive(ModSource src) const noexcept {
+        const std::size_t limit = highWaterMark();
+        for (std::size_t s = 0; s < limit; ++s) {
+            const ModSlotState slot = getSlot(s);
+            if (slot.enabled && slot.source == src && std::abs(slot.depth) > static_cast<Sample>(1e-5)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     void setSlot(std::size_t index, const ModSlotState& state) noexcept {
         if (index >= kMaxModulationSlots) {

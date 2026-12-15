@@ -59,17 +59,27 @@ public:
         g.drawText(label_, bounds.withTrimmedLeft(leftPad).reduced(2.0f, 0.0f), juce::Justification::centred);
     }
 
-    void mouseDown(const juce::MouseEvent&) override {
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (e.mods.isPopupMenu()) {
+            overlay_.openSourceContextMenu(source_);
+            return;
+        }
         const auto centreInOverlay = overlay_.getLocalPoint(this, getLocalBounds().getCentre().toFloat());
         overlay_.beginSourceDrag(source_, centreInOverlay);
     }
 
     void mouseDrag(const juce::MouseEvent& e) override {
+        if (e.mods.isPopupMenu()) {
+            return;
+        }
         const auto posInOverlay = overlay_.getLocalPoint(this, e.position);
         overlay_.updateSourceDrag(posInOverlay);
     }
 
     void mouseUp(const juce::MouseEvent& e) override {
+        if (e.mods.isPopupMenu()) {
+            return;
+        }
         const auto posInOverlay = overlay_.getLocalPoint(this, e.position);
         overlay_.endSourceDrag(posInOverlay);
     }

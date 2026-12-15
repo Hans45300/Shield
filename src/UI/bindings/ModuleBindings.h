@@ -21,6 +21,30 @@ struct ShapeParamIds {
     std::optional<params::ParamId> foldOffsetId{ std::nullopt };
     std::optional<params::ParamId> amplitudeId{ std::nullopt };
     std::optional<params::ParamId> bipolarId{ std::nullopt };
+    std::size_t lfoIndex{ 0 };
+
+    static constexpr ShapeParamIds forLfoIndex(std::size_t idx) noexcept {
+        using params::LfoField;
+        using params::lfoParamId;
+        return {
+            lfoParamId(idx, LfoField::Shape),
+            lfoParamId(idx, LfoField::ShapeParam),
+            lfoParamId(idx, LfoField::EdgeSlew),
+            lfoParamId(idx, LfoField::PhaseOffset),
+            lfoParamId(idx, LfoField::PhaseStretch),
+            lfoParamId(idx, LfoField::Skew),
+            lfoParamId(idx, LfoField::Bend),
+            lfoParamId(idx, LfoField::Fold),
+            lfoParamId(idx, LfoField::Rectify),
+            lfoParamId(idx, LfoField::Category),
+            lfoParamId(idx, LfoField::FoldOffset),
+            lfoParamId(idx, LfoField::Depth),
+            lfoParamId(idx, LfoField::Bipolar),
+            idx
+        };
+    }
+
+    static constexpr ShapeParamIds forLfo1() noexcept { return forLfoIndex(0); }
 
     static constexpr ShapeParamIds forOsc1() noexcept {
         return {
@@ -73,24 +97,6 @@ struct ShapeParamIds {
             params::ParamId::SubFoldOffset,
             std::nullopt,
             std::nullopt
-        };
-    }
-
-    static constexpr ShapeParamIds forLfo1() noexcept {
-        return {
-            params::ParamId::Lfo1Shape,
-            params::ParamId::Lfo1ShapeParam,
-            params::ParamId::Lfo1EdgeSlew,
-            params::ParamId::Lfo1PhaseOffset,
-            params::ParamId::Lfo1PhaseStretch,
-            params::ParamId::Lfo1Skew,
-            params::ParamId::Lfo1Bend,
-            params::ParamId::Lfo1Fold,
-            params::ParamId::Lfo1Rectify,
-            params::ParamId::Lfo1Category,
-            params::ParamId::Lfo1FoldOffset,
-            params::ParamId::Lfo1Depth,
-            params::ParamId::Lfo1Bipolar
         };
     }
 };
@@ -205,24 +211,32 @@ struct LfoBinding {
     params::ParamId bipolar;
     params::ParamId oneShot;
 
-    static constexpr LfoBinding forLfo1() noexcept {
+    static constexpr LfoBinding forIndex(std::size_t idx) noexcept {
+        using params::LfoField;
+        using params::lfoParamId;
+        constexpr std::array<const char*, 8> kLabels = {
+            "LFO 1", "LFO 2", "LFO 3", "LFO 4", "LFO 5", "LFO 6", "PLFO 1", "PLFO 2"
+        };
+        const std::size_t safeIdx = (idx < 8) ? idx : 0;
         return {
-            "LFO 1",
-            mod::ModSource::Lfo1,
-            ShapeParamIds::forLfo1(),
-            params::ParamId::Lfo1Rate,
-            params::ParamId::Lfo1PeriodSec,
-            params::ParamId::Lfo1Division,
-            params::ParamId::Lfo1Modifier,
-            params::ParamId::Lfo1TriggerMode,
-            params::ParamId::Lfo1RateMode,
-            params::ParamId::Lfo1FadeIn,
-            params::ParamId::Lfo1OutputSlew,
-            params::ParamId::Lfo1Depth,
-            params::ParamId::Lfo1Bipolar,
-            params::ParamId::Lfo1OneShot
+            kLabels[safeIdx],
+            mod::lfoSourceFromIndex(safeIdx),
+            ShapeParamIds::forLfoIndex(safeIdx),
+            lfoParamId(safeIdx, LfoField::Rate),
+            lfoParamId(safeIdx, LfoField::PeriodSec),
+            lfoParamId(safeIdx, LfoField::Division),
+            lfoParamId(safeIdx, LfoField::Modifier),
+            lfoParamId(safeIdx, LfoField::TriggerMode),
+            lfoParamId(safeIdx, LfoField::RateMode),
+            lfoParamId(safeIdx, LfoField::FadeIn),
+            lfoParamId(safeIdx, LfoField::OutputSlew),
+            lfoParamId(safeIdx, LfoField::Depth),
+            lfoParamId(safeIdx, LfoField::Bipolar),
+            lfoParamId(safeIdx, LfoField::OneShot)
         };
     }
+
+    static constexpr LfoBinding forLfo1() noexcept { return forIndex(0); }
 };
 
 struct EnvelopeBinding {

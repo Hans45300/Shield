@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
@@ -117,6 +118,35 @@ enum class ParamId : std::uint16_t {
     Lfo1Bipolar,       // 0: Unipolar, 1: Bipolar
     Lfo1OneShot,       // 0: Loop, 1: OneShot
 
+    // --- LFO 2..6 (Mono) & PLFO 1..2 (Poly) : exactement 21 paramètres contigus chacun ---
+    Lfo2Shape, Lfo2Rate, Lfo2Depth, Lfo2Category, Lfo2ShapeParam, Lfo2EdgeSlew, Lfo2PhaseOffset, Lfo2PhaseStretch,
+    Lfo2Skew, Lfo2Bend, Lfo2Fold, Lfo2FoldOffset, Lfo2Rectify, Lfo2TriggerMode, Lfo2RateMode, Lfo2PeriodSec,
+    Lfo2Division, Lfo2Modifier, Lfo2FadeIn, Lfo2OutputSlew, Lfo2Bipolar, Lfo2OneShot,
+
+    Lfo3Shape, Lfo3Rate, Lfo3Depth, Lfo3Category, Lfo3ShapeParam, Lfo3EdgeSlew, Lfo3PhaseOffset, Lfo3PhaseStretch,
+    Lfo3Skew, Lfo3Bend, Lfo3Fold, Lfo3FoldOffset, Lfo3Rectify, Lfo3TriggerMode, Lfo3RateMode, Lfo3PeriodSec,
+    Lfo3Division, Lfo3Modifier, Lfo3FadeIn, Lfo3OutputSlew, Lfo3Bipolar, Lfo3OneShot,
+
+    Lfo4Shape, Lfo4Rate, Lfo4Depth, Lfo4Category, Lfo4ShapeParam, Lfo4EdgeSlew, Lfo4PhaseOffset, Lfo4PhaseStretch,
+    Lfo4Skew, Lfo4Bend, Lfo4Fold, Lfo4FoldOffset, Lfo4Rectify, Lfo4TriggerMode, Lfo4RateMode, Lfo4PeriodSec,
+    Lfo4Division, Lfo4Modifier, Lfo4FadeIn, Lfo4OutputSlew, Lfo4Bipolar, Lfo4OneShot,
+
+    Lfo5Shape, Lfo5Rate, Lfo5Depth, Lfo5Category, Lfo5ShapeParam, Lfo5EdgeSlew, Lfo5PhaseOffset, Lfo5PhaseStretch,
+    Lfo5Skew, Lfo5Bend, Lfo5Fold, Lfo5FoldOffset, Lfo5Rectify, Lfo5TriggerMode, Lfo5RateMode, Lfo5PeriodSec,
+    Lfo5Division, Lfo5Modifier, Lfo5FadeIn, Lfo5OutputSlew, Lfo5Bipolar, Lfo5OneShot,
+
+    Lfo6Shape, Lfo6Rate, Lfo6Depth, Lfo6Category, Lfo6ShapeParam, Lfo6EdgeSlew, Lfo6PhaseOffset, Lfo6PhaseStretch,
+    Lfo6Skew, Lfo6Bend, Lfo6Fold, Lfo6FoldOffset, Lfo6Rectify, Lfo6TriggerMode, Lfo6RateMode, Lfo6PeriodSec,
+    Lfo6Division, Lfo6Modifier, Lfo6FadeIn, Lfo6OutputSlew, Lfo6Bipolar, Lfo6OneShot,
+
+    PolyLfo1Shape, PolyLfo1Rate, PolyLfo1Depth, PolyLfo1Category, PolyLfo1ShapeParam, PolyLfo1EdgeSlew, PolyLfo1PhaseOffset, PolyLfo1PhaseStretch,
+    PolyLfo1Skew, PolyLfo1Bend, PolyLfo1Fold, PolyLfo1FoldOffset, PolyLfo1Rectify, PolyLfo1TriggerMode, PolyLfo1RateMode, PolyLfo1PeriodSec,
+    PolyLfo1Division, PolyLfo1Modifier, PolyLfo1FadeIn, PolyLfo1OutputSlew, PolyLfo1Bipolar, PolyLfo1OneShot,
+
+    PolyLfo2Shape, PolyLfo2Rate, PolyLfo2Depth, PolyLfo2Category, PolyLfo2ShapeParam, PolyLfo2EdgeSlew, PolyLfo2PhaseOffset, PolyLfo2PhaseStretch,
+    PolyLfo2Skew, PolyLfo2Bend, PolyLfo2Fold, PolyLfo2FoldOffset, PolyLfo2Rectify, PolyLfo2TriggerMode, PolyLfo2RateMode, PolyLfo2PeriodSec,
+    PolyLfo2Division, PolyLfo2Modifier, PolyLfo2FadeIn, PolyLfo2OutputSlew, PolyLfo2Bipolar, PolyLfo2OneShot,
+
     // --- Spatial & Master ---
     SpatialWidth,
     SpatialRandomPos,
@@ -133,7 +163,43 @@ inline constexpr std::size_t kNumParameters = static_cast<std::size_t>(ParamId::
 
 // Clés textuelles stables utilisées pour la sérialisation JSON des presets et l'automatisation DAW.
 // Ne jamais modifier une clé existante afin de garantir la compatibilité ascendante des presets.
+enum class LfoField : std::uint16_t {
+    Shape = 0, Rate, Depth, Category, ShapeParam, EdgeSlew, PhaseOffset, PhaseStretch,
+    Skew, Bend, Fold, FoldOffset, Rectify, TriggerMode, RateMode, PeriodSec,
+    Division, Modifier, FadeIn, OutputSlew, Bipolar, OneShot,
+    Count
+};
+
+inline constexpr std::uint16_t kParamsPerLfo = static_cast<std::uint16_t>(LfoField::Count); // 22
+
+constexpr ParamId lfoParamId(std::size_t lfoIdx, LfoField field) noexcept {
+    const auto f = static_cast<std::uint16_t>(field);
+    if (lfoIdx == 0) {
+        return static_cast<ParamId>(static_cast<std::uint16_t>(ParamId::Lfo1Shape) + f);
+    }
+    return static_cast<ParamId>(static_cast<std::uint16_t>(ParamId::Lfo2Shape)
+                                + static_cast<std::uint16_t>(lfoIdx - 1) * kParamsPerLfo + f);
+}
+
+inline constexpr std::array<std::array<std::string_view, kParamsPerLfo>, 7> kLfoKeys = {{
+    { "lfo2.shape","lfo2.rate","lfo2.depth","lfo2.category","lfo2.shape_param","lfo2.edge_slew","lfo2.phase_offset","lfo2.phase_stretch","lfo2.phase_skew","lfo2.bend","lfo2.fold","lfo2.fold_offset","lfo2.rectify","lfo2.trigger_mode","lfo2.rate_mode","lfo2.period_sec","lfo2.division","lfo2.modifier","lfo2.fade_in","lfo2.output_slew","lfo2.bipolar","lfo2.one_shot" },
+    { "lfo3.shape","lfo3.rate","lfo3.depth","lfo3.category","lfo3.shape_param","lfo3.edge_slew","lfo3.phase_offset","lfo3.phase_stretch","lfo3.phase_skew","lfo3.bend","lfo3.fold","lfo3.fold_offset","lfo3.rectify","lfo3.trigger_mode","lfo3.rate_mode","lfo3.period_sec","lfo3.division","lfo3.modifier","lfo3.fade_in","lfo3.output_slew","lfo3.bipolar","lfo3.one_shot" },
+    { "lfo4.shape","lfo4.rate","lfo4.depth","lfo4.category","lfo4.shape_param","lfo4.edge_slew","lfo4.phase_offset","lfo4.phase_stretch","lfo4.phase_skew","lfo4.bend","lfo4.fold","lfo4.fold_offset","lfo4.rectify","lfo4.trigger_mode","lfo4.rate_mode","lfo4.period_sec","lfo4.division","lfo4.modifier","lfo4.fade_in","lfo4.output_slew","lfo4.bipolar","lfo4.one_shot" },
+    { "lfo5.shape","lfo5.rate","lfo5.depth","lfo5.category","lfo5.shape_param","lfo5.edge_slew","lfo5.phase_offset","lfo5.phase_stretch","lfo5.phase_skew","lfo5.bend","lfo5.fold","lfo5.fold_offset","lfo5.rectify","lfo5.trigger_mode","lfo5.rate_mode","lfo5.period_sec","lfo5.division","lfo5.modifier","lfo5.fade_in","lfo5.output_slew","lfo5.bipolar","lfo5.one_shot" },
+    { "lfo6.shape","lfo6.rate","lfo6.depth","lfo6.category","lfo6.shape_param","lfo6.edge_slew","lfo6.phase_offset","lfo6.phase_stretch","lfo6.phase_skew","lfo6.bend","lfo6.fold","lfo6.fold_offset","lfo6.rectify","lfo6.trigger_mode","lfo6.rate_mode","lfo6.period_sec","lfo6.division","lfo6.modifier","lfo6.fade_in","lfo6.output_slew","lfo6.bipolar","lfo6.one_shot" },
+    { "plfo1.shape","plfo1.rate","plfo1.depth","plfo1.category","plfo1.shape_param","plfo1.edge_slew","plfo1.phase_offset","plfo1.phase_stretch","plfo1.phase_skew","plfo1.bend","plfo1.fold","plfo1.fold_offset","plfo1.rectify","plfo1.trigger_mode","plfo1.rate_mode","plfo1.period_sec","plfo1.division","plfo1.modifier","plfo1.fade_in","plfo1.output_slew","plfo1.bipolar","plfo1.one_shot" },
+    { "plfo2.shape","plfo2.rate","plfo2.depth","plfo2.category","plfo2.shape_param","plfo2.edge_slew","plfo2.phase_offset","plfo2.phase_stretch","plfo2.phase_skew","plfo2.bend","plfo2.fold","plfo2.fold_offset","plfo2.rectify","plfo2.trigger_mode","plfo2.rate_mode","plfo2.period_sec","plfo2.division","plfo2.modifier","plfo2.fade_in","plfo2.output_slew","plfo2.bipolar","plfo2.one_shot" }
+}};
+
 constexpr std::string_view getStableKey(ParamId id) noexcept {
+    const auto rawId = static_cast<std::uint16_t>(id);
+    const auto lfo2Start = static_cast<std::uint16_t>(ParamId::Lfo2Shape);
+    const auto lfoEnd    = static_cast<std::uint16_t>(ParamId::PolyLfo2OneShot);
+    if (rawId >= lfo2Start && rawId <= lfoEnd) {
+        const auto offset = rawId - lfo2Start;
+        return kLfoKeys[offset / kParamsPerLfo][offset % kParamsPerLfo];
+    }
+
     switch (id) {
         case ParamId::UiTheme:          return "ui.theme";
         case ParamId::Osc1Shape:        return "osc1.shape";

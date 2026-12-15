@@ -36,12 +36,18 @@ public:
         for (std::uint32_t i = 0; i < kMaxPolyphony; ++i) {
             voices_[i].prepare(sampleRate_, i);
             ampEnvs_[i].prepare(sampleRate_);
+            for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
+                polyLfos_[i][p].prepare(sampleRate_, 0x2F05EEDULL + static_cast<std::uint64_t>(i * 2 + p) * 3571ULL);
+            }
             voiceAges_[i] = 0;
             voiceMidiNotes_[i] = -1;
             voiceVelocities_[i] = static_cast<Sample>(1.0);
         }
 
-        globalLfo1_.prepare(sampleRate_);
+        for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
+            globalLfos_[m].prepare(sampleRate_, 0x1F05EEDULL + static_cast<std::uint64_t>(m) * 7919ULL);
+        }
+
         modMatrix_.prepare(kMaxBlockSize);
         ageCounter_ = 0;
         heldNotesCount_ = 0;
@@ -51,11 +57,16 @@ public:
         for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
             voices_[i].reset();
             ampEnvs_[i].reset();
+            for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
+                polyLfos_[i][p].reset();
+            }
             voiceAges_[i] = 0;
             voiceMidiNotes_[i] = -1;
             voiceVelocities_[i] = static_cast<Sample>(1.0);
         }
-        globalLfo1_.reset();
+        for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
+            globalLfos_[m].reset();
+        }
         heldNotesCount_ = 0;
     }
 
@@ -91,13 +102,22 @@ public:
         notePolyAftertouch_[static_cast<std::size_t>(midiNote & 0x7F)] = static_cast<Sample>(0.0);
         const Sample vel = math::clamp(velocity, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
         lastNoteVelocity_ = velocity;
+        lastMidiNote_ = midiNote;
         if (vel <= static_cast<Sample>(0.0)) {
             noteOff(midiNote);
             return;
         }
 
         const mod::DahdsrParams envParams = readEnvParams(store, modMatrix_);
-        const mod::AdvancedLfoParams lfoParams = readAdvancedLfoParams(store, modMatrix_);
+
+        auto triggerLfosForVoice = [&](std::size_t vIdx) noexcept {
+            for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
+                globalLfos_[m].noteOn(readLfoParamsByIndex(store, modMatrix_, m));
+            }
+            for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
+                polyLfos_[vIdx][p].noteOn(readLfoParamsByIndex(store, modMatrix_, mod::kNumMonoLfos + p));
+            }
+        };
 
         if (voiceMode_ == VoiceMode::Mono || voiceMode_ == VoiceMode::Legato) {
             pushHeldNote(midiNote);
@@ -110,7 +130,7 @@ public:
             voiceAges_[0] = ++ageCounter_;
 
             if (!isLegatoTransition) {
-                globalLfo1_.noteOn(lfoParams);
+                triggerLfosForVoice(0);
             }
             return;
         }
@@ -121,7 +141,7 @@ public:
         voiceMidiNotes_[voiceIdx] = midiNote;
         voiceVelocities_[voiceIdx] = vel;
         voiceAges_[voiceIdx] = ++ageCounter_;
-        globalLfo1_.noteOn(lfoParams);
+        triggerLfosForVoice(voiceIdx);
     }
 
     void noteOff(int midiNote) noexcept {
@@ -175,9 +195,14 @@ public:
 
         clearAlignedBuffer(envBuffer_.data(), numSamples);
 
+        std::array<const Sample*, mod::kTotalLfos> lfoPtrs{};
+        for (std::size_t k = 0; k < mod::kTotalLfos; ++k) {
+            lfoPtrs[k] = lfoBuffers_[k].data();
+        }
+
         mod::VoiceModSources globalSources{};
         globalSources.env1Buffer        = envBuffer_.data();
-        globalSources.lfo1Buffer        = lfoBuffer_.data();
+        globalSources.lfoBuffers        = lfoPtrs;
         globalSources.velocity          = lastNoteVelocity_;
         globalSources.modWheel          = modWheel_;
         globalSources.pitchWheel        = pitchWheel_;
@@ -187,9 +212,23 @@ public:
         modMatrix_.evaluateVoice(modTable, store, globalSources, numSamples);
 
         const mod::DahdsrParams envParams = readEnvParams(store, modMatrix_);
-        const mod::AdvancedLfoParams lfoParams = readAdvancedLfoParams(store, modMatrix_);
 
-        globalLfo1_.fillBuffer(lfoParams, transport, lfoBuffer_.data(), numSamples);
+        // Évalue les 6 LFO monophoniques (LFO 1 toujours évalué pour l'UI, les autres seulement si actifs)
+        std::array<bool, mod::kNumPolyLfos> polyLfoActive{};
+        for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
+            polyLfoActive[p] = modTable.isSourceActive(mod::lfoSourceFromIndex(mod::kNumMonoLfos + p));
+            if (!polyLfoActive[p]) {
+                clearAlignedBuffer(lfoBuffers_[mod::kNumMonoLfos + p].data(), numSamples);
+            }
+        }
+
+        for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
+            if (m == 0 || modTable.isSourceActive(mod::lfoSourceFromIndex(m))) {
+                globalLfos_[m].fillBuffer(readLfoParamsByIndex(store, modMatrix_, m), transport, lfoBuffers_[m].data(), numSamples);
+            } else {
+                clearAlignedBuffer(lfoBuffers_[m].data(), numSamples);
+            }
+        }
 
         for (std::size_t v = 0; v < kMaxPolyphony; ++v) {
             if (!voices_[v].isActive()) {
@@ -198,6 +237,13 @@ public:
 
             ampEnvs_[v].fillBuffer(envParams, envBuffer_.data(), numSamples);
             voiceParams.ampEnvelopeBuffer = envBuffer_.data();
+
+            for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
+                if (polyLfoActive[p]) {
+                    const std::size_t lfoIdx = mod::kNumMonoLfos + p;
+                    polyLfos_[v][p].fillBuffer(readLfoParamsByIndex(store, modMatrix_, lfoIdx), transport, lfoBuffers_[lfoIdx].data(), numSamples);
+                }
+            }
 
             const int noteNum = voiceMidiNotes_[v];
             const Sample polyAt = (noteNum >= 0 && noteNum < 128)
@@ -209,7 +255,7 @@ public:
 
             mod::VoiceModSources sources{
                 .env1Buffer        = envBuffer_.data(),
-                .lfo1Buffer        = lfoBuffer_.data(),
+                .lfoBuffers        = lfoPtrs,
                 .velocity          = voiceVelocities_[v],
                 .modWheel          = modWheel_,
                 .pitchWheel        = pitchWheel_,
@@ -256,7 +302,7 @@ public:
             const auto sub = readOscillatorParams(
                 store, modMatrix_,
                 params::ParamId::SubShape, params::ParamId::SubShapeParam, params::ParamId::SubEdgeSlew,
-                params::ParamId::SubOctaveDown, params::ParamId::SubOctaveDown, // géré juste après
+                params::ParamId::SubOctaveDown, params::ParamId::SubOctaveDown,
                 params::ParamId::SubPhaseOffset, params::ParamId::SubPhaseStretch,
                 params::ParamId::SubSkew, params::ParamId::SubBend,
                 params::ParamId::SubFold, params::ParamId::SubFoldOffset,
@@ -264,13 +310,13 @@ public:
                 params::ParamId::SubRectify, params::ParamId::SubLevel, params::ParamId::SubPan);
 
             const bool octDown = modMatrix_.getBlockValue(params::ParamId::SubOctaveDown, store.getBaseValue(params::ParamId::SubOctaveDown)) >= 0.5f;
-            voiceParams.subShape           = sub.shape;
-            voiceParams.subEdgeSlew        = sub.edgeSlew;
-            voiceParams.subInput           = sub.input;
+            voiceParams.subShape            = sub.shape;
+            voiceParams.subEdgeSlew         = sub.edgeSlew;
+            voiceParams.subInput            = sub.input;
             voiceParams.subInput.pitchSemis = octDown ? static_cast<Sample>(-24.0) : static_cast<Sample>(-12.0);
             voiceParams.subInput.pitchCents = static_cast<Sample>(0.0);
             voiceParams.subInput.pitchModSemis = nullptr;
-            voiceParams.subPan             = sub.pan;
+            voiceParams.subPan              = sub.pan;
 
             const auto noiseColorIdx = static_cast<std::uint8_t>(
                 modMatrix_.getBlockValue(params::ParamId::NoiseColor, store.getBaseValue(params::ParamId::NoiseColor)));
@@ -314,7 +360,7 @@ public:
 
         mod::VoiceModSources snapshotSources{
             .env1Buffer        = envBuffer_.data(),
-            .lfo1Buffer        = lfoBuffer_.data(),
+            .lfoBuffers        = lfoPtrs,
             .velocity          = lastNoteVelocity_,
             .modWheel          = modWheel_,
             .pitchWheel        = pitchWheel_,
@@ -325,7 +371,7 @@ public:
 
         publishSnapshots(store, modTable, snapshotSources, snapshotChannel, alignedOutL, alignedOutR, numSamples);
     }
-
+            
     void processBlock(const params::ParameterStore& store,
                       params::SnapshotChannel& snapshotChannel,
                       Sample* alignedOutL,
@@ -353,65 +399,52 @@ private:
         };
     }
 
-    static mod::AdvancedLfoParams readAdvancedLfoParams(const params::ParameterStore& store,
-                                                        const mod::ModulationMatrix& matrix) noexcept {
-        auto getVal = [&](params::ParamId id) noexcept -> float {
-            return matrix.getBlockValue(id, store.getBaseValue(id));
+    static mod::AdvancedLfoParams readLfoParamsByIndex(const params::ParameterStore& store,
+                                                       const mod::ModulationMatrix& modMatrix,
+                                                       std::size_t idx) noexcept {
+        using params::LfoField;
+        using params::lfoParamId;
+        auto val = [&](LfoField f) noexcept {
+            const auto id = lfoParamId(idx, f);
+            return modMatrix.getBlockValue(id, store.getBaseValue(id));
         };
 
         mod::AdvancedLfoParams p{};
+        const auto catIdx = static_cast<std::uint8_t>(val(LfoField::Category));
+        p.category = (catIdx <= static_cast<std::uint8_t>(mod::LfoShapeCategory::RandomWalk))
+            ? static_cast<mod::LfoShapeCategory>(catIdx) : mod::LfoShapeCategory::DeterministicWave;
 
-        const auto catIdx = static_cast<std::uint8_t>(getVal(params::ParamId::Lfo1Category));
-        p.category = (catIdx <= 4) ? static_cast<mod::LfoShapeCategory>(catIdx) : mod::LfoShapeCategory::DeterministicWave;
+        p.shapeChain.base.type = static_cast<dsp::BaseShapeType>(static_cast<int>(val(LfoField::Shape)));
+        p.shapeChain.base.shapeParam = val(LfoField::ShapeParam);
+        p.shapeChain.base.bandLimited = false;
+        p.shapeChain.edgeSlewTimeSeconds = val(LfoField::EdgeSlew) * static_cast<Sample>(0.02);
 
-        const auto shapeIndex = static_cast<std::uint8_t>(getVal(params::ParamId::Lfo1Shape));
-        p.shapeChain.base.type = (shapeIndex < static_cast<std::uint8_t>(dsp::BaseShapeType::Count))
-            ? static_cast<dsp::BaseShapeType>(shapeIndex)
-            : dsp::BaseShapeType::Sine;
-        p.shapeChain.base.shapeParam = getVal(params::ParamId::Lfo1ShapeParam);
-        p.shapeChain.edgeSlewPreviewAmount = getVal(params::ParamId::Lfo1EdgeSlew);
+        const Sample phaseOfs = val(LfoField::PhaseOffset);
+        const Sample stretch  = val(LfoField::PhaseStretch);
+        const Sample skew     = val(LfoField::Skew);
+        const Sample bend     = val(LfoField::Bend);
+        const Sample fold     = val(LfoField::Fold);
+        const Sample foldOfs  = val(LfoField::FoldOffset);
+        const Sample rectify  = val(LfoField::Rectify);
 
-        const float phaseOffset  = getVal(params::ParamId::Lfo1PhaseOffset);
-        const float phaseStretch = getVal(params::ParamId::Lfo1PhaseStretch);
-        const float skew         = getVal(params::ParamId::Lfo1Skew);
-        const float bend         = getVal(params::ParamId::Lfo1Bend);
-        const float fold         = getVal(params::ParamId::Lfo1Fold);
-        const float foldOffset   = getVal(params::ParamId::Lfo1FoldOffset);
-        const float rectify      = getVal(params::ParamId::Lfo1Rectify);
-        const float amplitude    = getVal(params::ParamId::Lfo1Depth);
+        p.shapeChain.processors[0] = { dsp::ShapeProcessorType::PhaseOffset,  std::abs(phaseOfs) > 1e-4f, phaseOfs, 0.0f };
+        p.shapeChain.processors[1] = { dsp::ShapeProcessorType::PhaseStretch, std::abs(stretch - 1.0f) > 1e-4f, stretch, 0.0f };
+        p.shapeChain.processors[2] = { dsp::ShapeProcessorType::Skew,         std::abs(skew - 0.5f) > 1e-4f, skew, 0.0f };
+        p.shapeChain.processors[3] = { dsp::ShapeProcessorType::Bend,         std::abs(bend) > 1e-4f, bend, 0.0f };
+        p.shapeChain.processors[4] = { dsp::ShapeProcessorType::Fold,         fold > 1.001f || std::abs(foldOfs) > 1e-4f, fold, foldOfs };
+        p.shapeChain.processors[5] = { dsp::ShapeProcessorType::Rectify,      rectify > 1e-4f, rectify, 0.0f };
 
-        p.shapeChain.processors[0] = { dsp::ShapeProcessorType::PhaseOffset,  phaseOffset != 0.0f,           phaseOffset,  0.0f };
-        p.shapeChain.processors[1] = { dsp::ShapeProcessorType::PhaseStretch, phaseStretch != 1.0f,          phaseStretch, 0.0f };
-        p.shapeChain.processors[2] = { dsp::ShapeProcessorType::Skew,         std::abs(skew - 0.5f) > 1e-4f, skew,         0.0f };
-        p.shapeChain.processors[3] = { dsp::ShapeProcessorType::Bend,         bend != 0.0f,                  bend,         0.0f };
-        p.shapeChain.processors[4] = { dsp::ShapeProcessorType::Fold,         fold > 1.001f || std::abs(foldOffset) > 1e-4f,                 fold,         foldOffset };
-        p.shapeChain.processors[5] = { dsp::ShapeProcessorType::Rectify,      rectify > 1e-4f,               rectify,      0.0f };
-
-        const auto trigIdx = static_cast<std::uint8_t>(getVal(params::ParamId::Lfo1TriggerMode));
-        p.triggerMode = (trigIdx < static_cast<std::uint8_t>(mod::LfoTriggerMode::Count))
-            ? static_cast<mod::LfoTriggerMode>(trigIdx) : mod::LfoTriggerMode::Retrigger;
-
-        const auto rateModeIdx = static_cast<std::uint8_t>(getVal(params::ParamId::Lfo1RateMode));
-        p.rateMode = (rateModeIdx < static_cast<std::uint8_t>(mod::LfoRateMode::Count))
-            ? static_cast<mod::LfoRateMode>(rateModeIdx) : mod::LfoRateMode::FrequencyHz;
-
-        p.rateHz        = getVal(params::ParamId::Lfo1Rate);
-        p.periodSeconds = getVal(params::ParamId::Lfo1PeriodSec);
-
-        const auto divIdx = static_cast<std::uint8_t>(getVal(params::ParamId::Lfo1Division));
-        p.division = (divIdx < static_cast<std::uint8_t>(mod::LfoTempoDivision::Count))
-            ? static_cast<mod::LfoTempoDivision>(divIdx) : mod::LfoTempoDivision::Quarter;
-
-        const auto modIdx = static_cast<std::uint8_t>(getVal(params::ParamId::Lfo1Modifier));
-        p.modifier = (modIdx < static_cast<std::uint8_t>(mod::LfoTempoModifier::Count))
-            ? static_cast<mod::LfoTempoModifier>(modIdx) : mod::LfoTempoModifier::Straight;
-
-        p.fadeInSeconds = getVal(params::ParamId::Lfo1FadeIn);
-        p.outputSlewMs  = getVal(params::ParamId::Lfo1OutputSlew);
-        p.bipolar       = getVal(params::ParamId::Lfo1Bipolar) >= 0.5f;
-        p.oneShot       = getVal(params::ParamId::Lfo1OneShot) >= 0.5f;
-        p.amplitude     = amplitude;
-        
+        p.triggerMode   = static_cast<mod::LfoTriggerMode>(static_cast<int>(val(LfoField::TriggerMode)));
+        p.rateMode      = static_cast<mod::LfoRateMode>(static_cast<int>(val(LfoField::RateMode)));
+        p.rateHz        = val(LfoField::Rate);
+        p.periodSeconds = val(LfoField::PeriodSec);
+        p.division      = static_cast<mod::LfoTempoDivision>(static_cast<int>(val(LfoField::Division)));
+        p.modifier      = static_cast<mod::LfoTempoModifier>(static_cast<int>(val(LfoField::Modifier)));
+        p.fadeInSeconds = val(LfoField::FadeIn);
+        p.outputSlewMs  = val(LfoField::OutputSlew);
+        p.amplitude     = val(LfoField::Depth);
+        p.bipolar       = (val(LfoField::Bipolar) >= 0.5f);
+        p.oneShot       = (val(LfoField::OneShot) >= 0.5f);
         return p;
     }
 
@@ -576,8 +609,15 @@ private:
             snap.modulation.env1Value = static_cast<Sample>(0.0);
         }
         modMatrix_.computeSnapshotValues(modTable, store, lastSources, lastSampleIdx, snap.modulation.modulatedValues);
-        snap.modulation.lfo1Phase = globalLfo1_.currentPhase();
-        snap.modulation.lfo1Value = globalLfo1_.currentValue();
+        for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
+            snap.modulation.lfoPhase[m] = globalLfos_[m].currentPhase();
+            snap.modulation.lfoValue[m] = globalLfos_[m].currentValue();
+        }
+        const std::size_t refVoice = anyVoiceActive ? newestVoice : 0;
+        for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
+            snap.modulation.lfoPhase[mod::kNumMonoLfos + p] = polyLfos_[refVoice][p].currentPhase();
+            snap.modulation.lfoValue[mod::kNumMonoLfos + p] = polyLfos_[refVoice][p].currentValue();
+        }
 
         const auto filterIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Filter1Type));
         const auto filterType = (filterIdx < static_cast<std::uint8_t>(dsp::FilterType::Count))
@@ -643,8 +683,6 @@ private:
 #pragma warning(disable : 4324)
 #endif
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> envBuffer_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> lfoBuffer_{};
-
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
@@ -659,7 +697,11 @@ private:
     std::array<std::uint64_t, kMaxPolyphony> voiceAges_{};
     std::uint64_t ageCounter_{ 0 };
 
-    mod::AdvancedLfo globalLfo1_{};
+    std::array<mod::AdvancedLfo, mod::kNumMonoLfos> globalLfos_{};
+    std::array<std::array<mod::AdvancedLfo, mod::kNumPolyLfos>, kMaxPolyphony> polyLfos_{};
+
+    alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, mod::kTotalLfos> lfoBuffers_{};
+
     mod::ModulationMatrix modMatrix_{};
     Sample modWheel_{ static_cast<Sample>(0.0) };
     Sample lastNoteVelocity_{ static_cast<Sample>(1.0) };   

@@ -221,34 +221,31 @@ public:
     }
 
     void resized() override {
-        const int pad = juce::jmax(4, getHeight() / 36);
+        const int pad = juce::jmax(2, getHeight() / 42);
         auto area = getLocalBounds().reduced(pad);
 
-        // --- PARTIE DROITE (~32 % de largeur) : Badge + Synchro & Timing ---
-        const int rightW = juce::jmax(130, static_cast<int>(area.getWidth() * 0.32f));
+        // --- PARTIE DROITE (~35 % de largeur) : Badge + Synchro & Timing ---
+        const int rightW = juce::jmax(96, static_cast<int>(area.getWidth() * 0.35f));
         auto rightArea = area.removeFromRight(rightW);
-        area.removeFromRight(pad * 2);
+        area.removeFromRight(pad);
 
-        // 1. Ligne haute : Badge LFO 1 + Mode de déclenchement (Free / Retrig / Sync)
-        const int headerH = juce::jmax(18, getHeight() / 11);
+        const int headerH = juce::jmax(15, getHeight() / 10);
         auto headerRow = rightArea.removeFromTop(headerH);
-        dragBadge_.setBounds(headerRow.removeFromLeft(juce::roundToInt(static_cast<float>(headerH) * 2.8f)).reduced(0, 1));
+        dragBadge_.setBounds(headerRow.removeFromLeft(juce::roundToInt(static_cast<float>(headerH) * 2.6f)).reduced(0, 1));
         headerRow.removeFromLeft(pad);
         triggerBar_.setBounds(headerRow);
 
         rightArea.removeFromTop(pad);
 
-        // 2. Mode de fréquence (Hz / Seconds / Tempo Sync) sur toute la largeur
-        const int modeH = juce::jmax(18, getHeight() / 12);
+        const int modeH = juce::jmax(14, getHeight() / 11);
         rateModeBar_.setBounds(rightArea.removeFromTop(modeH));
 
-        // 3. Division rythmique & Modificateur (Straight / Dotted / Triplet) si Tempo Sync
         const bool isTempo = (rateModeBar_.getSelectedIndex() == 2);
         if (isTempo) {
             rightArea.removeFromTop(pad);
-            const int tempoH = juce::jmax(18, getHeight() / 12);
+            const int tempoH = juce::jmax(14, getHeight() / 11);
             auto tempoRow = rightArea.removeFromTop(tempoH);
-            const int modW = juce::jmax(54, tempoRow.getWidth() / 3);
+            const int modW = juce::jmax(40, tempoRow.getWidth() / 3);
             modifierBar_.setBounds(tempoRow.removeFromRight(modW));
             tempoRow.removeFromRight(pad);
             divisionBox_.setBounds(tempoRow);
@@ -256,22 +253,20 @@ public:
 
         rightArea.removeFromTop(pad);
 
-        // 4. Ligne dédiée aux 2 boutons BI (Bipolar) & 1-SHOT
-        const int flagsH = juce::jmax(18, getHeight() / 12);
+        const int flagsH = juce::jmax(14, getHeight() / 11);
         auto flagsRow = rightArea.removeFromTop(flagsH);
         const int flagW = (flagsRow.getWidth() - pad) / 2;
         bipolarBtn_.setBounds(flagsRow.removeFromLeft(flagW));
         oneShotBtn_.setBounds(flagsRow.removeFromRight(flagW));
 
-        // 5. Rangée du bas à droite : Rate/Period (si non-Tempo) + FadeIn + OutSlew + Depth
-        const int timingH = juce::jmax(34, static_cast<int>(getHeight() * 0.22f));
+        const int timingH = juce::jmax(26, static_cast<int>(getHeight() * 0.25f));
         auto timingRow = rightArea.removeFromBottom(timingH);
         const int numTimingCols = isTempo ? 3 : 4;
         const int kW = timingRow.getWidth() / numTimingCols;
 
         auto placeTimingKnob = [](juce::Rectangle<int> cell, juce::Slider& s, SilkscreenIcon& icon) {
-            icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 4)));
-            const int sz = juce::jmax(16, juce::jmin(cell.getHeight(), cell.getWidth()) - 2);
+            icon.setBounds(cell.removeFromTop(juce::jmax(8, cell.getHeight() / 4)));
+            const int sz = juce::jmax(13, juce::jmin(cell.getHeight(), cell.getWidth()) - 1);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
@@ -285,15 +280,15 @@ public:
         placeTimingKnob(timingRow.removeFromLeft(kW), outSlewSlider_, outSlewIcon_);
         placeTimingKnob(timingRow,                    depthSlider_,   depthIcon_);
 
-        // --- PARTIE GAUCHE (~68 % de largeur) : Forme d'onde & 9 modificateurs ---
-        const int knobsH = juce::jmax(34, static_cast<int>(area.getHeight() * 0.22f));
+        // --- PARTIE GAUCHE (~65 % de largeur) : Forme d'onde & 9 modificateurs ---
+        const int knobsH = juce::jmax(26, static_cast<int>(area.getHeight() * 0.25f));
         auto knobsArea = area.removeFromBottom(knobsH);
         const int colW = knobsArea.getWidth() / 9;
 
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW);
-            icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 3)));
-            const int sz = juce::jmax(16, juce::jmin(cell.getHeight(), cell.getWidth()) - 1);
+            icon.setBounds(cell.removeFromTop(juce::jmax(8, cell.getHeight() / 3)));
+            const int sz = juce::jmax(13, juce::jmin(cell.getHeight(), cell.getWidth()) - 1);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
@@ -309,13 +304,14 @@ public:
 
         area.removeFromBottom(pad);
 
-        const int selectorW = juce::jmax(84, static_cast<int>(area.getWidth() * 0.29f));
+        const int selectorW = juce::jmax(58, static_cast<int>(area.getWidth() * 0.28f));
         shapeSelector_.setBounds(area.removeFromRight(selectorW));
         area.removeFromRight(pad);
         shapeView_.setBounds(area);
         shapeView_.repaint();
     }
-private:
+
+    private:
 
     void updateRateControlsVisibility() {
         const int mode = rateModeBar_.getSelectedIndex();

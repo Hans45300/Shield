@@ -55,7 +55,7 @@ private:
 
     auto panelList() noexcept {
         return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_,
-                        noisePanel_, lfoPanel_, mixerPanel_, env1Panel_,
+                        noisePanel_, mixerPanel_, env1Panel_,
                         scopePanel_);
     }
 
@@ -68,8 +68,8 @@ private:
     ModSourceBadge noteBadge_;
     juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };
 
-    LfoPanel lfoPanel_;
-    
+    std::array<std::unique_ptr<LfoPanel>, 8> lfoPanels_;
+
     juce::MidiKeyboardComponent midiKeyboard_;
     HoverTooltipOverlay tooltipOverlay_;
 
