@@ -2,29 +2,42 @@
 
 #include "common/Simd.h"
 #include "common/Types.h"
+#include "dsp/core/StereoMixHelpers.h"
 #include "dsp/filters/SvfFilter.h"
+#include "dsp/oscillators/NoiseEngine.h"
 #include "dsp/oscillators/Oscillator.h"
 #include "dsp/voices/SpatialProcessor.h"
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <cmath>
 
 namespace shield::dsp {
 
-// Paramètres d'exécution d'un bloc pour une StereoVoice
 struct VoiceBlockParams {
     BaseShapeParams oscShape{};
     Sample oscEdgeSlew{ static_cast<Sample>(0.0) };
     OscillatorBlockInput oscInput{};
 
+    BaseShapeParams osc2Shape{};
+    Sample osc2EdgeSlew{ static_cast<Sample>(0.0) };
+    OscillatorBlockInput osc2Input{};
+    Sample osc2Pan{ static_cast<Sample>(0.0) };
+
+    BaseShapeParams subShape{};
+    Sample subEdgeSlew{ static_cast<Sample>(0.0) };
+    OscillatorBlockInput subInput{};
+    Sample subPan{ static_cast<Sample>(0.0) };
+
+    NoiseBlockParams noise{};
+
     FilterType filterType{ FilterType::Morph };
     Sample filterCutoffHz{ static_cast<Sample>(20000.0) };
     Sample filterResonance{ static_cast<Sample>(0.0) };
     Sample filterDrive{ static_cast<Sample>(1.0) };
-    const Sample* filterCutoffModHz{ nullptr }; // Audio-rate
+    const Sample* filterCutoffModHz{ nullptr };
     const Sample* filterResonanceMod{ nullptr };
-    FilterSlope filterSlope{FilterSlope::Slope12dB};
+    FilterSlope filterSlope{ FilterSlope::Slope12dB };
     Sample filterKeyTrack{ static_cast<Sample>(0.0) };
 
     Sample pan{ static_cast<Sample>(0.0) };
@@ -32,10 +45,9 @@ struct VoiceBlockParams {
     Sample randomSpread{ static_cast<Sample>(0.0) };
     Sample filterMorph{ static_cast<Sample>(0.0) };
     const Sample* filterMorphMod{ nullptr };
-    const Sample* ampEnvelopeBuffer{ nullptr }; // Enveloppe d'amplitude par échantillon [0, 1]
+    const Sample* ampEnvelopeBuffer{ nullptr };
 };
 
-// Voix stéréo complète : Oscillateur Stéréo -> Double Filtre ZDF SVF (L/R) -> Spatial Engine.
 class StereoVoice {
 public:
     StereoVoice() noexcept = default;
@@ -43,9 +55,11 @@ public:
     void prepare(Sample sampleRate, std::uint32_t voiceIndex) noexcept {
         voiceIndex_ = voiceIndex;
         osc_.prepare(sampleRate);
+        osc2_.prepare(sampleRate);
+        subOsc_.prepare(sampleRate);
+        noiseGen_.prepare(sampleRate, 0xB015E000ULL + static_cast<std::uint64_t>(voiceIndex) * 6151ULL);
         filterL_.prepare(sampleRate);
         filterR_.prepare(sampleRate);
-        // Seed unique et déterministe par voix
         spatial_.initVoiceSeed(0x5A170000ULL + static_cast<std::uint64_t>(voiceIndex) * 7919ULL);
         reset();
     }
@@ -55,6 +69,8 @@ public:
         midiNote_ = static_cast<Sample>(60.0);
         velocity_ = static_cast<Sample>(1.0);
         osc_.reset();
+        osc2_.reset();
+        subOsc_.reset();
         filterL_.reset();
         filterR_.reset();
     }
@@ -65,6 +81,8 @@ public:
         velocity_ = velocity;
         if (resetOscPhase) {
             osc_.reset();
+            osc2_.reset();
+            subOsc_.reset();
             filterL_.reset();
             filterR_.reset();
         }
@@ -98,17 +116,39 @@ public:
             ? params.filterResonanceMod[0]
             : params.filterResonance;
 
-            // 1. Génération stéréo dès l'oscillateur
+        // 1. OSC 1
         OscillatorBlockInput oscIn = params.oscInput;
         oscIn.baseMidiNote = midiNote_;
-        osc_.processBlockStereo(params.oscShape,
-                                params.oscEdgeSlew,
-                                oscIn,
-                                voiceBufL_.data(),
-                                voiceBufR_.data(),
-                                numSamples);
+        osc_.processBlockStereo(params.oscShape, params.oscEdgeSlew, oscIn,
+                                voiceBufL_.data(), voiceBufR_.data(), numSamples);
+        mix::applyConstantPowerPan(voiceBufL_.data(), voiceBufR_.data(), numSamples, params.pan);
 
-        // 2. Calcul du Key Tracking par voix (référence C4 = MIDI 60)
+        // 2. OSC 2
+        if (params.osc2Input.level > static_cast<Sample>(1e-5)) {
+            OscillatorBlockInput osc2In = params.osc2Input;
+            osc2In.baseMidiNote = midiNote_;
+            osc2_.processBlockStereo(params.osc2Shape, params.osc2EdgeSlew, osc2In,
+                                     osc2BufL_.data(), osc2BufR_.data(), numSamples);
+            mix::applyConstantPowerPan(osc2BufL_.data(), osc2BufR_.data(), numSamples, params.osc2Pan);
+            mix::accumulateStereo(osc2BufL_.data(), osc2BufR_.data(), voiceBufL_.data(), voiceBufR_.data(), numSamples);
+        }
+
+        // 3. SUB (Oscillateur complet) & NOISE (Couleur, Rate, Densité, Résonance, Drive)
+        if (params.subInput.level > static_cast<Sample>(1e-5)) {
+            OscillatorBlockInput subIn = params.subInput;
+            subIn.baseMidiNote = midiNote_;
+            subOsc_.processBlockStereo(params.subShape, params.subEdgeSlew, subIn,
+                                    osc2BufL_.data(), osc2BufR_.data(), numSamples);
+            mix::applyConstantPowerPan(osc2BufL_.data(), osc2BufR_.data(), numSamples, params.subPan);
+            mix::accumulateStereo(osc2BufL_.data(), osc2BufR_.data(), voiceBufL_.data(), voiceBufR_.data(), numSamples);
+        }
+
+        if (params.noise.level > static_cast<Sample>(1e-5)) {
+            noiseGen_.processBlock(params.noise, monoAuxBuf_.data(), numSamples);
+            mix::mixMonoToStereoPanned(monoAuxBuf_.data(), voiceBufL_.data(), voiceBufR_.data(), numSamples, params.noise.level, params.noise.pan);
+        }
+
+        // 4. Key Tracking (référence C4 = MIDI 60)
         const Sample keyFactor = (std::abs(params.filterKeyTrack) > static_cast<Sample>(1e-5))
             ? std::exp2(params.filterKeyTrack * (midiNote_ - static_cast<Sample>(60.0)) * static_cast<Sample>(1.0 / 12.0))
             : static_cast<Sample>(1.0);
@@ -129,37 +169,20 @@ public:
             effectiveCutoffMod = voiceCutoffBuf_.data();
         }
 
-        // 3. Filtrage stéréo indépendant L & R
-        filterL_.processBlock(params.filterType,
-                              effectiveCutoffHz,
-                              effectiveResonance,
-                              params.filterDrive,
-                              effectiveCutoffMod,
-                              voiceBufL_.data(),
-                              numSamples,
-                              params.filterSlope,
-                              params.filterMorph,
-                              params.filterMorphMod);
+        // 5. Double filtre ZDF SVF L/R
+        filterL_.processBlock(params.filterType, effectiveCutoffHz, effectiveResonance, params.filterDrive,
+                              effectiveCutoffMod, voiceBufL_.data(), numSamples,
+                              params.filterSlope, params.filterMorph, params.filterMorphMod);
 
-        filterR_.processBlock(params.filterType,
-                              effectiveCutoffHz,
-                              effectiveResonance,
-                              params.filterDrive,
-                              effectiveCutoffMod,
-                              voiceBufR_.data(),
-                              numSamples,
-                              params.filterSlope,
-                              params.filterMorph,
-                              params.filterMorphMod);
-        // 4. Spatial Engine par voix (Width + Pan + Voice Random Position)
-        spatial_.processBlock(voiceBufL_.data(),
-                              voiceBufR_.data(),
-                              numSamples,
-                              params.pan,
-                              params.width,
-                              params.randomSpread);
+        filterR_.processBlock(params.filterType, effectiveCutoffHz, effectiveResonance, params.filterDrive,
+                              effectiveCutoffMod, voiceBufR_.data(), numSamples,
+                              params.filterSlope, params.filterMorph, params.filterMorphMod);
 
-        // 5. Application de l'enveloppe d'amplitude + vélocité et accumulation SIMD dans le bus maître
+        // 6. Spatial Engine
+        spatial_.processBlock(voiceBufL_.data(), voiceBufR_.data(), numSamples,
+                              static_cast<Sample>(0.0), params.width, params.randomSpread);
+
+        // 7. Enveloppe d'amplitude + vélocité
         const simd::Batch<Sample> velBatch(velocity_);
         std::size_t i = 0;
         const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
@@ -167,11 +190,8 @@ public:
         if (params.ampEnvelopeBuffer != nullptr) {
             for (; i < vecEnd; i += simd::kWidth) {
                 const auto env = simd::load(&params.ampEnvelopeBuffer[i]) * velBatch;
-                const auto l = simd::load(&voiceBufL_[i]) * env;
-                const auto r = simd::load(&voiceBufR_[i]) * env;
-
-                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + l);
-                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + r);
+                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * env);
+                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * env);
             }
             for (; i < numSamples; ++i) {
                 const Sample env = params.ampEnvelopeBuffer[i] * velocity_;
@@ -180,11 +200,8 @@ public:
             }
         } else {
             for (; i < vecEnd; i += simd::kWidth) {
-                const auto l = simd::load(&voiceBufL_[i]) * velBatch;
-                const auto r = simd::load(&voiceBufR_[i]) * velBatch;
-
-                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + l);
-                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + r);
+                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * velBatch);
+                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * velBatch);
             }
             for (; i < numSamples; ++i) {
                 alignedMixOutL[i] += voiceBufL_[i] * velocity_;
@@ -200,12 +217,16 @@ private:
 #endif
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceBufL_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceBufR_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> osc2BufL_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> osc2BufR_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> monoAuxBuf_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBuf_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
 
-    Oscillator osc_{};
+    Oscillator osc_{}, osc2_{}, subOsc_{};
+    NoiseEngine noiseGen_{};
     SvfFilter filterL_{};
     SvfFilter filterR_{};
     SpatialProcessor spatial_{};

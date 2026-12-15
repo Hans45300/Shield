@@ -27,7 +27,17 @@ enum class KnobIconType {
     Width,
     ThemeDark,
     ThemeLight,
-    KeyTrack
+    KeyTrack,
+    EnvDelay,
+    EnvAttack,
+    EnvHold,
+    EnvDecay,
+    EnvSustain,
+    EnvRelease,
+    Bipolar,
+    OneShot,
+    Level,
+    Pan
 };
 
 struct ShieldIconFactory {
@@ -167,7 +177,76 @@ struct ShieldIconFactory {
                 p.addRectangle(0.28f, 0.15f, 0.16f, 0.42f);
                 p.addRectangle(0.56f, 0.15f, 0.16f, 0.42f);
                 break;
-        }
+            case KnobIconType::EnvDelay:
+                // Attente initiale au niveau zéro + début de montée d'attaque
+                p.startNewSubPath(0.05f, 0.85f); p.lineTo(0.55f, 0.85f);
+                p.lineTo(0.95f, 0.15f);
+                p.startNewSubPath(0.55f, 0.65f); p.lineTo(0.55f, 0.92f);
+                break;
+
+            case KnobIconType::EnvAttack:
+                // Rampe montante d'attaque + amorce du sommet
+                p.startNewSubPath(0.08f, 0.85f); p.lineTo(0.82f, 0.15f);
+                p.lineTo(0.95f, 0.35f);
+                break;
+
+            case KnobIconType::EnvHold:
+                // Montée rapide + plateau de maintien au sommet + amorce de descente
+                p.startNewSubPath(0.05f, 0.75f); p.lineTo(0.24f, 0.15f);
+                p.lineTo(0.78f, 0.15f); p.lineTo(0.95f, 0.45f);
+                break;
+
+            case KnobIconType::EnvDecay:
+                // Sommet + pente descendante de déclin + plateau de sustain
+                p.startNewSubPath(0.05f, 0.15f); p.lineTo(0.22f, 0.15f);
+                p.lineTo(0.68f, 0.65f); p.lineTo(0.95f, 0.65f);
+                break;
+
+            case KnobIconType::EnvSustain:
+                // Ligne de base + palier de maintien intermédiaire
+                p.startNewSubPath(0.05f, 0.85f); p.lineTo(0.95f, 0.85f);
+                p.startNewSubPath(0.15f, 0.40f); p.lineTo(0.85f, 0.40f);
+                p.startNewSubPath(0.50f, 0.25f); p.lineTo(0.50f, 0.55f);
+                break;
+
+            case KnobIconType::EnvRelease:
+                // Palier de maintien + pente descendante de relâchement jusqu'à zéro
+                p.startNewSubPath(0.05f, 0.35f); p.lineTo(0.32f, 0.35f);
+                p.lineTo(0.95f, 0.85f);
+                break;
+            case KnobIconType::Bipolar:
+                // Axe zéro horizontal + onde qui oscille au-dessus et en dessous (+/-)
+                p.startNewSubPath(0.05f, 0.50f); p.lineTo(0.95f, 0.50f);
+                p.startNewSubPath(0.10f, 0.50f);
+                p.quadraticTo(0.30f, 0.08f, 0.50f, 0.50f);
+                p.quadraticTo(0.70f, 0.92f, 0.90f, 0.50f);
+                break;
+
+            case KnobIconType::OneShot:
+                // Cycle unique terminé par un arrêt net vertical (->|)
+                p.startNewSubPath(0.08f, 0.75f);
+                p.quadraticTo(0.32f, 0.12f, 0.58f, 0.75f);
+                p.lineTo(0.80f, 0.75f);
+                p.startNewSubPath(0.84f, 0.20f);
+                p.lineTo(0.84f, 0.80f);
+                break;
+
+            case KnobIconType::Level:
+                // Haut-parleur / triangle de gain croissant
+                p.startNewSubPath(0.10f, 0.80f);
+                p.lineTo(0.90f, 0.80f);
+                p.lineTo(0.90f, 0.20f);
+                p.closeSubPath();
+                break;
+
+            case KnobIconType::Pan:
+                // Balance gauche/droite (flèche double avec repère central)
+                p.startNewSubPath(0.50f, 0.15f); p.lineTo(0.50f, 0.85f);
+                p.startNewSubPath(0.10f, 0.50f); p.lineTo(0.90f, 0.50f);
+                p.startNewSubPath(0.25f, 0.30f); p.lineTo(0.10f, 0.50f); p.lineTo(0.25f, 0.70f);
+                p.startNewSubPath(0.75f, 0.30f); p.lineTo(0.90f, 0.50f); p.lineTo(0.75f, 0.70f);
+                break;
+            }
         return p;
     }
 };

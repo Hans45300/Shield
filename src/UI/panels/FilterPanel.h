@@ -6,10 +6,11 @@
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
-#include "ui/components/HoverTooltipOverlay.h"
-#include "ui/components/IconChoiceBar.h"
-#include "ui/components/ModulationDragOverlay.h"
-#include "ui/components/SilkscreenIcon.h"
+#include "UI/items/HoverTooltipOverlay.h"
+#include "UI/items/IconChoiceBar.h"
+#include "UI/items/ModulationDragOverlay.h"
+#include "UI/items/SilkscreenIcon.h"
+#include "UI/bindings/UiBindingHelpers.h"
 #include <array>
 #include <cmath>
 #include <complex>
@@ -254,11 +255,11 @@ public:
         };
         addAndMakeVisible(morphSlider_);
 
-        setupKnob(cutoffSlider_,    cutoffIcon_,    params::ParamId::Filter1Cutoff,    0.3);
-        setupKnob(resonanceSlider_, resonanceIcon_, params::ParamId::Filter1Resonance, 1.0);
-        setupKnob(driveSlider_,     driveIcon_,     params::ParamId::Filter1Drive,     1.0);
-        setupKnob(widthSlider_,     widthIcon_,     params::ParamId::SpatialWidth,     1.0);
-        setupKnob(keyTrackSlider_,    keyTrackIcon_,  params::ParamId::Filter1KeyTrack,  1.0);
+        helpers::setupKnob(*this, store_, cutoffSlider_,    cutoffIcon_,    params::ParamId::Filter1Cutoff,    { .isLog = true, .interval = 0.1 });
+        helpers::setupKnob(*this, store_, resonanceSlider_, resonanceIcon_, params::ParamId::Filter1Resonance);
+        helpers::setupKnob(*this, store_, driveSlider_,     driveIcon_,     params::ParamId::Filter1Drive);
+        helpers::setupKnob(*this, store_, widthSlider_,     widthIcon_,     params::ParamId::SpatialWidth);
+        helpers::setupKnob(*this, store_, keyTrackSlider_,  keyTrackIcon_,  params::ParamId::Filter1KeyTrack);
         syncFromStore();
     }
 
@@ -363,6 +364,7 @@ public:
     }
     void paint(juce::Graphics& g) override {
         const auto& c = theme::current();
+        const float titleFont = juce::jlimit(10.0f, 20.0f, static_cast<float>(getHeight()) * 0.048f);
         const auto b = getLocalBounds().toFloat();
         g.setColour(juce::Colour(c.panelBg));
         g.fillRoundedRectangle(b, 8.0f);
@@ -370,7 +372,7 @@ public:
         g.drawRoundedRectangle(b, 8.0f, 1.0f);
 
         g.setColour(juce::Colour(c.accentCyan));
-        g.setFont(juce::FontOptions(11.5f, juce::Font::bold));
+        g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
         g.drawText("FILTER", 10, 4, 60, 18, juce::Justification::centredLeft);
     }
 
@@ -438,23 +440,6 @@ private:
 
     void updateMorphVisibility() {
         morphSlider_.setVisible(typeBar_.getSelectedIndex() == 0);
-    }
-
-    void setupKnob(juce::Slider& s, SilkscreenIcon& icon, params::ParamId id, double skew) {
-        const auto& meta = store_.getMeta(id);
-        s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-        s.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-        s.setRange(meta.minValue, meta.maxValue, 0.001);
-        s.setDoubleClickReturnValue(true, meta.defaultValue);
-        if (skew != 1.0) {
-            s.setSkewFactor(skew);
-        }
-        s.onValueChange = [this, &s, id] {
-            store_.setBaseValue(id, static_cast<float>(s.getValue()));
-            responseView_.repaint();
-        };
-        addAndMakeVisible(s);
-        addAndMakeVisible(icon);
     }
 
     params::ParameterStore& store_;

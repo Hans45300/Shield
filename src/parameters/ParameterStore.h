@@ -146,6 +146,52 @@ private:
         registerParam(ParamId::Osc1UnisonDetune,    "Osc 1 Unison Detune",     0.0f, 1.0f, 0.2f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc1UnisonHarmonize, "Osc 1 Unison Harmonize",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
 
+        // Oscillateur 2
+        registerParam(ParamId::Osc2Shape,           "Osc 2 Shape",            0.0f, 12.0f,    1.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::Osc2ShapeParam,      "Osc 2 Shape Param",      0.0f, 1.0f,     0.5f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2EdgeSlew,        "Osc 2 Edge Slew",        0.0f, 1.0f,     0.1f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2PitchSemis,      "Osc 2 Pitch",          -48.0f, 48.0f,    0.0f,   DisplayMode::Semitones,   true);
+        registerParam(ParamId::Osc2PitchCents,      "Osc 2 Fine",          -100.0f, 100.0f,   0.0f,   DisplayMode::Cents,       true);
+        registerParam(ParamId::Osc2PhaseOffset,     "Osc 2 Phase",            0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
+        registerParam(ParamId::Osc2PhaseStretch,    "Osc 2 Stretch",          0.1f, 8.0f,     1.0f,   DisplayMode::Linear,      true);
+        registerParam(ParamId::Osc2Bend,            "Osc 2 Bend",            -0.98f, 0.98f,   0.0f,   DisplayMode::Percentage,  true);
+        registerParam(ParamId::Osc2Fold,            "Osc 2 Fold",             1.0f, 12.0f,    1.0f,   DisplayMode::Linear,      true);
+        registerParam(ParamId::Osc2Skew,            "Osc 2 Skew",             0.05f, 0.95f,   0.5f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2Rectify,         "Osc 2 Rectify",          0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2Level,           "Osc 2 Level",            0.0f, 1.0f,     0.8f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2Pan,             "Osc 2 Pan",             -1.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2FoldOffset,      "Osc 2 Fold Offset",     -1.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2UnisonVoices,    "Osc 2 Unison Voices",    1.0f, 8.0f,     1.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::Osc2UnisonDetune,    "Osc 2 Unison Detune",    0.0f, 1.0f,     0.2f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2UnisonHarmonize, "Osc 2 Unison Harmonize", 0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+
+        // Sub Oscillator
+        registerParam(ParamId::SubShape,           "Sub Shape",            0.0f,  12.0f,  0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::SubShapeParam,      "Sub Shape Param",      0.0f,   1.0f,  0.5f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubEdgeSlew,        "Sub Edge Slew",        0.0f,   1.0f,  0.1f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubPhaseOffset,     "Sub Phase",            0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  true);
+        registerParam(ParamId::SubPhaseStretch,    "Sub Stretch",          0.1f,   8.0f,  1.0f,   DisplayMode::Linear,      true);
+        registerParam(ParamId::SubBend,            "Sub Bend",            -0.98f,  0.98f, 0.0f,   DisplayMode::Percentage,  true);
+        registerParam(ParamId::SubFold,            "Sub Fold",             1.0f,  12.0f,  1.0f,   DisplayMode::Linear,      true);
+        registerParam(ParamId::SubSkew,            "Sub Skew",             0.05f,  0.95f, 0.5f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubRectify,         "Sub Rectify",          0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubFoldOffset,      "Sub Fold Offset",     -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubUnisonVoices,    "Sub Unison Voices",    1.0f,   8.0f,  1.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::SubUnisonDetune,    "Sub Unison Detune",    0.0f,   1.0f,  0.2f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubUnisonHarmonize, "Sub Unison Harmonize", 0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubOctaveDown,      "Sub -2 Octaves",       0.0f,   1.0f,  0.0f,   DisplayMode::Toggle,      false);
+        registerParam(ParamId::SubLevel,           "Sub Level",            0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubPan,             "Sub Pan",             -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+
+        // Noise Generator
+        registerParam(ParamId::NoiseColor,         "Noise Color",          0.0f,   2.0f,  0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::NoiseRate,          "Noise Rate",          10.0f, 24000.0f, 24000.0f, DisplayMode::FrequencyHz, false);
+        registerParam(ParamId::NoiseDensity,       "Noise Density",        0.0f,   1.0f,  1.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::NoiseResonance,     "Noise Resonance",      0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::NoiseDrive,         "Noise Drive",          1.0f,  10.0f,  1.0f,   DisplayMode::Linear,      false);
+        registerParam(ParamId::NoiseLevel,         "Noise Level",          0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::NoisePan,           "Noise Pan",           -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        
         // Filtre 1 (Cutoff marqué audio-rate)
         registerParam(ParamId::Filter1Type,      "Filter 1 Type",       0.0f, 1.0f,     0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Filter1Cutoff,    "Filter 1 Cutoff",    20.0f, 20000.0f, 20000.0f, DisplayMode::FrequencyHz, true);
@@ -165,7 +211,7 @@ private:
         // LFO 1
         registerParam(ParamId::Lfo1Shape,        "LFO 1 Shape",         0.0f, 10.0f,    0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Lfo1Rate,         "LFO 1 Rate",          0.01f, 100.0f,  1.0f,   DisplayMode::FrequencyHz, false);
-        registerParam(ParamId::Lfo1Depth,        "LFO 1 Depth",         0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Lfo1Depth,        "LFO 1 Depth",         0.0f, 1.0f,     1.0f,   DisplayMode::Percentage,  false);
 
         // LFO 1 Shape & Processors
         registerParam(ParamId::Lfo1Category,     "LFO 1 Category",     0.0f,  4.0f,    0.0f,  DisplayMode::Choice,     false);

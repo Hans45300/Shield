@@ -18,8 +18,7 @@ public:
         const auto& lfoMeta = store_.getMeta(params::ParamId::Lfo1Rate);
         lfoRateSlider_.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
         lfoRateSlider_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-        lfoRateSlider_.setRange(lfoMeta.minValue, lfoMeta.maxValue, 0.01);
-        lfoRateSlider_.setSkewFactor(0.35);
+        helpers::setLogarithmicRange(lfoRateSlider_, lfoMeta.minValue, lfoMeta.maxValue, 0.01);
         lfoRateSlider_.setDoubleClickReturnValue(true, lfoMeta.defaultValue);
         lfoRateSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Rate), juce::dontSendNotification);
         lfoRateSlider_.onValueChange = [this] {

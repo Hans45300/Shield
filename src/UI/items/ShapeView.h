@@ -5,7 +5,7 @@
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
-#include "ui/components/ShapeParamIds.h"
+#include "UI/components/ShapeParamIds.h"
 #include <array>
 #include <cmath>
 #include <functional>

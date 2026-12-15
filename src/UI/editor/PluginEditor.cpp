@@ -1,4 +1,4 @@
-#include "ui/editor/PluginEditor.h"
+#include "UI/editor/PluginEditor.h"
 #include "app/PluginProcessor.h"
 #include <cmath>
 
@@ -8,10 +8,19 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     : AudioProcessorEditor(&processor),
       processor_(processor),
       modDragOverlay_(processor.parameterStore(), processor.modulationTable()),
-      osc1Panel_(processor.parameterStore(), ShapeParamIds::forOsc1(), "OSC 1"),
-      lfoPanel_(processor.parameterStore(), modDragOverlay_),
+      osc1Panel_(processor.parameterStore(), OscillatorBinding::forOsc1()),
+      osc2Panel_(processor.parameterStore(), OscillatorBinding::forOsc2()),
+      subPanel_(processor.parameterStore(), SubBinding::forSub()),
+      noisePanel_(processor.parameterStore(), NoiseBinding::forNoise()),
+      mixerPanel_(processor_.parameterStore(), {
+          { "OSC 1", params::ParamId::Osc1Level,  params::ParamId::Osc1Pan },
+          { "OSC 2", params::ParamId::Osc2Level,  params::ParamId::Osc2Pan },
+          { "SUB",   params::ParamId::SubLevel,   params::ParamId::SubPan },
+          { "NOISE", params::ParamId::NoiseLevel, params::ParamId::NoisePan }
+      }),
+      lfoPanel_(processor.parameterStore(), modDragOverlay_, LfoBinding::forLfo1()),
       filterPanel_(processor.parameterStore()),
-      env1Panel_(processor.parameterStore(), modDragOverlay_),
+      env1Panel_(processor.parameterStore(), modDragOverlay_, EnvelopeBinding::forEnv1()),
       themeSelector_(processor.parameterStore(), params::ParamId::UiTheme, {
           { "Dark Theme",  ShieldIconFactory::createIconPath(KnobIconType::ThemeDark),  true },
           { "Light Theme", ShieldIconFactory::createIconPath(KnobIconType::ThemeLight), true }
@@ -25,40 +34,25 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       midiKeyboard_(processor.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
 
         setResizable(true, true);
-        setResizeLimits(860, 525, 2160, 1320);
+        setResizeLimits(1020, 540, 2720, 1440);
         if (auto* editorConstrainer = getConstrainer()) {
-            editorConstrainer->setFixedAspectRatio(1080.0 / 660.0);
+            editorConstrainer->setFixedAspectRatio(1360.0 / 720.0);
         }
-        setSize(1080, 660);
+        setSize(1360, 720);
         setLookAndFeel(&lookAndFeel_);
-        osc1Panel_.registerModulationTargets(modDragOverlay_);
-        lfoPanel_.registerModulationTargets(modDragOverlay_);
 
-        auto refreshAllModStates = [this] {
-            const auto& table = processor_.modulationTable();
-            modDragOverlay_.refreshTargetStates();
-            env1Panel_.refreshBadgeState(table);
-            env1Panel_.refreshModulationState(table);
-            osc1Panel_.refreshModulationState(table);
-            lfoPanel_.refreshBadgeState(table);
-            lfoPanel_.refreshModulationState(table);
-            filterPanel_.refreshModulationState(table);
+    auto refreshAllModStates = [this] {
+        const auto& table = processor_.modulationTable();
+        modDragOverlay_.refreshTargetStates();
+        helpers::refreshPanelsModState(table, panelList());
 
-            auto hasSrc = [&](mod::ModSource src) {
-                const std::size_t limit = table.highWaterMark();
-                for (std::size_t i = 0; i < limit; ++i) {
-                    const auto s = table.getSlot(i);
-                    if (s.enabled && s.source == src) return true;
-                }
-                return false;
-            };
-            pitchWheelBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::PitchWheel));
-            velBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::Velocity));
-            modWheelBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::ModWheel));
-            chanAtBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::ChannelAftertouch));
-            polyAtBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::PolyAftertouch));
-            noteBadge_.setHasActiveRoutes(hasSrc(mod::ModSource::Note));
-        };
+        velBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::Velocity));
+        modWheelBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::ModWheel));
+        pitchWheelBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::PitchWheel));
+        chanAtBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::ChannelAftertouch));
+        polyAtBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::PolyAftertouch));
+        noteBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::Note));
+    };
 
         themeSelector_.onSelectionChanged = [this] {
             const bool isLight = (themeSelector_.getSelectedIndex() == 1);
@@ -115,17 +109,11 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     voiceCounterLabel_.setColour(juce::Label::textColourId, juce::Colour(0xff38bdf8));
     addAndMakeVisible(voiceCounterLabel_);
 
-    addAndMakeVisible(osc1Panel_);
-    addAndMakeVisible(lfoPanel_);
-    addAndMakeVisible(filterPanel_);
+    helpers::initPanels(*this, modDragOverlay_, tooltipOverlay_, formatParamValue, panelList());
+
     filterPanel_.registerModulationTargets(modDragOverlay_);
 
     addAndMakeVisible(midiKeyboard_);
-
-    osc1Panel_.registerTooltips(tooltipOverlay_, formatParamValue);
-    filterPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
-    lfoPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
-    env1Panel_.registerTooltips(tooltipOverlay_, formatParamValue);
 
     auto regBadgeTooltip = [&](ModSourceBadge& badge, const juce::String& title, const juce::String& desc) {
         tooltipOverlay_.registerControl(badge, ControlHelpInfo{
@@ -181,9 +169,11 @@ void ShieldAudioProcessorEditor::paint(juce::Graphics& g) {
     g.setColour(c.borderSubtle);
     g.drawHorizontalLine(topBar.getBottom(), 0.0f, static_cast<float>(getWidth()));
 
+    const float logoFont = juce::jlimit(14.0f, 32.0f, static_cast<float>(topH) * 0.46f);
+    const int logoPad    = juce::roundToInt(static_cast<float>(topH) * 0.38f);
     g.setColour(c.accentCyan);
-    g.setFont(juce::FontOptions(16.0f, juce::Font::bold));
-    g.drawText("SHIELD", topBar.withTrimmedLeft(14), juce::Justification::centredLeft);
+    g.setFont(juce::FontOptions(logoFont, juce::Font::bold));
+    g.drawText("SHIELD", topBar.withTrimmedLeft(logoPad), juce::Justification::centredLeft);
 }
 
 void ShieldAudioProcessorEditor::resized() {
@@ -191,19 +181,26 @@ void ShieldAudioProcessorEditor::resized() {
     auto area = getLocalBounds();
 
     // 1. Barre supérieure (hauteur fixe proportionnelle, jamais rognée)
+    const float uiScale = static_cast<float>(getWidth()) / 1080.0f;
+    auto sx = [uiScale](int basePx) { return juce::roundToInt(static_cast<float>(basePx) * uiScale); };
+
     const int topH = juce::jmax(36, getHeight() / 16);
-    auto topBar = area.removeFromTop(topH).reduced(12, 5);
+    auto topBar = area.removeFromTop(topH).reduced(sx(12), juce::jmax(4, topH / 7));
 
     // Droite : Thème (Lune/Soleil) + Compteur de voix
-    themeSelector_.setBounds(topBar.removeFromRight(58));
-    topBar.removeFromRight(10);
-    voiceCounterLabel_.setBounds(topBar.removeFromRight(115));
+    themeSelector_.setBounds(topBar.removeFromRight(sx(58)));
+    topBar.removeFromRight(sx(10));
 
-    // Centre/Gauche : Pastilles globales VEL et MOD (après le titre "SHIELD")
-    auto placeBadge = [&](ModSourceBadge& badge, int w) {
-        badge.setBounds(topBar.removeFromLeft(w));
-        topBar.removeFromLeft(5);
+    voiceCounterLabel_.setFont(juce::FontOptions(juce::jlimit(11.0f, 24.0f, static_cast<float>(topH) * 0.34f), juce::Font::bold));
+    voiceCounterLabel_.setBounds(topBar.removeFromRight(sx(115)));
+
+    // Centre/Gauche : Pastilles globales MIDI proportionnelles
+    topBar.removeFromLeft(sx(96));
+    auto placeBadge = [&](ModSourceBadge& badge, int baseW) {
+        badge.setBounds(topBar.removeFromLeft(sx(baseW)));
+        topBar.removeFromLeft(sx(5));
     };
+
     placeBadge(velBadge_,        48);
     placeBadge(modWheelBadge_,   50);
     placeBadge(pitchWheelBadge_, 44);
@@ -218,23 +215,40 @@ void ShieldAudioProcessorEditor::resized() {
     midiKeyboard_.setBounds(area.removeFromBottom(keyboardH));
     area.removeFromBottom(gap);
 
-    // 3. Grille centrale 2 lignes x 2 colonnes (62 % gauche, 38 % droite)
-    const int halfH = (area.getHeight() - gap) / 2;
-    const int leftW = static_cast<int>(area.getWidth() * 0.62f);
+    // 3. Grille centrale 3 rangées
+    const int deckH = (area.getHeight() - gap * 2) / 3;
 
-    // Ligne supérieure : OSC 1 (46 %) + espace central libre + Filter & Spatial (36 %)
-    auto upperDeck = area.removeFromTop(halfH);
-    const int oscW   = static_cast<int>(area.getWidth() * 0.46f);
-    const int rightW = static_cast<int>(area.getWidth() * 0.36f);
+    // Rangée 1 : OSC 1 (36 %) | [Futur module central] | OSC 2 (36 %)
+    auto row1 = area.removeFromTop(deckH);
+    const int oscW = static_cast<int>((row1.getWidth() - gap * 2) * 0.36f);
+    osc1Panel_.setBounds(row1.removeFromLeft(oscW));
+    osc2Panel_.setBounds(row1.removeFromRight(oscW));
 
-    osc1Panel_.setBounds(upperDeck.removeFromLeft(oscW));
-    filterPanel_.setBounds(upperDeck.removeFromRight(rightW));
     area.removeFromTop(gap);
 
-    // Ligne inférieure : LFO 1 (62 % gauche) + Matrice de Modulation (38 % droite)
-    lfoPanel_.setBounds(area.removeFromLeft(leftW));
-    area.removeFromLeft(gap);
-    env1Panel_.setBounds(area.removeFromRight(rightW));
+    // Rangée 2 : SUB (36 %) | FILTER (36 %) | NOISE (28 %)
+    auto row2 = area.removeFromTop(deckH);
+    const int subW    = static_cast<int>((row2.getWidth() - gap * 2) * 0.36f);
+    const int filterW = static_cast<int>((row2.getWidth() - gap * 2) * 0.36f);
+    subPanel_.setBounds(row2.removeFromLeft(subW));
+    row2.removeFromLeft(gap);
+    filterPanel_.setBounds(row2.removeFromLeft(filterW));
+    row2.removeFromLeft(gap);
+    noisePanel_.setBounds(row2);
+
+    area.removeFromTop(gap);
+
+    // Rangée 3 : LFO 1 (50 %) | MIXER (18 %) | AMP AHDSR (32 %)
+    auto row3 = area;
+    const int totalLowerW = row3.getWidth() - gap * 2;
+    const int leftW = static_cast<int>(totalLowerW * 0.50f);
+    const int mixW  = static_cast<int>(totalLowerW * 0.18f);
+
+    lfoPanel_.setBounds(row3.removeFromLeft(leftW));
+    row3.removeFromLeft(gap);
+    mixerPanel_.setBounds(row3.removeFromLeft(mixW));
+    row3.removeFromLeft(gap);
+    env1Panel_.setBounds(row3);
 
     // 4. Overlay HUD Tooltip plein écran
     tooltipOverlay_.setBounds(getLocalBounds());
@@ -247,27 +261,15 @@ void ShieldAudioProcessorEditor::timerCallback() {
 
     if (processor_.snapshotChannel().consume()) {
         const auto& snap = processor_.snapshotChannel().readBuffer();
-
-        osc1Panel_.updateFromSnapshot(snap);
-        env1Panel_.updateFromSnapshot(snap);
-        env1Panel_.updateModArcs(snap.modulation.modulatedValues);
-        lfoPanel_.updateFromSnapshot(snap);
         voiceCounterLabel_.setText("Voices: " + juce::String(snap.voices.activeVoiceCount) + " / 16",
                                    juce::dontSendNotification);
 
-        osc1Panel_.updateModArcs(snap.modulation.modulatedValues);
-        lfoPanel_.updateModArcs(snap.modulation.modulatedValues);
-
-        filterPanel_.updateFromSnapshot(snap);
-        filterPanel_.updateModArcs(snap.modulation.modulatedValues);
+        helpers::updatePanelsFromSnapshot(snap, panelList());
     }
 }
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {
-    osc1Panel_.syncFromStore();
-    env1Panel_.syncFromStore();
-    lfoPanel_.syncFromStore();
-    filterPanel_.syncFromStore();
+    helpers::syncPanels(panelList());
 }
 
 } // namespace shield::ui

@@ -1,15 +1,18 @@
 #pragma once
 
-#include "ui/components/EnvelopePanel.h"
-#include "ui/components/FilterPanel.h"
-#include "ui/components/HoverTooltipOverlay.h"
-#include "ui/components/IconChoiceBar.h"
-#include "ui/components/LfoPanel.h"
-#include "ui/components/ModSourceBadge.h"
-#include "ui/components/ModulationDragOverlay.h"
-#include "ui/components/OscillatorPanel.h"
-#include "ui/components/SilkscreenIcon.h"
-#include "ui/theme/ShieldLookAndFeel.h"
+#include "UI/items/HoverTooltipOverlay.h"
+#include "UI/items/IconChoiceBar.h"
+#include "UI/items/ModSourceBadge.h"
+#include "UI/items/ModulationDragOverlay.h"
+#include "UI/items/SilkscreenIcon.h"
+#include "UI/panels/EnvelopePanel.h"
+#include "UI/panels/FilterPanel.h"
+#include "UI/panels/LfoPanel.h"
+#include "UI/panels/MixerPanel.h"
+#include "UI/panels/NoisePanel.h"
+#include "UI/panels/OscillatorPanel.h"
+#include "UI/panels/SubPanel.h"
+#include "UI/theme/ShieldLookAndFeel.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -39,9 +42,16 @@ private:
 
     IconChoiceBar themeSelector_;
 
-    OscillatorPanel osc1Panel_;
-
+    OscillatorPanel osc1Panel_, osc2Panel_;
+    SubPanel subPanel_;
     FilterPanel filterPanel_;
+    NoisePanel noisePanel_;
+    MixerPanel mixerPanel_;
+
+    auto panelList() noexcept {
+        return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_,
+                        noisePanel_, lfoPanel_, mixerPanel_, env1Panel_);
+    }
 
     ModulationDragOverlay modDragOverlay_;
     EnvelopePanel env1Panel_;

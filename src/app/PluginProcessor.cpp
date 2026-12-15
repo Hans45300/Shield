@@ -1,6 +1,6 @@
 #include "app/PluginProcessor.h"
 #include "presets/PresetSerializer.h"
-#include "ui/editor/PluginEditor.h"
+#include "UI/editor/PluginEditor.h"
 #include <algorithm>
 #include <cstring>
 

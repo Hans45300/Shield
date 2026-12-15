@@ -142,6 +142,7 @@ public:
         const Sample* buf = targetBuffers_[static_cast<std::size_t>(id)];
         return (buf != nullptr) ? buf[0] : baseValue;
     }
+
     void computeSnapshotValues(const ModulationRoutingTable& table,
                                const params::ParameterStore& store,
                                const VoiceModSources& sources,

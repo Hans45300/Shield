@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ui/theme/ShieldThemeColors.h"
+#include "UI/theme/ShieldThemeColors.h"
 #include <algorithm>
 #include <cmath>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -73,8 +73,8 @@ void drawRotarySlider(juce::Graphics& g,
     void drawLinearSlider(juce::Graphics& g,
                           int x, int y, int width, int height,
                           float sliderPos,
-                          float /*minSliderPos*/,
-                          float /*maxSliderPos*/,
+                          float minSliderPos,
+                          float maxSliderPos,
                           const juce::Slider::SliderStyle style,
                           juce::Slider& slider) override {
         const bool isVertical = (style == juce::Slider::LinearVertical || style == juce::Slider::LinearBarVertical);
@@ -82,11 +82,12 @@ void drawRotarySlider(juce::Graphics& g,
         const float modOffset = static_cast<float>(slider.getProperties().getWithDefault("modOffset", 0.0f));
 
         if (isVertical) {
+            const float padY   = static_cast<float>(getSliderThumbRadius(slider));
             const float trackW = juce::jmax(3.0f, static_cast<float>(width) * 0.22f);
             const float modW   = juce::jmax(2.0f, trackW * 0.65f);
             const float cx     = static_cast<float>(x) + static_cast<float>(width) * 0.5f;
-            const float topY   = static_cast<float>(y) + 4.0f;
-            const float botY   = static_cast<float>(y + height) - 4.0f;
+            const float topY   = static_cast<float>(y) + padY;
+            const float botY   = static_cast<float>(y + height) - padY;
             const float len    = juce::jmax(1.0f, botY - topY);
 
             g.setColour(theme::current().trackBg);

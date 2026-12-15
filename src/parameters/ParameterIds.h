@@ -28,6 +28,51 @@ enum class ParamId : std::uint16_t {
     Osc1UnisonDetune,
     Osc1UnisonHarmonize,
 
+    // --- Oscillateur 2 ---
+    Osc2Shape,
+    Osc2ShapeParam,
+    Osc2EdgeSlew,
+    Osc2PitchSemis,
+    Osc2PitchCents,
+    Osc2PhaseOffset,
+    Osc2PhaseStretch,
+    Osc2Bend,
+    Osc2Fold,
+    Osc2Skew,
+    Osc2Rectify,
+    Osc2Level,
+    Osc2Pan,
+    Osc2FoldOffset,
+    Osc2UnisonVoices,
+    Osc2UnisonDetune,
+    Osc2UnisonHarmonize,
+
+    // --- Sub Oscillator (chaîne Shape complète, -1 / -2 octaves, sans Pitch/Tune) ---
+    SubShape,
+    SubShapeParam,
+    SubEdgeSlew,
+    SubPhaseOffset,
+    SubPhaseStretch,
+    SubBend,
+    SubFold,
+    SubSkew,
+    SubRectify,
+    SubFoldOffset,
+    SubUnisonVoices,
+    SubUnisonDetune,
+    SubUnisonHarmonize,
+    SubOctaveDown,       // Toggle : 0 = -1 octave (-12 st), 1 = -2 octaves (-24 st)
+    SubLevel,
+    SubPan,
+
+    // --- Noise Generator (Couleur, Rate, Densité, Filtre Résonant + Drive) ---
+    NoiseColor,          // 0: White, 1: Pink, 2: Brown
+    NoiseRate,           // Fréquence S&H (Hz)
+    NoiseDensity,        // Densité de grains / impulsions (0..1, 1 = continu)
+    NoiseResonance,      // Résonance du filtre de bruit (0..1)
+    NoiseDrive,          // Saturation du filtre de bruit (1..10)
+    NoiseLevel,
+    NoisePan,
 
     // --- Filtre 1 ---
     Filter1Type,
@@ -106,6 +151,49 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Osc1UnisonVoices: return "osc1.unison_voices";
         case ParamId::Osc1UnisonDetune: return "osc1.unison_detune";
         case ParamId::Osc1UnisonHarmonize:  return "osc1.unison_harmonize";
+
+        case ParamId::Osc2Shape:           return "osc2.shape";
+        case ParamId::Osc2ShapeParam:      return "osc2.shape_param";
+        case ParamId::Osc2EdgeSlew:        return "osc2.edge_slew";
+        case ParamId::Osc2PitchSemis:      return "osc2.pitch_semis";
+        case ParamId::Osc2PitchCents:      return "osc2.pitch_cents";
+        case ParamId::Osc2PhaseOffset:     return "osc2.phase_offset";
+        case ParamId::Osc2PhaseStretch:    return "osc2.phase_stretch";
+        case ParamId::Osc2Bend:            return "osc2.bend";
+        case ParamId::Osc2Fold:            return "osc2.fold";
+        case ParamId::Osc2Skew:            return "osc2.skew";
+        case ParamId::Osc2Rectify:         return "osc2.rectify";
+        case ParamId::Osc2Level:           return "osc2.level";
+        case ParamId::Osc2Pan:             return "osc2.pan";
+        case ParamId::Osc2FoldOffset:      return "osc2.fold_offset";
+        case ParamId::Osc2UnisonVoices:    return "osc2.unison_voices";
+        case ParamId::Osc2UnisonDetune:    return "osc2.unison_detune";
+        case ParamId::Osc2UnisonHarmonize: return "osc2.unison_harmonize";
+
+        case ParamId::SubShape:           return "sub.shape";
+        case ParamId::SubShapeParam:      return "sub.shape_param";
+        case ParamId::SubEdgeSlew:        return "sub.edge_slew";
+        case ParamId::SubPhaseOffset:     return "sub.phase_offset";
+        case ParamId::SubPhaseStretch:    return "sub.phase_stretch";
+        case ParamId::SubBend:            return "sub.bend";
+        case ParamId::SubFold:            return "sub.fold";
+        case ParamId::SubSkew:            return "sub.skew";
+        case ParamId::SubRectify:         return "sub.rectify";
+        case ParamId::SubFoldOffset:      return "sub.fold_offset";
+        case ParamId::SubUnisonVoices:    return "sub.unison_voices";
+        case ParamId::SubUnisonDetune:    return "sub.unison_detune";
+        case ParamId::SubUnisonHarmonize: return "sub.unison_harmonize";
+        case ParamId::SubOctaveDown:      return "sub.octave_down";
+        case ParamId::SubLevel:           return "sub.level";
+        case ParamId::SubPan:             return "sub.pan";
+
+        case ParamId::NoiseColor:         return "noise.color";
+        case ParamId::NoiseRate:          return "noise.rate";
+        case ParamId::NoiseDensity:       return "noise.density";
+        case ParamId::NoiseResonance:     return "noise.resonance";
+        case ParamId::NoiseDrive:         return "noise.drive";
+        case ParamId::NoiseLevel:         return "noise.level";
+        case ParamId::NoisePan:           return "noise.pan";
 
         case ParamId::Filter1Type:      return "filter1.type";
         case ParamId::Filter1Cutoff:    return "filter1.cutoff";

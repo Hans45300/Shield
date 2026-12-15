@@ -2,6 +2,7 @@
 
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
+#include "UI/theme/ShieldThemeColors.h"
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <vector>

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "ui/theme/ShieldThemeColors.h"
-#include "ui/theme/ShieldIconFactory.h"
-#include "ui/theme/ShieldSliderLookAndFeel.h"
+#include "UI/theme/ShieldThemeColors.h"
+#include "UI/theme/ShieldIconFactory.h"
+#include "UI/theme/ShieldSliderLookAndFeel.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
 namespace shield::ui {

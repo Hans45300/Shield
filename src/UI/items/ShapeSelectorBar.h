@@ -4,7 +4,7 @@
 #include "dsp/shapes/ShapeTypes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
-#include "ui/components/ShapeParamIds.h"
+#include "UI/components/ShapeParamIds.h"
 #include <array>
 #include <cmath>
 #include <functional>
