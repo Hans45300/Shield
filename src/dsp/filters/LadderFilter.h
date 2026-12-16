@@ -1,0 +1,84 @@
+#pragma once
+
+#include "common/Math.h"
+#include "common/Types.h"
+#include "dsp/filters/FilterTypes.h"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <complex>
+#include <cstddef>
+
+namespace shield::dsp {
+
+// Filtre ZDF Transistor Ladder jusqu'à 6 pôles (12 / 18 / 24 / 36 dB/oct)
+class LadderFilter {
+public:
+    void prepare(Sample sampleRate) noexcept {
+        sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
+        invSampleRate_ = 1.0f / sampleRate_;
+        reset();
+    }
+
+    void reset() noexcept { s_.fill(0.0f); }
+
+    void processBlock(Sample baseCutoffHz, Sample resonance, Sample drive,
+                      const Sample* cutoffModHz, Sample* buf, std::size_t numSamples,
+                      FilterSlope slope = FilterSlope::Slope24dB) noexcept {
+        const Sample maxFreq = sampleRate_ * 0.45f;
+        const Sample res = math::clamp(resonance, 0.0f, 1.0f);
+        const Sample k = res * 3.92f;
+        const Sample safeDrive = std::max(0.1f, drive);
+        const std::size_t numStages = (slope == FilterSlope::Slope36dB) ? 6 : 4;
+
+        for (std::size_t i = 0; i < numSamples; ++i) {
+            const Sample cut = math::clamp((cutoffModHz != nullptr) ? cutoffModHz[i] : baseCutoffHz, 20.0f, maxFreq);
+            const Sample g = std::tan(3.14159265358979323846f * cut * invSampleRate_);
+            const Sample G = g / (1.0f + g);
+            const Sample G2 = G * G, G3 = G2 * G, G4 = G2 * G2;
+
+            Sample x = buf[i];
+            if (safeDrive > 1.001f) x = math::fastTanh(x * safeDrive);
+
+            // Résolution ZDF sans délai de boucle sur le cœur 4 pôles
+            const Sample S = G3 * s_[0] + G2 * s_[1] + G * s_[2] + s_[3];
+            const Sample u = (x - k * S) / (1.0f + k * G4);
+
+            Sample v = u;
+            for (std::size_t p = 0; p < numStages; ++p) {
+                const Sample lp = v * G + s_[p];
+                s_[p] = math::fastTanh(lp + v * G);
+                v = lp;
+            }
+
+            const Sample rawOut = (slope == FilterSlope::Slope12dB) ? (s_[1] * 0.5f)
+                                : (slope == FilterSlope::Slope18dB) ? (s_[2] * 0.5f)
+                                                                   : v;
+            buf[i] = rawOut * (1.0f + res * 0.45f);
+        }
+    }
+
+    static Sample magnitudeAt(Sample cutoffHz, Sample resonance, FilterSlope slope, Sample freqHz, Sample sr) noexcept {
+        const Sample g = std::tan(3.14159265358979323846f * math::clamp(cutoffHz, 20.0f, sr * 0.45f) / sr);
+        const Sample k = math::clamp(resonance, 0.0f, 1.0f) * 3.92f;
+        const Sample w = 2.0f * 3.14159265358979323846f * freqHz / sr;
+        const std::complex<Sample> zInv = std::polar(1.0f, -w);
+        const std::complex<Sample> s = (1.0f - zInv) / (1.0f + zInv);
+        const std::complex<Sample> p = g / (s + g);
+        const std::complex<Sample> p2 = p * p;
+        const std::complex<Sample> p4 = p2 * p2;
+
+        std::complex<Sample> num = p4;
+        if (slope == FilterSlope::Slope12dB)      num = p2;
+        else if (slope == FilterSlope::Slope18dB) num = p2 * p;
+        else if (slope == FilterSlope::Slope36dB) num = p4 * p2;
+
+        return std::abs(num / (1.0f + k * p4));
+    }
+
+private:
+    Sample sampleRate_{ 48000.0f }, invSampleRate_{ 1.0f / 48000.0f };
+    std::array<Sample, 6> s_{};
+};
+
+} // namespace shield::dsp

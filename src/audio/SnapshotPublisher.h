@@ -98,7 +98,7 @@ public:
 
         const auto filterIdx = static_cast<std::uint8_t>(store.getBaseValue(params::ParamId::Filter1Type));
         const auto filterType = (filterIdx < static_cast<std::uint8_t>(dsp::FilterType::Count))
-            ? static_cast<dsp::FilterType>(filterIdx) : dsp::FilterType::Morph;
+            ? static_cast<dsp::FilterType>(filterIdx) : dsp::FilterType::SvfMorph;
         const Sample modCutoff = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Cutoff)];
         const Sample modRes    = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Resonance)];
         snap.filter.modulatedCutoffHz  = modCutoff;

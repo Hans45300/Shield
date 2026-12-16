@@ -3,6 +3,7 @@
 #include "common/Math.h"
 #include "common/Simd.h"
 #include "common/Types.h"
+#include "dsp/filters/FilterTypes.h"
 #include <algorithm>
 #include <cmath>
 #include <complex>
@@ -10,19 +11,6 @@
 #include <span>
 
 namespace shield::dsp {
-
-enum class FilterType : std::uint8_t {
-    Morph = 0, // Morphing continu LP (0.0) -> BP (0.5) -> HP (1.0)
-    Notch,     // Filtre Notch (réjecteur de bande)
-    Count
-};
-
-enum class FilterSlope : std::uint8_t {
-    Slope12dB = 0, // 2 pôles (12 dB/oct)
-    Slope18dB,     // 3 pôles (18 dB/oct : 2 pôles + 1 pôle ZDF)
-    Slope24dB,     // 4 pôles (24 dB/oct : 2 pôles + 2 pôles Butterworth ZDF)
-    Count
-};
 
 class SvfFilter {
 public:
@@ -98,7 +86,7 @@ public:
             Sample wLp = staticWLp;
             Sample wBp = staticWBp;
             Sample wHp = staticWHp;
-            if (morphMod != nullptr && type == FilterType::Morph) {
+            if (morphMod != nullptr && type == FilterType::SvfMorph) {
                 computeMorphWeights(morphMod[i], wLp, wBp, wHp);
             }
 
@@ -128,7 +116,7 @@ public:
                 const Sample lp1p = v1p + onePoleState_;
                 onePoleState_ = lp1p + v1p;
 
-                if (type == FilterType::Morph) {
+                if (type == FilterType::SvfMorph) {
                     const Sample hp1p = out - lp1p;
                     out = (wLp + wBp * static_cast<Sample>(0.5)) * lp1p
                         + (wHp + wBp * static_cast<Sample>(0.5)) * hp1p;
@@ -154,6 +142,43 @@ public:
         }
     }
 
+    static Sample magnitudeAt(FilterType type, FilterSlope slope, Sample cutoffHz,
+                              Sample resonance, Sample morph, Sample freqHz, Sample sr) noexcept {
+        const Sample clampedCut = math::clamp(cutoffHz, static_cast<Sample>(20.0), sr * static_cast<Sample>(0.45));
+        const Sample g = std::tan(static_cast<Sample>(3.14159265358979323846) * clampedCut / sr);
+        const Sample clampedRes = math::clamp(resonance, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
+        const Sample k = static_cast<Sample>(2.0) - static_cast<Sample>(1.96) * clampedRes;
+
+        Sample wLp = static_cast<Sample>(1.0), wBp = static_cast<Sample>(0.0), wHp = static_cast<Sample>(0.0);
+        computeMorphWeights(morph, wLp, wBp, wHp);
+
+        const Sample w = static_cast<Sample>(2.0) * static_cast<Sample>(3.14159265358979323846) * freqHz / sr;
+        const std::complex<Sample> zInv = std::polar(static_cast<Sample>(1.0), -w);
+        const std::complex<Sample> s = (static_cast<Sample>(1.0) - zInv) / (static_cast<Sample>(1.0) + zInv);
+
+        const std::complex<Sample> denom1 = (s * s) + (k * g) * s + (g * g);
+        const std::complex<Sample> num1 = (type == FilterType::SvfNotch)
+            ? ((s * s) + (g * g))
+            : (wLp * (g * g) + wBp * (g * s) + wHp * (s * s));
+
+        std::complex<Sample> H = num1 / denom1;
+
+        if (slope == FilterSlope::Slope18dB) {
+            const std::complex<Sample> num1p = (type == FilterType::SvfNotch)
+                ? std::complex<Sample>(g, static_cast<Sample>(0.0))
+                : ((wLp + wBp * static_cast<Sample>(0.5)) * g + (wHp + wBp * static_cast<Sample>(0.5)) * s);
+            H *= num1p / (s + g);
+        } else if (slope == FilterSlope::Slope24dB || slope == FilterSlope::Slope36dB) {
+            constexpr Sample kButterworthK = static_cast<Sample>(1.41421356237309504880);
+            const std::complex<Sample> denom2 = (s * s) + (kButterworthK * g) * s + (g * g);
+            H *= (num1 / denom2);
+            if (slope == FilterSlope::Slope36dB) {
+                H *= (num1 / denom2);
+            }
+        }
+        return std::abs(H);
+    }
+
     static void evaluateMagnitudeResponse(FilterType type,
                                           Sample cutoffHz,
                                           Sample resonance,
@@ -162,61 +187,24 @@ public:
                                           FilterSlope slope = FilterSlope::Slope12dB,
                                           Sample morph = static_cast<Sample>(0.0)) noexcept {
         const std::size_t count = outMagnitudes.size();
-        if (count == 0) {
-            return;
-        }
+        if (count == 0) return;
 
         const Sample sr = (sampleRate > static_cast<Sample>(0.0)) ? sampleRate : static_cast<Sample>(48000.0);
-        const Sample clampedCut = math::clamp(cutoffHz, static_cast<Sample>(20.0), sr * static_cast<Sample>(0.45));
-        const Sample g = std::tan(static_cast<Sample>(3.14159265358979323846) * clampedCut / sr);
-        const Sample clampedRes = math::clamp(resonance, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
-        const Sample k = static_cast<Sample>(2.0) - static_cast<Sample>(1.96) * clampedRes;
-
-        Sample wLp = static_cast<Sample>(1.0);
-        Sample wBp = static_cast<Sample>(0.0);
-        Sample wHp = static_cast<Sample>(0.0);
-        computeMorphWeights(morph, wLp, wBp, wHp);
-
         constexpr Sample kMinFreq = static_cast<Sample>(20.0);
         constexpr Sample kMaxFreq = static_cast<Sample>(20000.0);
         const Sample logRatio = std::log2(kMaxFreq / kMinFreq);
-        constexpr Sample kButterworthK = static_cast<Sample>(1.41421356237309504880);
 
         for (std::size_t i = 0; i < count; ++i) {
-            const Sample norm = (count > 1)
-                ? static_cast<Sample>(i) / static_cast<Sample>(count - 1)
-                : static_cast<Sample>(0.0);
+            const Sample norm = (count > 1) ? static_cast<Sample>(i) / static_cast<Sample>(count - 1) : static_cast<Sample>(0.0);
             const Sample freq = kMinFreq * std::exp2(norm * logRatio);
-
-            const Sample w = static_cast<Sample>(2.0) * static_cast<Sample>(3.14159265358979323846) * freq / sr;
-            const std::complex<Sample> zInv = std::polar(static_cast<Sample>(1.0), -w);
-            const std::complex<Sample> s = (static_cast<Sample>(1.0) - zInv) / (static_cast<Sample>(1.0) + zInv);
-
-            const std::complex<Sample> denom1 = (s * s) + (k * g) * s + (g * g);
-            const std::complex<Sample> num1 = (type == FilterType::Notch)
-                ? ((s * s) + (g * g))
-                : (wLp * (g * g) + wBp * (g * s) + wHp * (s * s));
-
-            std::complex<Sample> H = num1 / denom1;
-
-            if (slope == FilterSlope::Slope18dB) {
-                const std::complex<Sample> num1p = (type == FilterType::Notch)
-                    ? std::complex<Sample>(g, static_cast<Sample>(0.0))
-                    : ((wLp + wBp * static_cast<Sample>(0.5)) * g + (wHp + wBp * static_cast<Sample>(0.5)) * s);
-                H *= num1p / (s + g);
-            } else if (slope == FilterSlope::Slope24dB) {
-                const std::complex<Sample> denom2 = (s * s) + (kButterworthK * g) * s + (g * g);
-                H *= (num1 / denom2);
-            }
-
-            outMagnitudes[i] = std::abs(H);
+            outMagnitudes[i] = magnitudeAt(type, slope, cutoffHz, resonance, morph, freq, sr);
         }
     }
 
 private:
     static Sample selectOutput(FilterType type, Sample v0, Sample v1, Sample v2, Sample k,
                                Sample wLp, Sample wBp, Sample wHp) noexcept {
-        if (type == FilterType::Notch) {
+        if (type == FilterType::SvfNotch) {
             return v0 - k * v1;
         }
         const Sample hp = v0 - k * v1 - v2;

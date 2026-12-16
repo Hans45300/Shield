@@ -32,7 +32,7 @@ struct VoiceBlockParams {
     OscModParams oscMod{};
     NoiseBlockParams noise{};
 
-    FilterType filterType{ FilterType::Morph };
+    FilterType filterType{ FilterType::SvfMorph };
     Sample filterCutoffHz{ static_cast<Sample>(20000.0) };
     Sample filterResonance{ static_cast<Sample>(0.0) };
     Sample filterDrive{ static_cast<Sample>(1.0) };

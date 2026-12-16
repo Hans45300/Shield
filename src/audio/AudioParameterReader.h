@@ -154,7 +154,7 @@ public:
         vp.noise.pan       = matrix.getBlockValue(ParamId::NoisePan, store.getBaseValue(ParamId::NoisePan));
 
         const auto fltIdx = static_cast<std::uint8_t>(matrix.getBlockValue(ParamId::Filter1Type, store.getBaseValue(ParamId::Filter1Type)));
-        vp.filterType         = (fltIdx < static_cast<std::uint8_t>(dsp::FilterType::Count)) ? static_cast<dsp::FilterType>(fltIdx) : dsp::FilterType::Morph;
+        vp.filterType         = (fltIdx < static_cast<std::uint8_t>(dsp::FilterType::Count)) ? static_cast<dsp::FilterType>(fltIdx) : dsp::FilterType::SvfMorph;
         vp.filterCutoffHz     = store.getBaseValue(ParamId::Filter1Cutoff);
         vp.filterCutoffModHz  = resolveFilterCutoffMod(store, matrix, env2Buffer, numSamples, scratchCutoffBuf);
         vp.filterResonance    = store.getBaseValue(ParamId::Filter1Resonance);

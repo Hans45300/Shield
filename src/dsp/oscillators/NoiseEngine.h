@@ -60,7 +60,7 @@ public:
         if (p.resonance > static_cast<Sample>(1e-4) || p.drive > static_cast<Sample>(1.001)) {
             const Sample cutoff = math::clamp(effectiveRate, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
             const Sample morph = math::clamp(p.resonance * static_cast<Sample>(0.5), static_cast<Sample>(0.0), static_cast<Sample>(0.5));
-            filter_.processBlock(FilterType::Morph, cutoff, p.resonance, p.drive,
+            filter_.processBlock(FilterType::SvfMorph, cutoff, p.resonance, p.drive,
                                  nullptr, alignedOut, numSamples, FilterSlope::Slope12dB, morph, nullptr);
         }
     }
