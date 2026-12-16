@@ -409,6 +409,10 @@ void ShieldAudioProcessorEditor::timerCallback() {
     snapChan.consume();
     const auto& snap = snapChan.readBuffer();
 
+    voiceCounterLabel_.setText(
+        "VOICES: " + juce::String(snap.voices.activeVoiceCount) + " / " + juce::String(static_cast<int>(kMaxPolyphony)),
+        juce::dontSendNotification);
+
     helpers::updatePanelsFromSnapshot(snap, panelList());
 
     for (auto& lp : lfoPanels_) {
@@ -424,6 +428,8 @@ void ShieldAudioProcessorEditor::timerCallback() {
             ep->updateModArcs(snap.modulation.modulatedValues);
         }
     }
+
+    tooltipOverlay_.updateFromMouse();
 }
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {

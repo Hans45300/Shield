@@ -43,7 +43,7 @@ public:
         const Entry* hovered = nullptr;
         for (const auto& entry : entries_) {
             if (entry.comp != nullptr && entry.comp->isShowing()) {
-                const auto compBounds = getLocalArea(entry.comp, entry.comp->getLocalBounds().toFloat());
+                const auto compBounds = getLocalArea(entry.comp, entry.comp->getLocalBounds().toFloat()).expanded(3.0f);
                 if (compBounds.contains(localPos)) {
                     hovered = &entry;
                     break;

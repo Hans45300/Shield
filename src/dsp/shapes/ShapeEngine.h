@@ -182,7 +182,7 @@ private:
     static T applySingleAmplitudeProcessor(const ShapeProcessorSlot& slot, const T& sample, const T& p1) noexcept {
         switch (slot.type) {
             case ShapeProcessorType::Bend:    return ShapeProcessors::processBend(sample, p1);
-            case ShapeProcessorType::Fold:    return ShapeProcessors::processFold(sample, p1);
+            case ShapeProcessorType::Fold:    return ShapeProcessors::processFold(sample + T(slot.param2), p1);
             case ShapeProcessorType::Rectify: return ShapeProcessors::processRectify(sample, p1);
             case ShapeProcessorType::Clip:    return ShapeProcessors::processClip(sample, p1, T(slot.param2));
             default:                          return sample;

@@ -107,7 +107,7 @@ public:
             ParamId::Osc1PhaseOffset, ParamId::Osc1PhaseStretch,
             ParamId::Osc1Skew, ParamId::Osc1Bend, ParamId::Osc1Fold, ParamId::Osc1FoldOffset,
             ParamId::Osc1UnisonVoices, ParamId::Osc1UnisonDetune, ParamId::Osc1UnisonHarmonize,
-            ParamId::Osc1Rectify, ParamId::Osc1Level, ParamId::Osc1Pan);
+            ParamId::Osc1UnisonSpread, ParamId::Osc1Rectify, ParamId::Osc1Level, ParamId::Osc1Pan);
         vp.oscShape = osc1.shape; vp.oscEdgeSlew = osc1.edgeSlew; vp.oscInput = osc1.input; vp.pan = osc1.pan;
 
         const auto osc2 = readOsc(store, matrix,
@@ -116,7 +116,7 @@ public:
             ParamId::Osc2PhaseOffset, ParamId::Osc2PhaseStretch,
             ParamId::Osc2Skew, ParamId::Osc2Bend, ParamId::Osc2Fold, ParamId::Osc2FoldOffset,
             ParamId::Osc2UnisonVoices, ParamId::Osc2UnisonDetune, ParamId::Osc2UnisonHarmonize,
-            ParamId::Osc2Rectify, ParamId::Osc2Level, ParamId::Osc2Pan);
+            ParamId::Osc2UnisonSpread, ParamId::Osc2Rectify, ParamId::Osc2Level, ParamId::Osc2Pan);
         vp.osc2Shape = osc2.shape; vp.osc2EdgeSlew = osc2.edgeSlew; vp.osc2Input = osc2.input; vp.osc2Pan = osc2.pan;
 
         const auto sub = readOsc(store, matrix,
@@ -125,7 +125,7 @@ public:
             ParamId::SubPhaseOffset, ParamId::SubPhaseStretch,
             ParamId::SubSkew, ParamId::SubBend, ParamId::SubFold, ParamId::SubFoldOffset,
             ParamId::SubUnisonVoices, ParamId::SubUnisonDetune, ParamId::SubUnisonHarmonize,
-            ParamId::SubRectify, ParamId::SubLevel, ParamId::SubPan);
+            ParamId::SubUnisonSpread, ParamId::SubRectify, ParamId::SubLevel, ParamId::SubPan);
         const bool octDown = matrix.getBlockValue(ParamId::SubOctaveDown, store.getBaseValue(ParamId::SubOctaveDown)) >= 0.5f;
         vp.subShape = sub.shape; vp.subEdgeSlew = sub.edgeSlew; vp.subInput = sub.input; vp.subPan = sub.pan;
         vp.subInput.pitchSemis = octDown ? static_cast<Sample>(-24.0) : static_cast<Sample>(-12.0);
@@ -182,7 +182,7 @@ private:
                                  params::ParamId phaseOffsetId, params::ParamId phaseStretchId,
                                  params::ParamId skewId, params::ParamId bendId, params::ParamId foldId, params::ParamId foldOffsetId,
                                  params::ParamId unisonVoicesId, params::ParamId unisonDetuneId, params::ParamId unisonHarmId,
-                                 params::ParamId rectifyId, params::ParamId levelId, params::ParamId panId) noexcept {
+                                 params::ParamId unisonSpreadId, params::ParamId rectifyId, params::ParamId levelId, params::ParamId panId) noexcept {
         OscReadResult res{};
         const auto shapeIdx = static_cast<std::uint8_t>(matrix.getBlockValue(shapeId, store.getBaseValue(shapeId)));
         res.shape.type = (shapeIdx < static_cast<std::uint8_t>(dsp::BaseShapeType::Count))
@@ -207,6 +207,7 @@ private:
         res.input.unisonVoices    = static_cast<std::uint8_t>(std::round(matrix.getBlockValue(unisonVoicesId, store.getBaseValue(unisonVoicesId))));
         res.input.unisonDetune    = matrix.getBlockValue(unisonDetuneId, store.getBaseValue(unisonDetuneId));
         res.input.unisonHarmonize = matrix.getBlockValue(unisonHarmId, store.getBaseValue(unisonHarmId));
+        res.input.unisonSpread    = matrix.getBlockValue(unisonSpreadId, store.getBaseValue(unisonSpreadId));
         res.input.rectify         = matrix.getBlockValue(rectifyId, store.getBaseValue(rectifyId));
         res.input.level           = matrix.getBlockValue(levelId, store.getBaseValue(levelId));
         res.pan                   = matrix.getBlockValue(panId, store.getBaseValue(panId));

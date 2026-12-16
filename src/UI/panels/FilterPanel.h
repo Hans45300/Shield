@@ -72,7 +72,9 @@ public:
 
         juce::Path baseFill;
         juce::Path baseStroke = buildResponsePath(plot, zeroDbY, baseType, baseSlope, baseCut, baseRes, baseMrph, &baseFill);
-        g.setColour(juce::Colour(c.accentCyanFill));
+        juce::ColourGradient baseGrad(c.accentCyanFillTop, plot.getCentreX(), plot.getY(),
+                                      c.accentCyanFill,    plot.getCentreX(), plot.getBottom(), false);
+        g.setGradientFill(baseGrad);
         g.fillPath(baseFill);
         g.setColour(juce::Colour(c.accentCyan));
         g.strokePath(baseStroke, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
@@ -85,7 +87,13 @@ public:
             const float modRes  = modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Resonance)];
             const float modMrph = modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Morph)];
 
-            juce::Path modStroke = buildResponsePath(plot, zeroDbY, modType, modSlope, modCut, modRes, modMrph, nullptr);
+            juce::Path modFill;
+            juce::Path modStroke = buildResponsePath(plot, zeroDbY, modType, modSlope, modCut, modRes, modMrph, &modFill);
+            juce::ColourGradient modGrad(c.modAmberFill,            plot.getCentreX(), plot.getY(),
+                                         c.modAmber.withAlpha(0.03f), plot.getCentreX(), plot.getBottom(), false);
+            g.setGradientFill(modGrad);
+            g.fillPath(modFill);
+
             g.setColour(juce::Colour(c.modAmber));
             g.strokePath(modStroke, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
@@ -264,7 +272,7 @@ public:
         overlay.registerControl(typeBar_, ControlHelpInfo{
             .title = "Filter Model",
             .valueProvider = [this] { return typeBar_.getHoveredOrSelectedName(); },
-            .actionsHint = "Click: SVF Morph / Notch / Ladder / Diode / Comb"
+            .actionsHint = "Click: SVF Morph / Notch / Ladder / Diode / Steiner-Parker / Comb"
         });
         overlay.registerControl(responseView_, ControlHelpInfo{
             .title = "Filter Frequency Response",
@@ -358,20 +366,24 @@ private:
         juce::Path combIcon;
         combIcon.startNewSubPath(0.05f, 0.85f); combIcon.lineTo(0.2f, 0.15f); combIcon.lineTo(0.35f, 0.85f);
         combIcon.lineTo(0.5f, 0.15f); combIcon.lineTo(0.65f, 0.85f); combIcon.lineTo(0.8f, 0.15f); combIcon.lineTo(0.95f, 0.85f);
+        juce::Path steinerIcon;
+        steinerIcon.startNewSubPath(0.0f, 0.35f); steinerIcon.lineTo(0.42f, 0.35f);
+        steinerIcon.lineTo(0.52f, 0.05f); steinerIcon.lineTo(0.85f, 0.90f);
 
         return {
-            { "SVF Morph (LP - BP - HP)", std::move(morphIcon),  false },
-            { "SVF Notch",                std::move(notchIcon),  false },
-            { "Ladder (12-36dB Moog)",    std::move(ladderIcon), false },
-            { "Diode Acid (303)",         std::move(diodeIcon),  false },
-            { "Comb / Karplus",           std::move(combIcon),   false }
+            { "SVF Morph (LP - BP - HP)",     std::move(morphIcon),   false },
+            { "SVF Notch",                    std::move(notchIcon),   false },
+            { "Ladder (12-36dB Moog)",        std::move(ladderIcon),  false },
+            { "Diode Acid (303)",             std::move(diodeIcon),   false },
+            { "Steiner-Parker (Brute Morph)", std::move(steinerIcon), false },
+            { "Comb / Karplus",               std::move(combIcon),    false }
         };
     }
 
     void updateModeControlsVisibility() {
         const int typeIdx = typeBar_.getSelectedIndex();
-        slopeBar_.setVisible(typeIdx <= 2);                       // SVF Morph, SVF Notch, Ladder
-        morphSlider_.setVisible(typeIdx == 0 || typeIdx == 4);    // SVF Morph ou Comb
+        slopeBar_.setVisible(typeIdx <= 2);                                     // SVF Morph, SVF Notch, Ladder
+        morphSlider_.setVisible(typeIdx == 0 || typeIdx == 4 || typeIdx == 5);  // SVF Morph, Steiner-Parker ou Comb
     }
 
     params::ParameterStore& store_;

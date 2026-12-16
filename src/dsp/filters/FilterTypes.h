@@ -6,11 +6,12 @@
 namespace shield::dsp {
 
 enum class FilterType : std::uint8_t {
-    SvfMorph = 0, // ZDF SVF Morphing continu LP -> BP -> HP
-    SvfNotch,     // ZDF SVF Notch
-    Ladder,       // ZDF Transistor Ladder (12 / 18 / 24 / 36 dB)
-    Diode,        // ZDF Diode Ladder Acid (303 / EMS)
-    Comb,         // Filtre en Peigne (Karplus / Flanger métallique)
+    SvfMorph = 0,  // ZDF SVF Morphing continu LP -> BP -> HP
+    SvfNotch,      // ZDF SVF Notch
+    Ladder,        // ZDF Transistor Ladder (12 / 18 / 24 / 36 dB)
+    Diode,         // ZDF Diode Ladder Acid (303 / EMS)
+    SteinerParker, // ZDF Steiner-Parker Sallen-Key (Brute, LP -> BP -> HP)
+    Comb,          // Filtre en Peigne (Karplus / Flanger métallique)
     Count
 };
 

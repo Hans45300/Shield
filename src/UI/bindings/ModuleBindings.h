@@ -110,6 +110,7 @@ struct OscillatorBinding {
     params::ParamId unisonVoices;
     params::ParamId unisonDetune;
     params::ParamId unisonHarmonize;
+    params::ParamId unisonSpread;
     params::ParamId level;
     params::ParamId pan;
 
@@ -123,6 +124,7 @@ struct OscillatorBinding {
             params::ParamId::Osc1UnisonVoices,
             params::ParamId::Osc1UnisonDetune,
             params::ParamId::Osc1UnisonHarmonize,
+            params::ParamId::Osc1UnisonSpread,
             params::ParamId::Osc1Level,
             params::ParamId::Osc1Pan
         };
@@ -138,6 +140,7 @@ struct OscillatorBinding {
             params::ParamId::Osc2UnisonVoices,
             params::ParamId::Osc2UnisonDetune,
             params::ParamId::Osc2UnisonHarmonize,
+            params::ParamId::Osc2UnisonSpread,
             params::ParamId::Osc2Level,
             params::ParamId::Osc2Pan
         };
@@ -152,6 +155,7 @@ struct SubBinding {
     params::ParamId unisonVoices;
     params::ParamId unisonDetune;
     params::ParamId unisonHarmonize;
+    params::ParamId unisonSpread;
     params::ParamId level;
     params::ParamId pan;
 
@@ -164,6 +168,7 @@ struct SubBinding {
             params::ParamId::SubUnisonVoices,
             params::ParamId::SubUnisonDetune,
             params::ParamId::SubUnisonHarmonize,
+            params::ParamId::SubUnisonSpread,
             params::ParamId::SubLevel,
             params::ParamId::SubPan
         };

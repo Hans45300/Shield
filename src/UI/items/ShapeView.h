@@ -75,25 +75,36 @@ public:
             }
         };
 
-        // 1. Courbe de base (cyan)
+        // 1. Courbe de base (cyan avec dégradé symétrique depuis l'axe central midY)
         std::array<Sample, 256> basePreview{};
         evaluatePreviewCurve(false, basePreview);
 
         juce::Path baseStroke, baseFill;
         makePaths(basePreview, baseStroke, &baseFill);
 
-        g.setColour(c.accentCyanFill);
+        juce::ColourGradient baseGrad(c.accentCyanFillTop, plot.getCentreX(), plot.getY(),
+                                      c.accentCyanFillTop, plot.getCentreX(), plot.getBottom(), false);
+        baseGrad.addColour(0.5, c.accentCyanFill);
+        g.setGradientFill(baseGrad);
         g.fillPath(baseFill);
+
         g.setColour(c.accentCyan);
         g.strokePath(baseStroke, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-        // 2. Courbe modulée en direct (ambre)
+        // 2. Courbe modulée en direct (ambre avec remplissage dégradé distinct)
         if (hasModulatedParams_) {
             std::array<Sample, 256> modPreview{};
             evaluatePreviewCurve(true, modPreview);
 
-            juce::Path modStroke;
-            makePaths(modPreview, modStroke, nullptr);
+            juce::Path modStroke, modFill;
+            makePaths(modPreview, modStroke, &modFill);
+
+            juce::ColourGradient modGrad(c.modAmberFill, plot.getCentreX(), plot.getY(),
+                                         c.modAmberFill, plot.getCentreX(), plot.getBottom(), false);
+            modGrad.addColour(0.5, c.modAmber.withAlpha(0.03f));
+            g.setGradientFill(modGrad);
+            g.fillPath(modFill);
+
             g.setColour(c.modAmber);
             g.strokePath(modStroke, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }

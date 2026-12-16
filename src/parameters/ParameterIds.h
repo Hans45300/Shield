@@ -28,6 +28,7 @@ enum class ParamId : std::uint16_t {
     Osc1UnisonVoices,
     Osc1UnisonDetune,
     Osc1UnisonHarmonize,
+    Osc1UnisonSpread,
 
     // --- Oscillateur 2 ---
     Osc2Shape,
@@ -47,6 +48,7 @@ enum class ParamId : std::uint16_t {
     Osc2UnisonVoices,
     Osc2UnisonDetune,
     Osc2UnisonHarmonize,
+    Osc2UnisonSpread,
 
     // --- Sub Oscillator (chaîne Shape complète, -1 / -2 octaves, sans Pitch/Tune) ---
     SubShape,
@@ -62,6 +64,7 @@ enum class ParamId : std::uint16_t {
     SubUnisonVoices,
     SubUnisonDetune,
     SubUnisonHarmonize,
+    SubUnisonSpread,
     SubOctaveDown,       // Toggle : 0 = -1 octave (-12 st), 1 = -2 octaves (-24 st)
     SubLevel,
     SubPan,
@@ -271,6 +274,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Osc1UnisonVoices: return "osc1.unison_voices";
         case ParamId::Osc1UnisonDetune: return "osc1.unison_detune";
         case ParamId::Osc1UnisonHarmonize:  return "osc1.unison_harmonize";
+        case ParamId::Osc1UnisonSpread: return "osc1.unison_spread";
 
         case ParamId::Osc2Shape:           return "osc2.shape";
         case ParamId::Osc2ShapeParam:      return "osc2.shape_param";
@@ -289,6 +293,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Osc2UnisonVoices:    return "osc2.unison_voices";
         case ParamId::Osc2UnisonDetune:    return "osc2.unison_detune";
         case ParamId::Osc2UnisonHarmonize: return "osc2.unison_harmonize";
+        case ParamId::Osc2UnisonSpread: return "osc2.unison_spread";
 
         case ParamId::SubShape:           return "sub.shape";
         case ParamId::SubShapeParam:      return "sub.shape_param";
@@ -306,6 +311,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::SubOctaveDown:      return "sub.octave_down";
         case ParamId::SubLevel:           return "sub.level";
         case ParamId::SubPan:             return "sub.pan";
+        case ParamId::SubUnisonSpread:  return "sub.unison_spread";
 
         case ParamId::NoiseColor:         return "noise.color";
         case ParamId::NoiseRate:          return "noise.rate";

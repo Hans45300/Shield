@@ -35,7 +35,7 @@ struct OscillatorBlockInput {
     std::uint8_t unisonVoices{ 1 };
     Sample unisonDetune{ static_cast<Sample>(0.2) };
     Sample unisonHarmonize{ static_cast<Sample>(0.0) };
-
+    Sample unisonSpread{ static_cast<Sample>(0.85) };
     const Sample* pitchModSemis{ nullptr };
     const Sample* phaseMod{ nullptr };
     const Sample* phaseStretchMod{ nullptr };
@@ -175,7 +175,8 @@ public:
             computePhasesAndIncrements(unisonPhases_[u], in, detuneSemis + harmSemis, numSamples);
             unisonEnginesL_[u].processBlock(chain, phaseBuffer_.data(), dtBuffer_.data(), tempVoiceBuf_.data(), numSamples, audioMod);
 
-            const Sample panAngle = (normPos * static_cast<Sample>(0.85) + static_cast<Sample>(1.0)) * static_cast<Sample>(0.78539816339);
+            const Sample panAngle = (normPos * in.unisonSpread + static_cast<Sample>(1.0)) * static_cast<Sample>(0.78539816339);
+
             const Sample gainL = std::cos(panAngle) * normGain;
             const Sample gainR = std::sin(panAngle) * normGain;
 
@@ -270,7 +271,7 @@ public:
             const Sample sign = (normPos >= 0.0f) ? 1.0f : -1.0f;
             Sample vL = 0.0f, vR = 0.0f;
             evalVoice(u, normPos * maxDetuneSemis + sign * kHarmonicIntervals[pairIdx] * in.unisonHarmonize, vL, vR);
-            const Sample panAngle = (normPos * 0.85f + 1.0f) * 0.78539816339f;
+            const Sample panAngle = (normPos * in.unisonSpread + static_cast<Sample>(1.0)) * static_cast<Sample>(0.78539816339);
             outL += vL * std::cos(panAngle) * normGain;
             outR += vR * std::sin(panAngle) * normGain;
         }

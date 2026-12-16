@@ -145,6 +145,7 @@ private:
         registerParam(ParamId::Osc1UnisonVoices,    "Osc 1 Unison Voices",     1.0f, 8.0f, 1.0f, DisplayMode::Choice,     false);
         registerParam(ParamId::Osc1UnisonDetune,    "Osc 1 Unison Detune",     0.0f, 1.0f, 0.2f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc1UnisonHarmonize, "Osc 1 Unison Harmonize",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Osc1UnisonSpread, "Osc 1 Unison Spread", 0.0f, 1.0f, 0.85f, DisplayMode::Percentage, false);
 
         // Oscillateur 2
         registerParam(ParamId::Osc2Shape,           "Osc 2 Shape",            0.0f, 12.0f,    1.0f,   DisplayMode::Choice,      false);
@@ -164,6 +165,7 @@ private:
         registerParam(ParamId::Osc2UnisonVoices,    "Osc 2 Unison Voices",    1.0f, 8.0f,     1.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Osc2UnisonDetune,    "Osc 2 Unison Detune",    0.0f, 1.0f,     0.2f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc2UnisonHarmonize, "Osc 2 Unison Harmonize", 0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::Osc2UnisonSpread, "Osc 2 Unison Spread", 0.0f, 1.0f, 0.85f, DisplayMode::Percentage, false);
 
         // Sub Oscillator
         registerParam(ParamId::SubShape,           "Sub Shape",            0.0f,  12.0f,  0.0f,   DisplayMode::Choice,      false);
@@ -179,6 +181,7 @@ private:
         registerParam(ParamId::SubUnisonVoices,    "Sub Unison Voices",    1.0f,   8.0f,  1.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::SubUnisonDetune,    "Sub Unison Detune",    0.0f,   1.0f,  0.2f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::SubUnisonHarmonize, "Sub Unison Harmonize", 0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubUnisonSpread,  "Sub Unison Spread",   0.0f, 1.0f, 0.85f, DisplayMode::Percentage, false);
         registerParam(ParamId::SubOctaveDown,      "Sub -2 Octaves",       0.0f,   1.0f,  0.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::SubLevel,           "Sub Level",            0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::SubPan,             "Sub Pan",             -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
@@ -202,7 +205,7 @@ private:
         registerParam(ParamId::NoisePan,           "Noise Pan",           -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
         
         // Filtre 1 (Cutoff marqué audio-rate)
-        registerParam(ParamId::Filter1Type,      "Filter 1 Type",       0.0f, 4.0f,     0.0f,   DisplayMode::Choice,      false); // 5 choix : SVF Morph, SVF Notch, Ladder 24dB, Diode Acid, Comb
+        registerParam(ParamId::Filter1Type,      "Filter 1 Type",       0.0f, 5.0f,     0.0f,   DisplayMode::Choice,      false); // 5 choix : SVF Morph, SVF Notch, Ladder 24dB, Diode Acid, Comb, Steiner-Parker
         registerParam(ParamId::Filter1Cutoff,    "Filter 1 Cutoff",    20.0f, 20000.0f, 20000.0f, DisplayMode::FrequencyHz, true);
         registerParam(ParamId::Filter1Resonance, "Filter 1 Resonance",  0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Filter1Drive,     "Filter 1 Drive",      1.0f, 10.0f,    1.0f,   DisplayMode::Linear,      false);

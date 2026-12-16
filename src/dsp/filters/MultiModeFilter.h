@@ -5,6 +5,7 @@
 #include "dsp/filters/DiodeFilter.h"
 #include "dsp/filters/FilterTypes.h"
 #include "dsp/filters/LadderFilter.h"
+#include "dsp/filters/SteinerParkerFilter.h"
 #include "dsp/filters/SvfFilter.h"
 #include <algorithm>
 #include <array>
@@ -46,6 +47,9 @@ public:
             case FilterType::Diode:
                 diode_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples);
                 break;
+            case FilterType::SteinerParker:
+                steiner_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples, baseMorph, morphMod);
+                break;
             case FilterType::Comb:
                 comb_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples, baseMorph, morphMod);
                 break;
@@ -60,10 +64,11 @@ public:
     static Sample evaluateSingleMagnitudeDb(FilterType type, FilterSlope slope, Sample cutoffHz,
                                             Sample resonance, Sample morph, Sample freqHz, Sample sr = 48000.0f) noexcept {
         Sample mag = 1.0f;
-        if (type == FilterType::Ladder)      mag = LadderFilter::magnitudeAt(cutoffHz, resonance, slope, freqHz, sr);
-        else if (type == FilterType::Diode)  mag = DiodeFilter::magnitudeAt(cutoffHz, resonance, freqHz, sr);
-        else if (type == FilterType::Comb)   mag = CombFilter::magnitudeAt(cutoffHz, resonance, morph, freqHz, sr);
-        else                                 mag = SvfFilter::magnitudeAt(type, slope, cutoffHz, resonance, morph, freqHz, sr);
+        if (type == FilterType::Ladder)             mag = LadderFilter::magnitudeAt(cutoffHz, resonance, slope, freqHz, sr);
+        else if (type == FilterType::Diode)         mag = DiodeFilter::magnitudeAt(cutoffHz, resonance, freqHz, sr);
+        else if (type == FilterType::SteinerParker) mag = SteinerParkerFilter::magnitudeAt(cutoffHz, resonance, morph, freqHz, sr);
+        else if (type == FilterType::Comb)          mag = CombFilter::magnitudeAt(cutoffHz, resonance, morph, freqHz, sr);
+        else                                        mag = SvfFilter::magnitudeAt(type, slope, cutoffHz, resonance, morph, freqHz, sr);
         return 20.0f * std::log10(std::max(1e-4f, mag));
     }
 
@@ -86,6 +91,7 @@ public:
 private:
     Sample sampleRate_{ 48000.0f };
     FilterType activeType_{ FilterType::SvfMorph };
+    SteinerParkerFilter steiner_;
     SvfFilter svf_{};
     LadderFilter ladder_{};
     DiodeFilter diode_{};

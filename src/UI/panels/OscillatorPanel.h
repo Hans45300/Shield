@@ -52,6 +52,7 @@ public:
         helpers::setupKnob(*this, store_, unisonVoicesSlider_, unisonVoicesIcon_, binding_.unisonVoices,    { .interval = 1.0 });
         helpers::setupKnob(*this, store_, unisonDetuneSlider_, unisonDetuneIcon_, binding_.unisonDetune,    { .interval = 0.001 });
         helpers::setupKnob(*this, store_, unisonHarmSlider_,   unisonHarmIcon_,   binding_.unisonHarmonize, { .interval = 0.001 });
+        helpers::setupKnob(*this, store_, unisonSpreadSlider_, unisonSpreadIcon_, binding_.unisonSpread,    { .interval = 0.001 });
 
         syncFromStore();
     }
@@ -80,6 +81,7 @@ public:
         helpers::syncSliderFromStore(store_, unisonVoicesSlider_, binding_.unisonVoices);
         helpers::syncSliderFromStore(store_, unisonDetuneSlider_, binding_.unisonDetune);
         helpers::syncSliderFromStore(store_, unisonHarmSlider_,   binding_.unisonHarmonize);
+        helpers::syncSliderFromStore(store_, unisonSpreadSlider_,   binding_.unisonSpread);
     }
 
     void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
@@ -107,6 +109,7 @@ public:
         helpers::updateSliderModArc(store_, unisonVoicesSlider_, binding_.unisonVoices,       modValues);
         helpers::updateSliderModArc(store_, unisonDetuneSlider_, binding_.unisonDetune,       modValues);
         helpers::updateSliderModArc(store_, unisonHarmSlider_,   binding_.unisonHarmonize,    modValues);
+        helpers::updateSliderModArc(store_, unisonSpreadSlider_, binding_.unisonSpread,       modValues);
     }
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
@@ -129,7 +132,7 @@ public:
                      + "Stretch: "     + fmt(binding_.shape.phaseStretch) + "\n"
                      + "Skew: "        + fmt(binding_.shape.skew)         + "\n"
                      + "Rectify: "     + fmt(binding_.shape.rectify)      + "\n"
-                     + "Level: "       + fmt(binding_.level)              + "\n";
+                     + "Level: "       + fmt(binding_.level)              + "\n"
                      + "Pan: "         + fmt(binding_.pan)                + "\n";
             },
             .actionsHint = "Left Drag (X/Y): Bend / Fold\nRight Drag (X/Y): Shape / Slew (Click: Reset)\nShift+Left (X/Y): Phase / Stretch\nShift+Right (X/Y): Skew / Rectify"
@@ -150,6 +153,7 @@ public:
         helpers::registerSliderTooltip(store_, overlay, unisonVoicesSlider_, binding_.unisonVoices,       fmt, "Drag: Unison Voices (1..8) | Double-click: 1");
         helpers::registerSliderTooltip(store_, overlay, unisonDetuneSlider_, binding_.unisonDetune,       fmt, "Drag: Unison Stereo Detune | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, unisonHarmSlider_,   binding_.unisonHarmonize,    fmt, "Drag: Unison Harmonic Spread | Double-click: 0%");
+        helpers::registerSliderTooltip(store_, overlay, unisonSpreadSlider_, binding_.unisonSpread,       fmt, "Drag: Unison Stereo Spread | Double-click: 0%");
     }
 
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
@@ -169,6 +173,7 @@ public:
         dragOverlay.registerTarget(unisonVoicesSlider_, binding_.unisonVoices);
         dragOverlay.registerTarget(unisonDetuneSlider_, binding_.unisonDetune);
         dragOverlay.registerTarget(unisonHarmSlider_,   binding_.unisonHarmonize);
+        dragOverlay.registerTarget(unisonSpreadSlider_,  binding_.unisonSpread);
     }
     void lookAndFeelChanged() override {
         repaint();
@@ -230,10 +235,11 @@ public:
         placeGroupCell(pitchInner.removeFromLeft(pitchColW), tuneSlider_,      tuneIcon_);
 
         auto unisonInner = unisonGroupBounds_.withTrimmedTop(juce::jmax(13, halfH / 6)).reduced(2, 2);
-        const int uniColW = unisonInner.getWidth() / 3;
+        const int uniColW = unisonInner.getWidth() / 4;
         placeGroupCell(unisonInner.removeFromLeft(uniColW), unisonVoicesSlider_, unisonVoicesIcon_);
         placeGroupCell(unisonInner.removeFromLeft(uniColW), unisonDetuneSlider_, unisonDetuneIcon_);
-        placeGroupCell(unisonInner,                         unisonHarmSlider_,   unisonHarmIcon_);
+        placeGroupCell(unisonInner.removeFromLeft(uniColW), unisonHarmSlider_, unisonHarmIcon_);
+        placeGroupCell(unisonInner,                         unisonSpreadSlider_,   unisonSpreadIcon_);
 
         const int knobsH = juce::jmax(34, static_cast<int>(area.getHeight() * 0.22f));
         auto knobsArea = area.removeFromBottom(knobsH);
@@ -274,7 +280,7 @@ private:
 
     juce::Slider bendSlider_, foldSlider_, foldOffsetSlider_, shapeParamSlider_, slewSlider_;
     juce::Slider phaseSlider_, stretchSlider_, skewSlider_, rectifySlider_;
-    juce::Slider unisonVoicesSlider_, unisonDetuneSlider_, unisonHarmSlider_;
+    juce::Slider unisonVoicesSlider_, unisonDetuneSlider_, unisonHarmSlider_, unisonSpreadSlider_;
     juce::Slider transposeSlider_, tuneSlider_;
 
     SilkscreenIcon bendIcon_{ KnobIconType::Bend };
@@ -293,6 +299,7 @@ private:
     SilkscreenIcon unisonVoicesIcon_{ KnobIconType::UnisonVoices };
     SilkscreenIcon unisonDetuneIcon_{ KnobIconType::UnisonDetune };
     SilkscreenIcon unisonHarmIcon_{ KnobIconType::UnisonHarmonize };
+    SilkscreenIcon unisonSpreadIcon_{ KnobIconType::Width};
 
     juce::Rectangle<int> pitchGroupBounds_;
     juce::Rectangle<int> unisonGroupBounds_;

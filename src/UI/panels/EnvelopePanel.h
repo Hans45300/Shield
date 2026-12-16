@@ -91,7 +91,9 @@ public:
         fillPath.lineTo(pts[0].x, plot.getBottom());
         fillPath.closeSubPath();
 
-        g.setColour(c.accentCyanFill);
+        juce::ColourGradient baseFillGrad(c.accentCyanFillTop, plot.getCentreX(), plot.getY(),
+                                          c.accentCyanFill,    plot.getCentreX(), plot.getBottom(), false);
+        g.setGradientFill(baseFillGrad);
         g.fillPath(fillPath);
 
         juce::Path strokePath;
@@ -110,11 +112,22 @@ public:
             const float mRel = modulatedParams_[static_cast<std::size_t>(binding_.release)];
 
             const auto modPts = computeGeometry(plot, hasDly, mDly, mAtk, mHld, mDec, mSus, mRel);
+
+            juce::Path modFill;
+            modFill.startNewSubPath(modPts[0]);
+            for (std::size_t i = 1; i < modPts.size(); ++i) modFill.lineTo(modPts[i]);
+            modFill.lineTo(modPts.back().x, plot.getBottom());
+            modFill.lineTo(modPts[0].x, plot.getBottom());
+            modFill.closeSubPath();
+
+            juce::ColourGradient modFillGrad(c.modAmberFill, plot.getCentreX(), plot.getY(),
+                                             c.modAmber.withAlpha(0.03f), plot.getCentreX(), plot.getBottom(), false);
+            g.setGradientFill(modFillGrad);
+            g.fillPath(modFill);
+
             juce::Path modPath;
             modPath.startNewSubPath(modPts[0]);
-            for (std::size_t i = 1; i < modPts.size(); ++i) {
-                modPath.lineTo(modPts[i]);
-            }
+            for (std::size_t i = 1; i < modPts.size(); ++i) modPath.lineTo(modPts[i]);
             g.setColour(c.modAmber);
             g.strokePath(modPath, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }

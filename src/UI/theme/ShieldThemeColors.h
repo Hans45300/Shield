@@ -22,8 +22,11 @@ struct ThemePalette {
     juce::Colour borderMid;
 
     juce::Colour accentCyan;
+    juce::Colour accentCyanDeep;
     juce::Colour accentCyanFill;
+    juce::Colour accentCyanFillTop;
     juce::Colour modAmber;
+    juce::Colour modAmberDeep;
     juce::Colour modAmberFill;
 
     juce::Colour textPrimary;
@@ -44,10 +47,13 @@ inline ThemePalette makeDarkPalette() noexcept {
         .borderSubtle   = juce::Colour(0xff232a35),
         .borderMid      = juce::Colour(0xff2d3748),
 
-        .accentCyan     = juce::Colour(0xff38bdf8),
-        .accentCyanFill = juce::Colour(0x2238bdf8),
-        .modAmber       = juce::Colour(0xfff59e0b),
-        .modAmberFill   = juce::Colour(0x28f59e0b),
+        .accentCyan        = juce::Colour(0xff38bdf8),
+        .accentCyanDeep    = juce::Colour(0xff0284c7),
+        .accentCyanFill    = juce::Colour(0x0a38bdf8),
+        .accentCyanFillTop = juce::Colour(0x5238bdf8),
+        .modAmber          = juce::Colour(0xfff59e0b),
+        .modAmberDeep      = juce::Colour(0xffb45309),
+        .modAmberFill      = juce::Colour(0x38f59e0b),
 
         .textPrimary    = juce::Colour(0xfff8fafc),
         .textSecondary  = juce::Colour(0xffe2e8f0),
@@ -68,10 +74,13 @@ inline ThemePalette makeLightPalette() noexcept {
         .borderSubtle   = juce::Colour(0xffcbd5e1),
         .borderMid      = juce::Colour(0xff94a3b8),
 
-        .accentCyan     = juce::Colour(0xff0284c7), // Cyan plus soutenu pour un contraste net sur fond clair
-        .accentCyanFill = juce::Colour(0x220284c7),
-        .modAmber       = juce::Colour(0xffd97706), // Ambre chaud soutenu sur fond clair
-        .modAmberFill   = juce::Colour(0x28d97706),
+        .accentCyan        = juce::Colour(0xff0284c7),
+        .accentCyanDeep    = juce::Colour(0xff0369a1),
+        .accentCyanFill    = juce::Colour(0x0c0284c7),
+        .accentCyanFillTop = juce::Colour(0x480284c7),
+        .modAmber          = juce::Colour(0xffd97706),
+        .modAmberDeep      = juce::Colour(0xff92400e),
+        .modAmberFill      = juce::Colour(0x34d97706),
 
         .textPrimary    = juce::Colour(0xff0f172a),
         .textSecondary  = juce::Colour(0xff1e293b),

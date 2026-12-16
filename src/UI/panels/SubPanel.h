@@ -54,6 +54,7 @@ public:
         helpers::setupKnob(*this, store_, unisonVoicesSlider_, unisonVoicesIcon_, binding_.unisonVoices,    { .interval = 1.0 });
         helpers::setupKnob(*this, store_, unisonDetuneSlider_, unisonDetuneIcon_, binding_.unisonDetune,    { .interval = 0.001 });
         helpers::setupKnob(*this, store_, unisonHarmSlider_,   unisonHarmIcon_,   binding_.unisonHarmonize, { .interval = 0.001 });
+        helpers::setupKnob(*this, store_, unisonSpreadSlider_, unisonSpreadIcon_, binding_.unisonSpread,    { .interval = 0.001 });
 
         syncFromStore();
     }
@@ -82,6 +83,7 @@ public:
         helpers::syncSliderFromStore(store_, unisonVoicesSlider_, binding_.unisonVoices);
         helpers::syncSliderFromStore(store_, unisonDetuneSlider_, binding_.unisonDetune);
         helpers::syncSliderFromStore(store_, unisonHarmSlider_,   binding_.unisonHarmonize);
+        helpers::syncSliderFromStore(store_, unisonSpreadSlider_, binding_.unisonSpread);
     }
 
     void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
@@ -106,7 +108,9 @@ public:
         helpers::updateSliderModArc(store_, unisonVoicesSlider_, binding_.unisonVoices,       modValues);
         helpers::updateSliderModArc(store_, unisonDetuneSlider_, binding_.unisonDetune,       modValues);
         helpers::updateSliderModArc(store_, unisonHarmSlider_,   binding_.unisonHarmonize,    modValues);
+        helpers::updateSliderModArc(store_, unisonSpreadSlider_, binding_.unisonSpread, modValues);
     }
+
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
         const juce::String titleStr(binding_.title);
 
@@ -146,6 +150,7 @@ public:
         helpers::registerSliderTooltip(store_, overlay, unisonVoicesSlider_, binding_.unisonVoices,       fmt, "Drag: Unison Voices (1..8) | Double-click: 1");
         helpers::registerSliderTooltip(store_, overlay, unisonDetuneSlider_, binding_.unisonDetune,       fmt, "Drag: Unison Stereo Detune | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, unisonHarmSlider_,   binding_.unisonHarmonize,    fmt, "Drag: Unison Harmonic Spread | Double-click: 0%");
+        helpers::registerSliderTooltip(store_, overlay, unisonSpreadSlider_, binding_.unisonSpread, fmt, "Drag: Unison Stereo Spread (0% Mono .. 100% Wide) | Double-click: 85%");
     }
 
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
@@ -163,6 +168,7 @@ public:
         dragOverlay.registerTarget(unisonVoicesSlider_, binding_.unisonVoices);
         dragOverlay.registerTarget(unisonDetuneSlider_, binding_.unisonDetune);
         dragOverlay.registerTarget(unisonHarmSlider_,   binding_.unisonHarmonize);
+        dragOverlay.registerTarget(unisonSpreadSlider_, binding_.unisonSpread);
     }
 
     void lookAndFeelChanged() override { repaint(); }
@@ -216,10 +222,11 @@ public:
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
         auto unisonInner = unisonGroupBounds_.withTrimmedTop(juce::jmax(13, unisonGroupBounds_.getHeight() / 6)).reduced(2, 2);
-        const int uniColW = unisonInner.getWidth() / 3;
+        const int uniColW = unisonInner.getWidth() / 4;
         placeGroupCell(unisonInner.removeFromLeft(uniColW), unisonVoicesSlider_, unisonVoicesIcon_);
         placeGroupCell(unisonInner.removeFromLeft(uniColW), unisonDetuneSlider_, unisonDetuneIcon_);
-        placeGroupCell(unisonInner,                         unisonHarmSlider_,   unisonHarmIcon_);
+        placeGroupCell(unisonInner.removeFromLeft(uniColW), unisonHarmSlider_,   unisonHarmIcon_);
+        placeGroupCell(unisonInner,                         unisonSpreadSlider_, unisonSpreadIcon_);
 
         // Bas gauche : 9 mini-knobs
         const int knobsH = juce::jmax(34, static_cast<int>(area.getHeight() * 0.22f));
@@ -259,8 +266,8 @@ private:
 
     juce::Slider bendSlider_, foldSlider_, foldOffsetSlider_, shapeParamSlider_, slewSlider_;
     juce::Slider phaseSlider_, stretchSlider_, skewSlider_, rectifySlider_;
-    juce::Slider unisonVoicesSlider_, unisonDetuneSlider_, unisonHarmSlider_;
-
+    juce::Slider unisonVoicesSlider_, unisonDetuneSlider_, unisonHarmSlider_, unisonSpreadSlider_;
+ 
     IconToggleButton octaveDownBtn_{ KnobIconType::Transpose };
 
     SilkscreenIcon bendIcon_{ KnobIconType::Bend };
@@ -275,6 +282,7 @@ private:
     SilkscreenIcon unisonVoicesIcon_{ KnobIconType::UnisonVoices };
     SilkscreenIcon unisonDetuneIcon_{ KnobIconType::UnisonDetune };
     SilkscreenIcon unisonHarmIcon_{ KnobIconType::UnisonHarmonize };
+    SilkscreenIcon unisonSpreadIcon_{ KnobIconType::Width };
     juce::Rectangle<int> unisonGroupBounds_;
 };
 } // namespace shield::ui
