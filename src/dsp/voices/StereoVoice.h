@@ -55,7 +55,6 @@ public:
 
     void prepare(Sample sampleRate, std::uint32_t voiceIndex) noexcept {
         voiceIndex_ = voiceIndex;
-        declickLength_ = static_cast<std::size_t>(std::max(16.0f, sampleRate * 0.0025f));
         oscBank_.prepare(sampleRate);
         noiseGen_.prepare(sampleRate, 0xB015E000ULL + static_cast<std::uint64_t>(voiceIndex) * 6151ULL);
         filterL_.prepare(sampleRate);
@@ -69,9 +68,6 @@ public:
         midiNote_ = static_cast<Sample>(60.0);
         perNotePitchOffsetSemis_ = static_cast<Sample>(0.0);
         velocity_ = static_cast<Sample>(1.0);
-        lastOutL_ = static_cast<Sample>(0.0);
-        lastOutR_ = static_cast<Sample>(0.0);
-        declickRemaining_ = 0;
         oscBank_.reset();
         filterL_.reset();
         filterR_.reset();
@@ -83,27 +79,15 @@ public:
         midiNote_ = midiNote;
         perNotePitchOffsetSemis_ = static_cast<Sample>(0.0);
         velocity_ = velocity;
-        if (resetOscPhase) {
+        if (resetOscPhase && !wasActive) {
             oscBank_.reset();
             filterL_.reset();
             filterR_.reset();
-            if (wasActive) {
-                declickRemaining_ = declickLength_;
-            } else {
-                lastOutL_ = static_cast<Sample>(0.0);
-                lastOutR_ = static_cast<Sample>(0.0);
-                declickRemaining_ = 0;
-            }
         }
         spatial_.triggerNote();
     }
     void noteOff() noexcept {}
-    void kill() noexcept {
-        active_ = false;
-        lastOutL_ = static_cast<Sample>(0.0);
-        lastOutR_ = static_cast<Sample>(0.0);
-        declickRemaining_ = 0;
-    }
+    void kill() noexcept { active_ = false; }
 
     void setPerNotePitchOffset(Sample semitones) noexcept { perNotePitchOffsetSemis_ = semitones; }
     bool isActive() const noexcept { return active_; }
@@ -149,27 +133,32 @@ public:
         filterR_.processBlock(params.filterType, effectiveCutoffHz, effectiveResonance, params.filterDrive,
                               effectiveCutoffMod, voiceBufR_.data(), numSamples, params.filterSlope, params.filterMorph, params.filterMorphMod);
 
-                              // 4. Spatial Engine + Enveloppe d'amplitude + Anti-clic sur vol de voix
+        // 4. Spatial Engine + Enveloppe d'amplitude
         spatial_.processBlock(voiceBufL_.data(), voiceBufR_.data(), numSamples, 0.0f, params.width, params.randomSpread);
 
-        for (std::size_t i = 0; i < numSamples; ++i) {
-            const Sample env = (params.ampEnvelopeBuffer != nullptr)
-                ? (params.ampEnvelopeBuffer[i] * velocity_)
-                : velocity_;
-            Sample outL = voiceBufL_[i] * env;
-            Sample outR = voiceBufR_[i] * env;
-
-            if (declickRemaining_ > 0) {
-                const Sample t = static_cast<Sample>(declickRemaining_) / static_cast<Sample>(declickLength_);
-                outL += (lastOutL_ - outL) * t;
-                outR += (lastOutR_ - outR) * t;
-                --declickRemaining_;
+        const simd::Batch<Sample> velBatch(velocity_);
+        const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
+        std::size_t i = 0;
+        if (params.ampEnvelopeBuffer != nullptr) {
+            for (; i < vecEnd; i += simd::kWidth) {
+                const auto env = simd::load(&params.ampEnvelopeBuffer[i]) * velBatch;
+                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * env);
+                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * env);
             }
-
-            lastOutL_ = outL;
-            lastOutR_ = outR;
-            alignedMixOutL[i] += outL;
-            alignedMixOutR[i] += outR;
+            for (; i < numSamples; ++i) {
+                const Sample env = params.ampEnvelopeBuffer[i] * velocity_;
+                alignedMixOutL[i] += voiceBufL_[i] * env;
+                alignedMixOutR[i] += voiceBufR_[i] * env;
+            }
+        } else {
+            for (; i < vecEnd; i += simd::kWidth) {
+                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * velBatch);
+                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * velBatch);
+            }
+            for (; i < numSamples; ++i) {
+                alignedMixOutL[i] += voiceBufL_[i] * velocity_;
+                alignedMixOutR[i] += voiceBufR_[i] * velocity_;
+            }
         }
     }
 
@@ -192,9 +181,6 @@ private:
     SpatialProcessor spatial_{};
 
     std::uint32_t voiceIndex_{ 0 };
-    std::size_t declickLength_{ 120 };
-    std::size_t declickRemaining_{ 0 };
-    Sample lastOutL_{ 0.0f }, lastOutR_{ 0.0f };
     Sample midiNote_{ 60.0f }, perNotePitchOffsetSemis_{ 0.0f }, velocity_{ 1.0f };
     bool active_{ false };
 };

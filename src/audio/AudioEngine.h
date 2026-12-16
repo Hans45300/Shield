@@ -87,15 +87,29 @@ public:
         lastMidiNote_ = midiNote;
         if (vel <= 0.0f) { noteOff(midiNote); return; }
 
-        const auto [vIdx, retrigger] = allocator_.allocateOnNoteOn(midiNote, vel, voices_, envs_);
+        bool anyVoiceActive = false;
+        for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
+            if (voices_[i].isActive()) { anyVoiceActive = true; break; }
+        }
+
+        const auto decision = allocator_.allocateOnNoteOn(midiNote, vel, voices_, envs_);
+        if (decision.stealFadeVoice < kMaxPolyphony) {
+            voices_[decision.stealFadeVoice].noteOff();
+            for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[decision.stealFadeVoice][e].noteOff();
+        }
+
+        const std::size_t vIdx = decision.voiceIndex;
+        const bool retrigger = decision.retrigger;
         voices_[vIdx].noteOn(static_cast<Sample>(midiNote), vel, retrigger);
 
         for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
             envs_[vIdx][e].noteOn(AudioParameterReader::readEnvParamsByIndex(store, modMatrix_, e), retrigger);
         }
         if (retrigger) {
-            for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
-                globalLfos_[m].noteOn(AudioParameterReader::readLfoParamsByIndex(store, modMatrix_, m));
+            if (!anyVoiceActive) {
+                for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
+                    globalLfos_[m].noteOn(AudioParameterReader::readLfoParamsByIndex(store, modMatrix_, m));
+                }
             }
             for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
                 polyLfos_[vIdx][p].noteOn(AudioParameterReader::readLfoParamsByIndex(store, modMatrix_, mod::kNumMonoLfos + p));
@@ -105,12 +119,17 @@ public:
 
     void noteOff(int midiNote) noexcept {
         if (allocator_.mode() == VoiceMode::Mono || allocator_.mode() == VoiceMode::Legato) {
-            const auto action = allocator_.handleMonoNoteOff(midiNote);
+            const auto action = allocator_.handleMonoNoteOff(midiNote, voices_, envs_);
             if (action.fallbackRetrigger) {
-                voices_[0].noteOn(static_cast<Sample>(action.fallbackNote), 1.0f, action.retriggerOscAndEnv);
+                if (action.fadeOutVoice < kMaxPolyphony) {
+                    voices_[action.fadeOutVoice].noteOff();
+                    for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[action.fadeOutVoice][e].noteOff();
+                }
+                voices_[action.targetVoice].noteOn(static_cast<Sample>(action.fallbackNote), 1.0f, action.retriggerOscAndEnv);
             } else {
-                voices_[0].noteOff();
-                for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[0][e].noteOff();
+                const std::size_t v = allocator_.activeMonoVoice();
+                voices_[v].noteOff();
+                for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[v][e].noteOff();
             }
             return;
         }
@@ -178,6 +197,8 @@ public:
             for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
                 if (e == 0 || envs_[v][e].isActive()) {
                     envs_[v][e].fillBuffer(envParams[e], envBuffers_[e].data(), numSamples);
+                } else {
+                    clearAlignedBuffer(envBuffers_[e].data(), numSamples);
                 }
             }
             for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {

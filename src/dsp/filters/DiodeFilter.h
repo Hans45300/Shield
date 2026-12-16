@@ -16,16 +16,19 @@ public:
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
         invSampleRate_ = 1.0f / sampleRate_;
+        gSlewCoeff_ = 1.0f - std::exp(-1.0f / (sampleRate_ * 0.0015f));
         reset();
     }
 
-    void reset() noexcept { s_.fill(0.0f); }
+    void reset() noexcept {
+        s_.fill(0.0f);
+        smoothedG_ = -1.0f;
+    }
 
     void processBlock(Sample baseCutoffHz, Sample resonance, Sample drive,
                       const Sample* cutoffModHz, Sample* buf, std::size_t numSamples) noexcept {
         const Sample maxFreq = sampleRate_ * 0.45f;
         const Sample res = math::clamp(resonance, 0.0f, 1.0f);
-        // Résonance progressive (0 -> 13.8) : squelch acide maîtrisé sans zaps incontrôlés
         const Sample k = std::pow(res, 1.75f) * 13.8f;
         const Sample safeDrive = std::max(0.1f, drive);
         const Sample stageScale = 0.30f + 0.12f * std::max(0.0f, safeDrive - 1.0f);
@@ -33,8 +36,11 @@ public:
 
         for (std::size_t i = 0; i < numSamples; ++i) {
             const Sample cut = math::clamp((cutoffModHz != nullptr) ? cutoffModHz[i] : baseCutoffHz, 20.0f, maxFreq);
-            const Sample g = std::tan(3.14159265358979323846f * cut * invSampleRate_);
+            const Sample targetG = std::tan(3.14159265358979323846f * cut * invSampleRate_);
+            if (smoothedG_ < 0.0f) smoothedG_ = targetG;
+            else smoothedG_ += gSlewCoeff_ * (targetG - smoothedG_);
 
+            const Sample g = smoothedG_;
             const Sample a1 = g / (1.0f + g);
             const Sample a2 = g / (1.0f + g - 0.5f * g * a1);
             const Sample a3 = g / (1.0f + g - 0.5f * g * a2);
@@ -84,6 +90,7 @@ public:
 
 private:
     Sample sampleRate_{ 48000.0f }, invSampleRate_{ 1.0f / 48000.0f };
+    Sample gSlewCoeff_{ 0.014f }, smoothedG_{ -1.0f };
     std::array<Sample, 4> s_{};
 };
 

@@ -46,14 +46,17 @@ public:
         releaseStartValue_ = static_cast<Sample>(0.0);
     }
 
-    // Déclenche l'enveloppe (retrigger = false permet le mode Legato sans repartir de 0)
+    // Déclenche l'enveloppe (reprise douce depuis currentValue_ si la voix était encore active)
     void noteOn(const DahdsrParams& params, bool retrigger = true) noexcept {
-        if (retrigger || stage_ == EnvelopeStage::Idle) {
+        if (stage_ == EnvelopeStage::Idle) {
             currentValue_ = static_cast<Sample>(0.0);
             stagePhase_ = static_cast<Sample>(0.0);
             stage_ = (params.delaySec > static_cast<Sample>(1e-5)) ? EnvelopeStage::Delay : EnvelopeStage::Attack;
+        } else if (retrigger) {
+            // Reprise continue depuis le niveau courant (évite tout clic de saut d'enveloppe à 0)
+            stagePhase_ = currentValue_;
+            stage_ = (params.delaySec > static_cast<Sample>(1e-5)) ? EnvelopeStage::Delay : EnvelopeStage::Attack;
         } else if (stage_ == EnvelopeStage::Release) {
-            // Reprise douce en Legato depuis le niveau courant
             stagePhase_ = currentValue_;
             stage_ = EnvelopeStage::Attack;
         }

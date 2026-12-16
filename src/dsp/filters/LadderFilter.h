@@ -17,17 +17,20 @@ public:
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
         invSampleRate_ = 1.0f / sampleRate_;
+        gSlewCoeff_ = 1.0f - std::exp(-1.0f / (sampleRate_ * 0.0015f));
         reset();
     }
 
-    void reset() noexcept { s_.fill(0.0f); }
+    void reset() noexcept {
+        s_.fill(0.0f);
+        smoothedG_ = -1.0f;
+    }
 
     void processBlock(Sample baseCutoffHz, Sample resonance, Sample drive,
                       const Sample* cutoffModHz, Sample* buf, std::size_t numSamples,
                       FilterSlope slope = FilterSlope::Slope24dB) noexcept {
         const Sample maxFreq = sampleRate_ * 0.45f;
         const Sample res = math::clamp(resonance, 0.0f, 1.0f);
-        // Courbe de résonance progressive : précise et crémeuse sous 80%, auto-oscillation douce au-delà
         const Sample k = std::pow(res, 1.65f) * 3.88f;
         const Sample safeDrive = std::max(0.1f, drive);
         const Sample satScale = 0.28f + 0.14f * std::max(0.0f, safeDrive - 1.0f);
@@ -36,7 +39,11 @@ public:
 
         for (std::size_t i = 0; i < numSamples; ++i) {
             const Sample cut = math::clamp((cutoffModHz != nullptr) ? cutoffModHz[i] : baseCutoffHz, 20.0f, maxFreq);
-            const Sample g = std::tan(3.14159265358979323846f * cut * invSampleRate_);
+            const Sample targetG = std::tan(3.14159265358979323846f * cut * invSampleRate_);
+            if (smoothedG_ < 0.0f) smoothedG_ = targetG;
+            else smoothedG_ += gSlewCoeff_ * (targetG - smoothedG_);
+
+            const Sample g = smoothedG_;
             const Sample G = g / (1.0f + g);
             const Sample G2 = G * G, G3 = G2 * G, G4 = G2 * G2;
 
@@ -46,7 +53,6 @@ public:
                 x = math::fastTanh(x * d * 0.65f) * (1.538f / std::sqrt(d));
             }
 
-            // Résolution ZDF sans délai de boucle sur le cœur 4 pôles
             const Sample S = G3 * s_[0] + G2 * s_[1] + G * s_[2] + s_[3];
             const Sample u = (x - k * S) / (1.0f + k * G4);
 
@@ -85,6 +91,7 @@ public:
 
 private:
     Sample sampleRate_{ 48000.0f }, invSampleRate_{ 1.0f / 48000.0f };
+    Sample gSlewCoeff_{ 0.014f }, smoothedG_{ -1.0f };
     std::array<Sample, 6> s_{};
 };
 
