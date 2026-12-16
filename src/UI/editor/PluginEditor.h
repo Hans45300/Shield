@@ -12,6 +12,7 @@
 #include "UI/panels/MixerPanel.h"
 #include "UI/panels/NoisePanel.h"
 #include "UI/panels/OscillatorPanel.h"
+#include "UI/panels/OscModPanel.h"
 #include "UI/panels/OscilloscopePanel.h"
 #include "UI/panels/PresetBrowserOverlay.h"
 #include "UI/panels/SubPanel.h"
@@ -47,6 +48,7 @@ private:
 
     OscillatorPanel osc1Panel_, osc2Panel_;
     OscilloscopePanel scopePanel_;
+    OscModPanel oscModPanel_;
     SubPanel subPanel_;
     FilterPanel filterPanel_;
     NoisePanel noisePanel_;
@@ -55,7 +57,7 @@ private:
 
     auto panelList() noexcept {
         return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_,
-                        noisePanel_, mixerPanel_, scopePanel_);
+                        noisePanel_, mixerPanel_, scopePanel_, oscModPanel_);
     }
     
     ModulationDragOverlay modDragOverlay_;

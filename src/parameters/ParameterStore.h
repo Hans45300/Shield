@@ -183,8 +183,17 @@ private:
         registerParam(ParamId::SubLevel,           "Sub Level",            0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::SubPan,             "Sub Pan",             -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
 
+        registerParam(ParamId::OscModSource,    "Osc Mod Source",     0.0f, 1.0f, 0.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::OscModFmMode,    "Osc Mod FM Mode",    0.0f, 2.0f, 0.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::OscModFmDepth,   "Osc Mod FM/X-Depth", 0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::OscModWarpMode,  "Osc Mod Warp Mode",  0.0f, 1.0f, 0.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::OscModWarpDepth, "Osc Mod Warp Depth",-1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::OscModAmpMode,   "Osc Mod Amp Mode",   0.0f, 1.0f, 0.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::OscModAmpMix,    "Osc Mod RM/AM Mix",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::OscModSyncMode,  "Osc Mod Sync Mode",  0.0f, 2.0f, 0.0f, DisplayMode::Choice,     false);
+
         // Noise Generator
-        registerParam(ParamId::NoiseColor,         "Noise Color",          0.0f,   2.0f,  0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::NoiseColor,         "Noise Color",         -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false); // Noise Generator (-1.0 = Brown, -0.5 = Pink, 0.0 = White, +0.5 = Blue, +1.0 = Violet)
         registerParam(ParamId::NoiseRate,          "Noise Rate",          10.0f, 24000.0f, 24000.0f, DisplayMode::FrequencyHz, false);
         registerParam(ParamId::NoiseDensity,       "Noise Density",        0.0f,   1.0f,  1.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::NoiseResonance,     "Noise Resonance",      0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);

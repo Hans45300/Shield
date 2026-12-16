@@ -19,14 +19,15 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       osc2Panel_(processor.parameterStore(), OscillatorBinding::forOsc2()),
       scopePanel_(processor.parameterStore()),
       subPanel_(processor.parameterStore(), SubBinding::forSub()),
-      noisePanel_(processor.parameterStore(), NoiseBinding::forNoise()),
+      oscModPanel_(processor.parameterStore()),
+      filterPanel_(processor.parameterStore()),
       mixerPanel_(processor_.parameterStore(), {
           { "OSC 1", params::ParamId::Osc1Level,  params::ParamId::Osc1Pan },
           { "OSC 2", params::ParamId::Osc2Level,  params::ParamId::Osc2Pan },
           { "SUB",   params::ParamId::SubLevel,   params::ParamId::SubPan },
           { "NOISE", params::ParamId::NoiseLevel, params::ParamId::NoisePan }
       }),
-      filterPanel_(processor.parameterStore()),
+      noisePanel_(processor.parameterStore(), NoiseBinding::forNoise()),
       themeSelector_(processor.parameterStore(), params::ParamId::UiTheme, {
           { "Dark Theme",  ShieldIconFactory::createIconPath(KnobIconType::ThemeDark),  true },
           { "Light Theme", ShieldIconFactory::createIconPath(KnobIconType::ThemeLight), true }
@@ -364,15 +365,19 @@ void ShieldAudioProcessorEditor::resized() {
 
     area.removeFromTop(gap);
 
-    // Rangée 2 : SUB | FILTER | NOISE
+    // Rangée 2 : SUB | OSC MOD | FILTER | NOISE (Noise compacté à la largeur du Mixer)
     auto row2 = area.removeFromTop(rowH);
-    const int subW    = static_cast<int>((row2.getWidth() - gap * 2) * 0.36f);
-    const int filterW = static_cast<int>((row2.getWidth() - gap * 2) * 0.36f);
+    const int noiseW  = juce::roundToInt(static_cast<float>(oscW) * 0.62f);
+    const int subW    = juce::roundToInt(static_cast<float>(oscW) * 0.82f);
+    const int oscModW = juce::roundToInt(static_cast<float>(oscW) * 0.56f);
+
     subPanel_.setBounds(row2.removeFromLeft(subW));
     row2.removeFromLeft(gap);
-    filterPanel_.setBounds(row2.removeFromLeft(filterW));
+    oscModPanel_.setBounds(row2.removeFromLeft(oscModW));
     row2.removeFromLeft(gap);
-    noisePanel_.setBounds(row2);
+    noisePanel_.setBounds(row2.removeFromRight(noiseW));
+    row2.removeFromRight(gap);
+    filterPanel_.setBounds(row2);
 
     area.removeFromTop(gap);
 

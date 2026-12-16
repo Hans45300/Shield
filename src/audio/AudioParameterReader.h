@@ -132,9 +132,20 @@ public:
         vp.subInput.pitchCents = static_cast<Sample>(0.0);
         vp.subInput.pitchModSemis = nullptr;
 
+        vp.oscMod.source    = (matrix.getBlockValue(ParamId::OscModSource, store.getBaseValue(ParamId::OscModSource)) >= 0.5f)
+            ? dsp::OscModSource::Sub : dsp::OscModSource::Osc2;
+        vp.oscMod.fmMode    = static_cast<dsp::OscModFmMode>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(ParamId::OscModFmMode, store.getBaseValue(ParamId::OscModFmMode))), 0, 2));
+        vp.oscMod.fmDepth   = matrix.getBlockValue(ParamId::OscModFmDepth, store.getBaseValue(ParamId::OscModFmDepth));
+        vp.oscMod.warpMode  = (matrix.getBlockValue(ParamId::OscModWarpMode, store.getBaseValue(ParamId::OscModWarpMode)) >= 0.5f)
+            ? dsp::OscModWarpMode::FoldMod : dsp::OscModWarpMode::BendMod;
+        vp.oscMod.warpDepth = matrix.getBlockValue(ParamId::OscModWarpDepth, store.getBaseValue(ParamId::OscModWarpDepth));
+        vp.oscMod.ampMode   = (matrix.getBlockValue(ParamId::OscModAmpMode, store.getBaseValue(ParamId::OscModAmpMode)) >= 0.5f)
+            ? dsp::OscModAmpMode::AmpMod : dsp::OscModAmpMode::RingMod;
+        vp.oscMod.ampMix    = matrix.getBlockValue(ParamId::OscModAmpMix, store.getBaseValue(ParamId::OscModAmpMix));
+        vp.oscMod.syncMode  = static_cast<dsp::OscModSyncMode>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(ParamId::OscModSyncMode, store.getBaseValue(ParamId::OscModSyncMode))), 0, 2));
+
         const auto noiseIdx = static_cast<std::uint8_t>(matrix.getBlockValue(ParamId::NoiseColor, store.getBaseValue(ParamId::NoiseColor)));
-        vp.noise.color = (noiseIdx < static_cast<std::uint8_t>(dsp::NoiseColorType::Count))
-            ? static_cast<dsp::NoiseColorType>(noiseIdx) : dsp::NoiseColorType::White;
+        vp.noise.color     = matrix.getBlockValue(ParamId::NoiseColor, store.getBaseValue(ParamId::NoiseColor));
         vp.noise.rateHz    = matrix.getBlockValue(ParamId::NoiseRate, store.getBaseValue(ParamId::NoiseRate));
         vp.noise.density   = matrix.getBlockValue(ParamId::NoiseDensity, store.getBaseValue(ParamId::NoiseDensity));
         vp.noise.resonance = matrix.getBlockValue(ParamId::NoiseResonance, store.getBaseValue(ParamId::NoiseResonance));

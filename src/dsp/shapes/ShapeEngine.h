@@ -113,6 +113,34 @@ public:
         }
     }
 
+    Sample processSample(const ShapeChainConfig& config,
+                         Sample phase,
+                         Sample phaseIncrement,
+                         std::size_t sampleIdx,
+                         const ShapeAudioRateMod& audioMod = {}) noexcept {
+        for (const auto& slot : config.processors) {
+            if (!slot.enabled || !isPhaseProcessor(slot.type)) continue;
+            const Sample p1 = (slot.type == ShapeProcessorType::PhaseStretch && audioMod.phaseStretch != nullptr)
+                ? audioMod.phaseStretch[sampleIdx] : slot.param1;
+            phase = applySinglePhaseProcessor(slot, phase, p1);
+        }
+
+        Sample y = BaseShapes::evaluate(config.base.type, phase, config.base.shapeParam, phaseIncrement, config.base.bandLimited);
+
+        edgeConditioner_.setSlewTime(config.edgeSlewTimeSeconds, sampleRate_);
+        edgeConditioner_.processBlock(&y, 1);
+
+        for (const auto& slot : config.processors) {
+            if (!slot.enabled || isPhaseProcessor(slot.type)) continue;
+            Sample p1 = slot.param1;
+            if (slot.type == ShapeProcessorType::Bend && audioMod.bend != nullptr) p1 = audioMod.bend[sampleIdx];
+            else if (slot.type == ShapeProcessorType::Fold && audioMod.fold != nullptr) p1 = audioMod.fold[sampleIdx];
+            y = applySingleAmplitudeProcessor(slot, y, p1);
+        }
+        return y;
+    }
+
+
 private:
     static bool isPhaseProcessor(ShapeProcessorType type) noexcept {
         switch (type) {

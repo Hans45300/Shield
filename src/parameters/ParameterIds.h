@@ -75,6 +75,16 @@ enum class ParamId : std::uint16_t {
     NoiseLevel,
     NoisePan,
 
+    // --- Modulation Inter-Oscillateurs (4 familles cumulables) ---
+    OscModSource,     // 0: OSC 2, 1: SUB
+    OscModFmMode,     // 0: PM, 1: Linear FM, 2: X-Mod (OSC 1 <-> OSC 2)
+    OscModFmDepth,    // 0.0 .. 1.0
+    OscModWarpMode,   // 0: Bend Mod, 1: Fold Mod
+    OscModWarpDepth,  // -1.0 .. +1.0
+    OscModAmpMode,    // 0: Ring Mod, 1: AM
+    OscModAmpMix,     // 0.0 .. 1.0
+    OscModSyncMode,   // 0: Off, 1: Hard Sync, 2: Soft Sync
+
     // --- Filtre 1 ---
     Filter1Type,
     Filter1Cutoff,       // Audio-rate
@@ -304,6 +314,15 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::NoiseDrive:         return "noise.drive";
         case ParamId::NoiseLevel:         return "noise.level";
         case ParamId::NoisePan:           return "noise.pan";
+
+        case ParamId::OscModSource:    return "osc_mod.source";
+        case ParamId::OscModFmMode:    return "osc_mod.fm_mode";
+        case ParamId::OscModFmDepth:   return "osc_mod.fm_depth";
+        case ParamId::OscModWarpMode:  return "osc_mod.warp_mode";
+        case ParamId::OscModWarpDepth: return "osc_mod.warp_depth";
+        case ParamId::OscModAmpMode:   return "osc_mod.amp_mode";
+        case ParamId::OscModAmpMix:    return "osc_mod.amp_mix";
+        case ParamId::OscModSyncMode:  return "osc_mod.sync_mode";
 
         case ParamId::Filter1Type:      return "filter1.type";
         case ParamId::Filter1Cutoff:    return "filter1.cutoff";

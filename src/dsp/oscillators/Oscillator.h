@@ -30,6 +30,7 @@ struct OscillatorBlockInput {
     Sample stereoPhaseOffset{ static_cast<Sample>(0.0) };
     Sample skew{ static_cast<Sample>(0.5) };
     Sample rectify{ static_cast<Sample>(0.0) };
+    Sample syncDirection_{ static_cast<Sample>(1.0) };
 
     std::uint8_t unisonVoices{ 1 };
     Sample unisonDetune{ static_cast<Sample>(0.2) };
@@ -66,6 +67,7 @@ public:
             unisonPhases_[u].reset(voiceSpreadPhase);
             unisonEnginesL_[u].reset();
             unisonEnginesR_[u].reset();
+            syncDirection_ = static_cast<Sample>(1.0);
         }
     }
 
@@ -196,6 +198,74 @@ public:
         }
     }
 
+    // Juste après la fermeture } de processBlockStereo (et AVANT private:) :
+    void processSampleStereo(const BaseShapeParams& baseShape,
+                             Sample edgeSlewAmount,
+                             const OscillatorBlockInput& in,
+                             std::size_t sampleIdx,
+                             Sample extraPhaseMod,
+                             bool hardSyncTrigger,
+                             bool softSyncInvert,
+                             Sample& outL,
+                             Sample& outR,
+                             bool& outPhaseWrapped) noexcept {
+        if (hardSyncTrigger) {
+            for (std::size_t u = 0; u < kMaxUnisonVoices; ++u) {
+                unisonPhases_[u].reset((u == 0) ? 0.0f : math::wrapPhase(static_cast<Sample>(u) * 0.6180339887f));
+            }
+        }
+        if (softSyncInvert) {
+            syncDirection_ = -syncDirection_;
+        }
+
+        const std::size_t voices = static_cast<std::size_t>(std::clamp<int>(static_cast<int>(in.unisonVoices), 1, static_cast<int>(kMaxUnisonVoices)));
+        const ShapeChainConfig chain = buildChainConfig(baseShape, edgeSlewAmount, in);
+        const ShapeAudioRateMod audioMod{ in.phaseStretchMod, in.bendMod, in.foldMod };
+        const Sample baseNote = in.baseMidiNote + in.pitchSemis + (in.pitchCents * 0.01f)
+                              + ((in.pitchModSemis != nullptr) ? in.pitchModSemis[sampleIdx] : 0.0f);
+        const Sample matrixPhaseMod = (in.phaseMod != nullptr) ? in.phaseMod[sampleIdx] : 0.0f;
+
+        outPhaseWrapped = false;
+
+        auto evalVoice = [&](std::size_t u, Sample extraSemis, Sample& vL, Sample& vR) noexcept {
+            const Sample prevPhase = unisonPhases_[u].currentPhase();
+            const Sample dt = midiNoteToPhaseIncrement(baseNote + extraSemis, invSampleRate_);
+            const Sample rawPhase = unisonPhases_[u].tick(dt * syncDirection_);
+            if (u == 0 && (syncDirection_ > 0.0f ? (rawPhase < prevPhase) : (rawPhase > prevPhase))) {
+                outPhaseWrapped = true;
+            }
+            const Sample pL = math::wrapPhase(rawPhase + matrixPhaseMod + extraPhaseMod);
+            vL = unisonEnginesL_[u].processSample(chain, pL, dt, sampleIdx, audioMod);
+            vR = (math::abs(in.stereoPhaseOffset) <= 1e-5f)
+                ? vL
+                : unisonEnginesR_[u].processSample(chain, math::wrapPhase(pL + in.stereoPhaseOffset), dt, sampleIdx, audioMod);
+        };
+
+        if (voices == 1) {
+            evalVoice(0, 0.0f, outL, outR);
+            outL *= in.level;
+            outR *= in.level;
+            return;
+        }
+
+        constexpr std::array<Sample, 4> kHarmonicIntervals = { 0.0f, 12.0f, 7.0f, 24.0f };
+        const Sample normGain = in.level / std::sqrt(static_cast<Sample>(voices));
+        const Sample maxDetuneSemis = in.unisonDetune * 0.50f;
+        outL = 0.0f;
+        outR = 0.0f;
+
+        for (std::size_t u = 0; u < voices; ++u) {
+            const Sample normPos = (static_cast<Sample>(2.0 * u) / static_cast<Sample>(voices - 1)) - 1.0f;
+            const std::size_t pairIdx = std::min<std::size_t>(3, (u + 1) / 2);
+            const Sample sign = (normPos >= 0.0f) ? 1.0f : -1.0f;
+            Sample vL = 0.0f, vR = 0.0f;
+            evalVoice(u, normPos * maxDetuneSemis + sign * kHarmonicIntervals[pairIdx] * in.unisonHarmonize, vL, vR);
+            const Sample panAngle = (normPos * 0.85f + 1.0f) * 0.78539816339f;
+            outL += vL * std::cos(panAngle) * normGain;
+            outR += vR * std::sin(panAngle) * normGain;
+        }
+    }
+
 private:
     static ShapeChainConfig buildChainConfig(const BaseShapeParams& baseShape,
                                              Sample edgeSlewAmount,
@@ -271,6 +341,7 @@ private:
 
     Sample sampleRate_{ static_cast<Sample>(48000.0) };
     Sample invSampleRate_{ static_cast<Sample>(1.0 / 48000.0) };
+    Sample syncDirection_{ static_cast<Sample>(1.0) };
 
     std::array<PhaseAccumulator, kMaxUnisonVoices> unisonPhases_{};
     std::array<ShapeEngine, kMaxUnisonVoices> unisonEnginesL_{};
