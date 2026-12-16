@@ -6,6 +6,7 @@
 #include "common/Math.h"
 #include "common/Simd.h"
 #include "common/Types.h"
+#include "dsp/effects/MasterEffectsRack.h"
 #include "dsp/voices/StereoVoice.h"
 #include "modulation/AdvancedLfo.h"
 #include "modulation/DahdsrEnvelope.h"
@@ -38,6 +39,7 @@ public:
             globalLfos_[m].prepare(sampleRate_, 0x1F05EEDULL + static_cast<std::uint64_t>(m) * 7919ULL);
         }
         modMatrix_.prepare(kMaxBlockSize);
+        fxRack_.prepare(sampleRate_);
         allocator_.reset();
     }
 
@@ -49,6 +51,7 @@ public:
         }
         for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) globalLfos_[m].reset();
         notePerNotePitchSemis_.fill(0.0f);
+        fxRack_.reset();
         allocator_.reset();
     }
 
@@ -203,8 +206,12 @@ public:
         applyGain(alignedOutL, masterGain, numSamples);
         applyGain(alignedOutR, masterGain, numSamples);
 
+        const auto fxParams = AudioParameterReader::buildMasterEffectsParams(store, modMatrix_, transport.bpm);
+        fxRack_.processBlock(fxParams, alignedOutL, alignedOutR, numSamples);
+
         SnapshotPublisher::publish(store, modTable, modMatrix_, globalSources, voices_, envs_, allocator_,
-                                   globalLfos_, polyLfos_, sampleRate_, snapshotChannel, alignedOutL, alignedOutR, numSamples);
+                                   globalLfos_, polyLfos_, sampleRate_, fxRack_.limiterGainReductionDb(),
+                                   snapshotChannel, alignedOutL, alignedOutR, numSamples);
     }
 
     void processBlock(const params::ParameterStore& store, params::SnapshotChannel& snap,
@@ -246,6 +253,8 @@ private:
     std::array<mod::AdvancedLfo, mod::kNumMonoLfos> globalLfos_{};
     std::array<std::array<mod::AdvancedLfo, mod::kNumPolyLfos>, kMaxPolyphony> polyLfos_{};
     mod::ModulationMatrix modMatrix_{};
+
+    dsp::MasterEffectsRack fxRack_{};
 
     Sample modWheel_{ 0.0f }, pitchWheel_{ 0.0f }, channelAftertouch_{ 0.0f }, lastNoteVelocity_{ 1.0f };
     std::array<Sample, 128> notePolyAftertouch_{};

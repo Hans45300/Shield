@@ -177,6 +177,13 @@ enum class ParamId : std::uint16_t {
 
     UiTheme,
 
+        // --- Effets Post-Voix (Distortion, Chorus, Delay, Reverb, Limiter) ---
+    FxDistEnabled, FxDistMode, FxDistDrive, FxDistTone, FxDistMix,
+    FxChorusEnabled, FxChorusMode, FxChorusRate, FxChorusDepth, FxChorusFeedback, FxChorusMix,
+    FxDelayEnabled, FxDelayMode, FxDelaySync, FxDelayTimeMs, FxDelayDivision, FxDelayFeedback, FxDelayTone, FxDelayMix,
+    FxReverbEnabled, FxReverbSize, FxReverbPreDelay, FxReverbDamping, FxReverbWidth, FxReverbMix,
+    FxLimiterEnabled, FxLimiterThreshold, FxLimiterCeiling, FxLimiterRelease,
+
     Count
 };
 
@@ -373,6 +380,40 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::MasterGain:       return "master.gain";
 
         case ParamId::VoiceMode: return "engine.voice_mode";
+
+        case ParamId::FxDistEnabled:      return "fx.dist.enabled";
+        case ParamId::FxDistMode:         return "fx.dist.mode";
+        case ParamId::FxDistDrive:        return "fx.dist.drive";
+        case ParamId::FxDistTone:         return "fx.dist.tone";
+        case ParamId::FxDistMix:          return "fx.dist.mix";
+
+        case ParamId::FxChorusEnabled:    return "fx.chorus.enabled";
+        case ParamId::FxChorusMode:       return "fx.chorus.mode";
+        case ParamId::FxChorusRate:       return "fx.chorus.rate";
+        case ParamId::FxChorusDepth:      return "fx.chorus.depth";
+        case ParamId::FxChorusFeedback:   return "fx.chorus.feedback";
+        case ParamId::FxChorusMix:        return "fx.chorus.mix";
+
+        case ParamId::FxDelayEnabled:     return "fx.delay.enabled";
+        case ParamId::FxDelayMode:        return "fx.delay.mode";
+        case ParamId::FxDelaySync:        return "fx.delay.sync";
+        case ParamId::FxDelayTimeMs:      return "fx.delay.time_ms";
+        case ParamId::FxDelayDivision:    return "fx.delay.division";
+        case ParamId::FxDelayFeedback:    return "fx.delay.feedback";
+        case ParamId::FxDelayTone:        return "fx.delay.tone";
+        case ParamId::FxDelayMix:         return "fx.delay.mix";
+
+        case ParamId::FxReverbEnabled:    return "fx.reverb.enabled";
+        case ParamId::FxReverbSize:       return "fx.reverb.size";
+        case ParamId::FxReverbPreDelay:   return "fx.reverb.pre_delay";
+        case ParamId::FxReverbDamping:    return "fx.reverb.damping";
+        case ParamId::FxReverbWidth:      return "fx.reverb.width";
+        case ParamId::FxReverbMix:        return "fx.reverb.mix";
+
+        case ParamId::FxLimiterEnabled:   return "fx.limiter.enabled";
+        case ParamId::FxLimiterThreshold: return "fx.limiter.threshold";
+        case ParamId::FxLimiterCeiling:   return "fx.limiter.ceiling";
+        case ParamId::FxLimiterRelease:   return "fx.limiter.release";
 
         default:                        return "unknown";
     }

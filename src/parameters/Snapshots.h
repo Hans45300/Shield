@@ -20,6 +20,7 @@ struct WaveformSnapshot {
     Sample peakL{ static_cast<Sample>(0.0) };
     Sample peakR{ static_cast<Sample>(0.0) };
     Sample currentPhase{ static_cast<Sample>(0.0) };
+    Sample limiterGainReductionDb{ static_cast<Sample>(0.0) };
 };
 
 // 2. Filter Snapshot (réponse en fréquence et fréquence de coupure modulée)

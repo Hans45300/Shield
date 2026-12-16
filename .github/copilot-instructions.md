@@ -80,3 +80,10 @@ Modern Virtual Analog (VA) synthesizer built around a unified **Shape Engine**.
 - Never run Doxygen or documentation generation commands; propose validation steps for the developer instead.
 - Reserve the GitHub Wiki strictly for end-user product documentation.
 - Place repository technical/architecture documentation in `docs/` and local implementation rationale inside code comments.
+
+<!-- mermaid-ai-skills:start -->
+## Mermaid Diagrams
+
+When the user asks to create, edit, or visualize a diagram, follow the
+instructions in `.github/instructions/mermaid.instructions.md`.
+<!-- mermaid-ai-skills:end -->

@@ -3,6 +3,7 @@
 #include "common/Simd.h"
 #include "common/Types.h"
 #include "dsp/filters/SvfFilter.h"
+#include "dsp/effects/MasterEffectsRack.h"
 #include "dsp/oscillators/NoiseEngine.h"
 #include "dsp/oscillators/Oscillator.h"
 #include "dsp/voices/StereoVoice.h"
@@ -166,6 +167,50 @@ public:
         vp.filterKeyTrack     = matrix.getBlockValue(ParamId::Filter1KeyTrack, store.getBaseValue(ParamId::Filter1KeyTrack));
 
         return vp;
+    }
+
+        static dsp::MasterEffectsParams buildMasterEffectsParams(const params::ParameterStore& store,
+                                                             const mod::ModulationMatrix& matrix,
+                                                             double bpm) noexcept {
+        using params::ParamId;
+        auto val = [&](ParamId id) noexcept { return matrix.getBlockValue(id, store.getBaseValue(id)); };
+
+        dsp::MasterEffectsParams fx{};
+        fx.distortion.enabled = (val(ParamId::FxDistEnabled) >= 0.5f);
+        fx.distortion.mode    = static_cast<dsp::DistortionMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxDistMode)), 0, 3));
+        fx.distortion.drive   = val(ParamId::FxDistDrive);
+        fx.distortion.toneHz  = val(ParamId::FxDistTone);
+        fx.distortion.mix     = val(ParamId::FxDistMix);
+
+        fx.chorus.enabled  = (val(ParamId::FxChorusEnabled) >= 0.5f);
+        fx.chorus.mode     = static_cast<dsp::ChorusMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxChorusMode)), 0, 2));
+        fx.chorus.rateHz   = val(ParamId::FxChorusRate);
+        fx.chorus.depth    = val(ParamId::FxChorusDepth);
+        fx.chorus.feedback = val(ParamId::FxChorusFeedback);
+        fx.chorus.mix      = val(ParamId::FxChorusMix);
+
+        fx.delay.enabled   = (val(ParamId::FxDelayEnabled) >= 0.5f);
+        fx.delay.mode      = static_cast<dsp::DelayMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxDelayMode)), 0, 2));
+        fx.delay.tempoSync = (val(ParamId::FxDelaySync) >= 0.5f);
+        fx.delay.timeMs    = val(ParamId::FxDelayTimeMs);
+        fx.delay.division  = static_cast<std::uint8_t>(std::clamp<int>(static_cast<int>(val(ParamId::FxDelayDivision)), 0, 8));
+        fx.delay.feedback  = val(ParamId::FxDelayFeedback);
+        fx.delay.toneHz    = val(ParamId::FxDelayTone);
+        fx.delay.mix       = val(ParamId::FxDelayMix);
+        fx.delay.bpm       = bpm;
+
+        fx.reverb.enabled     = (val(ParamId::FxReverbEnabled) >= 0.5f);
+        fx.reverb.size        = val(ParamId::FxReverbSize);
+        fx.reverb.preDelaySec = val(ParamId::FxReverbPreDelay);
+        fx.reverb.damping     = val(ParamId::FxReverbDamping);
+        fx.reverb.width       = val(ParamId::FxReverbWidth);
+        fx.reverb.mix         = val(ParamId::FxReverbMix);
+
+        fx.limiter.enabled     = (val(ParamId::FxLimiterEnabled) >= 0.5f);
+        fx.limiter.thresholdDb = val(ParamId::FxLimiterThreshold);
+        fx.limiter.ceilingDb   = val(ParamId::FxLimiterCeiling);
+        fx.limiter.releaseSec  = val(ParamId::FxLimiterRelease);
+        return fx;
     }
 
 private:

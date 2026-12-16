@@ -6,6 +6,7 @@
 #include "UI/items/ModulationDragOverlay.h"
 #include "UI/items/PresetBar.h"
 #include "UI/items/SilkscreenIcon.h"
+#include "UI/panels/EffectsPanel.h"
 #include "UI/panels/EnvelopePanel.h"
 #include "UI/panels/FilterPanel.h"
 #include "UI/panels/LfoPanel.h"
@@ -57,9 +58,17 @@ private:
 
     auto panelList() noexcept {
         return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_,
-                        noisePanel_, mixerPanel_, scopePanel_, oscModPanel_);
+                        noisePanel_, mixerPanel_, scopePanel_, oscModPanel_,
+                        distPanel_, chorusPanel_, delayPanel_, reverbPanel_, limiterPanel_);
     }
     
+
+    DistortionPanel distPanel_;
+    ChorusPanel chorusPanel_;
+    DelayPanel delayPanel_;
+    ReverbPanel reverbPanel_;
+    LimiterPanel limiterPanel_;
+
     ModulationDragOverlay modDragOverlay_;
     ModSourceBadge velBadge_;
     ModSourceBadge modWheelBadge_;
