@@ -3,7 +3,7 @@
 #include "common/Simd.h"
 #include "common/Types.h"
 #include "dsp/core/StereoMixHelpers.h"
-#include "dsp/filters/SvfFilter.h"
+#include "dsp/filters/MultiModeFilter.h"
 #include "dsp/oscillators/NoiseEngine.h"
 #include "dsp/voices/OscillatorModBank.h"
 #include "dsp/voices/SpatialProcessor.h"
@@ -66,6 +66,7 @@ public:
     void reset() noexcept {
         active_ = false;
         midiNote_ = static_cast<Sample>(60.0);
+        perNotePitchOffsetSemis_ = static_cast<Sample>(0.0);
         velocity_ = static_cast<Sample>(1.0);
         oscBank_.reset();
         filterL_.reset();
@@ -75,6 +76,7 @@ public:
     void noteOn(Sample midiNote, Sample velocity, bool resetOscPhase = true) noexcept {
         active_ = true;
         midiNote_ = midiNote;
+        perNotePitchOffsetSemis_ = static_cast<Sample>(0.0);
         velocity_ = velocity;
         if (resetOscPhase) {
             oscBank_.reset();
@@ -83,10 +85,10 @@ public:
         }
         spatial_.triggerNote();
     }
-
     void noteOff() noexcept {}
     void kill() noexcept { active_ = false; }
 
+    void setPerNotePitchOffset(Sample semitones) noexcept { perNotePitchOffsetSemis_ = semitones; }
     bool isActive() const noexcept { return active_; }
     Sample midiNote() const noexcept { return midiNote_; }
     Sample effectivePan(Sample basePan, Sample randomSpread) const noexcept {
@@ -99,8 +101,10 @@ public:
                              std::size_t numSamples) noexcept {
         if (!active_ || numSamples == 0) return;
 
+        const Sample effectiveNote = midiNote_ + perNotePitchOffsetSemis_;
+
         // 1. Oscillateurs + 4 familles de modulation inter-oscillateurs
-        oscBank_.render(midiNote_,
+        oscBank_.render(effectiveNote,
                         params.oscShape,  params.oscEdgeSlew,  params.oscInput,  params.pan,
                         params.osc2Shape, params.osc2EdgeSlew, params.osc2Input, params.osc2Pan,
                         params.subShape,  params.subEdgeSlew,  params.subInput,  params.subPan,
@@ -112,10 +116,10 @@ public:
             mix::mixMonoToStereoPanned(monoAuxBuf_.data(), voiceBufL_.data(), voiceBufR_.data(), numSamples, params.noise.level, params.noise.pan);
         }
 
-        // 3. Key Tracking + Double Filtre ZDF SVF L/R
+        // 3. Key Tracking + Double Filtre Multi-Mode L/R
         const Sample effectiveResonance = (params.filterResonanceMod != nullptr) ? params.filterResonanceMod[0] : params.filterResonance;
         const Sample keyFactor = (std::abs(params.filterKeyTrack) > static_cast<Sample>(1e-5))
-            ? std::exp2(params.filterKeyTrack * (midiNote_ - 60.0f) * (1.0f / 12.0f)) : 1.0f;
+            ? std::exp2(params.filterKeyTrack * (effectiveNote - 60.0f) * (1.0f / 12.0f)) : 1.0f;
 
         const Sample effectiveCutoffHz = params.filterCutoffHz * keyFactor;
         const Sample* effectiveCutoffMod = params.filterCutoffModHz;
@@ -173,11 +177,11 @@ private:
 
     OscillatorModBank oscBank_{};
     NoiseEngine noiseGen_{};
-    SvfFilter filterL_{}, filterR_{};
+    MultiModeFilter filterL_{}, filterR_{};
     SpatialProcessor spatial_{};
 
     std::uint32_t voiceIndex_{ 0 };
-    Sample midiNote_{ 60.0f }, velocity_{ 1.0f };
+    Sample midiNote_{ 60.0f }, perNotePitchOffsetSemis_{ 0.0f }, velocity_{ 1.0f };
     bool active_{ false };
 };
 

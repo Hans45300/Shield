@@ -1,0 +1,152 @@
+#pragma once
+
+#include "audio/AudioEngine.h"
+#include "midi/MidiCcMap.h"
+#include "parameters/ParameterStore.h"
+#include <array>
+#include <cstdint>
+#include <juce_audio_basics/juce_audio_basics.h>
+
+namespace shield::midi {
+
+class MidiProcessor {
+public:
+    void reset(audio::AudioEngine& engine) noexcept {
+        sustainDown_ = false;
+        sustainedNotes_.fill(false);
+        channelLastNote_.fill(-1);
+        rpnMsb_.fill(0x7F);
+        rpnLsb_.fill(0x7F);
+        mpeEnabled_ = false;
+        engine.reset();
+    }
+
+    void setMpeEnabled(bool enabled) noexcept { mpeEnabled_ = enabled; }
+    bool isMpeEnabled() const noexcept { return mpeEnabled_; }
+
+    void processMessage(const juce::MidiMessage& msg,
+                        MidiCcMap& ccMap,
+                        params::ParameterStore& store,
+                        audio::AudioEngine& engine) noexcept {
+        const int ch = msg.getChannel(); // 1 .. 16
+
+        if (msg.isNoteOn()) {
+            const int note = msg.getNoteNumber() & 0x7F;
+            const float vel = msg.getFloatVelocity();
+            if (vel <= 0.0f) {
+                handleNoteOff(ch, note, engine);
+                return;
+            }
+            sustainedNotes_[static_cast<std::size_t>(note)] = false;
+            if (ch >= 1 && ch <= 16) channelLastNote_[static_cast<std::size_t>(ch - 1)] = note;
+            engine.noteOn(note, vel, store);
+            return;
+        }
+
+        if (msg.isNoteOff()) {
+            handleNoteOff(ch, msg.getNoteNumber() & 0x7F, engine);
+            return;
+        }
+
+        if (msg.isAllSoundOff()) {
+            reset(engine);
+            return;
+        }
+
+        if (msg.isAllNotesOff()) {
+            sustainDown_ = false;
+            sustainedNotes_.fill(false);
+            for (int n = 0; n < 128; ++n) engine.noteOff(n);
+            return;
+        }
+        if (msg.isController()) {
+            const int cc = msg.getControllerNumber();
+            const int val = msg.getControllerValue();
+            const float norm = static_cast<float>(val) / 127.0f;
+
+            // Suivi RPN (détection automatique MPE Configuration Message RPN 0x0006)
+            if (ch >= 1 && ch <= 16) {
+                const auto cIdx = static_cast<std::size_t>(ch - 1);
+                if (cc == 101) { rpnMsb_[cIdx] = static_cast<std::uint8_t>(val); return; }
+                if (cc == 100) { rpnLsb_[cIdx] = static_cast<std::uint8_t>(val); return; }
+                if (cc == 6 && rpnMsb_[cIdx] == 0 && rpnLsb_[cIdx] == 6) {
+                    mpeEnabled_ = (val > 0);
+                    return;
+                }
+            }
+
+            // MIDI Learn / Mapping CC multi-canal (Ch 1/CC 20 != Ch 2/CC 20)
+            if (const auto targetParam = ccMap.processIncomingCc(ch, cc); targetParam.has_value()) {
+                store.setNormalizedValue(*targetParam, norm);
+                return;
+            }
+
+            // Contrôleurs standard & MPE Slide (CC 74)
+            if (cc == 1) {
+                engine.setModWheel(norm);
+            } else if (cc == 64) {
+                handleSustainPedal(val >= 64, engine);
+            } else if (mpeEnabled_ && ch >= 2 && cc == 74) {
+                const int note = channelLastNote_[static_cast<std::size_t>(ch - 1)];
+                if (note >= 0) engine.setPolyAftertouch(note, norm);
+            }
+            return;
+        }
+
+        if (msg.isPitchWheel()) {
+            const float bipolar = (static_cast<float>(msg.getPitchWheelValue()) - 8192.0f) / 8192.0f;
+            if (mpeEnabled_ && ch >= 2 && ch <= 16) {
+                const int note = channelLastNote_[static_cast<std::size_t>(ch - 1)];
+                if (note >= 0) engine.setPerNotePitchBend(note, bipolar * 48.0f);
+            } else {
+                engine.setPitchWheel(bipolar);
+            }
+            return;
+        }
+
+        if (msg.isChannelPressure()) {
+            const float norm = static_cast<float>(msg.getChannelPressureValue()) / 127.0f;
+            if (mpeEnabled_ && ch >= 2 && ch <= 16) {
+                const int note = channelLastNote_[static_cast<std::size_t>(ch - 1)];
+                if (note >= 0) engine.setPolyAftertouch(note, norm);
+            } else {
+                engine.setChannelAftertouch(norm);
+            }
+            return;
+        }
+
+        if (msg.isAftertouch()) {
+            engine.setPolyAftertouch(msg.getNoteNumber() & 0x7F, static_cast<float>(msg.getAfterTouchValue()) / 127.0f);
+        }
+    }
+
+private:
+    void handleNoteOff(int /*ch*/, int note, audio::AudioEngine& engine) noexcept {
+        if (sustainDown_) {
+            sustainedNotes_[static_cast<std::size_t>(note)] = true;
+        } else {
+            engine.noteOff(note);
+        }
+    }
+
+    void handleSustainPedal(bool down, audio::AudioEngine& engine) noexcept {
+        if (sustainDown_ && !down) {
+            for (int n = 0; n < 128; ++n) {
+                if (sustainedNotes_[static_cast<std::size_t>(n)]) {
+                    sustainedNotes_[static_cast<std::size_t>(n)] = false;
+                    engine.noteOff(n);
+                }
+            }
+        }
+        sustainDown_ = down;
+    }
+
+    bool sustainDown_{ false };
+    bool mpeEnabled_{ false };
+    std::array<bool, 128> sustainedNotes_{};
+    std::array<int, 16> channelLastNote_{ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+    std::array<std::uint8_t, 16> rpnMsb_{};
+    std::array<std::uint8_t, 16> rpnLsb_{};
+};
+
+} // namespace shield::midi

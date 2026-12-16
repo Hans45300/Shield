@@ -144,7 +144,6 @@ public:
         vp.oscMod.ampMix    = matrix.getBlockValue(ParamId::OscModAmpMix, store.getBaseValue(ParamId::OscModAmpMix));
         vp.oscMod.syncMode  = static_cast<dsp::OscModSyncMode>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(ParamId::OscModSyncMode, store.getBaseValue(ParamId::OscModSyncMode))), 0, 2));
 
-        const auto noiseIdx = static_cast<std::uint8_t>(matrix.getBlockValue(ParamId::NoiseColor, store.getBaseValue(ParamId::NoiseColor)));
         vp.noise.color     = matrix.getBlockValue(ParamId::NoiseColor, store.getBaseValue(ParamId::NoiseColor));
         vp.noise.rateHz    = matrix.getBlockValue(ParamId::NoiseRate, store.getBaseValue(ParamId::NoiseRate));
         vp.noise.density   = matrix.getBlockValue(ParamId::NoiseDensity, store.getBaseValue(ParamId::NoiseDensity));

@@ -48,6 +48,7 @@ public:
             for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) polyLfos_[i][p].reset();
         }
         for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) globalLfos_[m].reset();
+        notePerNotePitchSemis_.fill(0.0f);
         allocator_.reset();
     }
 
@@ -68,9 +69,16 @@ public:
             notePolyAftertouch_[static_cast<std::size_t>(midiNote)] = math::clamp(v, 0.0f, 1.0f);
         }
     }
-
+    void setPerNotePitchBend(int midiNote, Sample semitones) noexcept {
+        if (midiNote >= 0 && midiNote < 128) {
+            notePerNotePitchSemis_[static_cast<std::size_t>(midiNote)] = semitones;
+        }
+    }
     void noteOn(int midiNote, Sample velocity, const params::ParameterStore& store) noexcept {
-        notePolyAftertouch_[static_cast<std::size_t>(midiNote & 0x7F)] = 0.0f;
+        const auto noteIdx = static_cast<std::size_t>(midiNote & 0x7F);
+        notePolyAftertouch_[noteIdx] = 0.0f;
+        notePerNotePitchSemis_[noteIdx] = 0.0f;
+
         const Sample vel = math::clamp(velocity, 0.0f, 1.0f);
         lastNoteVelocity_ = velocity;
         lastMidiNote_ = midiNote;
@@ -144,7 +152,6 @@ public:
 
         const auto globalSources = makeSources(lastMidiNote_, lastNoteVelocity_);
         modMatrix_.evaluateVoice(modTable, store, globalSources, numSamples);
-
         for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
             envParams[e] = AudioParameterReader::readEnvParamsByIndex(store, modMatrix_, e);
         }
@@ -177,7 +184,11 @@ public:
                 }
             }
 
-            modMatrix_.evaluateVoice(modTable, store, makeSources(allocator_.midiNote(v), allocator_.velocity(v)), numSamples);
+            const int vNote = allocator_.midiNote(v);
+            const Sample perNotePitch = (vNote >= 0 && vNote < 128) ? notePerNotePitchSemis_[static_cast<std::size_t>(vNote)] : 0.0f;
+            voices_[v].setPerNotePitchOffset(perNotePitch);
+
+            modMatrix_.evaluateVoice(modTable, store, makeSources(vNote, allocator_.velocity(v)), numSamples);
             const auto voiceParams = AudioParameterReader::buildVoiceBlockParams(
                 store, modMatrix_, envBuffers_[0].data(), envBuffers_[1].data(), numSamples, filterCutoffScratch_.data());
             voices_[v].renderAndAccumulate(voiceParams, alignedOutL, alignedOutR, numSamples);
@@ -238,6 +249,7 @@ private:
 
     Sample modWheel_{ 0.0f }, pitchWheel_{ 0.0f }, channelAftertouch_{ 0.0f }, lastNoteVelocity_{ 1.0f };
     std::array<Sample, 128> notePolyAftertouch_{};
+    std::array<Sample, 128> notePerNotePitchSemis_{};
     int lastMidiNote_{ 60 };
 };
 

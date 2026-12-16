@@ -160,20 +160,22 @@ shield_link_module(shield_dsp PRIVATE chowdsp::chowdsp_dsp_utils chowdsp::chowds
 shield_add_module(shield_modulation "src/modulation")
 shield_link_module(shield_modulation PUBLIC shield_common shield_parameters shield_dsp)
 
-# --- Couche 4 : Orchestration & Presets ---
+# --- Couche 4 : Orchestration, MIDI & Presets ---
+shield_add_module(shield_midi "src/midi")
+shield_link_module(shield_midi PUBLIC shield_common shield_parameters juce::juce_audio_basics)
+
 shield_add_module(shield_audio "src/audio")
 shield_link_module(shield_audio PUBLIC shield_common shield_parameters)
 shield_link_module(shield_audio PRIVATE shield_dsp shield_modulation shield_platform)
 
 shield_add_module(shield_presets "src/presets")
-shield_link_module(shield_presets PUBLIC shield_common shield_parameters)
+shield_link_module(shield_presets PUBLIC shield_common shield_parameters shield_midi)
 shield_link_module(shield_presets PRIVATE nlohmann_json::nlohmann_json shield_platform)
 
 # --- Couche 5 : UI ---
 shield_add_module(shield_ui "src/ui")
-shield_link_module(shield_ui PUBLIC shield_common shield_parameters juce::juce_gui_basics juce::juce_audio_utils juce::juce_audio_processors)
+shield_link_module(shield_ui PUBLIC shield_common shield_parameters shield_midi juce::juce_gui_basics juce::juce_audio_utils juce::juce_audio_processors)
 shield_link_module(shield_ui PRIVATE shield_dsp melatonin_blur)
-shield_link_module(shield_ui PUBLIC shield_common shield_parameters juce::juce_gui_basics juce::juce_audio_utils)
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_CONFIGURATION_TYPES)
     shield_link_module(shield_ui PRIVATE melatonin_inspector)
 endif()
@@ -225,6 +227,7 @@ target_link_libraries(Shield
     PRIVATE
         shield_warnings
         shield_audio
+        shield_midi
         shield_presets
         shield_ui
         juce::juce_audio_utils

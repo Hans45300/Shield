@@ -7,7 +7,7 @@ namespace shield::ui {
 ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor& processor)
     : AudioProcessorEditor(&processor),
       processor_(processor),
-      modDragOverlay_(processor.parameterStore(), processor.modulationTable()),
+      modDragOverlay_(processor.parameterStore(), processor.modulationTable(), processor.midiCcMap()),
       voiceModeSelector_(processor.parameterStore(), params::ParamId::VoiceMode, {
           { "Poly",   ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
           { "Mono",   ShieldIconFactory::createIconPath(KnobIconType::OneShot),      true },
@@ -398,26 +398,28 @@ void ShieldAudioProcessorEditor::resized() {
 }
 
 void ShieldAudioProcessorEditor::timerCallback() {
-    if (presetBrowser_.isVisible()) {
-        if (tooltipOverlay_.isVisible()) {
-            tooltipOverlay_.setVisible(false);
-        }
-    } else {
-        if (!modDragOverlay_.isDragging()) {tooltipOverlay_.updateFromMouse(); }
+    const std::uint32_t currentMidiRev = processor_.midiCcMap().revision();
+    if (currentMidiRev != lastMidiRevision_) {
+        lastMidiRevision_ = currentMidiRev;
+        syncControlsFromStore();
+        modDragOverlay_.repaint();
     }
 
-    if (processor_.snapshotChannel().consume()) {
-        const auto& snap = processor_.snapshotChannel().readBuffer();
-        voiceCounterLabel_.setText("Voices: " + juce::String(snap.voices.activeVoiceCount) + " / 16",
-                                   juce::dontSendNotification);
+    auto& snapChan = processor_.snapshotChannel();
+    snapChan.consume();
+    const auto& snap = snapChan.readBuffer();
 
-        helpers::updatePanelsFromSnapshot(snap, panelList());
-        voiceModeSelector_.repaint();
-        for(auto& lp : lfoPanels_) {
+    helpers::updatePanelsFromSnapshot(snap, panelList());
+
+    for (auto& lp : lfoPanels_) {
+        if (lp != nullptr) {
             lp->updateFromSnapshot(snap);
             lp->updateModArcs(snap.modulation.modulatedValues);
         }
-        for(auto& ep : envPanels_) {
+    }
+
+    for (auto& ep : envPanels_) {
+        if (ep != nullptr) {
             ep->updateFromSnapshot(snap);
             ep->updateModArcs(snap.modulation.modulatedValues);
         }
