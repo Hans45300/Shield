@@ -43,11 +43,26 @@ inline void registerSliderTooltip(const params::ParameterStore& store,
                                   const std::function<juce::String(params::ParamId)>& fmt,
                                   const juce::String& hint) {
     const auto& meta = store.getMeta(id);
+    const juce::String displayName(meta.displayName.data(), meta.displayName.size());
+
     overlay.registerControl(comp, ControlHelpInfo{
-        .title = juce::String(meta.displayName.data(), meta.displayName.size()),
+        .title = displayName,
         .valueProvider = [fmt, id] { return fmt(id); },
-        .actionsHint = hint
+        .actionsHint = hint,
+        .hoverDelaySeconds = 0.55
     });
+
+    const auto rawIconPtr = static_cast<std::intptr_t>(
+        static_cast<juce::int64>(comp.getProperties().getWithDefault("silkscreenIconPtr", static_cast<juce::int64>(0))));
+    if (rawIconPtr != 0) {
+        auto* iconComp = reinterpret_cast<juce::Component*>(rawIconPtr);
+        overlay.registerControl(*iconComp, ControlHelpInfo{
+            .title = displayName,
+            .valueProvider = [fmt, id] { return fmt(id); },
+            .actionsHint = {},
+            .hoverDelaySeconds = 0.20
+        });
+    }
 }
 
 inline bool hasActiveRoutesForSource(const mod::ModulationRoutingTable& table,
@@ -122,6 +137,7 @@ inline void setupKnob(juce::Component& parent,
         }
     };
 
+    slider.getProperties().set("silkscreenIconPtr", static_cast<juce::int64>(reinterpret_cast<std::intptr_t>(&icon)));
     parent.addAndMakeVisible(slider);
     parent.addAndMakeVisible(icon);
 }
@@ -145,6 +161,7 @@ inline void setupFader(juce::Component& parent,
         }
     };
 
+    slider.getProperties().set("silkscreenIconPtr", static_cast<juce::int64>(reinterpret_cast<std::intptr_t>(&icon)));
     parent.addAndMakeVisible(slider);
     parent.addAndMakeVisible(icon);
 }

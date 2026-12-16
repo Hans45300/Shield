@@ -1,0 +1,189 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Oberheim SEM",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "SEM Classic Morph Sweep",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Signature Oberheim SEM 12dB state-variable filter morphing continuously from LP through Notch to HP.",
+        "tags": ["SEM", "Oberheim", "12dB", "Morph", "Pad"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.25, "spatial.random_pos": 0.65,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_cents": -6.0, "osc1.level": 0.68,
+        "osc2.shape": 3.0, "osc2.skew": 0.42, "osc2.edge_slew": 0.12, "osc2.pitch_cents": 6.0, "osc2.level": 0.66,
+        "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.30,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.morph": 0.25, "filter1.cutoff": 1150.0, "filter1.resonance": 0.44,
+        "filter1.drive": 1.15, "filter1.key_track": 0.60, "filter1.env_amount": 0.28,
+        "env1.attack": 0.28, "env1.decay": 1.10, "env1.sustain": 0.85, "env1.release": 1.15,
+        "env2.attack": 0.42, "env2.decay": 1.40, "env2.sustain": 0.45, "env2.release": 1.10,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.22, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.45, "fx.chorus.depth": 0.42, "fx.chorus.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.34,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "filter1.morph", "depth": 0.38, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.morph", "depth": 0.45, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "SEM Four-Voice Lush Strings",
+        "author": "Shield Factory",
+        "category": "Strings",
+        "notes": "Tribute to the Oberheim Four Voice with per-voice stereo panning, slow PWM, and creamy 12dB SVF.",
+        "tags": ["SEM", "Four Voice", "Strings", "Stereo"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.35, "spatial.random_pos": 0.78,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.14, "osc1.pitch_cents": -7.0,
+        "osc1.unison_voices": 2.0, "osc1.unison_detune": 0.18, "osc1.unison_spread": 0.85, "osc1.level": 0.62,
+        "osc2.shape": 3.0, "osc2.skew": 0.38, "osc2.edge_slew": 0.14, "osc2.pitch_cents": 7.0, "osc2.level": 0.60,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.morph": 0.0, "filter1.cutoff": 1480.0, "filter1.resonance": 0.24,
+        "filter1.drive": 1.10, "filter1.key_track": 0.62, "filter1.env_amount": 0.24,
+        "env1.attack": 0.35, "env1.decay": 1.05, "env1.sustain": 0.86, "env1.release": 1.10,
+        "env2.attack": 0.48, "env2.decay": 1.30, "env2.sustain": 0.52, "env2.release": 1.05,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.75, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.44,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.35,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc2.skew", "depth": 0.32, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.32, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.25, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "SEM Creamy 12dB Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Warm, round 12dB Oberheim SEM bass with smooth resonance and velocity-controlled filter punch.",
+        "tags": ["SEM", "Bass", "12dB", "Warm"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_semis": -12.0, "osc1.pitch_cents": -4.0, "osc1.level": 0.74,
+        "osc2.shape": 1.0, "osc2.edge_slew": 0.12, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.68,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.45,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.morph": 0.0, "filter1.cutoff": 195.0, "filter1.resonance": 0.42,
+        "filter1.drive": 1.25, "filter1.key_track": 0.52, "filter1.env_amount": 0.48,
+        "env1.attack": 0.004, "env1.decay": 0.40, "env1.sustain": 0.74, "env1.release": 0.18,
+        "env2.attack": 0.006, "env2.decay": 0.28, "env2.sustain": 0.14, "env2.release": 0.16,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.resonance", "depth": 0.20, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "SEM Dual-Osc Sync Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Singing Oberheim SEM solo lead with Soft Sync, delayed vibrato, and stereo ping-pong delay.",
+        "tags": ["SEM", "Lead", "Soft Sync", "Solo"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.10, "osc1.pitch_semis": 7.0, "osc1.level": 0.72,
+        "osc2.shape": 3.0, "osc2.skew": 0.44, "osc2.edge_slew": 0.10, "osc2.pitch_semis": 0.0, "osc2.level": 0.62,
+        "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.36,
+        "osc_mod.source": 0.0, "osc_mod.sync_mode": 2.0,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.morph": 0.0, "filter1.cutoff": 1850.0, "filter1.resonance": 0.34,
+        "filter1.drive": 1.20, "filter1.key_track": 0.70, "filter1.env_amount": 0.24,
+        "env1.attack": 0.014, "env1.decay": 0.42, "env1.sustain": 0.85, "env1.release": 0.30,
+        "env2.attack": 0.030, "env2.decay": 0.50, "env2.sustain": 0.44, "env2.release": 0.28,
+        "env3.attack": 0.008, "env3.decay": 0.34, "env3.sustain": 0.12, "env3.release": 0.22,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.2, "lfo1.fade_in": 0.35,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.25,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.62, "fx.reverb.mix": 0.25,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.28, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.16, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.depth", "depth": 0.60, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.30, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "SEM Notch Phaser Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Sweeping 12dB Notch filter pad creating organic analog phaser motion with wide voice panning.",
+        "tags": ["SEM", "Notch", "Phaser", "Pad"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.30, "spatial.random_pos": 0.72,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_cents": -6.0, "osc1.level": 0.68,
+        "osc2.shape": 4.0, "osc2.shape_param": 0.60, "osc2.edge_slew": 0.12, "osc2.pitch_cents": 6.0, "osc2.level": 0.66,
+        "filter1.type": 1.0, "filter1.slope": 0.0, "filter1.cutoff": 920.0, "filter1.resonance": 0.54,
+        "filter1.drive": 1.12, "filter1.key_track": 0.55, "filter1.env_amount": 0.20,
+        "env1.attack": 0.34, "env1.decay": 1.15, "env1.sustain": 0.85, "env1.release": 1.20,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.19, "lfo1.depth": 1.0,
+        "lfo2.shape": 1.0, "lfo2.rate": 0.31, "lfo2.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.40, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.34,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true },
+        { "source": "lfo2", "destination": "osc2.shape_param", "depth": 0.35, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.resonance", "depth": 0.22, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "SEM Percussive Bell Keys",
+        "author": "Shield Factory",
+        "category": "Keys",
+        "notes": "Delicate 12dB Triangle + Pulse electric keys with warm Tape echo and velocity dynamics.",
+        "tags": ["SEM", "Keys", "Bell", "Velocity"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.15, "spatial.random_pos": 0.45,
+        "osc1.shape": 1.0, "osc1.edge_slew": 0.08, "osc1.level": 0.72,
+        "osc2.shape": 3.0, "osc2.skew": 0.28, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.48,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.morph": 0.12, "filter1.cutoff": 480.0, "filter1.resonance": 0.36,
+        "filter1.drive": 1.15, "filter1.key_track": 0.65, "filter1.env_amount": 0.44,
+        "env1.attack": 0.003, "env1.decay": 0.68, "env1.sustain": 0.16, "env1.release": 0.45,
+        "env2.attack": 0.002, "env2.decay": 0.32, "env2.sustain": 0.08, "env2.release": 0.28,
+        "fx.chorus.enabled": 1.0, "fx.chorus.rate": 0.60, "fx.chorus.depth": 0.32, "fx.chorus.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.68, "fx.reverb.mix": 0.28,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.morph", "depth": 0.30, "enabled": true }
+      ]
+    }
+  ]
+}

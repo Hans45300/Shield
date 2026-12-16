@@ -28,6 +28,7 @@ public:
     }
 
     std::function<void()> onRoutingChanged;
+    std::function<void()> onParameterValueChanged;
 
     void registerTarget(juce::Component& control, params::ParamId paramId) {
         targets_.push_back({ &control, paramId });
@@ -226,20 +227,28 @@ private:
         showSlotContextMenu(activeSlots, false, "Clear All Modulations on Control", targetId);
     }
 
-    void showSlotContextMenu(const std::vector<std::size_t>& activeSlots,
+     void showSlotContextMenu(const std::vector<std::size_t>& activeSlots,
                              bool showDestinationAsLabel,
                              const juce::String& clearAllText,
-                             std::optional<params::ParamId> midiTargetParam) {
+                             std::optional<params::ParamId> targetParamOpt) {
         juce::PopupMenu menu;
-        if (midiTargetParam.has_value()) {
-            const auto targetParam = *midiTargetParam;
+        if (targetParamOpt.has_value()) {
+            const auto targetParam = *targetParamOpt;
             const bool isLearningThis = (midiCcMap_.learningParam() == targetParam);
             menu.addItem(88881, isLearningThis ? "Cancel MIDI Learn" : "MIDI Learn");
 
             if (const auto binding = midiCcMap_.findBindingForParam(targetParam); binding.has_value()) {
-                menu.addItem(88882, "Clear MIDI (Ch " + juce::String(binding->channel) + " / CC " + juce::String(binding->ccNumber) + ")");
+                menu.addItem(88882, "MIDI Forget (Ch " + juce::String(binding->channel)
+                                    + " / CC " + juce::String(binding->ccNumber) + ")");
             }
-            if (!activeSlots.empty()) menu.addSeparator();
+
+            menu.addSeparator();
+            menu.addItem(88883, "Set value...");
+            menu.addItem(88884, "Reset to default value");
+
+            if (!activeSlots.empty()) {
+                menu.addSeparator();
+            }
         }
 
         for (std::size_t slotIdx : activeSlots) {
@@ -252,13 +261,13 @@ private:
             const juce::String label = targetName + " (" + (s.depth >= 0.0f ? "+" : "") + pctStr + ")";
 
             juce::PopupMenu sub;
-            sub.addItem(static_cast<int>(slotIdx * 10 + 1), "Set Depth (%)...");
+            sub.addItem(static_cast<int>(slotIdx * 10 + 1), "Set Mod Value (-100% .. +100%)...");
             sub.addSeparator();
-            sub.addItem(static_cast<int>(slotIdx * 10 + 2), "+10% Depth");
-            sub.addItem(static_cast<int>(slotIdx * 10 + 3), "-10% Depth");
+            sub.addItem(static_cast<int>(slotIdx * 10 + 2), "Increase 10%");
+            sub.addItem(static_cast<int>(slotIdx * 10 + 3), "Decrease 10%");
             sub.addItem(static_cast<int>(slotIdx * 10 + 4), "Invert Polarity");
             sub.addSeparator();
-            sub.addItem(static_cast<int>(slotIdx * 10 + 5), "Remove Modulation");
+            sub.addItem(static_cast<int>(slotIdx * 10 + 5), "Delete modulation");
             menu.addSubMenu(label, sub);
         }
 
@@ -266,18 +275,42 @@ private:
             menu.addSeparator();
             menu.addItem(99999, clearAllText);
         }
-
-        menu.showMenuAsync(juce::PopupMenu::Options(), [this, activeSlots, midiTargetParam](int res) {
+        menu.showMenuAsync(juce::PopupMenu::Options(), [this, activeSlots, targetParamOpt](int res) {
             if (res == 0) return;
-            if (res == 88881 && midiTargetParam.has_value()) {
-                if (midiCcMap_.learningParam() == *midiTargetParam) midiCcMap_.cancelLearn();
-                else midiCcMap_.startLearn(*midiTargetParam);
+
+            if (res == 88881 && targetParamOpt.has_value()) {
+                if (midiCcMap_.learningParam() == *targetParamOpt) midiCcMap_.cancelLearn();
+                else midiCcMap_.startLearn(*targetParamOpt);
                 repaint();
                 return;
             }
-            if (res == 88882 && midiTargetParam.has_value()) {
-                midiCcMap_.clearParam(*midiTargetParam);
+            if (res == 88882 && targetParamOpt.has_value()) {
+                midiCcMap_.clearParam(*targetParamOpt);
                 repaint();
+                return;
+            }
+            if (res == 88883 && targetParamOpt.has_value()) {
+                const auto paramId = *targetParamOpt;
+                const auto& meta = store_.getMeta(paramId);
+                const juce::String name(meta.displayName.data(), meta.displayName.size());
+                const juce::String bounds = " [" + juce::String(meta.minValue, 3) + " .. " + juce::String(meta.maxValue, 3) + "]";
+                auto* aw = new juce::AlertWindow("Set value", name + bounds + ":", juce::MessageBoxIconType::NoIcon);
+                aw->addTextEditor("paramVal", juce::String(store_.getBaseValue(paramId), 4), "Value:");
+                aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+                aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+                aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw, paramId](int result) {
+                    std::unique_ptr<juce::AlertWindow> cleanup(aw);
+                    if (result == 1) {
+                        store_.setBaseValue(paramId, aw->getTextEditorContents("paramVal").getFloatValue());
+                        if (onParameterValueChanged) onParameterValueChanged();
+                    }
+                }));
+                return;
+            }
+            if (res == 88884 && targetParamOpt.has_value()) {
+                const auto paramId = *targetParamOpt;
+                store_.setBaseValue(paramId, store_.getMeta(paramId).defaultValue);
+                if (onParameterValueChanged) onParameterValueChanged();
                 return;
             }
             if (res == 99999) {
@@ -286,13 +319,14 @@ private:
                 if (onRoutingChanged) onRoutingChanged();
                 return;
             }
+
             const std::size_t slotIdx = static_cast<std::size_t>(res / 10);
             const int action = res % 10;
             auto s = table_.getSlot(slotIdx);
             if (action == 1) {
                 const auto& meta = store_.getMeta(s.destination);
-                auto* aw = new juce::AlertWindow("Set Modulation Depth",
-                    getSourceName(s.source) + " -> " + juce::String(meta.displayName.data(), meta.displayName.size()) + " (-100% to +100%):",
+                auto* aw = new juce::AlertWindow("Set Mod Value",
+                    getSourceName(s.source) + " -> " + juce::String(meta.displayName.data(), meta.displayName.size()) + " [-100% .. +100%]:",
                     juce::MessageBoxIconType::NoIcon);
                 aw->addTextEditor("depthPct", juce::String(s.depth * 100.0f, 1), "Depth (%):");
                 aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));

@@ -1,0 +1,200 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Buchla West Coast",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Buchla Bongo & Vactrol Pluck",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Classic Buchla Music Easel bongo percussion using Sine Wavefolding and a zero-resonance Vactrol LPG.",
+        "tags": ["Buchla", "West Coast", "Wavefold", "LPG", "Pluck"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.25, "spatial.random_pos": 0.45,
+        "osc1.shape": 0.0, "osc1.fold": 1.20, "osc1.fold_offset": 0.08, "osc1.level": 0.78,
+        "osc2.shape": 1.0, "osc2.pitch_semis": 12.0, "osc2.level": 0.36,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.04,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 420.0, "filter1.resonance": 0.08,
+        "filter1.drive": 1.08, "filter1.key_track": 0.65, "filter1.env_amount": 0.46,
+        "env1.attack": 0.002, "env1.hold": 0.018, "env1.decay": 0.48, "env1.sustain": 0.0, "env1.release": 0.36,
+        "env2.attack": 0.002, "env2.hold": 0.015, "env2.decay": 0.34, "env2.sustain": 0.0, "env2.release": 0.28,
+        "env3.attack": 0.001, "env3.decay": 0.22, "env3.sustain": 0.0, "env3.release": 0.18,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.fold", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "osc1.fold", "depth": 0.24, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.28, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.fold_offset", "depth": 0.45, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "259 Complex Timbre Fold Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Harmonic West Coast pad generated from pure Sine waves folded per-voice by Poly LFOs.",
+        "tags": ["Buchla", "259", "Pad", "Wavefold", "PolyLFO"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.35, "spatial.random_pos": 0.78,
+        "osc1.shape": 0.0, "osc1.fold": 1.85, "osc1.fold_offset": 0.14, "osc1.pitch_cents": -5.0, "osc1.level": 0.66,
+        "osc2.shape": 1.0, "osc2.fold": 1.50, "osc2.pitch_semis": 7.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.52,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.40,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.06,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1650.0, "filter1.resonance": 0.06,
+        "filter1.drive": 1.05, "filter1.key_track": 0.55, "filter1.env_amount": 0.22,
+        "env1.attack": 0.48, "env1.decay": 1.35, "env1.sustain": 0.86, "env1.release": 1.45,
+        "env2.attack": 0.65, "env2.decay": 1.60, "env2.sustain": 0.50, "env2.release": 1.35,
+        "plfo1.shape": 0.0, "plfo1.rate": 0.28, "plfo1.depth": 1.0,
+        "plfo2.shape": 1.0, "plfo2.rate": 0.43, "plfo2.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.40, "fx.chorus.depth": 0.46, "fx.chorus.mix": 0.40,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.38, "fx.reverb.width": 0.95, "fx.reverb.mix": 0.42,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "osc1.fold", "depth": 0.26, "enabled": true },
+        { "source": "plfo2", "destination": "osc1.fold_offset", "depth": 0.38, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.fold", "depth": 0.30, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc_mod.fm_depth", "depth": 0.24, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Easel Random Pulser Texture",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Generative Music Easel Source of Uncertainty patch stepping Wavefold harmonics and stereo position.",
+        "tags": ["Buchla", "Easel", "Generative", "Wavefold", "Random"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.35, "spatial.random_pos": 0.85,
+        "osc1.shape": 0.0, "osc1.fold": 1.65, "osc1.level": 0.68,
+        "osc2.shape": 1.0, "osc2.pitch_semis": 12.0, "osc2.level": 0.46,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.38,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1450.0, "filter1.resonance": 0.08,
+        "filter1.drive": 1.06, "filter1.key_track": 0.60, "filter1.env_amount": 0.24,
+        "env1.attack": 0.25, "env1.decay": 1.20, "env1.sustain": 0.82, "env1.release": 1.25,
+        "lfo1.category": 1.0, "lfo1.rate_mode": 2.0, "lfo1.division": 7.0, "lfo1.depth": 1.0, "lfo1.bipolar": 1.0,
+        "lfo2.category": 3.0, "lfo2.rate": 1.4, "lfo2.depth": 1.0, "lfo2.bipolar": 1.0,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.44, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.38,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.fold", "depth": 0.28, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pan", "depth": 0.70, "enabled": true },
+        { "source": "lfo2", "destination": "osc1.fold_offset", "depth": 0.42, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.rate", "depth": 0.30, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Buchla Sub-Harmonic Fold Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Rubbery, woody West Coast bass sculpted by Wavefold envelope rather than resonant filtering.",
+        "tags": ["Buchla", "Bass", "Wavefold", "Woody"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 0.0, "osc1.fold": 1.35, "osc1.fold_offset": 0.10, "osc1.pitch_semis": -12.0, "osc1.level": 0.78,
+        "osc2.shape": 1.0, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.45,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.62,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 380.0, "filter1.resonance": 0.08,
+        "filter1.drive": 1.15, "filter1.key_track": 0.50, "filter1.env_amount": 0.38,
+        "env1.attack": 0.004, "env1.decay": 0.44, "env1.sustain": 0.72, "env1.release": 0.18,
+        "env2.attack": 0.005, "env2.decay": 0.28, "env2.sustain": 0.14, "env2.release": 0.16,
+        "env3.attack": 0.003, "env3.decay": 0.22, "env3.sustain": 0.05, "env3.release": 0.15,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.fold", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "osc1.fold", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.fold", "depth": 0.36, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "West Coast Gamelan & Bell",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Metallic, resonant West Coast bell combining Linear FM, Ring Mod, and soft Wavefold decay.",
+        "tags": ["Buchla", "Bell", "Gamelan", "FM", "Wavefold"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.25, "spatial.random_pos": 0.55,
+        "osc1.shape": 0.0, "osc1.fold": 1.25, "osc1.level": 0.74,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 19.0, "osc2.pitch_cents": 11.0, "osc2.level": 0.42,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.34,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.05,
+        "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.10,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 2600.0, "filter1.resonance": 0.06,
+        "filter1.drive": 1.06, "filter1.key_track": 0.60, "filter1.env_amount": 0.24,
+        "env1.attack": 0.003, "env1.decay": 1.35, "env1.sustain": 0.0, "env1.release": 1.05,
+        "env2.attack": 0.002, "env2.decay": 0.65, "env2.sustain": 0.10, "env2.release": 0.60,
+        "env3.attack": 0.001, "env3.decay": 0.24, "env3.sustain": 0.0, "env3.release": 0.18,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.35, "fx.reverb.mix": 0.36,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.22, "enabled": true },
+        { "source": "env3", "destination": "osc1.fold", "depth": 0.20, "enabled": true },
+        { "source": "velocity", "destination": "osc1.fold", "depth": 0.18, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc2.pitch_cents", "depth": 0.32, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Buchla Expressive Timbre Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Vocal West Coast solo lead where Mod Wheel and Poly Aftertouch act as Easel Timbre sliders.",
+        "tags": ["Buchla", "Lead", "Wavefold", "Expressive"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 0.0, "osc1.fold": 1.95, "osc1.fold_offset": 0.18, "osc1.level": 0.74,
+        "osc2.shape": 1.0, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.48,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.08,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 2200.0, "filter1.resonance": 0.10,
+        "filter1.drive": 1.12, "filter1.key_track": 0.70, "filter1.env_amount": 0.22,
+        "env1.attack": 0.015, "env1.decay": 0.45, "env1.sustain": 0.86, "env1.release": 0.36,
+        "env2.attack": 0.030, "env2.decay": 0.55, "env2.sustain": 0.44, "env2.release": 0.32,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.2, "lfo1.fade_in": 0.30,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.30,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.fold", "depth": 0.35, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.fold", "depth": 0.30, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc_mod.fm_depth", "depth": 0.22, "enabled": true }
+      ]
+    }
+  ]
+}

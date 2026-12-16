@@ -25,15 +25,16 @@ public:
                       const Sample* cutoffModHz, Sample* buf, std::size_t numSamples) noexcept {
         const Sample maxFreq = sampleRate_ * 0.45f;
         const Sample res = math::clamp(resonance, 0.0f, 1.0f);
-        // Courbe de résonance progressive (0 -> 14.5, auto-oscillation douce au-delà de ~92 %)
-        const Sample k = std::pow(res, 1.35f) * 14.5f;
+        // Résonance progressive (0 -> 13.8) : squelch acide maîtrisé sans zaps incontrôlés
+        const Sample k = std::pow(res, 1.75f) * 13.8f;
         const Sample safeDrive = std::max(0.1f, drive);
+        const Sample stageScale = 0.30f + 0.12f * std::max(0.0f, safeDrive - 1.0f);
+        const Sample invStageScale = 1.0f / stageScale;
 
         for (std::size_t i = 0; i < numSamples; ++i) {
             const Sample cut = math::clamp((cutoffModHz != nullptr) ? cutoffModHz[i] : baseCutoffHz, 20.0f, maxFreq);
             const Sample g = std::tan(3.14159265358979323846f * cut * invSampleRate_);
 
-            // Résolution ZDF exacte du réseau Diode Ladder (Zavalishin VA Filter Design)
             const Sample a1 = g / (1.0f + g);
             const Sample a2 = g / (1.0f + g - 0.5f * g * a1);
             const Sample a3 = g / (1.0f + g - 0.5f * g * a2);
@@ -44,42 +45,41 @@ public:
 
             Sample x = buf[i];
             if (safeDrive > 1.001f) {
-                x = math::fastTanh(x * safeDrive * 1.25f);
+                const Sample d = 1.0f + (safeDrive - 1.0f) * 0.45f;
+                x = math::fastTanh(x * d * 0.65f) * (1.538f / std::sqrt(d));
             }
 
-            // Écrêtage doux sur la boucle de rétroaction pour un comportement acide musical
-            const Sample fb = math::fastTanh(S * (1.0f + res * 0.5f)) / (1.0f + res * 0.5f);
+            const Sample fbScale = 0.45f + res * 0.35f;
+            const Sample fb = math::fastTanh(S * fbScale) / fbScale;
             const Sample u = (x - k * fb) / (1.0f + k * G4);
 
-            // Mise à jour trapézoïdale exacte des 4 étages couplés
             const Sample y0 = u * a1 + s_[0];
-            s_[0] = math::fastTanh(2.0f * y0 - s_[0]);
+            s_[0] = math::fastTanh((2.0f * y0 - s_[0]) * stageScale) * invStageScale;
 
             const Sample y1 = (0.5f * y0 + s_[1]) * a2 + s_[1];
-            s_[1] = math::fastTanh(2.0f * y1 - s_[1]);
+            s_[1] = math::fastTanh((2.0f * y1 - s_[1]) * stageScale) * invStageScale;
 
             const Sample y2 = (0.5f * y1 + s_[2]) * a3 + s_[2];
-            s_[2] = math::fastTanh(2.0f * y2 - s_[2]);
+            s_[2] = math::fastTanh((2.0f * y2 - s_[2]) * stageScale) * invStageScale;
 
             const Sample y3 = (0.5f * y2 + s_[3]) * a4 + s_[3];
-            s_[3] = math::fastTanh(2.0f * y3 - s_[3]);
+            s_[3] = math::fastTanh((2.0f * y3 - s_[3]) * stageScale) * invStageScale;
 
-            // Compensation du gain (-6 dB intrinsèque du réseau diode)
-            buf[i] = y3 * (1.6f + res * 1.4f);
+            buf[i] = y3 * (1.55f + res * 0.65f);
         }
     }
 
     static Sample magnitudeAt(Sample cutoffHz, Sample resonance, Sample freqHz, Sample sr) noexcept {
         const Sample g = std::tan(3.14159265358979323846f * math::clamp(cutoffHz, 20.0f, sr * 0.45f) / sr);
         const Sample res = math::clamp(resonance, 0.0f, 1.0f);
-        const Sample k = std::pow(res, 1.35f) * 14.5f;
+        const Sample k = std::pow(res, 1.75f) * 13.8f;
         const Sample w = 2.0f * 3.14159265358979323846f * freqHz / sr;
         const std::complex<Sample> zInv = std::polar(1.0f, -w);
         const std::complex<Sample> s = (1.0f - zInv) / (1.0f + zInv);
         const std::complex<Sample> r = s / g;
         const std::complex<Sample> denom = (r + 1.0f) * ((r + 1.0f) * ((r + 1.0f) * (r + 1.0f) - 0.5f) - 0.5f) - 0.5f;
         const std::complex<Sample> H0 = 0.5f / denom;
-        return std::abs(H0 / (1.0f + k * H0)) * (1.6f + res * 0.8f);
+        return std::abs(H0 / (1.0f + k * H0)) * (1.55f + res * 0.65f);
     }
 
 private:

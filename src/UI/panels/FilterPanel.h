@@ -283,12 +283,12 @@ public:
             .actionsHint = "Drag X: Cutoff | Drag Y: Resonance | Wheel: Drive"
         });
 
-        reg(morphSlider_,     params::ParamId::Filter1Morph,     "Drag: SVF Morph (LP->BP->HP) / Comb Polarity");
-        reg(cutoffSlider_,    params::ParamId::Filter1Cutoff,    "Drag: Cutoff Freq | Double-click: Reset");
-        reg(resonanceSlider_, params::ParamId::Filter1Resonance, "Drag: Resonance | Double-click: Reset");
-        reg(driveSlider_,     params::ParamId::Filter1Drive,     "Drag: Filter Drive | Double-click: Reset");
-        reg(envAmtSlider_,    params::ParamId::Filter1EnvAmount, "Drag: ENV 2 -> Cutoff Amount | Double-click: Reset");
-        reg(keyTrackSlider_,  params::ParamId::Filter1KeyTrack,  "Drag: Key Track | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, morphSlider_,     params::ParamId::Filter1Morph,     fmt, "Drag: SVF Morph (LP->BP->HP) / Comb Polarity");
+        helpers::registerSliderTooltip(store_, overlay, cutoffSlider_,    params::ParamId::Filter1Cutoff,    fmt, "Drag: Cutoff Freq | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, resonanceSlider_, params::ParamId::Filter1Resonance, fmt, "Drag: Resonance | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, driveSlider_,     params::ParamId::Filter1Drive,     fmt, "Drag: Filter Drive | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, envAmtSlider_,    params::ParamId::Filter1EnvAmount, fmt, "Drag: ENV 2 -> Cutoff Amount | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, keyTrackSlider_,  params::ParamId::Filter1KeyTrack,  fmt, "Drag: Key Track | Double-click: Reset");
     }
 
     void paint(juce::Graphics& g) override {

@@ -1,0 +1,194 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Elka Synthex",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Synthex Laser Harp",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Jean-Michel Jarre's iconic Elka Synthex Laser Harp patch using Ring Modulator, crisp DCOs, and 24dB filter.",
+        "tags": ["Synthex", "Elka", "Laser Harp", "Jarre", "Ring Mod"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.25, "spatial.random_pos": 0.50,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.level": 0.74,
+        "osc2.shape": 3.0, "osc2.skew": 0.34, "osc2.pitch_semis": 19.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.42,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.38,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.34,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 620.0, "filter1.resonance": 0.34,
+        "filter1.drive": 1.20, "filter1.key_track": 0.65, "filter1.env_amount": 0.48,
+        "env1.attack": 0.004, "env1.decay": 0.75, "env1.sustain": 0.62, "env1.release": 0.65,
+        "env2.attack": 0.005, "env2.decay": 0.42, "env2.sustain": 0.25, "env2.release": 0.45,
+        "env3.attack": 0.002, "env3.decay": 0.28, "env3.sustain": 0.20, "env3.release": 0.25,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.55, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.32,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc_mod.amp_mix", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc_mod.amp_mix", "depth": 0.35, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Synthex Lush Ensemble Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Warm Italian polyphonic pad with slow DCO pulse-width modulation and deep 4-voice Ensemble Chorus.",
+        "tags": ["Synthex", "Elka", "Pad", "Ensemble", "Warm"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.35, "spatial.random_pos": 0.75,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.14, "osc1.pitch_cents": -5.0, "osc1.level": 0.66,
+        "osc2.shape": 3.0, "osc2.skew": 0.42, "osc2.edge_slew": 0.14, "osc2.pitch_cents": 5.0, "osc2.level": 0.64,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.36,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1150.0, "filter1.resonance": 0.22,
+        "filter1.drive": 1.10, "filter1.key_track": 0.60, "filter1.env_amount": 0.26,
+        "env1.attack": 0.38, "env1.decay": 1.20, "env1.sustain": 0.86, "env1.release": 1.25,
+        "env2.attack": 0.50, "env2.decay": 1.45, "env2.sustain": 0.48, "env2.release": 1.15,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.65, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.50,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.42, "fx.reverb.width": 0.95, "fx.reverb.mix": 0.38,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc2.skew", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "fx.chorus.depth", "depth": 0.25, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Synthex Cross-Mod Brass",
+        "author": "Shield Factory",
+        "category": "Brass",
+        "notes": "Bright polyphonic Synthex brass with transient Phase Mod bite and per-note Poly Aftertouch swell.",
+        "tags": ["Synthex", "Brass", "Poly", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.25, "spatial.random_pos": 0.60,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.10, "osc1.pitch_cents": -6.0, "osc1.level": 0.70,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.10, "osc2.pitch_cents": 6.0, "osc2.level": 0.70,
+        "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.32,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.04,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 480.0, "filter1.resonance": 0.28,
+        "filter1.drive": 1.18, "filter1.key_track": 0.65, "filter1.env_amount": 0.46,
+        "env1.attack": 0.025, "env1.decay": 0.52, "env1.sustain": 0.82, "env1.release": 0.40,
+        "env2.attack": 0.065, "env2.decay": 0.65, "env2.sustain": 0.44, "env2.release": 0.38,
+        "env3.attack": 0.004, "env3.decay": 0.16, "env3.sustain": 0.0, "env3.release": 0.12,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.30,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.22, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.28, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Zoolook Vocal Formant Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Expressive vocal-formant solo lead inspired by Jarre's Zoolook / Chronologie Synthex leads.",
+        "tags": ["Synthex", "Lead", "Vocal", "Formant", "Jarre"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 4.0, "osc1.shape_param": 0.68, "osc1.edge_slew": 0.12, "osc1.level": 0.72,
+        "osc2.shape": 12.0, "osc2.shape_param": 0.42, "osc2.edge_slew": 0.14, "osc2.pitch_cents": 5.0, "osc2.level": 0.58,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1550.0, "filter1.resonance": 0.32,
+        "filter1.drive": 1.18, "filter1.key_track": 0.70, "filter1.env_amount": 0.26,
+        "env1.attack": 0.020, "env1.decay": 0.48, "env1.sustain": 0.86, "env1.release": 0.42,
+        "env2.attack": 0.045, "env2.decay": 0.58, "env2.sustain": 0.46, "env2.release": 0.38,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.2, "lfo1.fade_in": 0.30,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.52, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.30,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.depth", "depth": 0.65, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc2.shape_param", "depth": 0.42, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.30, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Synthex Italian Seq Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Tight, punchy DCO bass with crisp 24dB filter snap and velocity-driven cutoff.",
+        "tags": ["Synthex", "Bass", "DCO", "Punchy"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.pitch_semis": -12.0, "osc1.level": 0.76,
+        "osc2.shape": 3.0, "osc2.skew": 0.36, "osc2.edge_slew": 0.08, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.64,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.56,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.36,
+        "filter1.drive": 1.25, "filter1.key_track": 0.52, "filter1.env_amount": 0.52,
+        "env1.attack": 0.003, "env1.decay": 0.34, "env1.sustain": 0.62, "env1.release": 0.14,
+        "env2.attack": 0.003, "env2.decay": 0.22, "env2.sustain": 0.08, "env2.release": 0.12,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Synthex Crystal Glass Strings",
+        "author": "Shield Factory",
+        "category": "Strings",
+        "notes": "Shimmering Italian string ensemble combining OctaveSine, softened saw, and lush 4-voice Chorus.",
+        "tags": ["Synthex", "Strings", "Glass", "Chorus"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.35, "spatial.random_pos": 0.78,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.16, "osc1.pitch_cents": -5.0, "osc1.level": 0.64,
+        "osc2.shape": 11.0, "osc2.shape_param": 0.55, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.48,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.36,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1650.0, "filter1.resonance": 0.20,
+        "filter1.drive": 1.08, "filter1.key_track": 0.62, "filter1.env_amount": 0.22,
+        "env1.attack": 0.36, "env1.decay": 1.15, "env1.sustain": 0.86, "env1.release": 1.25,
+        "env2.attack": 0.48, "env2.decay": 1.35, "env2.sustain": 0.52, "env2.release": 1.15,
+        "lfo1.shape": 0.0, "lfo1.rate": 4.8, "lfo1.fade_in": 0.40,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc2.pitch_cents", "depth": 0.15, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc2.shape_param", "depth": 0.35, "enabled": true }
+      ]
+    }
+  ]
+}

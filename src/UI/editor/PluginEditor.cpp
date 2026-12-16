@@ -82,7 +82,8 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     };
     addAndMakeVisible(themeSelector_);
     modDragOverlay_.onRoutingChanged = refreshAllModStates;
-
+    modDragOverlay_.onParameterValueChanged = [this] { syncControlsFromStore(); };
+    
     auto updatePresetBarUI = [this] {
         const auto* entry = processor_.presetManager().currentEntry();
         const juce::String bank = entry ? juce::String(entry->bank) : juce::String("User");

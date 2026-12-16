@@ -1,0 +1,198 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Prophet-5",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Prophet Poly-Mod Sweep",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Classic Prophet-5 Poly-Mod pad with OSC 2 modulating OSC 1 phase/warp and per-note Poly Aftertouch expression.",
+        "tags": ["Prophet-5", "Poly-Mod", "Pad", "Expressive"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_cents": -5.0, "osc1.level": 0.72,
+        "osc2.shape": 1.0, "osc2.edge_slew": 0.12, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.55,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.28,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.05,
+        "osc_mod.warp_mode": 0.0, "osc_mod.warp_depth": 0.18,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 680.0, "filter1.resonance": 0.34,
+        "filter1.drive": 1.15, "filter1.key_track": 0.60, "filter1.env_amount": 0.36,
+        "env1.attack": 0.32, "env1.decay": 1.10, "env1.sustain": 0.84, "env1.release": 1.15,
+        "env2.attack": 0.45, "env2.decay": 1.40, "env2.sustain": 0.42, "env2.release": 1.10,
+        "env3.attack": 0.18, "env3.decay": 0.95, "env3.sustain": 0.15, "env3.release": 0.80,
+        "lfo1.shape": 0.0, "lfo1.rate": 4.9, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.45, "fx.reverb.mix": 0.34,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.24, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc_mod.warp_depth", "depth": 0.35, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.pitch_cents", "depth": 0.22, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.22, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Rev2 Brass Fanfare",
+        "author": "Shield Factory",
+        "category": "Brass",
+        "notes": "Bold Prophet-5 Rev2 polyphonic brass with velocity-sensitive filter bite and aftertouch swell.",
+        "tags": ["Prophet-5", "Brass", "Poly", "Classic"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.10, "osc1.pitch_cents": -7.0, "osc1.level": 0.72,
+        "osc2.shape": 3.0, "osc2.skew": 0.42, "osc2.edge_slew": 0.10, "osc2.pitch_cents": 7.0, "osc2.level": 0.68,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 440.0, "filter1.resonance": 0.32,
+        "filter1.drive": 1.25, "filter1.key_track": 0.65, "filter1.env_amount": 0.44,
+        "env1.attack": 0.032, "env1.decay": 0.48, "env1.sustain": 0.80, "env1.release": 0.36,
+        "env2.attack": 0.075, "env2.decay": 0.62, "env2.sustain": 0.42, "env2.release": 0.34,
+        "lfo1.shape": 0.0, "lfo1.rate": 1.4, "lfo1.depth": 1.0,
+        "lfo2.shape": 0.0, "lfo2.rate": 5.3, "lfo2.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.30, "fx.chorus.mix": 0.24,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.66, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.28,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc2.skew", "depth": 0.25, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.pitch_cents", "depth": 0.20, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Prophet Sync Solo",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Screaming Prophet-5 hard-sync lead with envelope pitch sweep and aftertouch harmonic push.",
+        "tags": ["Prophet-5", "Lead", "Hard Sync", "Solo"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.pitch_semis": 12.0, "osc1.level": 0.78,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.08, "osc2.pitch_semis": 0.0, "osc2.level": 0.58,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "osc_mod.source": 0.0, "osc_mod.sync_mode": 1.0,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 2800.0, "filter1.resonance": 0.30,
+        "filter1.drive": 1.30, "filter1.key_track": 0.75, "filter1.env_amount": 0.22,
+        "env1.attack": 0.008, "env1.decay": 0.30, "env1.sustain": 0.86, "env1.release": 0.24,
+        "env2.attack": 0.020, "env2.decay": 0.42, "env2.sustain": 0.45, "env2.release": 0.22,
+        "env3.attack": 0.006, "env3.decay": 0.34, "env3.sustain": 0.14, "env3.release": 0.20,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.5, "lfo1.fade_in": 0.25,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.58, "fx.reverb.mix": 0.22,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.42, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc1.pitch_semis", "depth": 0.24, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.pitch_semis", "depth": 0.24, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.pitch_cents", "depth": 0.24, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.14, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Prophet Clav & Keys",
+        "author": "Shield Factory",
+        "category": "Keys",
+        "notes": "Funky narrow-pulse clavinet/electric keys highly responsive to playing velocity.",
+        "tags": ["Prophet-5", "Keys", "Clav", "Velocity"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "osc1.shape": 3.0, "osc1.skew": 0.24, "osc1.edge_slew": 0.08, "osc1.level": 0.74,
+        "osc2.shape": 3.0, "osc2.skew": 0.76, "osc2.edge_slew": 0.08, "osc2.pitch_cents": 5.0, "osc2.level": 0.66,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 340.0, "filter1.resonance": 0.38,
+        "filter1.drive": 1.25, "filter1.key_track": 0.65, "filter1.env_amount": 0.46,
+        "env1.attack": 0.003, "env1.decay": 0.48, "env1.sustain": 0.18, "env1.release": 0.22,
+        "env2.attack": 0.002, "env2.decay": 0.24, "env2.sustain": 0.05, "env2.release": 0.18,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.85, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.30,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.28, "fx.delay.mix": 0.20,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.75
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.skew", "depth": 0.28, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Prophet Unison Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Thick monophonic Prophet-5 unison bass with punchy 24dB filter and Mod Wheel growl.",
+        "tags": ["Prophet-5", "Bass", "Unison", "Mono"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.10, "osc1.pitch_semis": -12.0,
+        "osc1.unison_voices": 2.0, "osc1.unison_detune": 0.16, "osc1.unison_spread": 0.45, "osc1.level": 0.72,
+        "osc2.shape": 3.0, "osc2.skew": 0.38, "osc2.edge_slew": 0.10, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.62,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.55,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 155.0, "filter1.resonance": 0.36,
+        "filter1.drive": 1.35, "filter1.key_track": 0.50, "filter1.env_amount": 0.54,
+        "env1.attack": 0.004, "env1.decay": 0.38, "env1.sustain": 0.70, "env1.release": 0.16,
+        "env2.attack": 0.004, "env2.decay": 0.24, "env2.sustain": 0.08, "env2.release": 0.14,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.resonance", "depth": 0.25, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Prophet X-Mod Glass Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Shimmering Poly-Mod bell-pad hybrid with individual Poly Aftertouch note blooms.",
+        "tags": ["Prophet-5", "Pad", "XMod", "PolyAT"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "osc1.shape": 1.0, "osc1.pitch_cents": -4.0, "osc1.level": 0.70,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.54,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.30,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 2.0, "osc_mod.fm_depth": 0.04,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1100.0, "filter1.resonance": 0.26,
+        "filter1.drive": 1.10, "filter1.key_track": 0.55, "filter1.env_amount": 0.30,
+        "env1.attack": 0.22, "env1.decay": 1.30, "env1.sustain": 0.80, "env1.release": 1.25,
+        "env2.attack": 0.30, "env2.decay": 1.50, "env2.sustain": 0.38, "env2.release": 1.20,
+        "env3.attack": 0.004, "env3.decay": 0.32, "env3.sustain": 0.0, "env3.release": 0.25,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.45, "fx.chorus.mix": 0.38,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.24,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.22, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc_mod.fm_depth", "depth": 0.18, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc2.level", "depth": 0.35, "enabled": true }
+      ]
+    }
+  ]
+}

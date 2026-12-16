@@ -1,0 +1,192 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Crumar",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Crumar Performer Strings",
+        "author": "Shield Factory",
+        "category": "Strings",
+        "notes": "Lush 1979 Crumar Performer analog string machine with dual-octave DCOs and deep 4-voice BBD Ensemble.",
+        "tags": ["Crumar", "Performer", "Strings", "Italian", "Ensemble"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.35, "spatial.random_pos": 0.72,
+        "osc1.shape": 4.0, "osc1.shape_param": 0.80, "osc1.edge_slew": 0.18, "osc1.pitch_cents": -6.0, "osc1.level": 0.66,
+        "osc2.shape": 4.0, "osc2.shape_param": 0.72, "osc2.edge_slew": 0.18, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.48,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.32,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1450.0, "filter1.resonance": 0.20,
+        "filter1.drive": 1.10, "filter1.key_track": 0.60, "filter1.env_amount": 0.22,
+        "env1.attack": 0.38, "env1.decay": 1.15, "env1.sustain": 0.88, "env1.release": 1.25,
+        "env2.attack": 0.48, "env2.decay": 1.35, "env2.sustain": 0.54, "env2.release": 1.15,
+        "lfo1.shape": 0.0, "lfo1.rate": 4.8, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.54, "fx.chorus.depth": 0.58, "fx.chorus.mix": 0.52,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.44, "fx.reverb.width": 0.95, "fx.reverb.mix": 0.36,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc2.pitch_cents", "depth": 0.16, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "mod_wheel", "destination": "fx.chorus.depth", "depth": 0.28, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Bit 99 Italian Poly Brass",
+        "author": "Shield Factory",
+        "category": "Brass",
+        "notes": "Warm, woody Crumar Bit 99 polyphonic brass with dual DCOs and smooth 24dB filter bloom.",
+        "tags": ["Crumar", "Bit 99", "Brass", "Warm", "Poly"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.25, "spatial.random_pos": 0.60,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.14, "osc1.pitch_cents": -7.0, "osc1.level": 0.70,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.14, "osc2.pitch_cents": 7.0, "osc2.level": 0.70,
+        "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.36,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 420.0, "filter1.resonance": 0.26,
+        "filter1.drive": 1.18, "filter1.key_track": 0.62, "filter1.env_amount": 0.44,
+        "env1.attack": 0.040, "env1.decay": 0.58, "env1.sustain": 0.82, "env1.release": 0.48,
+        "env2.attack": 0.095, "env2.decay": 0.72, "env2.sustain": 0.44, "env2.release": 0.45,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.0, "lfo1.fade_in": 0.38,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.32,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.16, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.28, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.30, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.depth", "depth": 0.65, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Crumar Bit One Velvet Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Mellow, dark-tinged Crumar Bit One poly pad with dual LFO wave morphing and stereo voice spread.",
+        "tags": ["Crumar", "Bit One", "Pad", "Velvet", "Mellow"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.30, "spatial.random_pos": 0.75,
+        "osc1.shape": 4.0, "osc1.shape_param": 0.50, "osc1.edge_slew": 0.18, "osc1.pitch_cents": -6.0, "osc1.level": 0.66,
+        "osc2.shape": 9.0, "osc2.shape_param": 0.42, "osc2.edge_slew": 0.18, "osc2.pitch_cents": 6.0, "osc2.level": 0.64,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.38,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 880.0, "filter1.resonance": 0.22,
+        "filter1.drive": 1.12, "filter1.key_track": 0.55, "filter1.env_amount": 0.26,
+        "env1.attack": 0.45, "env1.decay": 1.30, "env1.sustain": 0.86, "env1.release": 1.35,
+        "env2.attack": 0.60, "env2.decay": 1.55, "env2.sustain": 0.46, "env2.release": 1.25,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.23, "lfo1.depth": 1.0,
+        "lfo2.shape": 1.0, "lfo2.rate": 0.35, "lfo2.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.44,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.38,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.shape_param", "depth": 0.36, "enabled": true },
+        { "source": "lfo2", "destination": "osc2.shape_param", "depth": -0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Crumar Trilogy Clav & Reed",
+        "author": "Shield Factory",
+        "category": "Keys",
+        "notes": "Percussive Crumar Trilogy electro-reed keys with narrow pulse harmonic and warm Tape delay.",
+        "tags": ["Crumar", "Trilogy", "Keys", "Clav", "Velocity"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.20, "spatial.random_pos": 0.50,
+        "osc1.shape": 3.0, "osc1.skew": 0.26, "osc1.edge_slew": 0.10, "osc1.level": 0.72,
+        "osc2.shape": 1.0, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.52,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 380.0, "filter1.resonance": 0.34,
+        "filter1.drive": 1.20, "filter1.key_track": 0.65, "filter1.env_amount": 0.46,
+        "env1.attack": 0.003, "env1.decay": 0.56, "env1.sustain": 0.20, "env1.release": 0.32,
+        "env2.attack": 0.002, "env2.decay": 0.28, "env2.sustain": 0.08, "env2.release": 0.24,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.58, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.mix": 0.24,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.skew", "depth": 0.26, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Bit One Dual-DCO Sub Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Round, thick Italian DCO analog bass with softened saw, square sub, and smooth 24dB filter.",
+        "tags": ["Crumar", "Bit One", "Bass", "Warm", "Sub"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.14, "osc1.pitch_semis": -12.0, "osc1.pitch_cents": -4.0, "osc1.level": 0.74,
+        "osc2.shape": 3.0, "osc2.skew": 0.40, "osc2.edge_slew": 0.14, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.64,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.56,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 175.0, "filter1.resonance": 0.32,
+        "filter1.drive": 1.24, "filter1.key_track": 0.50, "filter1.env_amount": 0.48,
+        "env1.attack": 0.004, "env1.decay": 0.42, "env1.sustain": 0.72, "env1.release": 0.18,
+        "env2.attack": 0.006, "env2.decay": 0.26, "env2.sustain": 0.12, "env2.release": 0.16,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.resonance", "depth": 0.22, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "meta": {
+        "name": "Crumar Choir & String Machine",
+        "author": "Shield Factory",
+        "category": "Strings",
+        "notes": "Hybrid Italian vocal-choir and string machine combining FormantSync, SawTriangle, and 4-voice Ensemble.",
+        "tags": ["Crumar", "Choir", "Strings", "Vocal", "Ensemble"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.35, "spatial.random_pos": 0.78,
+        "osc1.shape": 4.0, "osc1.shape_param": 0.75, "osc1.edge_slew": 0.18, "osc1.pitch_cents": -6.0, "osc1.level": 0.64,
+        "osc2.shape": 12.0, "osc2.shape_param": 0.38, "osc2.edge_slew": 0.20, "osc2.pitch_cents": 6.0, "osc2.level": 0.56,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.34,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1350.0, "filter1.resonance": 0.22,
+        "filter1.drive": 1.10, "filter1.key_track": 0.58, "filter1.env_amount": 0.22,
+        "env1.attack": 0.48, "env1.decay": 1.30, "env1.sustain": 0.86, "env1.release": 1.40,
+        "env2.attack": 0.62, "env2.decay": 1.50, "env2.sustain": 0.50, "env2.release": 1.30,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.26, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.50,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.42, "fx.reverb.width": 0.98, "fx.reverb.mix": 0.40,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc2.shape_param", "depth": 0.32, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc2.level", "depth": 0.30, "enabled": true }
+      ]
+    }
+  ]
+}
+

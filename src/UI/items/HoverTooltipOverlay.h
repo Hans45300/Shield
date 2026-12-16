@@ -10,6 +10,7 @@ struct ControlHelpInfo {
     juce::String title{};
     std::function<juce::String()> valueProvider{};
     juce::String actionsHint{};
+    double hoverDelaySeconds{ 0.55 };
 };
 
 class HoverTooltipOverlay : public juce::Component {
@@ -51,22 +52,21 @@ public:
             }
         }
 
-        constexpr double kHoverDelaySeconds = 0.55;
-        constexpr double kFadeInSeconds     = 0.18;
+        const double delaySec = (currentHovered_ != nullptr) ? currentHovered_->info.hoverDelaySeconds : 0.55;
+        constexpr double kFadeInSeconds = 0.14;
 
         if (hovered != currentHovered_) {
             currentHovered_ = hovered;
             if (hovered != nullptr) {
-                // Si une infobulle était déjà ouverte, pas de nouveau délai d'attente
-                hoverStartSec_ = (alpha_ > 0.2f) ? (nowSec - kHoverDelaySeconds) : nowSec;
+                hoverStartSec_ = (alpha_ > 0.2f) ? (nowSec - hovered->info.hoverDelaySeconds) : nowSec;
             }
         }
 
         float targetAlpha = 0.0f;
         if (currentHovered_ != nullptr) {
             const double elapsed = nowSec - hoverStartSec_;
-            if (elapsed >= kHoverDelaySeconds) {
-                targetAlpha = static_cast<float>(juce::jlimit(0.0, 1.0, (elapsed - kHoverDelaySeconds) / kFadeInSeconds));
+            if (elapsed >= delaySec) {
+                targetAlpha = static_cast<float>(juce::jlimit(0.0, 1.0, (elapsed - delaySec) / kFadeInSeconds));
             }
         }
 

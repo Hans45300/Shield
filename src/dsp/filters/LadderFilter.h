@@ -27,8 +27,11 @@ public:
                       FilterSlope slope = FilterSlope::Slope24dB) noexcept {
         const Sample maxFreq = sampleRate_ * 0.45f;
         const Sample res = math::clamp(resonance, 0.0f, 1.0f);
-        const Sample k = res * 3.92f;
+        // Courbe de résonance progressive : précise et crémeuse sous 80%, auto-oscillation douce au-delà
+        const Sample k = std::pow(res, 1.65f) * 3.88f;
         const Sample safeDrive = std::max(0.1f, drive);
+        const Sample satScale = 0.28f + 0.14f * std::max(0.0f, safeDrive - 1.0f);
+        const Sample invSatScale = 1.0f / satScale;
         const std::size_t numStages = (slope == FilterSlope::Slope36dB) ? 6 : 4;
 
         for (std::size_t i = 0; i < numSamples; ++i) {
@@ -38,7 +41,10 @@ public:
             const Sample G2 = G * G, G3 = G2 * G, G4 = G2 * G2;
 
             Sample x = buf[i];
-            if (safeDrive > 1.001f) x = math::fastTanh(x * safeDrive);
+            if (safeDrive > 1.001f) {
+                const Sample d = 1.0f + (safeDrive - 1.0f) * 0.45f;
+                x = math::fastTanh(x * d * 0.65f) * (1.538f / std::sqrt(d));
+            }
 
             // Résolution ZDF sans délai de boucle sur le cœur 4 pôles
             const Sample S = G3 * s_[0] + G2 * s_[1] + G * s_[2] + s_[3];
@@ -47,20 +53,21 @@ public:
             Sample v = u;
             for (std::size_t p = 0; p < numStages; ++p) {
                 const Sample lp = v * G + s_[p];
-                s_[p] = math::fastTanh(lp + v * G);
+                const Sample nextState = lp + v * G;
+                s_[p] = math::fastTanh(nextState * satScale) * invSatScale;
                 v = lp;
             }
 
             const Sample rawOut = (slope == FilterSlope::Slope12dB) ? (s_[1] * 0.5f)
                                 : (slope == FilterSlope::Slope18dB) ? (s_[2] * 0.5f)
                                                                    : v;
-            buf[i] = rawOut * (1.0f + res * 0.45f);
+            buf[i] = rawOut * (1.0f + res * 0.30f);
         }
     }
 
     static Sample magnitudeAt(Sample cutoffHz, Sample resonance, FilterSlope slope, Sample freqHz, Sample sr) noexcept {
         const Sample g = std::tan(3.14159265358979323846f * math::clamp(cutoffHz, 20.0f, sr * 0.45f) / sr);
-        const Sample k = math::clamp(resonance, 0.0f, 1.0f) * 3.92f;
+        const Sample k = std::pow(math::clamp(resonance, 0.0f, 1.0f), 1.65f) * 3.88f;
         const Sample w = 2.0f * 3.14159265358979323846f * freqHz / sr;
         const std::complex<Sample> zInv = std::polar(1.0f, -w);
         const std::complex<Sample> s = (1.0f - zInv) / (1.0f + zInv);

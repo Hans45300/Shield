@@ -28,10 +28,9 @@ public:
                       Sample baseMorph = 0.0f, const Sample* morphMod = nullptr) noexcept {
         const Sample maxFreq = sampleRate_ * 0.45f;
         const Sample res = math::clamp(resonance, 0.0f, 1.0f);
-        // Amortissement r = 2 - 1.94 * res : toujours > 0.06, donc dénominateur ZDF strictement > 1
-        const Sample r = 2.0f - 1.94f * res;
+        const Sample r = 2.0f - 1.88f * std::pow(res, 1.25f);
         const Sample safeDrive = std::max(0.1f, drive);
-        const Sample diodeDrive = 1.0f + res * 1.35f;
+        const Sample diodeDrive = 0.35f + res * 0.45f + std::max(0.0f, safeDrive - 1.0f) * 0.15f;
         const Sample invDiodeDrive = 1.0f / diodeDrive;
 
         for (std::size_t i = 0; i < numSamples; ++i) {
@@ -50,10 +49,10 @@ public:
 
             Sample x = buf[i];
             if (safeDrive > 1.001f) {
-                x = math::fastTanh(x * safeDrive);
+                const Sample d = 1.0f + (safeDrive - 1.0f) * 0.45f;
+                x = math::fastTanh(x * d * 0.65f) * (1.538f / std::sqrt(d));
             }
 
-            // Résolution ZDF 2 pôles inconditionnellement stable
             const Sample a1 = 1.0f / (1.0f + g * (g + r));
             const Sample a2 = g * a1;
             const Sample a3 = g * a2;
@@ -62,23 +61,22 @@ public:
             const Sample v1 = a1 * ic1eq_ + a2 * v3;
             const Sample v2 = ic2eq_ + a2 * ic1eq_ + a3 * v3;
 
-            // Non-linéarité asymétrique à diodes (esprit Steiner-Parker / Brute) injectée dans la boucle
-            const Sample satV1 = math::fastTanh(v1 * diodeDrive + 0.14f * v1 * v1) * invDiodeDrive;
-            const Sample satV2 = math::fastTanh(v2 * (1.0f + res * 0.35f)) / (1.0f + res * 0.35f);
+            const Sample v1Scaled = v1 * diodeDrive;
+            const Sample satV1 = math::fastTanh(v1Scaled + 0.06f * v1Scaled * v1Scaled) * invDiodeDrive;
+            const Sample satV2 = math::fastTanh(v2 * (0.35f + res * 0.25f)) / (0.35f + res * 0.25f);
 
             ic1eq_ = 2.0f * satV1 - ic1eq_;
             ic2eq_ = 2.0f * satV2 - ic2eq_;
 
             const Sample hp = x - r * satV1 - satV2;
-            // Conservation des graves à forte résonance (signature Sallen-Key / Steiner-Parker)
-            const Sample bassBoost = 1.0f + res * 0.45f;
-            buf[i] = (wLp * satV2 * bassBoost) + (wBp * satV1 * 1.15f) + (wHp * hp);
+            const Sample bassBoost = 1.0f + res * 0.28f;
+            buf[i] = (wLp * satV2 * bassBoost) + (wBp * satV1 * 1.10f) + (wHp * hp);
         }
     }
 
     static Sample magnitudeAt(Sample cutoffHz, Sample resonance, Sample morph, Sample freqHz, Sample sr) noexcept {
         const Sample g = std::tan(3.14159265358979323846f * math::clamp(cutoffHz, 20.0f, sr * 0.45f) / sr);
-        const Sample r = 2.0f - 1.94f * math::clamp(resonance, 0.0f, 1.0f);
+        const Sample r = 2.0f - 1.88f * std::pow(math::clamp(resonance, 0.0f, 1.0f), 1.25f);
         const Sample w = 2.0f * 3.14159265358979323846f * freqHz / sr;
         const std::complex<Sample> zInv = std::polar(1.0f, -w);
         const std::complex<Sample> s = (1.0f - zInv) / (1.0f + zInv);

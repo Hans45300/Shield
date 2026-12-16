@@ -273,24 +273,23 @@ private:
         }
 
         const auto& meta = store.getMeta(ParamId::Filter1Cutoff);
-        const Sample octRange = std::log2(meta.maxValue) - std::log2(meta.minValue);
-        const Sample baseCut  = std::clamp(store.getBaseValue(ParamId::Filter1Cutoff), meta.minValue, meta.maxValue);
+        // Plage musicale de 5.5 octaves à 100% d'Env Amount (au lieu de 10 octaves = 1000x qui causait des zaps)
+        constexpr Sample kMaxEnvOctaves = static_cast<Sample>(5.5);
+        const Sample baseCut = std::clamp(store.getBaseValue(ParamId::Filter1Cutoff), meta.minValue, meta.maxValue);
 
         if (matrixBuf != nullptr) {
             for (std::size_t i = 0; i < numSamples; ++i) {
-                const Sample modHz = matrixBuf[i] * std::exp2(env2Buffer[i] * envAmt * octRange);
+                const Sample modHz = matrixBuf[i] * std::exp2(env2Buffer[i] * envAmt * kMaxEnvOctaves);
                 alignedScratch[i] = std::clamp(modHz, meta.minValue, meta.maxValue);
             }
         } else {
             for (std::size_t i = 0; i < numSamples; ++i) {
-                const Sample modHz = baseCut * std::exp2(env2Buffer[i] * envAmt * octRange);
+                const Sample modHz = baseCut * std::exp2(env2Buffer[i] * envAmt * kMaxEnvOctaves);
                 alignedScratch[i] = std::clamp(modHz, meta.minValue, meta.maxValue);
             }
         }
         return alignedScratch;
     }
-
-
 };
 
 } // namespace shield::audio
