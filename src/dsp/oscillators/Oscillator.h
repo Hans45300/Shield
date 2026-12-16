@@ -59,6 +59,16 @@ public:
         reset();
     }
 
+    void setSampleRate(Sample sampleRate) noexcept {
+        if (std::abs(sampleRate_ - sampleRate) <= static_cast<Sample>(1e-3)) return;
+        sampleRate_ = (sampleRate > static_cast<Sample>(0.0)) ? sampleRate : static_cast<Sample>(48000.0);
+        invSampleRate_ = static_cast<Sample>(1.0) / sampleRate_;
+        for (std::size_t u = 0; u < kMaxUnisonVoices; ++u) {
+            unisonEnginesL_[u].prepare(sampleRate_);
+            unisonEnginesR_[u].prepare(sampleRate_);
+        }
+    }
+
     void reset(Sample startPhase = static_cast<Sample>(0.0)) noexcept {
         for (std::size_t u = 0; u < kMaxUnisonVoices; ++u) {
             const Sample voiceSpreadPhase = (u == 0)

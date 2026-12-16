@@ -3,6 +3,7 @@
 #include "common/Math.h"
 #include "common/Simd.h"
 #include "common/Types.h"
+#include "dsp/core/HalfBand2xDecimator.h"
 #include "dsp/core/StereoMixHelpers.h"
 #include "dsp/oscillators/Oscillator.h"
 #include <algorithm>
@@ -34,6 +35,8 @@ struct OscModParams {
 
 class OscillatorModBank {
 public:
+    static constexpr std::size_t kMax2xBlockSize = kMaxBlockSize * 2;
+
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
         osc1_.prepare(sampleRate_);
@@ -46,10 +49,13 @@ public:
         osc1_.reset();
         osc2_.reset();
         subOsc_.reset();
+        decimatorL_.reset();
+        decimatorR_.reset();
         xmodLp1_ = 0.0f;
         xmodLp2_ = 0.0f;
         fmPhaseAcc_ = 0.0f;
     }
+
     void render(Sample midiNote,
                 const BaseShapeParams& osc1Shape, Sample osc1Slew, const OscillatorBlockInput& osc1InBase, Sample osc1Pan,
                 const BaseShapeParams& osc2Shape, Sample osc2Slew, const OscillatorBlockInput& osc2InBase, Sample osc2Pan,
@@ -57,10 +63,75 @@ public:
                 const OscModParams& mod,
                 Sample* alignedOutL, Sample* alignedOutR,
                 std::size_t numSamples) noexcept {
+        const bool hasFm   = std::abs(mod.fmDepth) > 1e-5f;
+        const bool hasWarp = std::abs(mod.warpDepth) > 1e-5f;
+        const bool hasAmp  = mod.ampMix > 1e-5f;
+        const bool hasSync = (mod.syncMode != OscModSyncMode::Off);
+        const bool use2x   = hasFm || hasWarp || hasAmp || hasSync;
+
+        const Sample activeRate = use2x ? (sampleRate_ * 2.0f) : sampleRate_;
+        osc1_.setSampleRate(activeRate);
+        osc2_.setSampleRate(activeRate);
+        subOsc_.setSampleRate(activeRate);
+
         OscillatorBlockInput in1 = osc1InBase; in1.baseMidiNote = midiNote;
         OscillatorBlockInput in2 = osc2InBase; in2.baseMidiNote = midiNote;
         OscillatorBlockInput inSub = subInBase; inSub.baseMidiNote = midiNote;
 
+        if (!use2x) {
+            renderAtRate(sampleRate_, in1, osc1Shape, osc1Slew, osc1Pan,
+                         in2, osc2Shape, osc2Slew, osc2Pan,
+                         inSub, subShape, subSlew, subPan,
+                         mod, alignedOutL, alignedOutR, numSamples);
+            return;
+        }
+
+        const std::size_t n2x = numSamples * 2;
+        upsampleInput2x(in1, up1_, numSamples);
+        upsampleInput2x(in2, up2_, numSamples);
+        upsampleInput2x(inSub, upSub_, numSamples);
+
+        renderAtRate(activeRate, in1, osc1Shape, osc1Slew, osc1Pan,
+                     in2, osc2Shape, osc2Slew, osc2Pan,
+                     inSub, subShape, subSlew, subPan,
+                     mod, osOutL_.data(), osOutR_.data(), n2x);
+
+        decimatorL_.processBlock(osOutL_.data(), alignedOutL, numSamples);
+        decimatorR_.processBlock(osOutR_.data(), alignedOutR, numSamples);
+    }
+private:
+    struct UpsampledModBuffers {
+        alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> pitch{};
+        alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> phase{};
+        alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> stretch{};
+        alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> bend{};
+        alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> fold{};
+    };
+
+    static void upsampleArray2x(const Sample*& ptr, Sample* dst, std::size_t n1x) noexcept {
+        if (ptr == nullptr) return;
+        for (std::size_t i = 0; i < n1x; ++i) {
+            const Sample a = ptr[i];
+            const Sample b = (i + 1 < n1x) ? ptr[i + 1] : a;
+            dst[i * 2]     = a;
+            dst[i * 2 + 1] = 0.5f * (a + b);
+        }
+        ptr = dst;
+    }
+
+    static void upsampleInput2x(OscillatorBlockInput& in, UpsampledModBuffers& bufs, std::size_t n1x) noexcept {
+        upsampleArray2x(in.pitchModSemis,   bufs.pitch.data(),   n1x);
+        upsampleArray2x(in.phaseMod,        bufs.phase.data(),   n1x);
+        upsampleArray2x(in.phaseStretchMod, bufs.stretch.data(), n1x);
+        upsampleArray2x(in.bendMod,         bufs.bend.data(),    n1x);
+        upsampleArray2x(in.foldMod,         bufs.fold.data(),    n1x);
+    }
+
+    void renderAtRate(Sample rate,
+                      OscillatorBlockInput& in1, const BaseShapeParams& osc1Shape, Sample osc1Slew, Sample osc1Pan,
+                      OscillatorBlockInput& in2, const BaseShapeParams& osc2Shape, Sample osc2Slew, Sample osc2Pan,
+                      OscillatorBlockInput& inSub, const BaseShapeParams& subShape, Sample subSlew, Sample subPan,
+                      const OscModParams& mod, Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
         const bool hasFm   = std::abs(mod.fmDepth) > 1e-5f;
         const bool hasWarp = std::abs(mod.warpDepth) > 1e-5f;
         const bool hasAmp  = mod.ampMix > 1e-5f;
@@ -68,69 +139,53 @@ public:
         const bool isXMod  = hasFm && (mod.fmMode == OscModFmMode::CrossMod);
 
         if (isXMod || hasSync) {
-            renderSampleCoupled(osc1Shape, osc1Slew, in1, osc1Pan,
+            renderSampleCoupled(rate, osc1Shape, osc1Slew, in1, osc1Pan,
                                 osc2Shape, osc2Slew, in2, osc2Pan,
                                 subShape, subSlew, inSub, subPan,
-                                mod, alignedOutL, alignedOutR, numSamples);
+                                mod, outL, outR, numSamples);
             return;
         }
 
         const bool needModSignal = hasFm || hasWarp || hasAmp;
         const bool useSubAsMod = (mod.source == OscModSource::Sub);
 
-        // Calculer d'abord OSC 2 et SUB (pre-fader pour servir de modulateur)
         if (in2.level > 1e-5f || (needModSignal && !useSubAsMod)) {
-            OscillatorBlockInput in2Pre = in2;
-            in2Pre.level = 1.0f;
+            OscillatorBlockInput in2Pre = in2; in2Pre.level = 1.0f;
             osc2_.processBlockStereo(osc2Shape, osc2Slew, in2Pre, osc2BufL_.data(), osc2BufR_.data(), numSamples);
         } else {
-            clearBuf(osc2BufL_.data(), numSamples);
-            clearBuf(osc2BufR_.data(), numSamples);
+            clearBuf(osc2BufL_.data(), numSamples); clearBuf(osc2BufR_.data(), numSamples);
         }
 
         if (inSub.level > 1e-5f || (needModSignal && useSubAsMod)) {
-            OscillatorBlockInput inSubPre = inSub;
-            inSubPre.level = 1.0f;
+            OscillatorBlockInput inSubPre = inSub; inSubPre.level = 1.0f;
             subOsc_.processBlockStereo(subShape, subSlew, inSubPre, subBufL_.data(), subBufR_.data(), numSamples);
         } else {
-            clearBuf(subBufL_.data(), numSamples);
-            clearBuf(subBufR_.data(), numSamples);
+            clearBuf(subBufL_.data(), numSamples); clearBuf(subBufR_.data(), numSamples);
         }
 
         const Sample* modL = useSubAsMod ? subBufL_.data() : osc2BufL_.data();
         const Sample* modR = useSubAsMod ? subBufR_.data() : osc2BufR_.data();
 
-        if (hasFm) {
-            prepareFmPhaseMod(modL, modR, mod, in1, numSamples);
-            in1.phaseMod = scratchPhaseMod_.data();
-        }
-        if (hasWarp) {
-            prepareWarpMod(modL, modR, mod, in1, numSamples);
-        }
+        if (hasFm) { prepareFmPhaseMod(rate, modL, modR, mod, in1, numSamples); in1.phaseMod = scratchPhaseMod_.data(); }
+        if (hasWarp) { prepareWarpMod(modL, modR, mod, in1, numSamples); }
 
-        osc1_.processBlockStereo(osc1Shape, osc1Slew, in1, alignedOutL, alignedOutR, numSamples);
+        osc1_.processBlockStereo(osc1Shape, osc1Slew, in1, outL, outR, numSamples);
+        if (hasAmp) { applyAmpOrRingMod(outL, outR, modL, modR, mod, numSamples); }
 
-        if (hasAmp) {
-            applyAmpOrRingMod(alignedOutL, alignedOutR, modL, modR, mod, numSamples);
-        }
-
-        mix::applyConstantPowerPan(alignedOutL, alignedOutR, numSamples, osc1Pan);
-
+        mix::applyConstantPowerPan(outL, outR, numSamples, osc1Pan);
         if (in2.level > 1e-5f) {
-            applyGain(osc2BufL_.data(), in2.level, numSamples);
-            applyGain(osc2BufR_.data(), in2.level, numSamples);
+            applyGain(osc2BufL_.data(), in2.level, numSamples); applyGain(osc2BufR_.data(), in2.level, numSamples);
             mix::applyConstantPowerPan(osc2BufL_.data(), osc2BufR_.data(), numSamples, osc2Pan);
-            mix::accumulateStereo(osc2BufL_.data(), osc2BufR_.data(), alignedOutL, alignedOutR, numSamples);
+            mix::accumulateStereo(osc2BufL_.data(), osc2BufR_.data(), outL, outR, numSamples);
         }
         if (inSub.level > 1e-5f) {
-            applyGain(subBufL_.data(), inSub.level, numSamples);
-            applyGain(subBufR_.data(), inSub.level, numSamples);
+            applyGain(subBufL_.data(), inSub.level, numSamples); applyGain(subBufR_.data(), inSub.level, numSamples);
             mix::applyConstantPowerPan(subBufL_.data(), subBufR_.data(), numSamples, subPan);
-            mix::accumulateStereo(subBufL_.data(), subBufR_.data(), alignedOutL, alignedOutR, numSamples);
+            mix::accumulateStereo(subBufL_.data(), subBufR_.data(), outL, outR, numSamples);
         }
     }
-private:
-    void renderSampleCoupled(const BaseShapeParams& osc1Shape, Sample osc1Slew, OscillatorBlockInput& in1, Sample osc1Pan,
+    void renderSampleCoupled(Sample rate,
+                             const BaseShapeParams& osc1Shape, Sample osc1Slew, OscillatorBlockInput& in1, Sample osc1Pan,
                              const BaseShapeParams& osc2Shape, Sample osc2Slew, OscillatorBlockInput& in2, Sample osc2Pan,
                              const BaseShapeParams& subShape,  Sample subSlew,  OscillatorBlockInput& inSub, Sample subPan,
                              const OscModParams& mod,
@@ -144,12 +199,12 @@ private:
             clearBuf(subBufR_.data(), numSamples);
         }
 
-        const bool isXMod = (mod.fmMode == OscModFmMode::CrossMod) && (std::abs(mod.fmDepth) > 1e-5f);
-        const bool isPm   = (mod.fmMode == OscModFmMode::PhaseMod) && (std::abs(mod.fmDepth) > 1e-5f);
+        const bool isXMod  = (mod.fmMode == OscModFmMode::CrossMod) && (std::abs(mod.fmDepth) > 1e-5f);
+        const bool isPm    = (mod.fmMode == OscModFmMode::PhaseMod) && (std::abs(mod.fmDepth) > 1e-5f);
         const bool isLinFm = (mod.fmMode == OscModFmMode::LinearFm) && (std::abs(mod.fmDepth) > 1e-5f);
         const Sample xmodScale = mod.fmDepth * 0.45f;
         const Sample pmScale   = mod.fmDepth * 0.50f;
-        const Sample linFmInc  = mod.fmDepth * 2500.0f / sampleRate_;
+        const Sample linFmInc  = mod.fmDepth * 2500.0f / rate;
         const Sample gain1 = in1.level;
         const Sample gain2 = in2.level;
         in1.level = 1.0f;
@@ -186,7 +241,6 @@ private:
                                       doSync && (mod.syncMode == OscModSyncMode::SoftSync),
                                       s1L, s1R, osc1Wrapped);
 
-            // Amortissement passe-bas 1-pôle léger anti-emballement sur la boucle X-Mod
             xmodLp1_ += 0.45f * (0.5f * (s1L + s1R) - xmodLp1_);
             xmodLp2_ += 0.45f * (0.5f * (s2L + s2R) - xmodLp2_);
 
@@ -217,10 +271,9 @@ private:
             mix::accumulateStereo(subBufL_.data(), subBufR_.data(), outL, outR, numSamples);
         }
     }
-
-    void prepareFmPhaseMod(const Sample* modL, const Sample* modR, const OscModParams& mod,
+    void prepareFmPhaseMod(Sample rate, const Sample* modL, const Sample* modR, const OscModParams& mod,
                            const OscillatorBlockInput& in1, std::size_t numSamples) noexcept {
-        const Sample scale = (mod.fmMode == OscModFmMode::LinearFm) ? (mod.fmDepth * 2500.0f / sampleRate_) : (mod.fmDepth * 0.50f);
+        const Sample scale = (mod.fmMode == OscModFmMode::LinearFm) ? (mod.fmDepth * 2500.0f / rate) : (mod.fmDepth * 0.50f);
         for (std::size_t i = 0; i < numSamples; ++i) {
             const Sample m = 0.5f * (modL[i] + modR[i]);
             Sample pm = 0.0f;
@@ -269,18 +322,22 @@ private:
 #pragma warning(push)
 #pragma warning(disable : 4324)
 #endif
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> osc2BufL_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> osc2BufR_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> subBufL_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> subBufR_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> scratchPhaseMod_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> scratchWarpMod_{};
+    alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> osc2BufL_{};
+    alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> osc2BufR_{};
+    alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> subBufL_{};
+    alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> subBufR_{};
+    alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> scratchPhaseMod_{};
+    alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> scratchWarpMod_{};
+    alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> osOutL_{};
+    alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> osOutR_{};
+    UpsampledModBuffers up1_{}, up2_{}, upSub_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
 
     Sample sampleRate_{ 48000.0f };
     Oscillator osc1_{}, osc2_{}, subOsc_{};
+    HalfBand2xDecimator decimatorL_{}, decimatorR_{};
     Sample xmodLp1_{ 0.0f }, xmodLp2_{ 0.0f }, fmPhaseAcc_{ 0.0f };
 };
 
