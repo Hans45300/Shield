@@ -112,6 +112,22 @@ public:
 
     void mouseDown(const juce::MouseEvent& e) override {
         lastMousePos_ = e.position;
+        if (e.mods.isRightButtonDown() && e.mods.isShiftDown()) {
+            gestureIdA_ = ids_.skew;
+            gestureIdB_ = ids_.rectify;
+        } else if (e.mods.isRightButtonDown()) {
+            gestureIdA_ = ids_.shapeParam;
+            gestureIdB_ = ids_.edgeSlew;
+        } else if (e.mods.isShiftDown()) {
+            gestureIdA_ = ids_.phaseOffset;
+            gestureIdB_ = ids_.phaseStretch;
+        } else {
+            gestureIdA_ = ids_.bend;
+            gestureIdB_ = ids_.fold;
+        }
+        store_.beginParameterGesture(gestureIdA_);
+        store_.beginParameterGesture(gestureIdB_);
+        gestureActive_ = true;
     }
 
     void mouseDrag(const juce::MouseEvent& e) override {
@@ -120,30 +136,30 @@ public:
 
         if (e.mods.isRightButtonDown() && e.mods.isShiftDown()) {
             const float curSkew = store_.getBaseValue(ids_.skew);
-            store_.setBaseValue(ids_.skew, curSkew + delta.x * 0.004f);
+            store_.setBaseValueFromUi(ids_.skew, curSkew + delta.x * 0.004f);
 
             const float curRect = store_.getBaseValue(ids_.rectify);
-            store_.setBaseValue(ids_.rectify, curRect - delta.y * 0.004f);
+            store_.setBaseValueFromUi(ids_.rectify, curRect - delta.y * 0.004f);
         } else if (e.mods.isRightButtonDown()) {
             const float curShapeP = store_.getBaseValue(ids_.shapeParam);
-            store_.setBaseValue(ids_.shapeParam, curShapeP + delta.x * 0.004f);
+            store_.setBaseValueFromUi(ids_.shapeParam, curShapeP + delta.x * 0.004f);
 
             const float curSlew = store_.getBaseValue(ids_.edgeSlew);
-            store_.setBaseValue(ids_.edgeSlew, curSlew - delta.y * 0.004f);
+            store_.setBaseValueFromUi(ids_.edgeSlew, curSlew - delta.y * 0.004f);
         } else if (e.mods.isShiftDown()) {
             const float curPhase = store_.getBaseValue(ids_.phaseOffset);
             float nextPhase = curPhase + delta.x * 0.004f;
             nextPhase -= std::floor(nextPhase);
-            store_.setBaseValue(ids_.phaseOffset, nextPhase);
+            store_.setBaseValueFromUi(ids_.phaseOffset, nextPhase);
 
             const float curStretch = store_.getBaseValue(ids_.phaseStretch);
-            store_.setBaseValue(ids_.phaseStretch, curStretch - delta.y * 0.04f);
+            store_.setBaseValueFromUi(ids_.phaseStretch, curStretch - delta.y * 0.04f);
         } else {
             const float curBend = store_.getBaseValue(ids_.bend);
-            store_.setBaseValue(ids_.bend, curBend + delta.x * 0.005f);
+            store_.setBaseValueFromUi(ids_.bend, curBend + delta.x * 0.005f);
 
             const float curFold = store_.getBaseValue(ids_.fold);
-            store_.setBaseValue(ids_.fold, curFold - delta.y * 0.03f);
+            store_.setBaseValueFromUi(ids_.fold, curFold - delta.y * 0.03f);
         }
 
         if (onParameterChanged) {
@@ -153,6 +169,11 @@ public:
     }
 
     void mouseUp(const juce::MouseEvent& e) override {
+        if (gestureActive_) {
+            store_.endParameterGesture(gestureIdB_);
+            store_.endParameterGesture(gestureIdA_);
+            gestureActive_ = false;
+        }
         if (e.mods.isPopupMenu() && !e.mouseWasDraggedSinceMouseDown()) {
             juce::PopupMenu menu;
             menu.addItem(1, "Reset Bend & Fold");
@@ -164,20 +185,20 @@ public:
 
             menu.showMenuAsync(juce::PopupMenu::Options(), [this](int result) {
                 if (result == 1 || result == 5) {
-                    store_.setBaseValue(ids_.bend, 0.0f);
-                    store_.setBaseValue(ids_.fold, 1.0f);
+                    store_.commitBaseValueFromUi(ids_.bend, 0.0f);
+                    store_.commitBaseValueFromUi(ids_.fold, 1.0f);
                 }
                 if (result == 2 || result == 5) {
-                    store_.setBaseValue(ids_.shapeParam, 0.5f);
-                    store_.setBaseValue(ids_.edgeSlew, 0.0f);
+                    store_.commitBaseValueFromUi(ids_.shapeParam, 0.5f);
+                    store_.commitBaseValueFromUi(ids_.edgeSlew, 0.0f);
                 }
                 if (result == 3 || result == 5) {
-                    store_.setBaseValue(ids_.phaseOffset, 0.0f);
-                    store_.setBaseValue(ids_.phaseStretch, 1.0f);
+                    store_.commitBaseValueFromUi(ids_.phaseOffset, 0.0f);
+                    store_.commitBaseValueFromUi(ids_.phaseStretch, 1.0f);
                 }
                 if (result == 4 || result == 5) {
-                    store_.setBaseValue(ids_.skew, 0.5f);
-                    store_.setBaseValue(ids_.rectify, 0.0f);
+                    store_.commitBaseValueFromUi(ids_.skew, 0.5f);
+                    store_.commitBaseValueFromUi(ids_.rectify, 0.0f);
                 }
                 if (result != 0) {
                     if (onParameterChanged) onParameterChanged();
@@ -189,7 +210,7 @@ public:
 
     void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& wheel) override {
         const float curStretch = store_.getBaseValue(ids_.phaseStretch);
-        store_.setBaseValue(ids_.phaseStretch, curStretch + wheel.deltaY * 0.5f);
+        store_.commitBaseValueFromUi(ids_.phaseStretch, curStretch + wheel.deltaY * 0.5f);
         if (onParameterChanged) {
             onParameterChanged();
         }
@@ -278,6 +299,9 @@ private:
     std::uint64_t stochCycleCounter_{ 0 };
     std::array<float, 128> stochHistory_{};
     std::size_t stochWritePos_{ 0 };
+    params::ParamId gestureIdA_{ params::ParamId::Osc1Shape };
+    params::ParamId gestureIdB_{ params::ParamId::Osc1Shape };
+    bool gestureActive_{ false };
     float prevLivePhase_{ 0.0f };
     bool hasModulatedParams_{ false };
     float livePhase_{ -1.0f };

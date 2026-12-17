@@ -48,6 +48,10 @@ public:
         return limiter_.gainReductionDb();
     }
 
+    int latencySamples() const noexcept {
+        return limiter_.latencySamples();
+    }
+
 private:
     DistortionEffect dist_{};
     ChorusEffect chorus_{};

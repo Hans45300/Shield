@@ -117,7 +117,13 @@ public:
     // 9. Stepped : quantification en N paliers (steps dans)
     template <typename T>
     static T evalStepped(const T& phase, const T& stepsParam) noexcept {
-        const T steps = math::floor(math::clamp(stepsParam, T(static_cast<Sample>(2.0)), T(static_cast<Sample>(32.0))));
+        const T normalized = math::clamp(
+            stepsParam,
+            T(static_cast<Sample>(0.0)),
+            T(static_cast<Sample>(1.0)));
+        const T steps = math::floor(
+            T(static_cast<Sample>(2.0)) +
+            normalized * T(static_cast<Sample>(30.0)));
         const T stepIndex = math::floor(phase * steps);
         // Normalisation exacte dans [-1, 1]
         return (stepIndex / (steps - T(static_cast<Sample>(1.0)))) * T(static_cast<Sample>(2.0)) -

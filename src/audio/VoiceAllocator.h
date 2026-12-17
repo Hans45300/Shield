@@ -29,7 +29,13 @@ public:
         heldNotesCount_ = 0;
     }
 
-    void setMode(VoiceMode mode) noexcept { mode_ = mode; }
+    void setMode(VoiceMode mode) noexcept {
+        if (mode_ != mode) {
+            heldNotesCount_ = 0;
+            activeMonoVoice_ = 0;
+        }
+        mode_ = mode;
+    }
     VoiceMode mode() const noexcept { return mode_; }
 
     int midiNote(std::size_t v) const noexcept { return midiNotes_[v]; }
@@ -44,7 +50,6 @@ public:
     struct NoteOnDecision {
         std::size_t voiceIndex{ 0 };
         bool retrigger{ true };
-        std::size_t stealFadeVoice{ kMaxPolyphony }; // Voix précédente à éteindre en douceur (Mono retrigger)
     };
 
     NoteOnDecision allocateOnNoteOn(int midiNote,
@@ -52,64 +57,64 @@ public:
                                     const std::array<dsp::StereoVoice, kMaxPolyphony>& voices,
                                     const std::array<std::array<mod::DahdsrEnvelope, mod::kNumEnvelopes>, kMaxPolyphony>& envs) noexcept {
         if (mode_ == VoiceMode::Mono || mode_ == VoiceMode::Legato) {
-            pushHeldNote(midiNote);
-            const std::size_t prevVoice = activeMonoVoice_;
-            const bool isLegato = (mode_ == VoiceMode::Legato) && voices[prevVoice].isActive() && (heldNotesCount_ > 1);
-
-            if (!isLegato) {
-                // Prend une voix libre en Round-Robin et met l'ancienne voix mono en extinction douce
-                const std::size_t nextVoice = findRoundRobinVoice(voices, envs);
-                const std::size_t fadeOut = (voices[prevVoice].isActive() && prevVoice != nextVoice) ? prevVoice : kMaxPolyphony;
-                if (fadeOut < kMaxPolyphony) midiNotes_[fadeOut] = -1;
-                activeMonoVoice_ = nextVoice;
-                midiNotes_[nextVoice] = midiNote;
-                velocities_[nextVoice] = velocity;
-                ages_[nextVoice] = ++ageCounter_;
-                return { nextVoice, true, fadeOut };
-            }
-
-            midiNotes_[prevVoice] = midiNote;
-            velocities_[prevVoice] = velocity;
-            ages_[prevVoice] = ++ageCounter_;
-            return { prevVoice, false, kMaxPolyphony };
+            return allocateMono(midiNote, velocity, voices);
         }
-
-        const std::size_t idx = findRoundRobinVoice(voices, envs);
-        midiNotes_[idx] = midiNote;
-        velocities_[idx] = velocity;
-        ages_[idx] = ++ageCounter_;
-        return { idx, true, kMaxPolyphony };
+        return allocatePoly(midiNote, velocity, voices, envs);
     }
     struct NoteOffAction {
+        bool handled{ false };
         bool fallbackRetrigger{ false };
         bool retriggerOscAndEnv{ false };
         int fallbackNote{ 60 };
+        Sample fallbackVelocity{ 1.0f };
         std::size_t targetVoice{ 0 };
-        std::size_t fadeOutVoice{ kMaxPolyphony };
     };
 
-    NoteOffAction handleMonoNoteOff(int midiNote,
-                                    const std::array<dsp::StereoVoice, kMaxPolyphony>& voices,
-                                    const std::array<std::array<mod::DahdsrEnvelope, mod::kNumEnvelopes>, kMaxPolyphony>& envs) noexcept {
-        removeHeldNote(midiNote);
+    NoteOffAction handleMonoNoteOff(int midiNote) noexcept {
+        if (!removeHeldNote(midiNote)) {
+            return {};
+        }
+
         if (heldNotesCount_ > 0) {
             const int fallback = heldNotes_[heldNotesCount_ - 1];
-            const std::size_t prevVoice = activeMonoVoice_;
-            if (mode_ == VoiceMode::Mono) {
-                const std::size_t nextVoice = findRoundRobinVoice(voices, envs);
-                const std::size_t fadeOut = (voices[prevVoice].isActive() && prevVoice != nextVoice) ? prevVoice : kMaxPolyphony;
-                if (fadeOut < kMaxPolyphony) midiNotes_[fadeOut] = -1;
-                activeMonoVoice_ = nextVoice;
-                midiNotes_[nextVoice] = fallback;
-                return { true, true, fallback, nextVoice, fadeOut };
-            }
-            midiNotes_[prevVoice] = fallback;
-            return { true, false, fallback, prevVoice, kMaxPolyphony };
+            const Sample fallbackVelocity = heldVelocities_[heldNotesCount_ - 1];
+            const std::size_t voice = activeMonoVoice_;
+            midiNotes_[voice] = fallback;
+            velocities_[voice] = fallbackVelocity;
+            ages_[voice] = ++ageCounter_;
+            const bool retrigger = (mode_ == VoiceMode::Mono);
+            return { true, true, retrigger, fallback, fallbackVelocity, voice };
         }
-        return { false, false, 60, activeMonoVoice_, kMaxPolyphony };
+        return { true, false, false, 60, 1.0f, activeMonoVoice_ };
     }
 
 private:
+    NoteOnDecision allocateMono(int midiNote,
+                                Sample velocity,
+                                const std::array<dsp::StereoVoice, kMaxPolyphony>& voices) noexcept {
+        const std::size_t voice = activeMonoVoice_;
+        const bool isLegato = (mode_ == VoiceMode::Legato)
+            && voices[voice].isActive()
+            && heldNotesCount_ > 0;
+        pushHeldNote(midiNote, velocity);
+        midiNotes_[voice] = midiNote;
+        velocities_[voice] = velocity;
+        ages_[voice] = ++ageCounter_;
+        return { voice, !isLegato };
+    }
+
+    NoteOnDecision allocatePoly(
+        int midiNote,
+        Sample velocity,
+        const std::array<dsp::StereoVoice, kMaxPolyphony>& voices,
+        const std::array<std::array<mod::DahdsrEnvelope, mod::kNumEnvelopes>, kMaxPolyphony>& envs) noexcept {
+        const std::size_t voice = findRoundRobinVoice(voices, envs);
+        midiNotes_[voice] = midiNote;
+        velocities_[voice] = velocity;
+        ages_[voice] = ++ageCounter_;
+        return { voice, true };
+    }
+
     std::size_t findRoundRobinVoice(const std::array<dsp::StereoVoice, kMaxPolyphony>& voices,
                                     const std::array<std::array<mod::DahdsrEnvelope, mod::kNumEnvelopes>, kMaxPolyphony>& envs) noexcept {
         // 1. Toujours choisir une voix libre en Round-Robin (jamais une voix encore en Release)
@@ -142,23 +147,27 @@ private:
         return chosen;
     }
 
-    void pushHeldNote(int midiNote) noexcept {
+    void pushHeldNote(int midiNote, Sample velocity) noexcept {
         removeHeldNote(midiNote);
         if (heldNotesCount_ < heldNotes_.size()) {
-            heldNotes_[heldNotesCount_++] = midiNote;
+            heldNotes_[heldNotesCount_] = midiNote;
+            heldVelocities_[heldNotesCount_] = velocity;
+            ++heldNotesCount_;
         }
     }
 
-    void removeHeldNote(int midiNote) noexcept {
+    bool removeHeldNote(int midiNote) noexcept {
         for (std::size_t i = 0; i < heldNotesCount_; ++i) {
             if (heldNotes_[i] == midiNote) {
                 for (std::size_t j = i; j + 1 < heldNotesCount_; ++j) {
                     heldNotes_[j] = heldNotes_[j + 1];
+                    heldVelocities_[j] = heldVelocities_[j + 1];
                 }
                 --heldNotesCount_;
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     VoiceMode mode_{ VoiceMode::Poly };
@@ -168,7 +177,8 @@ private:
     std::uint64_t ageCounter_{ 0 };
     std::size_t nextVoiceCursor_{ 0 };
     std::size_t activeMonoVoice_{ 0 };
-    std::array<int, 32> heldNotes_{};
+    std::array<int, 128> heldNotes_{};
+    std::array<Sample, 128> heldVelocities_{};
     std::size_t heldNotesCount_{ 0 };
 };
 

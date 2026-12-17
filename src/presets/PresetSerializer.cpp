@@ -1,6 +1,7 @@
 #include "presets/PresetSerializer.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <cmath>
 
 namespace shield::presets {
 
@@ -110,12 +111,13 @@ std::string PresetSerializer::serializeToJson(const params::ParameterStore& stor
     };
 
     json paramsObj = json::object();
+    const auto parameterValues = store.snapshotValues();
     for (std::size_t i = 0; i < params::kNumParameters; ++i) {
         const auto id = static_cast<params::ParamId>(i);
         if (id == params::ParamId::UiTheme) {
             continue; // Le thème UI reste une préférence globale, pas écrasé par les presets
         }
-        paramsObj[std::string(params::getStableKey(id))] = store.getBaseValue(id);
+        paramsObj[std::string(params::getStableKey(id))] = parameterValues[i];
     }
     for (const auto& unknown : doc.unknownParameters) {
         if (!paramsObj.contains(unknown.key)) {
@@ -165,9 +167,9 @@ std::optional<PresetDocument> PresetSerializer::deserializeFromJson(std::string_
     PresetDocument doc{};
     doc.meta = parseMetaObject(root);
 
-    const float savedTheme = store.getBaseValue(params::ParamId::UiTheme);
-    store.resetToDefaults();
-    store.setBaseValue(params::ParamId::UiTheme, savedTheme);
+    auto stagedValues = store.defaultValues();
+    stagedValues[static_cast<std::size_t>(params::ParamId::UiTheme)] =
+        store.getBaseValue(params::ParamId::UiTheme);
 
     if (root.contains("parameters") && root["parameters"].is_object()) {
         for (const auto& [key, val] : root["parameters"].items()) {
@@ -176,44 +178,57 @@ std::optional<PresetDocument> PresetSerializer::deserializeFromJson(std::string_
             }
             const auto numVal = static_cast<Sample>(val.get<double>());
             if (const auto paramId = store.findByStableKey(key); paramId.has_value()) {
-                store.setBaseValue(paramId.value(), numVal);
+                const auto idx = static_cast<std::size_t>(paramId.value());
+                const auto& meta = store.getMeta(paramId.value());
+                stagedValues[idx] = std::isfinite(numVal)
+                    ? std::clamp(numVal, meta.minValue, meta.maxValue)
+                    : meta.defaultValue;
             } else {
                 doc.unknownParameters.push_back(UnknownParameter{ key, numVal });
             }
         }
     }
 
-    if (modTable != nullptr) {
-        modTable->clearAll();
-    }
-
+    std::array<mod::ModSlotState, mod::kMaxModulationSlots> stagedSlots{};
     if (root.contains("modulations") && root["modulations"].is_array()) {
-        std::size_t slotIdx = 0;
         for (const auto& item : root["modulations"]) {
             if (!item.is_object()) continue;
             const std::string srcStr = item.value("source", std::string("none"));
             const std::string dstStr = item.value("destination", std::string(""));
-            const auto depth = static_cast<Sample>(item.value("depth", 0.0));
+            const Sample rawDepth = static_cast<Sample>(item.value("depth", 0.0));
+            const Sample depth = std::isfinite(rawDepth)
+                ? std::clamp(rawDepth, static_cast<Sample>(-1.0), static_cast<Sample>(1.0))
+                : static_cast<Sample>(0.0);
             const bool enabled = item.value("enabled", true);
 
             doc.modulations.push_back(SerializedModRoute{ srcStr, dstStr, depth, enabled });
 
-            if (modTable != nullptr && slotIdx < mod::kMaxModulationSlots) {
+            if (modTable != nullptr && doc.modulations.size() <= mod::kMaxModulationSlots) {
                 const mod::ModSource src = modSourceFromKey(srcStr);
                 const auto dstOpt = store.findByStableKey(dstStr);
                 if (src != mod::ModSource::None && dstOpt.has_value()) {
-                    modTable->setSlot(slotIdx++, mod::ModSlotState{
+                    const std::size_t slotIdx = doc.modulations.size() - 1;
+                    stagedSlots[slotIdx] = mod::ModSlotState{
                         .source = src,
                         .destination = dstOpt.value(),
                         .depth = depth,
                         .enabled = enabled
-                    });
+                    };
                 }
             }
         }
     }
 
     migrateIfNeeded(doc, store);
+    store.commitValues(stagedValues);
+    if (modTable != nullptr) {
+        modTable->clearAll();
+        for (std::size_t i = 0; i < stagedSlots.size(); ++i) {
+            if (stagedSlots[i].enabled) {
+                modTable->setSlot(i, stagedSlots[i]);
+            }
+        }
+    }
     return doc;
 }
 

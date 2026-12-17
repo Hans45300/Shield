@@ -2,6 +2,7 @@
 
 #include "common/Math.h"
 #include "common/Types.h"
+#include "dsp/core/ParameterSmoother.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -21,8 +22,8 @@ struct ReverbParams {
 class ReverbEffect {
 public:
     static constexpr std::size_t kNumChannels = 8;
-    static constexpr std::size_t kMaxPreDelay = 16384;
-    static constexpr std::size_t kMaxTankLen  = 8192;
+    static constexpr std::size_t kMaxPreDelay = 32768; // 150 ms jusqu'à 192 kHz
+    static constexpr std::size_t kMaxTankLen  = 16384; // longueurs de base jusqu'à 192 kHz
 
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
@@ -31,6 +32,11 @@ public:
         for (std::size_t c = 0; c < kNumChannels; ++c) {
             tankLens_[c] = std::clamp<std::size_t>(static_cast<std::size_t>(kBaseLens[c] * scale), 64, kMaxTankLen - 1);
         }
+        mixSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        sizeSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        preDelaySmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        dampingSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        widthSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         reset();
     }
 
@@ -41,18 +47,43 @@ public:
         lpState_.fill(0.0f);
         tankPos_.fill(0);
         prePos_ = 0;
+        mixSmoother_.reset(0.0f);
+        sizeSmoother_.reset(0.62f);
+        preDelaySmoother_.reset(0.015f);
+        dampingSmoother_.reset(0.45f);
+        widthSmoother_.reset(0.90f);
+        hadWetSignal_ = false;
     }
 
     void processBlock(const ReverbParams& p, Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
-        if (!p.enabled || p.mix <= 1e-4f || numSamples == 0) return;
+        if (numSamples == 0) {
+            return;
+        }
 
-        const Sample mix     = math::clamp(p.mix, 0.0f, 1.0f);
-        const Sample fbGain  = 0.72f + math::clamp(p.size, 0.05f, 1.0f) * 0.255f;
-        const Sample dampG   = 0.15f + (1.0f - math::clamp(p.damping, 0.0f, 1.0f)) * 0.75f;
-        const Sample width   = math::clamp(p.width, 0.0f, 1.0f);
-        const auto preSamples = std::clamp<std::size_t>(static_cast<std::size_t>(p.preDelaySec * sampleRate_), 1, kMaxPreDelay - 2);
+        mixSmoother_.setTarget(p.enabled
+            ? math::clamp(p.mix, 0.0f, 1.0f)
+            : 0.0f);
+        sizeSmoother_.setTarget(math::clamp(p.size, 0.05f, 1.0f));
+        preDelaySmoother_.setTarget(math::clamp(p.preDelaySec, 0.0f, 0.15f));
+        dampingSmoother_.setTarget(math::clamp(p.damping, 0.0f, 1.0f));
+        widthSmoother_.setTarget(math::clamp(p.width, 0.0f, 1.0f));
+        if (!p.enabled
+            && !mixSmoother_.isSmoothing()
+            && mixSmoother_.getCurrent() <= 1e-5f) {
+            return;
+        }
+        hadWetSignal_ = true;
 
         for (std::size_t i = 0; i < numSamples; ++i) {
+            const Sample mix = mixSmoother_.next();
+            const Sample fbGain = 0.72f + sizeSmoother_.next() * 0.255f;
+            const Sample dampG = 0.15f
+                + (1.0f - dampingSmoother_.next()) * 0.75f;
+            const Sample width = widthSmoother_.next();
+            const auto preSamples = std::clamp<std::size_t>(
+                static_cast<std::size_t>(preDelaySmoother_.next() * sampleRate_),
+                1,
+                kMaxPreDelay - 2);
             const Sample dryL = outL[i], dryR = outR[i];
             preLineL_[prePos_] = dryL;
             preLineR_[prePos_] = dryR;
@@ -87,6 +118,18 @@ public:
             outL[i] = dryL + mix * ((mid + side) - dryL);
             outR[i] = dryR + mix * ((mid - side) - dryR);
         }
+
+        if (!p.enabled && mixSmoother_.getCurrent() <= 1e-4f && hadWetSignal_) {
+            preLineL_.fill(0.0f);
+            preLineR_.fill(0.0f);
+            for (auto& tank : tanks_) {
+                tank.fill(0.0f);
+            }
+            lpState_.fill(0.0f);
+            tankPos_.fill(0);
+            prePos_ = 0;
+            hadWetSignal_ = false;
+        }
     }
 
 private:
@@ -96,6 +139,12 @@ private:
     std::array<std::size_t, kNumChannels> tankLens_{}, tankPos_{};
     std::array<Sample, kNumChannels> lpState_{};
     std::size_t prePos_{ 0 };
+    ParameterSmoother mixSmoother_{};
+    ParameterSmoother sizeSmoother_{};
+    ParameterSmoother preDelaySmoother_{};
+    ParameterSmoother dampingSmoother_{};
+    ParameterSmoother widthSmoother_{};
+    bool hadWetSignal_{ false };
 };
 
 } // namespace shield::dsp

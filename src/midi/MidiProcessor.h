@@ -34,7 +34,7 @@ public:
             const int note = msg.getNoteNumber() & 0x7F;
             const float vel = msg.getFloatVelocity();
             if (vel <= 0.0f) {
-                handleNoteOff(ch, note, engine);
+                handleNoteOff(ch, note, store, engine);
                 return;
             }
             sustainedNotes_[static_cast<std::size_t>(note)] = false;
@@ -44,7 +44,7 @@ public:
         }
 
         if (msg.isNoteOff()) {
-            handleNoteOff(ch, msg.getNoteNumber() & 0x7F, engine);
+            handleNoteOff(ch, msg.getNoteNumber() & 0x7F, store, engine);
             return;
         }
 
@@ -56,7 +56,7 @@ public:
         if (msg.isAllNotesOff()) {
             sustainDown_ = false;
             sustainedNotes_.fill(false);
-            for (int n = 0; n < 128; ++n) engine.noteOff(n);
+            for (int n = 0; n < 128; ++n) engine.noteOff(n, store);
             return;
         }
         if (msg.isController()) {
@@ -85,7 +85,7 @@ public:
             if (cc == 1) {
                 engine.setModWheel(norm);
             } else if (cc == 64) {
-                handleSustainPedal(val >= 64, engine);
+                handleSustainPedal(val >= 64, store, engine);
             } else if (mpeEnabled_ && ch >= 2 && cc == 74) {
                 const int note = channelLastNote_[static_cast<std::size_t>(ch - 1)];
                 if (note >= 0) engine.setPolyAftertouch(note, norm);
@@ -121,20 +121,25 @@ public:
     }
 
 private:
-    void handleNoteOff(int /*ch*/, int note, audio::AudioEngine& engine) noexcept {
+    void handleNoteOff(int /*ch*/,
+                       int note,
+                       const params::ParameterStore& store,
+                       audio::AudioEngine& engine) noexcept {
         if (sustainDown_) {
             sustainedNotes_[static_cast<std::size_t>(note)] = true;
         } else {
-            engine.noteOff(note);
+            engine.noteOff(note, store);
         }
     }
 
-    void handleSustainPedal(bool down, audio::AudioEngine& engine) noexcept {
+    void handleSustainPedal(bool down,
+                            const params::ParameterStore& store,
+                            audio::AudioEngine& engine) noexcept {
         if (sustainDown_ && !down) {
             for (int n = 0; n < 128; ++n) {
                 if (sustainedNotes_[static_cast<std::size_t>(n)]) {
                     sustainedNotes_[static_cast<std::size_t>(n)] = false;
-                    engine.noteOff(n);
+                    engine.noteOff(n, store);
                 }
             }
         }

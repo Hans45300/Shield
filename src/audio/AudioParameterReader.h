@@ -20,6 +20,8 @@ namespace shield::audio {
 
 class AudioParameterReader {
 public:
+    static constexpr Sample kFilterEnvelopeOctaves = mod::kFilterEnvelopeOctaves;
+
     static mod::DahdsrParams readEnvParamsByIndex(const params::ParameterStore& store,
                                                   const mod::ModulationMatrix& matrix,
                                                   std::size_t envIdx) noexcept {
@@ -110,6 +112,7 @@ public:
             ParamId::Osc1UnisonVoices, ParamId::Osc1UnisonDetune, ParamId::Osc1UnisonHarmonize,
             ParamId::Osc1UnisonSpread, ParamId::Osc1Rectify, ParamId::Osc1Level, ParamId::Osc1Pan);
         vp.oscShape = osc1.shape; vp.oscEdgeSlew = osc1.edgeSlew; vp.oscInput = osc1.input; vp.pan = osc1.pan;
+        vp.oscPitchCentsMod = matrix.getBuffer(ParamId::Osc1PitchCents);
 
         const auto osc2 = readOsc(store, matrix,
             ParamId::Osc2Shape, ParamId::Osc2ShapeParam, ParamId::Osc2EdgeSlew,
@@ -119,6 +122,7 @@ public:
             ParamId::Osc2UnisonVoices, ParamId::Osc2UnisonDetune, ParamId::Osc2UnisonHarmonize,
             ParamId::Osc2UnisonSpread, ParamId::Osc2Rectify, ParamId::Osc2Level, ParamId::Osc2Pan);
         vp.osc2Shape = osc2.shape; vp.osc2EdgeSlew = osc2.edgeSlew; vp.osc2Input = osc2.input; vp.osc2Pan = osc2.pan;
+        vp.osc2PitchCentsMod = matrix.getBuffer(ParamId::Osc2PitchCents);
 
         const auto sub = readOsc(store, matrix,
             ParamId::SubShape, ParamId::SubShapeParam, ParamId::SubEdgeSlew,
@@ -160,6 +164,7 @@ public:
         vp.filterResonance    = store.getBaseValue(ParamId::Filter1Resonance);
         vp.filterResonanceMod = matrix.getBuffer(ParamId::Filter1Resonance);
         vp.filterDrive        = matrix.getBlockValue(ParamId::Filter1Drive, store.getBaseValue(ParamId::Filter1Drive));
+        vp.filterDriveMod     = matrix.getBuffer(ParamId::Filter1Drive);
         const auto slpIdx     = static_cast<std::uint8_t>(matrix.getBlockValue(ParamId::Filter1Slope, store.getBaseValue(ParamId::Filter1Slope)));
         vp.filterSlope        = (slpIdx < static_cast<std::uint8_t>(dsp::FilterSlope::Count)) ? static_cast<dsp::FilterSlope>(slpIdx) : dsp::FilterSlope::Slope12dB;
         vp.filterMorph        = store.getBaseValue(ParamId::Filter1Morph);
@@ -273,18 +278,16 @@ private:
         }
 
         const auto& meta = store.getMeta(ParamId::Filter1Cutoff);
-        // Plage musicale de 5.5 octaves à 100% d'Env Amount (au lieu de 10 octaves = 1000x qui causait des zaps)
-        constexpr Sample kMaxEnvOctaves = static_cast<Sample>(5.5);
         const Sample baseCut = std::clamp(store.getBaseValue(ParamId::Filter1Cutoff), meta.minValue, meta.maxValue);
 
         if (matrixBuf != nullptr) {
             for (std::size_t i = 0; i < numSamples; ++i) {
-                const Sample modHz = matrixBuf[i] * std::exp2(env2Buffer[i] * envAmt * kMaxEnvOctaves);
+                const Sample modHz = matrixBuf[i] * std::exp2(env2Buffer[i] * envAmt * kFilterEnvelopeOctaves);
                 alignedScratch[i] = std::clamp(modHz, meta.minValue, meta.maxValue);
             }
         } else {
             for (std::size_t i = 0; i < numSamples; ++i) {
-                const Sample modHz = baseCut * std::exp2(env2Buffer[i] * envAmt * kMaxEnvOctaves);
+                const Sample modHz = baseCut * std::exp2(env2Buffer[i] * envAmt * kFilterEnvelopeOctaves);
                 alignedScratch[i] = std::clamp(modHz, meta.minValue, meta.maxValue);
             }
         }

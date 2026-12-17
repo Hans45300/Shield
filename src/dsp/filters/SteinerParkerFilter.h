@@ -25,7 +25,9 @@ public:
 
     void processBlock(Sample baseCutoffHz, Sample resonance, Sample drive,
                       const Sample* cutoffModHz, Sample* buf, std::size_t numSamples,
-                      Sample baseMorph = 0.0f, const Sample* morphMod = nullptr) noexcept {
+                      Sample baseMorph = 0.0f, const Sample* morphMod = nullptr,
+                      const Sample* resonanceMod = nullptr,
+                      const Sample* driveMod = nullptr) noexcept {
         const Sample maxFreq = sampleRate_ * 0.45f;
         const Sample res = math::clamp(resonance, 0.0f, 1.0f);
         const Sample r = 2.0f - 1.88f * std::pow(res, 1.25f);
@@ -36,6 +38,21 @@ public:
         for (std::size_t i = 0; i < numSamples; ++i) {
             const Sample cut = math::clamp((cutoffModHz != nullptr) ? cutoffModHz[i] : baseCutoffHz, 20.0f, maxFreq);
             const Sample g = std::tan(3.14159265358979323846f * cut * invSampleRate_);
+            const Sample sampleRes = (resonanceMod != nullptr)
+                ? math::clamp(resonanceMod[i], 0.0f, 1.0f)
+                : res;
+            const Sample sampleR = (resonanceMod != nullptr)
+                ? 2.0f - 1.88f * std::pow(sampleRes, 1.25f)
+                : r;
+            const Sample sampleDrive = (driveMod != nullptr)
+                ? std::max(0.1f, driveMod[i])
+                : safeDrive;
+            const Sample sampleDiodeDrive = (resonanceMod != nullptr || driveMod != nullptr)
+                ? 0.35f + sampleRes * 0.45f + std::max(0.0f, sampleDrive - 1.0f) * 0.15f
+                : diodeDrive;
+            const Sample sampleInvDiodeDrive = (resonanceMod != nullptr || driveMod != nullptr)
+                ? 1.0f / sampleDiodeDrive
+                : invDiodeDrive;
 
             const Sample m = math::clamp((morphMod != nullptr) ? morphMod[i] : baseMorph, 0.0f, 1.0f);
             Sample wLp = 0.0f, wBp = 0.0f, wHp = 0.0f;
@@ -48,12 +65,12 @@ public:
             }
 
             Sample x = buf[i];
-            if (safeDrive > 1.001f) {
-                const Sample d = 1.0f + (safeDrive - 1.0f) * 0.45f;
+            if (sampleDrive > 1.001f) {
+                const Sample d = 1.0f + (sampleDrive - 1.0f) * 0.45f;
                 x = math::fastTanh(x * d * 0.65f) * (1.538f / std::sqrt(d));
             }
 
-            const Sample a1 = 1.0f / (1.0f + g * (g + r));
+            const Sample a1 = 1.0f / (1.0f + g * (g + sampleR));
             const Sample a2 = g * a1;
             const Sample a3 = g * a2;
 
@@ -61,15 +78,16 @@ public:
             const Sample v1 = a1 * ic1eq_ + a2 * v3;
             const Sample v2 = ic2eq_ + a2 * ic1eq_ + a3 * v3;
 
-            const Sample v1Scaled = v1 * diodeDrive;
-            const Sample satV1 = math::fastTanh(v1Scaled + 0.06f * v1Scaled * v1Scaled) * invDiodeDrive;
-            const Sample satV2 = math::fastTanh(v2 * (0.35f + res * 0.25f)) / (0.35f + res * 0.25f);
+            const Sample v1Scaled = v1 * sampleDiodeDrive;
+            const Sample satV1 = math::fastTanh(v1Scaled + 0.06f * v1Scaled * v1Scaled) * sampleInvDiodeDrive;
+            const Sample v2Scale = 0.35f + sampleRes * 0.25f;
+            const Sample satV2 = math::fastTanh(v2 * v2Scale) / v2Scale;
 
             ic1eq_ = 2.0f * satV1 - ic1eq_;
             ic2eq_ = 2.0f * satV2 - ic2eq_;
 
-            const Sample hp = x - r * satV1 - satV2;
-            const Sample bassBoost = 1.0f + res * 0.28f;
+            const Sample hp = x - sampleR * satV1 - satV2;
+            const Sample bassBoost = 1.0f + sampleRes * 0.28f;
             buf[i] = (wLp * satV2 * bassBoost) + (wBp * satV1 * 1.10f) + (wHp * hp);
         }
     }

@@ -40,11 +40,11 @@ TEST_CASE("SvfFilter - Lowpass attenuates high frequencies while passing low fre
 
     const Sample inputRms = computeRms(lowSine.data(), numSamples);
 
-    filter.processBlock(FilterType::Lowpass, 500.0f, 0.0f, 1.0f, nullptr, lowSine.data(), numSamples);
+    filter.processBlock(FilterType::SvfMorph, 500.0f, 0.0f, 1.0f, nullptr, lowSine.data(), numSamples);
     const Sample lowOutRms = computeRms(lowSine.data() + 256, numSamples - 256);
 
     filter.reset();
-    filter.processBlock(FilterType::Lowpass, 500.0f, 0.0f, 1.0f, nullptr, highSine.data(), numSamples);
+    filter.processBlock(FilterType::SvfMorph, 500.0f, 0.0f, 1.0f, nullptr, highSine.data(), numSamples);
     const Sample highOutRms = computeRms(highSine.data() + 256, numSamples - 256);
 
     // Le 100 Hz passe quasi intact, le 8 kHz est fortement atténué (> 30 dB)
@@ -70,7 +70,9 @@ TEST_CASE("SvfFilter - Audio-rate Cutoff sweep at high resonance stays unconditi
     }
 
     // Résonance élevée (0.95) + Drive analogique (3.0)
-    filter.processBlock(FilterType::Bandpass, 1000.0f, 0.95f, 3.0f, cutoffSweep.data(), signal.data(), numSamples);
+    filter.processBlock(FilterType::SvfMorph, 1000.0f, 0.95f, 3.0f,
+                        cutoffSweep.data(), signal.data(), numSamples,
+                        FilterSlope::Slope12dB, 0.5f);
 
     for (std::size_t i = 0; i < numSamples; ++i) {
         REQUIRE(std::isfinite(signal[i]));
@@ -78,9 +80,38 @@ TEST_CASE("SvfFilter - Audio-rate Cutoff sweep at high resonance stays unconditi
     }
 }
 
+TEST_CASE("SvfFilter - Audio-rate resonance and drive modulation remain finite", "[dsp][filters][audiorate]") {
+    constexpr Sample sampleRate = 48000.0f;
+    constexpr std::size_t numSamples = 512;
+
+    SvfFilter filter;
+    filter.prepare(sampleRate);
+
+    alignas(simd::kAlignment) std::array<Sample, numSamples> signal{};
+    alignas(simd::kAlignment) std::array<Sample, numSamples> resonance{};
+    alignas(simd::kAlignment) std::array<Sample, numSamples> drive{};
+
+    for (std::size_t i = 0; i < numSamples; ++i) {
+        const Sample norm = static_cast<Sample>(i) / static_cast<Sample>(numSamples - 1);
+        signal[i] = std::sin(math::kTwoPi * 220.0f * static_cast<Sample>(i) / sampleRate);
+        resonance[i] = norm;
+        drive[i] = 1.0f + 5.0f * norm;
+    }
+
+    filter.processBlock(FilterType::SvfMorph, 1200.0f, 0.0f, 1.0f, nullptr,
+                        signal.data(), numSamples, FilterSlope::Slope24dB,
+                        0.0f, nullptr, resonance.data(), drive.data());
+
+    for (Sample value : signal) {
+        REQUIRE(std::isfinite(value));
+    }
+}
+
 TEST_CASE("SvfFilter - Magnitude response curve matches filter characteristics", "[dsp][filters][snapshots]") {
     std::array<Sample, 128> bins{};
-    SvfFilter::evaluateMagnitudeResponse(FilterType::Lowpass, 1000.0f, 0.75f, 48000.0f, bins);
+    SvfFilter::evaluateMagnitudeResponse(
+        FilterType::SvfMorph, 1000.0f, 0.75f, 48000.0f, bins,
+        FilterSlope::Slope12dB, 0.0f);
 
     // À basse fréquence (bin 0 = 20 Hz), le gain est proche de 1.0
     REQUIRE(bins.front() == Approx(1.0f).margin(0.05f));

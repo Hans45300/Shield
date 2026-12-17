@@ -30,6 +30,8 @@ public:
     explicit OscilloscopePanel(params::ParameterStore& store)
         : store_(store) {
         helpers::setupKnob(*this, store_, masterGainSlider_, masterGainIcon_, params::ParamId::MasterGain);
+        helpers::setupKnob(*this, store_, widthSlider_, widthIcon_, params::ParamId::SpatialWidth);
+        helpers::setupKnob(*this, store_, spreadSlider_, spreadIcon_, params::ParamId::SpatialRandomPos);
         syncFromStore();
     }
 
@@ -46,14 +48,20 @@ public:
 
     void syncFromStore() {
         helpers::syncSliderFromStore(store_, masterGainSlider_, params::ParamId::MasterGain);
+        helpers::syncSliderFromStore(store_, widthSlider_, params::ParamId::SpatialWidth);
+        helpers::syncSliderFromStore(store_, spreadSlider_, params::ParamId::SpatialRandomPos);
     }
 
     void updateModArcs(const std::array<Sample, params::kNumParameters>& modValues) {
         helpers::updateSliderModArc(store_, masterGainSlider_, params::ParamId::MasterGain, modValues);
+        helpers::updateSliderModArc(store_, widthSlider_, params::ParamId::SpatialWidth, modValues);
+        helpers::updateSliderModArc(store_, spreadSlider_, params::ParamId::SpatialRandomPos, modValues);
     }
 
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
         dragOverlay.registerTarget(masterGainSlider_, params::ParamId::MasterGain);
+        dragOverlay.registerTarget(widthSlider_, params::ParamId::SpatialWidth);
+        dragOverlay.registerTarget(spreadSlider_, params::ParamId::SpatialRandomPos);
     }
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
@@ -70,6 +78,10 @@ public:
         });
         helpers::registerSliderTooltip(store_, overlay, masterGainSlider_, params::ParamId::MasterGain, fmt,
                                        "Drag: Master Output Gain | Double-click: 80%");
+        helpers::registerSliderTooltip(store_, overlay, widthSlider_, params::ParamId::SpatialWidth, fmt,
+                                       "Drag: Stereo Width | Double-click: 100%");
+        helpers::registerSliderTooltip(store_, overlay, spreadSlider_, params::ParamId::SpatialRandomPos, fmt,
+                                       "Drag: Per-Voice Random Position | Double-click: 0%");
     }
 
     void mouseUp(const juce::MouseEvent& e) override {
@@ -233,14 +245,23 @@ public:
         scopeBounds_ = area;
         scopeScreen_.setBounds(scopeBounds_);
 
-        const int iconH = juce::jmax(11, rightCol.getHeight() / 8);
-        masterGainIcon_.setBounds(rightCol.removeFromTop(iconH));
-
-        const int knobSz = juce::jmax(22, juce::jmin(rightCol.getWidth() - 4, static_cast<int>(rightCol.getHeight() * 0.36f)));
-        masterGainSlider_.setBounds(rightCol.removeFromTop(knobSz + 4).withSizeKeepingCentre(knobSz, knobSz));
+        auto placeControl = [&](juce::Slider& slider, SilkscreenIcon& icon) {
+            auto cell = rightCol.removeFromTop(juce::jmax(36, rightCol.getHeight() / 4));
+            const int iconH = juce::jmax(10, cell.getHeight() / 4);
+            icon.setBounds(cell.removeFromTop(iconH));
+            const int knobSz = juce::jmax(
+                18,
+                juce::jmin(cell.getWidth() - 2, cell.getHeight() - 2));
+            slider.setBounds(cell.withSizeKeepingCentre(knobSz, knobSz));
+        };
+        placeControl(widthSlider_, widthIcon_);
+        placeControl(spreadSlider_, spreadIcon_);
+        placeControl(masterGainSlider_, masterGainIcon_);
 
         rightCol.removeFromTop(pad);
-        meterBounds_ = rightCol.withSizeKeepingCentre(juce::jmin(12, rightCol.getWidth() / 2), rightCol.getHeight());
+        meterBounds_ = rightCol.withSizeKeepingCentre(
+            juce::jmin(12, rightCol.getWidth() / 2),
+            rightCol.getHeight());
     }
 
 private:
@@ -288,8 +309,12 @@ private:
     params::ParameterStore& store_;
     juce::Component scopeScreen_;
 
-        juce::Slider masterGainSlider_;
+    juce::Slider masterGainSlider_;
+    juce::Slider widthSlider_;
+    juce::Slider spreadSlider_;
     SilkscreenIcon masterGainIcon_{ KnobIconType::Level };
+    SilkscreenIcon widthIcon_{ KnobIconType::Width };
+    SilkscreenIcon spreadIcon_{ KnobIconType::Pan };
 
     std::array<Sample, params::kSnapshotWaveformPoints> waveL_{};
     std::array<Sample, params::kSnapshotWaveformPoints> waveR_{};

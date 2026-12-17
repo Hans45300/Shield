@@ -6,6 +6,7 @@
 #include "dsp/voices/StereoVoice.h"
 #include <array>
 #include <cmath>
+#include <memory>
 
 using namespace shield;
 using namespace shield::dsp;
@@ -100,6 +101,24 @@ TEST_CASE("SpatialProcessor - Equal-power pan, Mid/Side width, and deterministic
             REQUIRE(bufR[i] > bufL[i]);
         }
     }
+
+    SECTION("Pan changes slew instead of jumping on an active voice") {
+        alignas(simd::kAlignment) std::array<Sample, oddBlockSize> bufL{};
+        alignas(simd::kAlignment) std::array<Sample, oddBlockSize> bufR{};
+        bufL.fill(1.0f);
+        bufR.fill(1.0f);
+
+        spatialA.prepare(48000.0f);
+        spatialA.processBlock(bufL.data(), bufR.data(), oddBlockSize, 0.0f, 1.0f, 0.0f);
+
+        bufL.fill(1.0f);
+        bufR.fill(1.0f);
+        spatialA.processBlock(bufL.data(), bufR.data(), oddBlockSize, 1.0f, 1.0f, 0.0f);
+
+        REQUIRE(bufL[0] > 0.65f);
+        REQUIRE(bufL[oddBlockSize - 1] < bufL[0]);
+        REQUIRE(bufR[oddBlockSize - 1] > bufR[0]);
+    }
 }
 
 TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][voices]") {
@@ -124,7 +143,7 @@ TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][
     params.oscShape.type = BaseShapeType::Saw;
     params.oscInput.stereoPhaseOffset = 0.15f;
     params.oscInput.level = 0.5f;
-    params.filterType = FilterType::Lowpass;
+    params.filterType = FilterType::SvfMorph;
     params.filterCutoffHz = 4000.0f;
     params.filterResonance = 0.2f;
     params.pan = -0.3f;
@@ -146,4 +165,48 @@ TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][
 
     voice.kill();
     REQUIRE_FALSE(voice.isActive());
+}
+
+TEST_CASE("StereoVoice - Audio-rate cents buffer replaces the base cents value", "[dsp][voices][audiorate]") {
+    constexpr Sample sampleRate = 48000.0f;
+    constexpr std::size_t blockSize = 256;
+
+    auto baseVoice = std::make_unique<StereoVoice>();
+    auto modulatedVoice = std::make_unique<StereoVoice>();
+    baseVoice->prepare(sampleRate, 4);
+    modulatedVoice->prepare(sampleRate, 4);
+    baseVoice->noteOn(60.0f, 1.0f);
+    modulatedVoice->noteOn(60.0f, 1.0f);
+
+    alignas(simd::kAlignment) std::array<Sample, blockSize> baseL{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> baseR{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> modL{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> modR{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> env{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> cents{};
+    env.fill(1.0f);
+    cents.fill(100.0f);
+
+    VoiceBlockParams baseParams{};
+    baseParams.oscShape.type = BaseShapeType::Sine;
+    baseParams.oscInput.level = 1.0f;
+    baseParams.oscInput.pitchCents = 100.0f;
+    baseParams.osc2Input.level = 0.0f;
+    baseParams.subInput.level = 0.0f;
+    baseParams.filterCutoffHz = 20000.0f;
+    baseParams.ampEnvelopeBuffer = env.data();
+
+    VoiceBlockParams modulatedParams = baseParams;
+    modulatedParams.oscInput.pitchCents = 0.0f;
+    modulatedParams.oscPitchCentsMod = cents.data();
+
+    baseVoice->renderAndAccumulate(
+        baseParams, baseL.data(), baseR.data(), blockSize);
+    modulatedVoice->renderAndAccumulate(
+        modulatedParams, modL.data(), modR.data(), blockSize);
+
+    for (std::size_t i = 0; i < blockSize; ++i) {
+        REQUIRE(modL[i] == Approx(baseL[i]).margin(1e-5f));
+        REQUIRE(modR[i] == Approx(baseR[i]).margin(1e-5f));
+    }
 }

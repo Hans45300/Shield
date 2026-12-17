@@ -73,19 +73,21 @@ public:
             "1/32", "1/64", "1/128"
         }, 1);
         divisionBox_.onChange = [this] {
-            store_.setBaseValue(binding_.division, static_cast<float>(divisionBox_.getSelectedItemIndex()));
+            store_.commitBaseValueFromUi(
+                binding_.division,
+                static_cast<float>(divisionBox_.getSelectedItemIndex()));
         };
         addAndMakeVisible(divisionBox_);
         addAndMakeVisible(modifierBar_);
 
         bipolarBtn_.onToggleChanged = [this](bool state) {
-            store_.setBaseValue(binding_.bipolar, state ? 1.0f : 0.0f);
+            store_.commitBaseValueFromUi(binding_.bipolar, state ? 1.0f : 0.0f);
             shapeView_.repaint();
         };
         addAndMakeVisible(bipolarBtn_);
 
         oneShotBtn_.onToggleChanged = [this](bool state) {
-            store_.setBaseValue(binding_.oneShot, state ? 1.0f : 0.0f);
+            store_.commitBaseValueFromUi(binding_.oneShot, state ? 1.0f : 0.0f);
         };
         addAndMakeVisible(oneShotBtn_);
 

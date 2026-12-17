@@ -54,7 +54,9 @@ public:
                       std::size_t numSamples,
                       FilterSlope slope = FilterSlope::Slope12dB,
                       Sample baseMorph = static_cast<Sample>(0.0),
-                      const Sample* morphMod = nullptr) noexcept {
+                      const Sample* morphMod = nullptr,
+                      const Sample* resonanceMod = nullptr,
+                      const Sample* driveMod = nullptr) noexcept {
         if (numSamples == 0) {
             return;
         }
@@ -82,6 +84,15 @@ public:
             const Sample g = (cutoffModHz != nullptr)
                 ? std::tan(static_cast<Sample>(3.14159265358979323846) * cut * invSampleRate_)
                 : staticG;
+            const Sample sampleRes = (resonanceMod != nullptr)
+                ? math::clamp(resonanceMod[i], static_cast<Sample>(0.0), static_cast<Sample>(1.0))
+                : clampedRes;
+            const Sample sampleK = (resonanceMod != nullptr)
+                ? static_cast<Sample>(2.0) - static_cast<Sample>(1.96) * sampleRes
+                : k;
+            const Sample sampleDrive = (driveMod != nullptr)
+                ? std::max(static_cast<Sample>(0.1), driveMod[i])
+                : safeDrive;
 
             Sample wLp = staticWLp;
             Sample wBp = staticWBp;
@@ -91,13 +102,13 @@ public:
             }
 
             // --- ÉTAGE 1 : 2 pôles ZDF ---
-            const Sample a1 = static_cast<Sample>(1.0) / (static_cast<Sample>(1.0) + g * (g + k));
+            const Sample a1 = static_cast<Sample>(1.0) / (static_cast<Sample>(1.0) + g * (g + sampleK));
             const Sample a2 = g * a1;
             const Sample a3 = g * a2;
 
             Sample v0 = alignedBuffer[i];
-            if (safeDrive > static_cast<Sample>(1.001)) {
-                v0 = math::fastTanh(v0 * safeDrive);
+            if (sampleDrive > static_cast<Sample>(1.001)) {
+                v0 = math::fastTanh(v0 * sampleDrive);
             }
 
             const Sample v3 = v0 - ic2eq_;
@@ -107,7 +118,7 @@ public:
             ic1eq_ = static_cast<Sample>(2.0) * v1 - ic1eq_;
             ic2eq_ = static_cast<Sample>(2.0) * v2 - ic2eq_;
 
-            Sample out = selectOutput(type, v0, v1, v2, k, wLp, wBp, wHp);
+            Sample out = selectOutput(type, v0, v1, v2, sampleK, wLp, wBp, wHp);
 
             // --- ÉTAGE 2 OPTIONNEL (18 dB ou 24 dB) ---
             if (slope == FilterSlope::Slope18dB) {

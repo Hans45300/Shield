@@ -7,6 +7,7 @@
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include <array>
+#include <cmath>
 
 using namespace shield;
 using namespace shield::mod;
@@ -23,6 +24,54 @@ TEST_CASE("ModulationMatrix - Returns nullptr for unmodulated targets", "[modula
 
     REQUIRE(matrix.getBuffer(ParamId::Osc1Fold) == nullptr);
     REQUIRE(matrix.getBlockValue(ParamId::Filter1Resonance, 0.25f) == Approx(0.25f));
+}
+
+TEST_CASE("ModulationRoutingTable - Complete snapshots publish without changing active readers", "[modulation][routing][atomic]") {
+    ModulationRoutingTable table;
+    table.setSlot(0, ModSlotState{
+        ModSource::ModWheel, ParamId::Osc1Bend, 0.25f, true });
+
+    const ModulationRoutingTable::ReadScope oldRead(table);
+    REQUIRE(table.getSlot(0, oldRead.token()).source == ModSource::ModWheel);
+
+    ModulationRoutingTable::SlotArray replacement{};
+    replacement[5] = ModSlotState{
+        ModSource::Env1, ParamId::Filter1Cutoff, 0.75f, true };
+    table.commitSlots(replacement);
+
+    REQUIRE(table.getSlot(0, oldRead.token()).source == ModSource::ModWheel);
+    REQUIRE(table.getSlot(5, oldRead.token()).enabled == false);
+
+    const ModulationRoutingTable::ReadScope newRead(table);
+    REQUIRE(table.getSlot(0, newRead.token()).enabled == false);
+    REQUIRE(table.getSlot(5, newRead.token()).source == ModSource::Env1);
+    REQUIRE(table.highWaterMark(newRead.token()) == 6);
+}
+
+TEST_CASE("ModulationMatrix - Choice and toggle targets snap to legal values", "[modulation][matrix][discrete]") {
+    constexpr std::size_t blockSize = 16;
+
+    ParameterStore store;
+    ModulationRoutingTable table;
+    table.setSlot(0, ModSlotState{
+        ModSource::ModWheel, ParamId::Filter1Type, 1.0f, true });
+
+    VoiceModSources sources{};
+    sources.modWheel = 0.5f;
+
+    ModulationMatrix matrix;
+    matrix.evaluateVoice(table, store, sources, blockSize);
+
+    const Sample* typeBuf = matrix.getBuffer(ParamId::Filter1Type);
+    REQUIRE(typeBuf != nullptr);
+    for (std::size_t i = 0; i < blockSize; ++i) {
+        REQUIRE(typeBuf[i] == Approx(3.0f));
+    }
+
+    std::array<Sample, kNumParameters> snapshot{};
+    matrix.computeSnapshotValues(table, store, sources, 0, snapshot);
+    REQUIRE(snapshot[static_cast<std::size_t>(ParamId::Filter1Type)]
+            == Approx(3.0f));
 }
 
 TEST_CASE("ModulationMatrix - Resolves multi-source audio-rate modulation with clamping on odd blocks", "[modulation][matrix][audiorate]") {
@@ -47,8 +96,8 @@ TEST_CASE("ModulationMatrix - Resolves multi-source audio-rate modulation with c
     }
 
     VoiceModSources sources{};
-    sources.env1Buffer = envBuf.data();
-    sources.lfo1Buffer = lfoBuf.data();
+    sources.envBuffers[envIndexFromSource(ModSource::Env1)] = envBuf.data();
+    sources.lfoBuffers[lfoIndexFromSource(ModSource::Lfo1)] = lfoBuf.data();
 
     ModulationMatrix matrix;
     matrix.evaluateVoice(table, store, sources, oddBlockSize);
@@ -86,6 +135,57 @@ TEST_CASE("ModulationMatrix - Evaluates logarithmic octave scaling for Frequency
     REQUIRE(cutoffBuf[0] == Approx(20000.0f).margin(1e-2f));
 }
 
+TEST_CASE("ModulationMatrix - Envelope to cutoff is capped at 5.5 octaves", "[modulation][matrix][envelope]") {
+    constexpr std::size_t blockSize = 16;
+
+    ParameterStore store;
+    store.setBaseValue(ParamId::Filter1Cutoff, 100.0f);
+
+    ModulationRoutingTable table;
+    table.setSlot(0, ModSlotState{
+        ModSource::Env1, ParamId::Filter1Cutoff, 1.0f, true });
+
+    alignas(simd::kAlignment) std::array<Sample, blockSize> envelope{};
+    envelope.fill(1.0f);
+    VoiceModSources sources{};
+    sources.envBuffers[envIndexFromSource(ModSource::Env1)] = envelope.data();
+
+    ModulationMatrix matrix;
+    matrix.evaluateVoice(table, store, sources, blockSize);
+    const Sample* cutoff = matrix.getBuffer(ParamId::Filter1Cutoff);
+    REQUIRE(cutoff != nullptr);
+    REQUIRE(cutoff[0] == Approx(100.0f * std::exp2(kFilterEnvelopeOctaves))
+                             .margin(1e-2f));
+
+    std::array<Sample, kNumParameters> snapshot{};
+    matrix.computeSnapshotValues(table, store, sources, 0, snapshot);
+    REQUIRE(snapshot[static_cast<std::size_t>(ParamId::Filter1Cutoff)]
+            == Approx(100.0f * std::exp2(kFilterEnvelopeOctaves))
+                   .margin(1e-2f));
+}
+
+TEST_CASE("ModulationMatrix - Other sources keep the full log frequency range", "[modulation][matrix][log]") {
+    constexpr std::size_t blockSize = 16;
+
+    ParameterStore store;
+    store.setBaseValue(ParamId::Filter1Cutoff, 100.0f);
+
+    ModulationRoutingTable table;
+    table.setSlot(0, ModSlotState{
+        ModSource::Lfo1, ParamId::Filter1Cutoff, 1.0f, true });
+
+    alignas(simd::kAlignment) std::array<Sample, blockSize> lfo{};
+    lfo.fill(1.0f);
+    VoiceModSources sources{};
+    sources.lfoBuffers[lfoIndexFromSource(ModSource::Lfo1)] = lfo.data();
+
+    ModulationMatrix matrix;
+    matrix.evaluateVoice(table, store, sources, blockSize);
+    const Sample* cutoff = matrix.getBuffer(ParamId::Filter1Cutoff);
+    REQUIRE(cutoff != nullptr);
+    REQUIRE(cutoff[0] == Approx(20000.0f).margin(1e-2f));
+}
+
 TEST_CASE("ModulationMatrix - Supports high slot indices up to 256 without allocation", "[modulation][matrix][pool]") {
     ParameterStore store;
     store.setBaseValue(ParamId::Osc1Bend, 0.0f);
@@ -117,8 +217,8 @@ TEST_CASE("ModulationMatrix - Computes snapshot values accurately across paramet
     alignas(simd::kAlignment) std::array<Sample, 16> dummyLfo{};
 
     VoiceModSources sources{};
-    sources.env1Buffer = dummyEnv.data();
-    sources.lfo1Buffer = dummyLfo.data();
+    sources.envBuffers[envIndexFromSource(ModSource::Env1)] = dummyEnv.data();
+    sources.lfoBuffers[lfoIndexFromSource(ModSource::Lfo1)] = dummyLfo.data();
     sources.modWheel = 1.0f;
 
     ModulationMatrix matrix;

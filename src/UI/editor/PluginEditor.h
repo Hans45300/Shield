@@ -88,6 +88,7 @@ private:
     PresetBrowserOverlay presetBrowser_;
 
     std::uint32_t lastMidiRevision_{ 0 };
+    std::uint32_t lastParameterRevision_{ 0 };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessorEditor)
 };

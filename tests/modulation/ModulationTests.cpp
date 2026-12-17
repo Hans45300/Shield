@@ -6,6 +6,7 @@
 #include "modulation/ShapeLfo.h"
 #include <array>
 #include <cmath>
+#include <limits>
 
 using namespace shield;
 using namespace shield::mod;
@@ -69,6 +70,55 @@ TEST_CASE("Modulation - DahdsrEnvelope traverses all 6 stages accurately", "[mod
     REQUIRE(env.currentValue() == Approx(0.0f));
     REQUIRE(env.stage() == EnvelopeStage::Idle);
     REQUIRE_FALSE(env.isActive());
+}
+
+TEST_CASE("Modulation - DahdsrEnvelope starts at zero and retriggers continuously", "[modulation][envelope]") {
+    constexpr Sample sampleRate = 1000.0f;
+    DahdsrEnvelope env;
+    env.prepare(sampleRate);
+
+    DahdsrParams p{};
+    p.delaySec = 0.0f;
+    p.attackSec = 0.010f;
+    p.decaySec = 0.010f;
+    p.sustainLevel = 0.5f;
+    p.releaseSec = 0.010f;
+
+    env.noteOn(p, true);
+    REQUIRE(env.tick(p) == Approx(0.0f));
+
+    for (int i = 0; i < 5; ++i) {
+        env.tick(p);
+    }
+    const Sample valueBeforeRetrigger = env.currentValue();
+    REQUIRE(valueBeforeRetrigger > 0.0f);
+    REQUIRE(valueBeforeRetrigger < 1.0f);
+
+    env.noteOn(p, true);
+    REQUIRE(env.tick(p) == Approx(valueBeforeRetrigger).margin(1e-6f));
+    REQUIRE(env.tick(p) > valueBeforeRetrigger);
+
+    env.noteOff();
+    const Sample releaseStart = env.currentValue();
+    REQUIRE(env.tick(p) == Approx(releaseStart).margin(1e-6f));
+    REQUIRE(env.tick(p) < releaseStart);
+}
+
+TEST_CASE("Modulation - DahdsrEnvelope keeps invalid public inputs finite", "[modulation][envelope][edge]") {
+    constexpr Sample nan = std::numeric_limits<Sample>::quiet_NaN();
+    DahdsrEnvelope env;
+    env.prepare(48000.0f);
+
+    DahdsrParams p{};
+    p.delaySec = nan;
+    p.attackSec = 0.01f;
+    p.sustainLevel = nan;
+    p.curve = nan;
+    env.noteOn(p, true);
+
+    for (int i = 0; i < 2048; ++i) {
+        REQUIRE(std::isfinite(env.tick(p)));
+    }
 }
 
 TEST_CASE("Modulation - ShapeLfo shares ShapeEngine and supports Bipolar/Unipolar/OneShot", "[modulation][lfo]") {

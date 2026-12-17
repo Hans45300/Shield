@@ -4,7 +4,6 @@
 #include "common/Simd.h"
 #include "common/Types.h"
 #include "dsp/core/HalfBand2xDecimator.h"
-#include "dsp/core/StereoMixHelpers.h"
 #include "dsp/oscillators/Oscillator.h"
 #include <algorithm>
 #include <array>
@@ -54,6 +53,12 @@ public:
         xmodLp1_ = 0.0f;
         xmodLp2_ = 0.0f;
         fmPhaseAcc_ = 0.0f;
+        osc1GainL_.initialized = false;
+        osc1GainR_.initialized = false;
+        osc2GainL_.initialized = false;
+        osc2GainR_.initialized = false;
+        subGainL_.initialized = false;
+        subGainR_.initialized = false;
     }
 
     void render(Sample midiNote,
@@ -132,6 +137,9 @@ private:
                       OscillatorBlockInput& in2, const BaseShapeParams& osc2Shape, Sample osc2Slew, Sample osc2Pan,
                       OscillatorBlockInput& inSub, const BaseShapeParams& subShape, Sample subSlew, Sample subPan,
                       const OscModParams& mod, Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
+        const Sample targetLevel1 = math::clamp(in1.level, 0.0f, 1.0f);
+        const Sample targetLevel2 = math::clamp(in2.level, 0.0f, 1.0f);
+        const Sample targetSubLevel = math::clamp(inSub.level, 0.0f, 1.0f);
         const bool hasFm   = std::abs(mod.fmDepth) > 1e-5f;
         const bool hasWarp = std::abs(mod.warpDepth) > 1e-5f;
         const bool hasAmp  = mod.ampMix > 1e-5f;
@@ -142,21 +150,24 @@ private:
             renderSampleCoupled(rate, osc1Shape, osc1Slew, in1, osc1Pan,
                                 osc2Shape, osc2Slew, in2, osc2Pan,
                                 subShape, subSlew, inSub, subPan,
-                                mod, outL, outR, numSamples);
+                                mod, targetLevel1, targetLevel2, targetSubLevel,
+                                outL, outR, numSamples);
             return;
         }
 
         const bool needModSignal = hasFm || hasWarp || hasAmp;
         const bool useSubAsMod = (mod.source == OscModSource::Sub);
 
-        if (in2.level > 1e-5f || (needModSignal && !useSubAsMod)) {
+        if (needsSource(targetLevel2, osc2GainL_, osc2GainR_)
+            || (needModSignal && !useSubAsMod)) {
             OscillatorBlockInput in2Pre = in2; in2Pre.level = 1.0f;
             osc2_.processBlockStereo(osc2Shape, osc2Slew, in2Pre, osc2BufL_.data(), osc2BufR_.data(), numSamples);
         } else {
             clearBuf(osc2BufL_.data(), numSamples); clearBuf(osc2BufR_.data(), numSamples);
         }
 
-        if (inSub.level > 1e-5f || (needModSignal && useSubAsMod)) {
+        if (needsSource(targetSubLevel, subGainL_, subGainR_)
+            || (needModSignal && useSubAsMod)) {
             OscillatorBlockInput inSubPre = inSub; inSubPre.level = 1.0f;
             subOsc_.processBlockStereo(subShape, subSlew, inSubPre, subBufL_.data(), subBufR_.data(), numSamples);
         } else {
@@ -169,28 +180,30 @@ private:
         if (hasFm) { prepareFmPhaseMod(rate, modL, modR, mod, in1, numSamples); in1.phaseMod = scratchPhaseMod_.data(); }
         if (hasWarp) { prepareWarpMod(modL, modR, mod, in1, numSamples); }
 
-        osc1_.processBlockStereo(osc1Shape, osc1Slew, in1, outL, outR, numSamples);
+        OscillatorBlockInput in1Pre = in1;
+        in1Pre.level = 1.0f;
+        osc1_.processBlockStereo(
+            osc1Shape, osc1Slew, in1Pre, outL, outR, numSamples);
         if (hasAmp) { applyAmpOrRingMod(outL, outR, modL, modR, mod, numSamples); }
 
-        mix::applyConstantPowerPan(outL, outR, numSamples, osc1Pan);
-        if (in2.level > 1e-5f) {
-            applyGain(osc2BufL_.data(), in2.level, numSamples); applyGain(osc2BufR_.data(), in2.level, numSamples);
-            mix::applyConstantPowerPan(osc2BufL_.data(), osc2BufR_.data(), numSamples, osc2Pan);
-            mix::accumulateStereo(osc2BufL_.data(), osc2BufR_.data(), outL, outR, numSamples);
-        }
-        if (inSub.level > 1e-5f) {
-            applyGain(subBufL_.data(), inSub.level, numSamples); applyGain(subBufR_.data(), inSub.level, numSamples);
-            mix::applyConstantPowerPan(subBufL_.data(), subBufR_.data(), numSamples, subPan);
-            mix::accumulateStereo(subBufL_.data(), subBufR_.data(), outL, outR, numSamples);
-        }
+        mixSmoothedSources(rate,
+                           targetLevel1, osc1Pan,
+                           targetLevel2, osc2Pan,
+                           targetSubLevel, subPan,
+                           outL, outR,
+                           osc2BufL_.data(), osc2BufR_.data(),
+                           subBufL_.data(), subBufR_.data(),
+                           numSamples);
     }
     void renderSampleCoupled(Sample rate,
                              const BaseShapeParams& osc1Shape, Sample osc1Slew, OscillatorBlockInput& in1, Sample osc1Pan,
                              const BaseShapeParams& osc2Shape, Sample osc2Slew, OscillatorBlockInput& in2, Sample osc2Pan,
                              const BaseShapeParams& subShape,  Sample subSlew,  OscillatorBlockInput& inSub, Sample subPan,
                              const OscModParams& mod,
+                             Sample targetLevel1, Sample targetLevel2, Sample targetSubLevel,
                              Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
-        if (inSub.level > 1e-5f || mod.source == OscModSource::Sub) {
+        if (needsSource(targetSubLevel, subGainL_, subGainR_)
+            || mod.source == OscModSource::Sub) {
             OscillatorBlockInput inSubPre = inSub;
             inSubPre.level = 1.0f;
             subOsc_.processBlockStereo(subShape, subSlew, inSubPre, subBufL_.data(), subBufR_.data(), numSamples);
@@ -205,8 +218,6 @@ private:
         const Sample xmodScale = mod.fmDepth * 0.45f;
         const Sample pmScale   = mod.fmDepth * 0.50f;
         const Sample linFmInc  = mod.fmDepth * 2500.0f / rate;
-        const Sample gain1 = in1.level;
-        const Sample gain2 = in2.level;
         in1.level = 1.0f;
         in2.level = 1.0f;
 
@@ -253,24 +264,119 @@ private:
                 s1R += mod.ampMix * (ringR - s1R);
             }
 
-            outL[i] = s1L * gain1;
-            outR[i] = s1R * gain1;
+            outL[i] = s1L;
+            outR[i] = s1R;
         }
 
-        mix::applyConstantPowerPan(outL, outR, numSamples, osc1Pan);
-        if (gain2 > 1e-5f) {
-            applyGain(osc2BufL_.data(), gain2, numSamples);
-            applyGain(osc2BufR_.data(), gain2, numSamples);
-            mix::applyConstantPowerPan(osc2BufL_.data(), osc2BufR_.data(), numSamples, osc2Pan);
-            mix::accumulateStereo(osc2BufL_.data(), osc2BufR_.data(), outL, outR, numSamples);
-        }
-        if (inSub.level > 1e-5f) {
-            applyGain(subBufL_.data(), inSub.level, numSamples);
-            applyGain(subBufR_.data(), inSub.level, numSamples);
-            mix::applyConstantPowerPan(subBufL_.data(), subBufR_.data(), numSamples, subPan);
-            mix::accumulateStereo(subBufL_.data(), subBufR_.data(), outL, outR, numSamples);
+        mixSmoothedSources(rate,
+                           targetLevel1, osc1Pan,
+                           targetLevel2, osc2Pan,
+                           targetSubLevel, subPan,
+                           outL, outR,
+                           osc2BufL_.data(), osc2BufR_.data(),
+                           subBufL_.data(), subBufR_.data(),
+                           numSamples);
+    }
+    void mixSmoothedSources(
+        Sample rate,
+        Sample targetLevel1, Sample targetPan1,
+        Sample targetLevel2, Sample targetPan2,
+        Sample targetSubLevel, Sample targetSubPan,
+        Sample* outL, Sample* outR,
+        const Sample* osc2L, const Sample* osc2R,
+        const Sample* subL, const Sample* subR,
+        std::size_t numSamples) noexcept {
+        const Sample coefficient =
+            static_cast<Sample>(1.0) -
+            std::exp(static_cast<Sample>(-1.0) /
+                     (rate * static_cast<Sample>(0.005)));
+
+        Sample target1L = 0.0f, target1R = 0.0f;
+        Sample target2L = 0.0f, target2R = 0.0f;
+        Sample targetSubL = 0.0f, targetSubR = 0.0f;
+        constantPowerGains(targetLevel1, targetPan1, target1L, target1R);
+        constantPowerGains(targetLevel2, targetPan2, target2L, target2R);
+        constantPowerGains(
+            targetSubLevel, targetSubPan, targetSubL, targetSubR);
+
+        initializeGain(osc1GainL_, target1L);
+        initializeGain(osc1GainR_, target1R);
+        initializeGain(osc2GainL_, target2L);
+        initializeGain(osc2GainR_, target2R);
+        initializeGain(subGainL_, targetSubL);
+        initializeGain(subGainR_, targetSubR);
+
+        for (std::size_t i = 0; i < numSamples; ++i) {
+            advanceGain(osc1GainL_, target1L, coefficient);
+            advanceGain(osc1GainR_, target1R, coefficient);
+            advanceGain(osc2GainL_, target2L, coefficient);
+            advanceGain(osc2GainR_, target2R, coefficient);
+            advanceGain(subGainL_, targetSubL, coefficient);
+            advanceGain(subGainR_, targetSubR, coefficient);
+
+            const Sample osc1L = outL[i];
+            const Sample osc1R = outR[i];
+            outL[i] = osc1L * osc1GainL_.current
+                    + osc2L[i] * osc2GainL_.current
+                    + subL[i] * subGainL_.current;
+            outR[i] = osc1R * osc1GainR_.current
+                    + osc2R[i] * osc2GainR_.current
+                    + subR[i] * subGainR_.current;
         }
     }
+
+    struct SmoothedGain {
+        Sample current{ 0.0f };
+        bool initialized{ false };
+    };
+
+    static bool needsSource(
+        Sample targetLevel,
+        const SmoothedGain& gainL,
+        const SmoothedGain& gainR) noexcept {
+        return targetLevel > static_cast<Sample>(1e-5)
+            || (std::abs(gainL.current) > static_cast<Sample>(1e-5)
+                && gainL.initialized)
+            || (std::abs(gainR.current) > static_cast<Sample>(1e-5)
+                && gainR.initialized);
+    }
+
+    static void initializeGain(
+        SmoothedGain& gain,
+        Sample target) noexcept {
+        if (!gain.initialized) {
+            gain.current = target;
+            gain.initialized = true;
+        }
+    }
+
+    static void advanceGain(
+        SmoothedGain& gain,
+        Sample target,
+        Sample coefficient) noexcept {
+        gain.current += coefficient * (target - gain.current);
+    }
+
+    static void constantPowerGains(
+        Sample level,
+        Sample pan,
+        Sample& gainL,
+        Sample& gainR) noexcept {
+        constexpr Sample kSqrt2 =
+            static_cast<Sample>(1.41421356237309504880);
+        const Sample safeLevel = std::isfinite(level)
+            ? math::clamp(level, 0.0f, 1.0f)
+            : 0.0f;
+        const Sample safePan = std::isfinite(pan)
+            ? math::clamp(pan, -1.0f, 1.0f)
+            : 0.0f;
+        const Sample angle =
+            (safePan + static_cast<Sample>(1.0)) *
+            static_cast<Sample>(0.78539816339744830962);
+        gainL = safeLevel * std::cos(angle) * kSqrt2;
+        gainR = safeLevel * std::sin(angle) * kSqrt2;
+    }
+
     void prepareFmPhaseMod(Sample rate, const Sample* modL, const Sample* modR, const OscModParams& mod,
                            const OscillatorBlockInput& in1, std::size_t numSamples) noexcept {
         const Sample scale = (mod.fmMode == OscModFmMode::LinearFm) ? (mod.fmDepth * 2500.0f / rate) : (mod.fmDepth * 0.50f);
@@ -316,7 +422,6 @@ private:
     }
 
     static void clearBuf(Sample* dst, std::size_t n) noexcept { std::fill_n(dst, n, 0.0f); }
-    static void applyGain(Sample* dst, Sample g, std::size_t n) noexcept { for (std::size_t i = 0; i < n; ++i) dst[i] *= g; }
 
 #if defined(_MSC_VER)
 #pragma warning(push)
@@ -339,6 +444,9 @@ private:
     Oscillator osc1_{}, osc2_{}, subOsc_{};
     HalfBand2xDecimator decimatorL_{}, decimatorR_{};
     Sample xmodLp1_{ 0.0f }, xmodLp2_{ 0.0f }, fmPhaseAcc_{ 0.0f };
+    SmoothedGain osc1GainL_{}, osc1GainR_{};
+    SmoothedGain osc2GainL_{}, osc2GainR_{};
+    SmoothedGain subGainL_{}, subGainR_{};
 };
 
 } // namespace shield::dsp

@@ -2,6 +2,7 @@
 
 #include "common/Math.h"
 #include "common/Types.h"
+#include "dsp/core/ParameterSmoother.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -26,10 +27,14 @@ struct DelayParams {
 
 class StereoDelayEffect {
 public:
-    static constexpr std::size_t kMaxDelaySamples = 192000; // 4 s à 48 kHz
+    static constexpr std::size_t kMaxDelaySamples = 384000; // 2 s jusqu'à 192 kHz
 
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
+        mixSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        feedbackSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        toneCoeffSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        modeFade_.prepare(sampleRate_, static_cast<Sample>(5.0));
         reset();
     }
 
@@ -38,15 +43,42 @@ public:
         lineR_.fill(0.0f);
         writePos_ = 0;
         lpL_ = lpR_ = smoothedDelaySamples_ = 0.0f;
+        mixSmoother_.reset(0.0f);
+        feedbackSmoother_.reset(0.0f);
+        toneCoeffSmoother_.reset(0.5f);
+        modeFade_.reset(1.0f);
+        activeMode_ = DelayMode::PingPong;
+        pendingMode_ = DelayMode::PingPong;
+        hadWetSignal_ = false;
     }
 
     void processBlock(const DelayParams& p, Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
-        if (!p.enabled || p.mix <= 1e-4f || numSamples == 0) return;
+        if (numSamples == 0) {
+            return;
+        }
 
-        const Sample mix = math::clamp(p.mix, 0.0f, 1.0f);
-        const Sample fb  = math::clamp(p.feedback, 0.0f, 0.96f);
+        mixSmoother_.setTarget(p.enabled
+            ? math::clamp(p.mix, 0.0f, 1.0f)
+            : 0.0f);
+        pendingMode_ = p.mode;
+        feedbackSmoother_.setTarget(
+            math::clamp(p.feedback, 0.0f, 0.96f));
+        modeFade_.setTarget(activeMode_ == pendingMode_
+            ? static_cast<Sample>(1.0)
+            : static_cast<Sample>(0.0));
+        if (!p.enabled
+            && !mixSmoother_.isSmoothing()
+            && mixSmoother_.getCurrent() <= 1e-5f) {
+            activeMode_ = p.mode;
+            pendingMode_ = p.mode;
+            modeFade_.reset(1.0f);
+            return;
+        }
+        hadWetSignal_ = true;
         const Sample cut = math::clamp(p.toneHz, 250.0f, sampleRate_ * 0.45f);
-        const Sample lpG = 1.0f - std::exp(-2.0f * 3.14159265f * cut / sampleRate_);
+        const Sample targetToneCoeff =
+            1.0f - std::exp(-2.0f * 3.14159265f * cut / sampleRate_);
+        toneCoeffSmoother_.setTarget(targetToneCoeff);
 
         const Sample targetMs = p.tempoSync ? divisionToMs(p.division, p.bpm) : math::clamp(p.timeMs, 10.0f, 2000.0f);
         const Sample targetSamples = std::clamp(targetMs * 0.001f * sampleRate_, 4.0f, static_cast<Sample>(kMaxDelaySamples - 4));
@@ -63,20 +95,22 @@ public:
         for (std::size_t i = 0; i < numSamples; ++i) {
             smoothedDelaySamples_ += 0.0015f * (targetSamples - smoothedDelaySamples_);
             const Sample dL = smoothedDelaySamples_;
-            const Sample dR = (p.mode == DelayMode::Stereo) ? std::min<Sample>(kMaxDelaySamples - 4, dL * 1.018f) : dL;
+            const Sample dR = (activeMode_ == DelayMode::Stereo) ? std::min<Sample>(kMaxDelaySamples - 4, dL * 1.018f) : dL;
 
             Sample tapL = readLine(lineL_, writePos_, dL);
             Sample tapR = readLine(lineR_, writePos_, dR);
 
+            const Sample lpG = toneCoeffSmoother_.next();
             lpL_ += lpG * (tapL - lpL_);
             lpR_ += lpG * (tapR - lpR_);
-            if (p.mode == DelayMode::Tape) {
+            if (activeMode_ == DelayMode::Tape) {
                 lpL_ = math::fastTanh(lpL_ * 1.25f) * 0.88f;
                 lpR_ = math::fastTanh(lpR_ * 1.25f) * 0.88f;
             }
 
             const Sample dryL = outL[i], dryR = outR[i];
-            if (p.mode == DelayMode::PingPong) {
+            const Sample fb = feedbackSmoother_.next();
+            if (activeMode_ == DelayMode::PingPong) {
                 const Sample monoIn = 0.5f * (dryL + dryR);
                 lineL_[writePos_] = monoIn + lpR_ * fb;
                 lineR_[writePos_] = lpL_ * fb;
@@ -85,9 +119,23 @@ public:
                 lineR_[writePos_] = dryR + lpR_ * fb;
             }
 
+            const Sample mix = mixSmoother_.next() * modeFade_.next();
             outL[i] = dryL + mix * (lpL_ - dryL);
             outR[i] = dryR + mix * (lpR_ - dryR);
             writePos_ = (writePos_ + 1) % kMaxDelaySamples;
+        }
+
+        if (activeMode_ != pendingMode_
+            && modeFade_.getCurrent() <= 1e-4f) {
+            activeMode_ = pendingMode_;
+            modeFade_.reset(0.0f);
+        }
+        if (!p.enabled && mixSmoother_.getCurrent() <= 1e-4f && hadWetSignal_) {
+            lineL_.fill(0.0f);
+            lineR_.fill(0.0f);
+            writePos_ = 0;
+            lpL_ = lpR_ = smoothedDelaySamples_ = 0.0f;
+            hadWetSignal_ = false;
         }
     }
 
@@ -103,6 +151,13 @@ private:
     std::array<Sample, kMaxDelaySamples> lineL_{}, lineR_{};
     std::size_t writePos_{ 0 };
     Sample lpL_{ 0.0f }, lpR_{ 0.0f }, smoothedDelaySamples_{ 0.0f };
+    ParameterSmoother mixSmoother_{};
+    ParameterSmoother feedbackSmoother_{};
+    ParameterSmoother toneCoeffSmoother_{};
+    ParameterSmoother modeFade_{};
+    DelayMode activeMode_{ DelayMode::PingPong };
+    DelayMode pendingMode_{ DelayMode::PingPong };
+    bool hadWetSignal_{ false };
 };
 
 } // namespace shield::dsp

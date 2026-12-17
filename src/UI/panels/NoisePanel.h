@@ -63,7 +63,13 @@ public:
     NoisePanel(params::ParameterStore& store, NoiseBinding binding = NoiseBinding::forNoise())
         : store_(store), binding_(binding) {
         colorSlider_.onValueChange = [this] {
-            store_.setBaseValue(binding_.color, static_cast<float>(colorSlider_.getValue()));
+            store_.setBaseValueFromUi(binding_.color, static_cast<float>(colorSlider_.getValue()));
+        };
+        colorSlider_.onDragStart = [this] {
+            store_.beginParameterGesture(binding_.color);
+        };
+        colorSlider_.onDragEnd = [this] {
+            store_.endParameterGesture(binding_.color);
         };
         addAndMakeVisible(colorSlider_);
 

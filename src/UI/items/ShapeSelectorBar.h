@@ -153,7 +153,7 @@ private:
         for (std::size_t s = 0; s < kBaseShapesCount; ++s) {
             const auto type = static_cast<dsp::BaseShapeType>(s);
             const Sample param = (type == dsp::BaseShapeType::Trapezoid) ? 0.35f
-                               : (type == dsp::BaseShapeType::Stepped)   ? 5.0f
+                               : (type == dsp::BaseShapeType::Stepped)   ? 0.1f
                                : 0.5f;
 
             juce::Path path;
@@ -267,13 +267,13 @@ private:
         if (ids_.categoryId.has_value()) {
             if (index >= static_cast<int>(kBaseShapesCount)) {
                 const int stochCat = (index - static_cast<int>(kBaseShapesCount)) + 1;
-                store_.setBaseValue(*ids_.categoryId, static_cast<float>(stochCat));
+                store_.commitBaseValueFromUi(*ids_.categoryId, static_cast<float>(stochCat));
             } else {
-                store_.setBaseValue(*ids_.categoryId, 0.0f);
-                store_.setBaseValue(ids_.shape, static_cast<float>(index));
+                store_.commitBaseValueFromUi(*ids_.categoryId, 0.0f);
+                store_.commitBaseValueFromUi(ids_.shape, static_cast<float>(index));
             }
         } else {
-            store_.setBaseValue(ids_.shape, static_cast<float>(index));
+            store_.commitBaseValueFromUi(ids_.shape, static_cast<float>(index));
         }
 
         repaint();

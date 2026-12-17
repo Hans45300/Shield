@@ -130,8 +130,14 @@ inline void setupKnob(juce::Component& parent,
 
     slider.setDoubleClickReturnValue(true, meta.defaultValue);
     slider.getProperties().set("bipolar", opts.bipolar);
+    slider.onDragStart = [&store, id] {
+        store.beginParameterGesture(id);
+    };
+    slider.onDragEnd = [&store, id] {
+        store.endParameterGesture(id);
+    };
     slider.onValueChange = [&store, &slider, id, cb = std::move(opts.onChanged)] {
-        store.setBaseValue(id, static_cast<float>(slider.getValue()));
+        store.setBaseValueFromUi(id, static_cast<float>(slider.getValue()));
         if (cb) {
             cb();
         }
@@ -154,8 +160,14 @@ inline void setupFader(juce::Component& parent,
     slider.setRange(meta.minValue, meta.maxValue, opts.interval);
     slider.setDoubleClickReturnValue(true, meta.defaultValue);
     slider.getProperties().set("bipolar", opts.bipolar);
+    slider.onDragStart = [&store, id] {
+        store.beginParameterGesture(id);
+    };
+    slider.onDragEnd = [&store, id] {
+        store.endParameterGesture(id);
+    };
     slider.onValueChange = [&store, &slider, id, cb = std::move(opts.onChanged)] {
-        store.setBaseValue(id, static_cast<float>(slider.getValue()));
+        store.setBaseValueFromUi(id, static_cast<float>(slider.getValue()));
         if (cb) {
             cb();
         }

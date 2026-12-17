@@ -162,8 +162,10 @@ private:
             s.setDoubleClickReturnValue(true, meta.defaultValue);
             s.getProperties().set("bipolar", bipolar);
             s.onValueChange = [this, &s, id] {
-                store_.setBaseValue(id, static_cast<float>(s.getValue()));
+                store_.setBaseValueFromUi(id, static_cast<float>(s.getValue()));
             };
+            s.onDragStart = [this, id] { store_.beginParameterGesture(id); };
+            s.onDragEnd = [this, id] { store_.endParameterGesture(id); };
             addAndMakeVisible(s);
         }
 
@@ -174,8 +176,10 @@ private:
             s.setRange(meta.minValue, meta.maxValue, 0.001);
             s.setDoubleClickReturnValue(true, meta.defaultValue);
             s.onValueChange = [this, &s, id] {
-                store_.setBaseValue(id, static_cast<float>(s.getValue()));
+                store_.setBaseValueFromUi(id, static_cast<float>(s.getValue()));
             };
+            s.onDragStart = [this, id] { store_.beginParameterGesture(id); };
+            s.onDragEnd = [this, id] { store_.endParameterGesture(id); };
             addAndMakeVisible(s);
         }
 

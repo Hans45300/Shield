@@ -6,6 +6,7 @@
 #include "common/Math.h"
 #include "common/Simd.h"
 #include "common/Types.h"
+#include "dsp/core/ParameterSmoother.h"
 #include "dsp/effects/MasterEffectsRack.h"
 #include "dsp/voices/StereoVoice.h"
 #include "modulation/AdvancedLfo.h"
@@ -40,6 +41,8 @@ public:
         }
         modMatrix_.prepare(kMaxBlockSize);
         fxRack_.prepare(sampleRate_);
+        masterGainSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        masterGainInitialized_ = false;
         allocator_.reset();
     }
 
@@ -52,17 +55,28 @@ public:
         for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) globalLfos_[m].reset();
         notePerNotePitchSemis_.fill(0.0f);
         fxRack_.reset();
+        masterGainSmoother_.reset(static_cast<Sample>(1.0));
+        masterGainInitialized_ = false;
         allocator_.reset();
     }
 
     void setVoiceMode(VoiceMode mode) noexcept {
         if (allocator_.mode() != mode) {
-            reset();
+            for (std::size_t v = 0; v < kMaxPolyphony; ++v) {
+                if (!voices_[v].isActive()) {
+                    continue;
+                }
+                voices_[v].noteOff();
+                for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
+                    envs_[v][e].noteOff();
+                }
+            }
             allocator_.setMode(mode);
         }
     }
 
     VoiceMode voiceMode() const noexcept { return allocator_.mode(); }
+    int latencySamples() const noexcept { return fxRack_.latencySamples(); }
 
     void setModWheel(Sample v) noexcept { modWheel_ = math::clamp(v, 0.0f, 1.0f); }
     void setPitchWheel(Sample v) noexcept { pitchWheel_ = math::clamp(v, -1.0f, 1.0f); }
@@ -83,9 +97,11 @@ public:
         notePerNotePitchSemis_[noteIdx] = 0.0f;
 
         const Sample vel = math::clamp(velocity, 0.0f, 1.0f);
-        lastNoteVelocity_ = velocity;
+        lastNoteVelocity_ = vel;
         lastMidiNote_ = midiNote;
-        if (vel <= 0.0f) { noteOff(midiNote); return; }
+        if (vel <= 0.0f) { noteOff(midiNote, store); return; }
+        const auto readScope = store.pinReadBank();
+        syncVoiceMode(store);
 
         bool anyVoiceActive = false;
         for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
@@ -93,17 +109,14 @@ public:
         }
 
         const auto decision = allocator_.allocateOnNoteOn(midiNote, vel, voices_, envs_);
-        if (decision.stealFadeVoice < kMaxPolyphony) {
-            voices_[decision.stealFadeVoice].noteOff();
-            for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[decision.stealFadeVoice][e].noteOff();
-        }
-
         const std::size_t vIdx = decision.voiceIndex;
         const bool retrigger = decision.retrigger;
         voices_[vIdx].noteOn(static_cast<Sample>(midiNote), vel, retrigger);
 
         for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
-            envs_[vIdx][e].noteOn(AudioParameterReader::readEnvParamsByIndex(store, modMatrix_, e), retrigger);
+            const auto envParams = AudioParameterReader::readEnvParamsByIndex(store, modMatrix_, e);
+            envTriggerParams_[vIdx][e] = envParams;
+            envs_[vIdx][e].noteOn(envParams, retrigger);
         }
         if (retrigger) {
             if (!anyVoiceActive) {
@@ -112,33 +125,22 @@ public:
                 }
             }
             for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
-                polyLfos_[vIdx][p].noteOn(AudioParameterReader::readLfoParamsByIndex(store, modMatrix_, mod::kNumMonoLfos + p));
+                const auto lfoParams = AudioParameterReader::readLfoParamsByIndex(
+                    store, modMatrix_, mod::kNumMonoLfos + p);
+                polyLfoTriggerParams_[vIdx][p] = lfoParams;
+                polyLfos_[vIdx][p].noteOn(lfoParams);
             }
         }
     }
 
     void noteOff(int midiNote) noexcept {
-        if (allocator_.mode() == VoiceMode::Mono || allocator_.mode() == VoiceMode::Legato) {
-            const auto action = allocator_.handleMonoNoteOff(midiNote, voices_, envs_);
-            if (action.fallbackRetrigger) {
-                if (action.fadeOutVoice < kMaxPolyphony) {
-                    voices_[action.fadeOutVoice].noteOff();
-                    for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[action.fadeOutVoice][e].noteOff();
-                }
-                voices_[action.targetVoice].noteOn(static_cast<Sample>(action.fallbackNote), 1.0f, action.retriggerOscAndEnv);
-            } else {
-                const std::size_t v = allocator_.activeMonoVoice();
-                voices_[v].noteOff();
-                for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[v][e].noteOff();
-            }
-            return;
-        }
-        for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
-            if (voices_[i].isActive() && allocator_.midiNote(i) == midiNote) {
-                voices_[i].noteOff();
-                for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[i][e].noteOff();
-            }
-        }
+        noteOffImpl(midiNote, nullptr);
+    }
+
+    void noteOff(int midiNote, const params::ParameterStore& store) noexcept {
+        const auto readScope = store.pinReadBank();
+        syncVoiceMode(store);
+        noteOffImpl(midiNote, &store);
     }
 
     void processBlock(const params::ParameterStore& store,
@@ -150,8 +152,10 @@ public:
                       std::size_t numSamples) noexcept {
         if (numSamples == 0) return;
 
-        const auto modeIdx = static_cast<int>(std::round(store.getBaseValue(params::ParamId::VoiceMode)));
-        if (modeIdx >= 0 && modeIdx <= 2) setVoiceMode(static_cast<VoiceMode>(modeIdx));
+        const auto readScope = store.pinReadBank();
+        const mod::ModulationRoutingTable::ReadScope routingRead(modTable);
+        const auto routingToken = routingRead.token();
+        syncVoiceMode(store);
 
         clearAlignedBuffer(alignedOutL, numSamples);
         clearAlignedBuffer(alignedOutR, numSamples);
@@ -173,14 +177,17 @@ public:
         };
 
         const auto globalSources = makeSources(lastMidiNote_, lastNoteVelocity_);
-        modMatrix_.evaluateVoice(modTable, store, globalSources, numSamples);
+        modMatrix_.evaluateVoice(
+            modTable, store, globalSources, numSamples, routingToken);
         for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
             envParams[e] = AudioParameterReader::readEnvParamsByIndex(store, modMatrix_, e);
         }
 
         std::array<bool, mod::kNumPolyLfos> polyLfoActive{};
         for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
-            polyLfoActive[p] = modTable.isSourceActive(mod::lfoSourceFromIndex(mod::kNumMonoLfos + p));
+            polyLfoActive[p] = modTable.isSourceActive(
+                mod::lfoSourceFromIndex(mod::kNumMonoLfos + p),
+                routingToken);
             if (!polyLfoActive[p]) clearAlignedBuffer(lfoBuffers_[mod::kNumMonoLfos + p].data(), numSamples);
         }
         for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
@@ -212,7 +219,10 @@ public:
             const Sample perNotePitch = (vNote >= 0 && vNote < 128) ? notePerNotePitchSemis_[static_cast<std::size_t>(vNote)] : 0.0f;
             voices_[v].setPerNotePitchOffset(perNotePitch);
 
-            modMatrix_.evaluateVoice(modTable, store, makeSources(vNote, allocator_.velocity(v)), numSamples);
+            modMatrix_.evaluateVoice(
+                modTable, store,
+                makeSources(vNote, allocator_.velocity(v)),
+                numSamples, routingToken);
             const auto voiceParams = AudioParameterReader::buildVoiceBlockParams(
                 store, modMatrix_, envBuffers_[0].data(), envBuffers_[1].data(), numSamples, filterCutoffScratch_.data());
             voices_[v].renderAndAccumulate(voiceParams, alignedOutL, alignedOutR, numSamples);
@@ -223,16 +233,31 @@ public:
             }
         }
 
-        const Sample masterGain = modMatrix_.getBlockValue(params::ParamId::MasterGain, store.getBaseValue(params::ParamId::MasterGain));
-        applyGain(alignedOutL, masterGain, numSamples);
-        applyGain(alignedOutR, masterGain, numSamples);
+        const Sample rawMasterGain = modMatrix_.getBlockValue(
+            params::ParamId::MasterGain,
+            store.getBaseValue(params::ParamId::MasterGain));
+        const Sample masterGain = std::isfinite(rawMasterGain)
+            ? math::clamp(rawMasterGain, static_cast<Sample>(0.0), static_cast<Sample>(1.5))
+            : static_cast<Sample>(0.8);
+        if (!masterGainInitialized_) {
+            masterGainSmoother_.reset(masterGain);
+            masterGainInitialized_ = true;
+        } else {
+            masterGainSmoother_.setTarget(masterGain);
+        }
+        for (std::size_t i = 0; i < numSamples; ++i) {
+            const Sample smoothGain = masterGainSmoother_.next();
+            alignedOutL[i] *= smoothGain;
+            alignedOutR[i] *= smoothGain;
+        }
 
         const auto fxParams = AudioParameterReader::buildMasterEffectsParams(store, modMatrix_, transport.bpm);
         fxRack_.processBlock(fxParams, alignedOutL, alignedOutR, numSamples);
 
         SnapshotPublisher::publish(store, modTable, modMatrix_, globalSources, voices_, envs_, allocator_,
                                    globalLfos_, polyLfos_, sampleRate_, fxRack_.limiterGainReductionDb(),
-                                   snapshotChannel, alignedOutL, alignedOutR, numSamples);
+                                   snapshotChannel, alignedOutL, alignedOutR, numSamples,
+                                   routingToken);
     }
 
     void processBlock(const params::ParameterStore& store, params::SnapshotChannel& snap,
@@ -242,18 +267,62 @@ public:
     }
 
 private:
+    void syncVoiceMode(const params::ParameterStore& store) noexcept {
+        const auto modeIdx = static_cast<int>(
+            std::round(store.getBaseValue(params::ParamId::VoiceMode)));
+        if (modeIdx >= 0 && modeIdx <= 2) {
+            setVoiceMode(static_cast<VoiceMode>(modeIdx));
+        }
+    }
+
+    void noteOffImpl(int midiNote, const params::ParameterStore* store) noexcept {
+        if (allocator_.mode() == VoiceMode::Mono || allocator_.mode() == VoiceMode::Legato) {
+            const auto action = allocator_.handleMonoNoteOff(midiNote);
+            if (!action.handled) {
+                return;
+            }
+            if (action.fallbackRetrigger) {
+                lastMidiNote_ = action.fallbackNote;
+                lastNoteVelocity_ = action.fallbackVelocity;
+                voices_[action.targetVoice].noteOn(static_cast<Sample>(action.fallbackNote),
+                                                   action.fallbackVelocity,
+                                                   action.retriggerOscAndEnv);
+                if (action.retriggerOscAndEnv) {
+                    for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
+                        const auto envParams = (store != nullptr)
+                            ? AudioParameterReader::readEnvParamsByIndex(*store, modMatrix_, e)
+                            : envTriggerParams_[action.targetVoice][e];
+                        envTriggerParams_[action.targetVoice][e] = envParams;
+                        envs_[action.targetVoice][e].noteOn(envParams, true);
+                    }
+                    for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
+                        const auto lfoParams = (store != nullptr)
+                            ? AudioParameterReader::readLfoParamsByIndex(
+                                *store, modMatrix_, mod::kNumMonoLfos + p)
+                            : polyLfoTriggerParams_[action.targetVoice][p];
+                        polyLfoTriggerParams_[action.targetVoice][p] = lfoParams;
+                        polyLfos_[action.targetVoice][p].noteOn(lfoParams);
+                    }
+                }
+            } else {
+                const std::size_t v = allocator_.activeMonoVoice();
+                voices_[v].noteOff();
+                for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[v][e].noteOff();
+            }
+            return;
+        }
+        for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
+            if (voices_[i].isActive() && allocator_.midiNote(i) == midiNote) {
+                voices_[i].noteOff();
+                for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) envs_[i][e].noteOff();
+            }
+        }
+    }
     static void clearAlignedBuffer(Sample* dst, std::size_t n) noexcept {
         const simd::Batch<Sample> zero(0.0f);
         std::size_t i = 0;
         for (; i + simd::kWidth <= n; i += simd::kWidth) simd::store(&dst[i], zero);
         for (; i < n; ++i) dst[i] = 0.0f;
-    }
-
-    static void applyGain(Sample* dst, Sample gain, std::size_t n) noexcept {
-        const simd::Batch<Sample> g(gain);
-        std::size_t i = 0;
-        for (; i + simd::kWidth <= n; i += simd::kWidth) simd::store(&dst[i], simd::load(&dst[i]) * g);
-        for (; i < n; ++i) dst[i] *= gain;
     }
 
 #if defined(_MSC_VER)
@@ -271,9 +340,13 @@ private:
     VoiceAllocator allocator_{};
     std::array<dsp::StereoVoice, kMaxPolyphony> voices_{};
     std::array<std::array<mod::DahdsrEnvelope, mod::kNumEnvelopes>, kMaxPolyphony> envs_{};
+    std::array<std::array<mod::DahdsrParams, mod::kNumEnvelopes>, kMaxPolyphony> envTriggerParams_{};
     std::array<mod::AdvancedLfo, mod::kNumMonoLfos> globalLfos_{};
     std::array<std::array<mod::AdvancedLfo, mod::kNumPolyLfos>, kMaxPolyphony> polyLfos_{};
+    std::array<std::array<mod::AdvancedLfoParams, mod::kNumPolyLfos>, kMaxPolyphony> polyLfoTriggerParams_{};
     mod::ModulationMatrix modMatrix_{};
+    dsp::ParameterSmoother masterGainSmoother_{};
+    bool masterGainInitialized_{ false };
 
     dsp::MasterEffectsRack fxRack_{};
 

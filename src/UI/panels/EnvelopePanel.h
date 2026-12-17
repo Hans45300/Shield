@@ -202,6 +202,21 @@ public:
             dragStartDec_ = store_.getBaseValue(binding_.decay);
             dragStartSus_ = store_.getBaseValue(binding_.sustain);
             dragStartRel_ = store_.getBaseValue(binding_.release);
+
+            gestureA_ = binding_.attack;
+            gestureB_ = binding_.decay;
+            if (dragHandle_ == 1 && binding_.delay) gestureA_ = *binding_.delay;
+            else if (dragHandle_ == 3) gestureA_ = binding_.hold;
+            else if (dragHandle_ == 4) gestureA_ = binding_.decay;
+            else if (dragHandle_ == 6) gestureA_ = binding_.release;
+
+            store_.beginParameterGesture(gestureA_);
+            gestureBActive_ = (dragHandle_ == 4);
+            if (gestureBActive_) {
+                gestureB_ = binding_.sustain;
+                store_.beginParameterGesture(gestureB_);
+            }
+            gestureActive_ = true;
         }
     }
 
@@ -213,7 +228,7 @@ public:
 
         auto setClamped = [this](params::ParamId id, float val) {
             const auto& meta = store_.getMeta(id);
-            store_.setBaseValue(id, juce::jlimit(meta.minValue, meta.maxValue, val));
+            store_.setBaseValueFromUi(id, juce::jlimit(meta.minValue, meta.maxValue, val));
         };
 
         if (dragHandle_ == 1 && binding_.delay) setClamped(*binding_.delay, timeFromNorm(normFromTime(dragStartDly_, 10.0f) + dxNorm, 10.0f));
@@ -229,6 +244,14 @@ public:
     }
 
     void mouseUp(const juce::MouseEvent&) override {
+        if (gestureActive_) {
+            if (gestureBActive_) {
+                store_.endParameterGesture(gestureB_);
+            }
+            store_.endParameterGesture(gestureA_);
+            gestureActive_ = false;
+            gestureBActive_ = false;
+        }
         dragHandle_ = -1;
         repaint();
     }
@@ -270,6 +293,10 @@ private:
     int dragHandle_{ -1 };
     juce::Point<float> dragStartPos_{};
     float dragStartDly_{ 0.0f }, dragStartAtk_{ 0.0f }, dragStartHld_{ 0.0f }, dragStartDec_{ 0.0f }, dragStartSus_{ 0.8f }, dragStartRel_{ 0.0f };
+    params::ParamId gestureA_{ params::ParamId::Env1Attack };
+    params::ParamId gestureB_{ params::ParamId::Env1Decay };
+    bool gestureActive_{ false };
+    bool gestureBActive_{ false };
 };
 
 class EnvelopePanel : public juce::Component {

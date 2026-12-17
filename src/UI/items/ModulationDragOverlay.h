@@ -301,7 +301,9 @@ private:
                 aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw, paramId](int result) {
                     std::unique_ptr<juce::AlertWindow> cleanup(aw);
                     if (result == 1) {
-                        store_.setBaseValue(paramId, aw->getTextEditorContents("paramVal").getFloatValue());
+                        store_.commitBaseValueFromUi(
+                            paramId,
+                            aw->getTextEditorContents("paramVal").getFloatValue());
                         if (onParameterValueChanged) onParameterValueChanged();
                     }
                 }));
@@ -309,7 +311,7 @@ private:
             }
             if (res == 88884 && targetParamOpt.has_value()) {
                 const auto paramId = *targetParamOpt;
-                store_.setBaseValue(paramId, store_.getMeta(paramId).defaultValue);
+                store_.commitBaseValueFromUi(paramId, store_.getMeta(paramId).defaultValue);
                 if (onParameterValueChanged) onParameterValueChanged();
                 return;
             }

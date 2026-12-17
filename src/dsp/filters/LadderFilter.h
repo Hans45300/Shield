@@ -28,7 +28,9 @@ public:
 
     void processBlock(Sample baseCutoffHz, Sample resonance, Sample drive,
                       const Sample* cutoffModHz, Sample* buf, std::size_t numSamples,
-                      FilterSlope slope = FilterSlope::Slope24dB) noexcept {
+                      FilterSlope slope = FilterSlope::Slope24dB,
+                      const Sample* resonanceMod = nullptr,
+                      const Sample* driveMod = nullptr) noexcept {
         const Sample maxFreq = sampleRate_ * 0.45f;
         const Sample res = math::clamp(resonance, 0.0f, 1.0f);
         const Sample k = std::pow(res, 1.65f) * 3.88f;
@@ -43,31 +45,47 @@ public:
             if (smoothedG_ < 0.0f) smoothedG_ = targetG;
             else smoothedG_ += gSlewCoeff_ * (targetG - smoothedG_);
 
+            const Sample sampleRes = (resonanceMod != nullptr)
+                ? math::clamp(resonanceMod[i], 0.0f, 1.0f)
+                : res;
+            const Sample sampleK = (resonanceMod != nullptr)
+                ? std::pow(sampleRes, 1.65f) * 3.88f
+                : k;
+            const Sample sampleDrive = (driveMod != nullptr)
+                ? std::max(0.1f, driveMod[i])
+                : safeDrive;
+            const Sample sampleSatScale = (driveMod != nullptr)
+                ? 0.28f + 0.14f * std::max(0.0f, sampleDrive - 1.0f)
+                : satScale;
+            const Sample sampleInvSatScale = (driveMod != nullptr)
+                ? 1.0f / sampleSatScale
+                : invSatScale;
+
             const Sample g = smoothedG_;
             const Sample G = g / (1.0f + g);
             const Sample G2 = G * G, G3 = G2 * G, G4 = G2 * G2;
 
             Sample x = buf[i];
-            if (safeDrive > 1.001f) {
-                const Sample d = 1.0f + (safeDrive - 1.0f) * 0.45f;
+            if (sampleDrive > 1.001f) {
+                const Sample d = 1.0f + (sampleDrive - 1.0f) * 0.45f;
                 x = math::fastTanh(x * d * 0.65f) * (1.538f / std::sqrt(d));
             }
 
             const Sample S = G3 * s_[0] + G2 * s_[1] + G * s_[2] + s_[3];
-            const Sample u = (x - k * S) / (1.0f + k * G4);
+            const Sample u = (x - sampleK * S) / (1.0f + sampleK * G4);
 
             Sample v = u;
             for (std::size_t p = 0; p < numStages; ++p) {
                 const Sample lp = v * G + s_[p];
                 const Sample nextState = lp + v * G;
-                s_[p] = math::fastTanh(nextState * satScale) * invSatScale;
+                s_[p] = math::fastTanh(nextState * sampleSatScale) * sampleInvSatScale;
                 v = lp;
             }
 
             const Sample rawOut = (slope == FilterSlope::Slope12dB) ? (s_[1] * 0.5f)
                                 : (slope == FilterSlope::Slope18dB) ? (s_[2] * 0.5f)
                                                                    : v;
-            buf[i] = rawOut * (1.0f + res * 0.30f);
+            buf[i] = rawOut * (1.0f + sampleRes * 0.30f);
         }
     }
 

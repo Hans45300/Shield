@@ -22,7 +22,9 @@ public:
         lfoRateSlider_.setDoubleClickReturnValue(true, lfoMeta.defaultValue);
         lfoRateSlider_.setValue(store_.getBaseValue(params::ParamId::Lfo1Rate), juce::dontSendNotification);
         lfoRateSlider_.onValueChange = [this] {
-            store_.setBaseValue(params::ParamId::Lfo1Rate, static_cast<float>(lfoRateSlider_.getValue()));
+            store_.setBaseValueFromUi(
+                params::ParamId::Lfo1Rate,
+                static_cast<float>(lfoRateSlider_.getValue()));
         };
         addAndMakeVisible(lfoRateSlider_);
 

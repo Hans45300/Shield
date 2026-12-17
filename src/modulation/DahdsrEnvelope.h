@@ -43,28 +43,23 @@ public:
         stage_ = EnvelopeStage::Idle;
         stagePhase_ = static_cast<Sample>(0.0);
         currentValue_ = static_cast<Sample>(0.0);
-        releaseStartValue_ = static_cast<Sample>(0.0);
+        stageStartValue_ = static_cast<Sample>(0.0);
     }
 
-    // Déclenche l'enveloppe (reprise douce depuis currentValue_ si la voix était encore active)
+    // Le premier tick d'une attaque repart du niveau courant; il ne saute jamais à 1 / durée.
     void noteOn(const DahdsrParams& params, bool retrigger = true) noexcept {
         if (stage_ == EnvelopeStage::Idle) {
-            currentValue_ = static_cast<Sample>(0.0);
-            stagePhase_ = static_cast<Sample>(0.0);
-            stage_ = (params.delaySec > static_cast<Sample>(1e-5)) ? EnvelopeStage::Delay : EnvelopeStage::Attack;
+            beginAttackOrDelay(params, static_cast<Sample>(0.0));
         } else if (retrigger) {
-            // Reprise continue depuis le niveau courant (évite tout clic de saut d'enveloppe à 0)
-            stagePhase_ = currentValue_;
-            stage_ = (params.delaySec > static_cast<Sample>(1e-5)) ? EnvelopeStage::Delay : EnvelopeStage::Attack;
+            beginAttackOrDelay(params, currentValue_);
         } else if (stage_ == EnvelopeStage::Release) {
-            stagePhase_ = currentValue_;
-            stage_ = EnvelopeStage::Attack;
+            beginAttackOrDelay(params, currentValue_, false);
         }
     }
 
     void noteOff() noexcept {
         if (stage_ != EnvelopeStage::Idle && stage_ != EnvelopeStage::Release) {
-            releaseStartValue_ = currentValue_;
+            stageStartValue_ = currentValue_;
             stagePhase_ = static_cast<Sample>(0.0);
             stage_ = EnvelopeStage::Release;
         }
@@ -83,19 +78,21 @@ public:
                 break;
 
             case EnvelopeStage::Delay:
-                currentValue_ = static_cast<Sample>(0.0);
+                currentValue_ = stageStartValue_;
                 if (advanceTimer(p.delaySec)) {
+                    stageStartValue_ = currentValue_;
                     stage_ = EnvelopeStage::Attack;
                 }
                 break;
 
             case EnvelopeStage::Attack: {
-                const bool done = advanceTimer(p.attackSec);
                 const Sample shaped = applyCurve(stagePhase_, p.curve);
-                currentValue_ = shaped;
+                currentValue_ = math::lerp(stageStartValue_, static_cast<Sample>(1.0), shaped);
+                const bool done = advanceTimer(p.attackSec);
                 if (done) {
                     currentValue_ = static_cast<Sample>(1.0);
                     stage_ = (p.holdSec > static_cast<Sample>(1e-5)) ? EnvelopeStage::Hold : EnvelopeStage::Decay;
+                    stageStartValue_ = currentValue_;
                 }
                 break;
             }
@@ -103,30 +100,32 @@ public:
             case EnvelopeStage::Hold:
                 currentValue_ = static_cast<Sample>(1.0);
                 if (advanceTimer(p.holdSec)) {
+                    stageStartValue_ = currentValue_;
                     stage_ = EnvelopeStage::Decay;
                 }
                 break;
 
             case EnvelopeStage::Decay: {
-                const bool done = advanceTimer(p.decaySec);
                 const Sample shaped = applyCurve(stagePhase_, -p.curve);
-                const Sample sus = math::clamp(p.sustainLevel, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
-                currentValue_ = math::lerp(static_cast<Sample>(1.0), sus, shaped);
+                const Sample sus = clampFinite(p.sustainLevel, static_cast<Sample>(0.0));
+                currentValue_ = math::lerp(stageStartValue_, sus, shaped);
+                const bool done = advanceTimer(p.decaySec);
                 if (done) {
                     currentValue_ = sus;
                     stage_ = EnvelopeStage::Sustain;
+                    stageStartValue_ = currentValue_;
                 }
                 break;
             }
 
             case EnvelopeStage::Sustain:
-                currentValue_ = math::clamp(p.sustainLevel, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
+                currentValue_ = clampFinite(p.sustainLevel, static_cast<Sample>(0.0));
                 break;
 
             case EnvelopeStage::Release: {
-                const bool done = advanceTimer(p.releaseSec);
                 const Sample shaped = applyCurve(stagePhase_, -p.curve);
-                currentValue_ = releaseStartValue_ * (static_cast<Sample>(1.0) - shaped);
+                currentValue_ = stageStartValue_ * (static_cast<Sample>(1.0) - shaped);
+                const bool done = advanceTimer(p.releaseSec);
                 if (done) {
                     currentValue_ = static_cast<Sample>(0.0);
                     stage_ = EnvelopeStage::Idle;
@@ -158,27 +157,49 @@ public:
     }
 
 private:
+    void beginAttackOrDelay(const DahdsrParams& params,
+                            Sample startValue,
+                            bool honorDelay = true) noexcept {
+        stageStartValue_ = clampFinite(startValue, static_cast<Sample>(0.0));
+        currentValue_ = stageStartValue_;
+        stagePhase_ = static_cast<Sample>(0.0);
+        stage_ = (honorDelay && params.delaySec > static_cast<Sample>(1e-5))
+            ? EnvelopeStage::Delay
+            : EnvelopeStage::Attack;
+    }
+
     bool advanceTimer(Sample durationSec) noexcept {
-        if (durationSec <= invSampleRate_) {
+        if (!std::isfinite(durationSec) || durationSec <= invSampleRate_) {
             stagePhase_ = static_cast<Sample>(0.0);
             return true;
         }
-        stagePhase_ += invSampleRate_ / durationSec;
-        if (stagePhase_ >= static_cast<Sample>(1.0)) {
+        const Sample nextPhase = stagePhase_ + invSampleRate_ / durationSec;
+        if (!std::isfinite(nextPhase)
+            || nextPhase >= static_cast<Sample>(1.0)
+            || (static_cast<Sample>(1.0) - nextPhase) <= static_cast<Sample>(1e-6)) {
             stagePhase_ = static_cast<Sample>(0.0);
             return true;
         }
+        stagePhase_ = nextPhase;
         return false;
     }
 
     // Courbe paramétrique dans [-1, 1] préservant exactement f(0)=0 et f(1)=1
     static Sample applyCurve(Sample t, Sample curve) noexcept {
-        const Sample c = math::clamp(curve, static_cast<Sample>(-0.95), static_cast<Sample>(0.95));
+        const Sample safeT = clampFinite(t, static_cast<Sample>(0.0));
+        const Sample c = std::isfinite(curve)
+            ? math::clamp(curve, static_cast<Sample>(-0.95), static_cast<Sample>(0.95))
+            : static_cast<Sample>(0.0);
         if (math::abs(c) < static_cast<Sample>(1e-4)) {
-            return t;
+            return safeT;
         }
         const Sample k = c * static_cast<Sample>(4.0);
-        return (std::exp(k * t) - static_cast<Sample>(1.0)) / (std::exp(k) - static_cast<Sample>(1.0));
+        return (std::exp(k * safeT) - static_cast<Sample>(1.0)) / (std::exp(k) - static_cast<Sample>(1.0));
+    }
+
+    static Sample clampFinite(Sample value, Sample fallback) noexcept {
+        const Sample safeValue = std::isfinite(value) ? value : fallback;
+        return math::clamp(safeValue, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
     }
 
     Sample sampleRate_{ static_cast<Sample>(48000.0) };
@@ -187,7 +208,7 @@ private:
     EnvelopeStage stage_{ EnvelopeStage::Idle };
     Sample stagePhase_{ static_cast<Sample>(0.0) };
     Sample currentValue_{ static_cast<Sample>(0.0) };
-    Sample releaseStartValue_{ static_cast<Sample>(0.0) };
+    Sample stageStartValue_{ static_cast<Sample>(0.0) };
 };
 
 } // namespace shield::mod

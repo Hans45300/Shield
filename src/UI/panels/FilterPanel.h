@@ -98,32 +98,45 @@ public:
             g.strokePath(modStroke, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
     }
-    void mouseDown(const juce::MouseEvent& e) override { lastMousePos_ = e.position; }
+    void mouseDown(const juce::MouseEvent& e) override {
+        lastMousePos_ = e.position;
+        store_.beginParameterGesture(params::ParamId::Filter1Cutoff);
+        store_.beginParameterGesture(params::ParamId::Filter1Resonance);
+        gestureActive_ = true;
+    }
 
     void mouseDrag(const juce::MouseEvent& e) override {
         const auto delta = e.position - lastMousePos_;
         lastMousePos_ = e.position;
 
         const float curCut = store_.getBaseValue(params::ParamId::Filter1Cutoff);
-        store_.setBaseValue(params::ParamId::Filter1Cutoff, juce::jlimit(20.0f, 20000.0f, curCut * std::exp2(delta.x * 0.035f)));
+        store_.setBaseValueFromUi(params::ParamId::Filter1Cutoff, juce::jlimit(20.0f, 20000.0f, curCut * std::exp2(delta.x * 0.035f)));
 
         const float curRes = store_.getBaseValue(params::ParamId::Filter1Resonance);
-        store_.setBaseValue(params::ParamId::Filter1Resonance, curRes - delta.y * 0.006f);
+        store_.setBaseValueFromUi(params::ParamId::Filter1Resonance, curRes - delta.y * 0.006f);
 
         if (onParameterChanged) onParameterChanged();
         repaint();
     }
 
+    void mouseUp(const juce::MouseEvent&) override {
+        if (gestureActive_) {
+            store_.endParameterGesture(params::ParamId::Filter1Resonance);
+            store_.endParameterGesture(params::ParamId::Filter1Cutoff);
+            gestureActive_ = false;
+        }
+    }
+
     void mouseDoubleClick(const juce::MouseEvent&) override {
-        store_.setBaseValue(params::ParamId::Filter1Cutoff, store_.getMeta(params::ParamId::Filter1Cutoff).defaultValue);
-        store_.setBaseValue(params::ParamId::Filter1Resonance, store_.getMeta(params::ParamId::Filter1Resonance).defaultValue);
+        store_.commitBaseValueFromUi(params::ParamId::Filter1Cutoff, store_.getMeta(params::ParamId::Filter1Cutoff).defaultValue);
+        store_.commitBaseValueFromUi(params::ParamId::Filter1Resonance, store_.getMeta(params::ParamId::Filter1Resonance).defaultValue);
         if (onParameterChanged) onParameterChanged();
         repaint();
     }
 
     void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& wheel) override {
         const float curDrive = store_.getBaseValue(params::ParamId::Filter1Drive);
-        store_.setBaseValue(params::ParamId::Filter1Drive, curDrive + wheel.deltaY * 0.5f);
+        store_.commitBaseValueFromUi(params::ParamId::Filter1Drive, curDrive + wheel.deltaY * 0.5f);
         if (onParameterChanged) onParameterChanged();
         repaint();
     }
@@ -165,6 +178,7 @@ private:
     params::ParameterStore& store_;
     std::array<Sample, params::kNumParameters> modulatedParams_{};
     bool hasModulation_{ false };
+    bool gestureActive_{ false };
     juce::Point<float> lastMousePos_{};
 };
 class FilterPanel : public juce::Component {
@@ -191,8 +205,14 @@ public:
         morphSlider_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
         morphSlider_.setRange(morphMeta.minValue, morphMeta.maxValue, 0.001);
         morphSlider_.setDoubleClickReturnValue(true, morphMeta.defaultValue);
+        morphSlider_.onDragStart = [this] {
+            store_.beginParameterGesture(params::ParamId::Filter1Morph);
+        };
+        morphSlider_.onDragEnd = [this] {
+            store_.endParameterGesture(params::ParamId::Filter1Morph);
+        };
         morphSlider_.onValueChange = [this] {
-            store_.setBaseValue(params::ParamId::Filter1Morph, static_cast<float>(morphSlider_.getValue()));
+            store_.setBaseValueFromUi(params::ParamId::Filter1Morph, static_cast<float>(morphSlider_.getValue()));
             responseView_.repaint();
         };
         addAndMakeVisible(morphSlider_);

@@ -46,7 +46,7 @@ public:
 
         // Option -2 Octaves (par défaut Off = -1 octave, On = -2 octaves)
         octaveDownBtn_.onToggleChanged = [this](bool state) {
-            store_.setBaseValue(binding_.octaveDown, state ? 1.0f : 0.0f);
+            store_.commitBaseValueFromUi(binding_.octaveDown, state ? 1.0f : 0.0f);
         };
         addAndMakeVisible(octaveDownBtn_);
 

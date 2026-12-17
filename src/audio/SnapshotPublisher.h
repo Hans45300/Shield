@@ -1,5 +1,6 @@
 #pragma once
 
+#include "audio/AudioParameterReader.h"
 #include "audio/VoiceAllocator.h"
 #include "common/Types.h"
 #include "dsp/filters/SvfFilter.h"
@@ -35,7 +36,8 @@ public:
                         params::SnapshotChannel& channel,
                         const Sample* alignedOutL,
                         const Sample* alignedOutR,
-                        std::size_t numSamples) noexcept {
+                        std::size_t numSamples,
+                        mod::ModulationRoutingTable::ReadToken routingToken) noexcept {
         auto& snap = channel.writeBuffer();
 
         std::uint8_t activeCount = 0;
@@ -75,15 +77,17 @@ public:
             }
         }
         const std::size_t lastSampleIdx = (numSamples > 0) ? (numSamples - 1) : 0;
-        modMatrix.computeSnapshotValues(modTable, store, lastSources, lastSampleIdx, snap.modulation.modulatedValues);
+        modMatrix.computeSnapshotValues(
+            modTable, store, lastSources, lastSampleIdx,
+            snap.modulation.modulatedValues, routingToken);
 
         const Sample envAmt = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1EnvAmount)];
         if (std::abs(envAmt) > static_cast<Sample>(1e-5)) {
             const auto& meta = store.getMeta(params::ParamId::Filter1Cutoff);
             const auto cutIdx = static_cast<std::size_t>(params::ParamId::Filter1Cutoff);
-            const Sample octRange = std::log2(meta.maxValue) - std::log2(meta.minValue);
             const Sample boosted = snap.modulation.modulatedValues[cutIdx]
-                                 * std::exp2(snap.modulation.envValue[1] * envAmt * octRange);
+                                 * std::exp2(snap.modulation.envValue[1] * envAmt *
+                                             AudioParameterReader::kFilterEnvelopeOctaves);
             snap.modulation.modulatedValues[cutIdx] = std::clamp(boosted, meta.minValue, meta.maxValue);
         }
 

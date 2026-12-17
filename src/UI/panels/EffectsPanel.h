@@ -60,7 +60,7 @@ class DistortionPanel : public juce::Component {
 public:
     explicit DistortionPanel(params::ParameterStore& store)
         : store_(store), modeBar_(store, params::ParamId::FxDistMode, buildModes()) {
-        powerBtn_.onToggleChanged = [this](bool on) { store_.setBaseValue(params::ParamId::FxDistEnabled, on ? 1.0f : 0.0f); repaint(); };
+        powerBtn_.onToggleChanged = [this](bool on) { store_.commitBaseValueFromUi(params::ParamId::FxDistEnabled, on ? 1.0f : 0.0f); repaint(); };
         addAndMakeVisible(powerBtn_);
         addAndMakeVisible(modeBar_);
         helpers::setupKnob(*this, store_, driveSlider_, driveIcon_, params::ParamId::FxDistDrive);
@@ -120,7 +120,7 @@ class ChorusPanel : public juce::Component {
 public:
     explicit ChorusPanel(params::ParameterStore& store)
         : store_(store), modeBar_(store, params::ParamId::FxChorusMode, buildModes()) {
-        powerBtn_.onToggleChanged = [this](bool on) { store_.setBaseValue(params::ParamId::FxChorusEnabled, on ? 1.0f : 0.0f); repaint(); };
+        powerBtn_.onToggleChanged = [this](bool on) { store_.commitBaseValueFromUi(params::ParamId::FxChorusEnabled, on ? 1.0f : 0.0f); repaint(); };
         addAndMakeVisible(powerBtn_);
         addAndMakeVisible(modeBar_);
         helpers::setupKnob(*this, store_, rateSlider_,  rateIcon_,  params::ParamId::FxChorusRate,     { .isLog = true });
@@ -182,8 +182,8 @@ class DelayPanel : public juce::Component {
 public:
     explicit DelayPanel(params::ParameterStore& store)
         : store_(store), modeBar_(store, params::ParamId::FxDelayMode, buildModes()) {
-        powerBtn_.onToggleChanged = [this](bool on) { store_.setBaseValue(params::ParamId::FxDelayEnabled, on ? 1.0f : 0.0f); repaint(); };
-        syncBtn_.onToggleChanged  = [this](bool on) { store_.setBaseValue(params::ParamId::FxDelaySync, on ? 1.0f : 0.0f); updateTimeVisibility(); };
+        powerBtn_.onToggleChanged = [this](bool on) { store_.commitBaseValueFromUi(params::ParamId::FxDelayEnabled, on ? 1.0f : 0.0f); repaint(); };
+        syncBtn_.onToggleChanged  = [this](bool on) { store_.commitBaseValueFromUi(params::ParamId::FxDelaySync, on ? 1.0f : 0.0f); updateTimeVisibility(); };
         addAndMakeVisible(powerBtn_);
         addAndMakeVisible(syncBtn_);
         addAndMakeVisible(modeBar_);
@@ -262,7 +262,7 @@ private:
 class ReverbPanel : public juce::Component {
 public:
     explicit ReverbPanel(params::ParameterStore& store) : store_(store) {
-        powerBtn_.onToggleChanged = [this](bool on) { store_.setBaseValue(params::ParamId::FxReverbEnabled, on ? 1.0f : 0.0f); repaint(); };
+        powerBtn_.onToggleChanged = [this](bool on) { store_.commitBaseValueFromUi(params::ParamId::FxReverbEnabled, on ? 1.0f : 0.0f); repaint(); };
         addAndMakeVisible(powerBtn_);
         helpers::setupKnob(*this, store_, sizeSlider_,  sizeIcon_,  params::ParamId::FxReverbSize);
         helpers::setupKnob(*this, store_, preSlider_,   preIcon_,   params::ParamId::FxReverbPreDelay);
@@ -318,7 +318,7 @@ private:
 class LimiterPanel : public juce::Component {
 public:
     explicit LimiterPanel(params::ParameterStore& store) : store_(store) {
-        powerBtn_.onToggleChanged = [this](bool on) { store_.setBaseValue(params::ParamId::FxLimiterEnabled, on ? 1.0f : 0.0f); repaint(); };
+        powerBtn_.onToggleChanged = [this](bool on) { store_.commitBaseValueFromUi(params::ParamId::FxLimiterEnabled, on ? 1.0f : 0.0f); repaint(); };
         addAndMakeVisible(powerBtn_);
         helpers::setupKnob(*this, store_, threshSlider_, threshIcon_, params::ParamId::FxLimiterThreshold);
         helpers::setupKnob(*this, store_, ceilSlider_,   ceilIcon_,   params::ParamId::FxLimiterCeiling);

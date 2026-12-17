@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <string_view>
@@ -25,6 +26,20 @@ enum class DisplayMode : std::uint8_t {
     Toggle
 };
 
+enum class ParameterCurve : std::uint8_t {
+    Linear = 0,
+    Logarithmic
+};
+
+class ParameterStoreUiListener {
+public:
+    virtual ~ParameterStoreUiListener() = default;
+
+    virtual void parameterChangedFromUi(ParamId id) = 0;
+    virtual void parameterGestureStarted(ParamId id) = 0;
+    virtual void parameterGestureEnded(ParamId id) = 0;
+};
+
 // Métadonnées statiques immuables d'un paramètre
 struct ParameterMeta {
     ParamId id{};
@@ -34,12 +49,37 @@ struct ParameterMeta {
     Sample maxValue{ static_cast<Sample>(1.0) };
     Sample defaultValue{ static_cast<Sample>(0.0) };
     DisplayMode displayMode{ DisplayMode::Linear };
+    ParameterCurve curve{ ParameterCurve::Linear };
     bool isAudioRate{ false }; // Règle "Audio Rate Aware" : identification explicite
 };
+
+using ParameterValueSnapshot = std::array<Sample, kNumParameters>;
 
 // Stockage centralisé, lock-free et cache-friendly de tous les paramètres de Shield.
 class ParameterStore {
 public:
+    static_assert(std::atomic<Sample>::is_always_lock_free);
+    static_assert(std::atomic<std::uint32_t>::is_always_lock_free);
+    static_assert(std::atomic<std::uint8_t>::is_always_lock_free);
+
+    class ReadScope {
+    public:
+        explicit ReadScope(const ParameterStore& store) noexcept
+            : store_(store) {
+            store_.beginPinnedRead();
+        }
+
+        ~ReadScope() noexcept {
+            store_.endPinnedRead();
+        }
+
+        ReadScope(const ReadScope&) = delete;
+        ReadScope& operator=(const ReadScope&) = delete;
+
+    private:
+        const ParameterStore& store_;
+    };
+
     ParameterStore() noexcept {
         initMetadata();
         resetToDefaults();
@@ -49,14 +89,64 @@ public:
 
     Sample getBaseValue(ParamId id) const noexcept {
         const auto idx = static_cast<std::size_t>(id);
-        return baseValues_[idx].load(std::memory_order_relaxed);
+        std::uint8_t bank =
+            pinnedReadBank_.load(std::memory_order_acquire);
+        if (bank == kNoPinnedBank) {
+            bank = activeBank_.load(std::memory_order_acquire);
+        }
+        return baseValues_[bank][idx].load(std::memory_order_relaxed);
     }
 
     void setBaseValue(ParamId id, Sample value) noexcept {
         const auto idx = static_cast<std::size_t>(id);
         const auto& m = meta_[idx];
+        if (!std::isfinite(value)) {
+            return;
+        }
         const Sample clamped = std::clamp(value, m.minValue, m.maxValue);
-        baseValues_[idx].store(clamped, std::memory_order_relaxed);
+        std::uint8_t bank = activeBank_.load(std::memory_order_acquire);
+        bool changed = false;
+        do {
+            auto& valueSlot = baseValues_[bank][idx];
+            if (valueSlot.load(std::memory_order_relaxed) != clamped) {
+                valueSlot.store(clamped, std::memory_order_relaxed);
+                changed = true;
+            }
+            const std::uint8_t current =
+                activeBank_.load(std::memory_order_acquire);
+            if (current == bank) {
+                break;
+            }
+            bank = current;
+        } while (true);
+        if (changed) {
+            revision_.fetch_add(1, std::memory_order_release);
+        }
+    }
+
+    void setBaseValueFromUi(ParamId id, Sample value) {
+        setBaseValue(id, value);
+        if (uiListener_ != nullptr) {
+            uiListener_->parameterChangedFromUi(id);
+        }
+    }
+
+    void beginParameterGesture(ParamId id) {
+        if (uiListener_ != nullptr) {
+            uiListener_->parameterGestureStarted(id);
+        }
+    }
+
+    void endParameterGesture(ParamId id) {
+        if (uiListener_ != nullptr) {
+            uiListener_->parameterGestureEnded(id);
+        }
+    }
+
+    void commitBaseValueFromUi(ParamId id, Sample value) {
+        beginParameterGesture(id);
+        setBaseValueFromUi(id, value);
+        endParameterGesture(id);
     }
 
     // Lecture / Écriture normalisée [0.0, 1.0] (indispensable pour les DAW VST3/AU)
@@ -67,14 +157,30 @@ public:
         if (range <= static_cast<Sample>(0.0)) {
             return static_cast<Sample>(0.0);
         }
+        if (m.curve == ParameterCurve::Logarithmic) {
+            const Sample minValue = std::max(m.minValue, static_cast<Sample>(1e-6));
+            const Sample current = std::clamp(
+                getBaseValue(id), minValue, m.maxValue);
+            return (std::log(current) - std::log(minValue)) /
+                   (std::log(m.maxValue) - std::log(minValue));
+        }
         return (getBaseValue(id) - m.minValue) / range;
     }
 
     void setNormalizedValue(ParamId id, Sample normValue) noexcept {
+        if (!std::isfinite(normValue)) {
+            return;
+        }
         const auto idx = static_cast<std::size_t>(id);
         const auto& m = meta_[idx];
         const Sample clampedNorm = std::clamp(normValue, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
-        setBaseValue(id, m.minValue + clampedNorm * (m.maxValue - m.minValue));
+        if (m.curve == ParameterCurve::Logarithmic) {
+            const Sample minValue = std::max(m.minValue, static_cast<Sample>(1e-6));
+            setBaseValue(id, std::exp(std::log(minValue) +
+                clampedNorm * (std::log(m.maxValue) - std::log(minValue))));
+        } else {
+            setBaseValue(id, m.minValue + clampedNorm * (m.maxValue - m.minValue));
+        }
     }
 
     // --- Accès aux métadonnées ---
@@ -87,6 +193,10 @@ public:
         return meta_[static_cast<std::size_t>(id)].isAudioRate;
     }
 
+    void setUiListener(ParameterStoreUiListener* listener) noexcept { uiListener_ = listener; }
+    std::uint32_t revision() const noexcept { return revision_.load(std::memory_order_acquire); }
+    ReadScope pinReadBank() const noexcept { return ReadScope(*this); }
+
     // Recherche par clé stable (utilisé uniquement lors du chargement de presets, jamais en audio)
     std::optional<ParamId> findByStableKey(std::string_view key) const noexcept {
         for (const auto& m : meta_) {
@@ -97,13 +207,65 @@ public:
         return std::nullopt;
     }
 
-    void resetToDefaults() noexcept {
-        for (std::size_t i = 0; i < kNumParameters; ++i) {
-            baseValues_[i].store(meta_[i].defaultValue, std::memory_order_relaxed);
+    ParameterValueSnapshot snapshotValues() const noexcept {
+        ParameterValueSnapshot snapshot{};
+        std::uint8_t bank = activeBank_.load(std::memory_order_acquire);
+        do {
+            for (std::size_t i = 0; i < snapshot.size(); ++i) {
+                snapshot[i] = baseValues_[bank][i].load(std::memory_order_relaxed);
+            }
+            const std::uint8_t current =
+                activeBank_.load(std::memory_order_acquire);
+            if (current == bank) {
+                break;
+            }
+            bank = current;
+        } while (true);
+        return snapshot;
+    }
+
+    ParameterValueSnapshot defaultValues() const noexcept {
+        ParameterValueSnapshot snapshot{};
+        for (std::size_t i = 0; i < snapshot.size(); ++i) {
+            snapshot[i] = meta_[i].defaultValue;
         }
+        return snapshot;
+    }
+
+    void commitValues(const ParameterValueSnapshot& values) noexcept {
+        const std::uint8_t current =
+            activeBank_.load(std::memory_order_acquire);
+        const std::uint8_t next =
+            static_cast<std::uint8_t>(1 - current);
+
+        for (std::size_t i = 0; i < values.size(); ++i) {
+            const auto& meta = meta_[i];
+            const Sample value = std::isfinite(values[i])
+                ? std::clamp(values[i], meta.minValue, meta.maxValue)
+                : meta.defaultValue;
+            baseValues_[next][i].store(value, std::memory_order_relaxed);
+        }
+        activeBank_.store(next, std::memory_order_release);
+        revision_.fetch_add(1, std::memory_order_release);
+    }
+
+    void resetToDefaults() noexcept {
+        commitValues(defaultValues());
     }
 
 private:
+    static constexpr std::uint8_t kNoPinnedBank = 0xFF;
+
+    void beginPinnedRead() const noexcept {
+        const std::uint8_t bank =
+            activeBank_.load(std::memory_order_acquire);
+        pinnedReadBank_.store(bank, std::memory_order_release);
+    }
+
+    void endPinnedRead() const noexcept {
+        pinnedReadBank_.store(kNoPinnedBank, std::memory_order_release);
+    }
+
     void registerParam(ParamId id,
                        std::string_view name,
                        Sample minVal,
@@ -120,8 +282,18 @@ private:
             .maxValue = maxVal,
             .defaultValue = defVal,
             .displayMode = mode,
+            .curve = inferCurve(minVal, mode),
             .isAudioRate = audioRate
         };
+    }
+
+    static ParameterCurve inferCurve(Sample minValue, DisplayMode mode) noexcept {
+        const bool logarithmicUnit = mode == DisplayMode::FrequencyHz
+                                  || mode == DisplayMode::TimeMs
+                                  || mode == DisplayMode::TimeSec;
+        return (logarithmicUnit && minValue > static_cast<Sample>(0.0))
+            ? ParameterCurve::Logarithmic
+            : ParameterCurve::Linear;
     }
 
     void initMetadata() noexcept {
@@ -216,11 +388,11 @@ private:
 
         // Enveloppe 1
         // Enveloppe 1 (AMP - 5 étages AHDSR)
-        registerParam(ParamId::Env1Attack,  "Env 1 Attack",  0.001f, 10.0f, 0.01f, DisplayMode::TimeMs,     false);
-        registerParam(ParamId::Env1Hold,    "Env 1 Hold",    0.0f,   5.0f,  0.0f,  DisplayMode::TimeMs,     false);
-        registerParam(ParamId::Env1Decay,   "Env 1 Decay",   0.001f, 10.0f, 0.3f,  DisplayMode::TimeMs,     false);
+        registerParam(ParamId::Env1Attack,  "Env 1 Attack",  0.001f, 10.0f, 0.01f, DisplayMode::TimeSec,     false);
+        registerParam(ParamId::Env1Hold,    "Env 1 Hold",    0.0f,   5.0f,  0.0f,  DisplayMode::TimeSec,     false);
+        registerParam(ParamId::Env1Decay,   "Env 1 Decay",   0.001f, 10.0f, 0.3f,  DisplayMode::TimeSec,     false);
         registerParam(ParamId::Env1Sustain, "Env 1 Sustain", 0.0f,   1.0f,  0.8f,  DisplayMode::Percentage, false);
-        registerParam(ParamId::Env1Release, "Env 1 Release", 0.001f, 15.0f, 0.25f, DisplayMode::TimeMs,     false);
+        registerParam(ParamId::Env1Release, "Env 1 Release", 0.001f, 15.0f, 0.25f, DisplayMode::TimeSec,     false);
 
         // Enveloppes 2..6 (FILTER & MOD 1..4 - 6 étages DAHDSR)
         static constexpr std::array<std::string_view, 5> kEnvNames = {
@@ -250,12 +422,12 @@ private:
         for (std::size_t envIdx = 1; envIdx < kNumEnvelopes; ++envIdx) {
             const auto& lbls = kEnvLabels[envIdx - 1];
             auto lbl = [&](EnvField f) noexcept { return lbls[static_cast<std::size_t>(f)].view(); };
-            registerParam(envParamId(envIdx, EnvField::Delay),   lbl(EnvField::Delay),   0.0f,   10.0f, 0.0f,  DisplayMode::TimeMs,     false);
-            registerParam(envParamId(envIdx, EnvField::Attack),  lbl(EnvField::Attack),  0.001f, 10.0f, 0.01f, DisplayMode::TimeMs,     false);
-            registerParam(envParamId(envIdx, EnvField::Hold),    lbl(EnvField::Hold),    0.0f,   5.0f,  0.0f,  DisplayMode::TimeMs,     false);
-            registerParam(envParamId(envIdx, EnvField::Decay),   lbl(EnvField::Decay),   0.001f, 10.0f, 0.35f, DisplayMode::TimeMs,     false);
+            registerParam(envParamId(envIdx, EnvField::Delay),   lbl(EnvField::Delay),   0.0f,   10.0f, 0.0f,  DisplayMode::TimeSec,     false);
+            registerParam(envParamId(envIdx, EnvField::Attack),  lbl(EnvField::Attack),  0.001f, 10.0f, 0.01f, DisplayMode::TimeSec,     false);
+            registerParam(envParamId(envIdx, EnvField::Hold),    lbl(EnvField::Hold),    0.0f,   5.0f,  0.0f,  DisplayMode::TimeSec,     false);
+            registerParam(envParamId(envIdx, EnvField::Decay),   lbl(EnvField::Decay),   0.001f, 10.0f, 0.35f, DisplayMode::TimeSec,     false);
             registerParam(envParamId(envIdx, EnvField::Sustain), lbl(EnvField::Sustain), 0.0f,   1.0f,  0.0f,  DisplayMode::Percentage, false);
-            registerParam(envParamId(envIdx, EnvField::Release), lbl(EnvField::Release), 0.001f, 15.0f, 0.25f, DisplayMode::TimeMs,     false);
+            registerParam(envParamId(envIdx, EnvField::Release), lbl(EnvField::Release), 0.001f, 15.0f, 0.25f, DisplayMode::TimeSec,     false);
         }
 
         static constexpr std::array<std::string_view, 8> kLfoPrefixes = {
@@ -292,7 +464,7 @@ private:
             const auto& labels = kLfoDisplayLabels[idx];
             auto lbl = [&](LfoField f) noexcept { return labels[static_cast<std::size_t>(f)].view(); };
 
-            registerParam(lfoParamId(idx, LfoField::Shape),        lbl(LfoField::Shape),        0.0f,  10.0f,  0.0f, DisplayMode::Choice,      false);
+            registerParam(lfoParamId(idx, LfoField::Shape),        lbl(LfoField::Shape),        0.0f,  12.0f,  0.0f, DisplayMode::Choice,      false);
             registerParam(lfoParamId(idx, LfoField::Rate),         lbl(LfoField::Rate),         0.01f, 100.0f, 1.0f, DisplayMode::FrequencyHz, false);
             registerParam(lfoParamId(idx, LfoField::Depth),        lbl(LfoField::Depth),        0.0f,  1.0f,   1.0f, DisplayMode::Percentage,  false);
             registerParam(lfoParamId(idx, LfoField::Category),     lbl(LfoField::Category),     0.0f,  4.0f,   0.0f, DisplayMode::Choice,      false);
@@ -311,7 +483,7 @@ private:
             registerParam(lfoParamId(idx, LfoField::Division),     lbl(LfoField::Division),     0.0f,  13.0f,  6.0f, DisplayMode::Choice,      false);
             registerParam(lfoParamId(idx, LfoField::Modifier),     lbl(LfoField::Modifier),     0.0f,  2.0f,   0.0f, DisplayMode::Choice,      false);
             registerParam(lfoParamId(idx, LfoField::FadeIn),       lbl(LfoField::FadeIn),       0.0f,  10.0f,  0.0f, DisplayMode::TimeSec,     false);
-            registerParam(lfoParamId(idx, LfoField::OutputSlew),   lbl(LfoField::OutputSlew),   0.0f,  500.0f, 0.0f, DisplayMode::Linear,      false);
+            registerParam(lfoParamId(idx, LfoField::OutputSlew),   lbl(LfoField::OutputSlew),   0.0f,  500.0f, 0.0f, DisplayMode::TimeMs,      false);
             registerParam(lfoParamId(idx, LfoField::Bipolar),      lbl(LfoField::Bipolar),      0.0f,  1.0f,   1.0f, DisplayMode::Toggle,      false);
             registerParam(lfoParamId(idx, LfoField::OneShot),      lbl(LfoField::OneShot),      0.0f,  1.0f,   0.0f, DisplayMode::Toggle,      false);
         }
@@ -348,7 +520,7 @@ private:
 
         registerParam(ParamId::FxReverbEnabled,    "Reverb On",           0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::FxReverbSize,       "Reverb Size",         0.05f,  1.0f,   0.62f,  DisplayMode::Percentage,  false);
-        registerParam(ParamId::FxReverbPreDelay,   "Reverb Pre-Delay",    0.0f,   0.15f,  0.015f, DisplayMode::TimeMs,      false);
+        registerParam(ParamId::FxReverbPreDelay,   "Reverb Pre-Delay",    0.0f,   0.15f,  0.015f, DisplayMode::TimeSec,     false);
         registerParam(ParamId::FxReverbDamping,    "Reverb Damping",      0.0f,   1.0f,   0.45f,  DisplayMode::Percentage,  false);
         registerParam(ParamId::FxReverbWidth,      "Reverb Width",        0.0f,   1.0f,   0.90f,  DisplayMode::Percentage,  false);
         registerParam(ParamId::FxReverbMix,        "Reverb Mix",          0.0f,   1.0f,   0.32f,  DisplayMode::Percentage,  false);
@@ -356,12 +528,16 @@ private:
         registerParam(ParamId::FxLimiterEnabled,   "Limiter On",          0.0f,   1.0f,   1.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::FxLimiterThreshold, "Limiter Threshold", -24.0f,   0.0f,  -2.0f,   DisplayMode::Decibels,    false);
         registerParam(ParamId::FxLimiterCeiling,   "Limiter Ceiling",   -12.0f,   0.0f,  -0.3f,   DisplayMode::Decibels,    false);
-        registerParam(ParamId::FxLimiterRelease,   "Limiter Release",     0.01f,  0.50f,  0.08f,  DisplayMode::TimeMs,      false);
+        registerParam(ParamId::FxLimiterRelease,   "Limiter Release",     0.01f,  0.50f,  0.08f,  DisplayMode::TimeSec,     false);
 
     }
 
     std::array<ParameterMeta, kNumParameters> meta_{};
-    std::array<std::atomic<Sample>, kNumParameters> baseValues_{};
+    std::array<std::array<std::atomic<Sample>, kNumParameters>, 2> baseValues_{};
+    std::atomic<std::uint8_t> activeBank_{ 0 };
+    mutable std::atomic<std::uint8_t> pinnedReadBank_{ kNoPinnedBank };
+    std::atomic<std::uint32_t> revision_{ 0 };
+    ParameterStoreUiListener* uiListener_{ nullptr };
 };
 
 } // namespace shield::params

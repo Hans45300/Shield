@@ -22,42 +22,80 @@ public:
         svf_.prepare(sampleRate_);
         ladder_.prepare(sampleRate_);
         diode_.prepare(sampleRate_);
+        steiner_.prepare(sampleRate_);
         comb_.prepare(sampleRate_);
+        transitionCoeff_ = static_cast<Sample>(1.0) -
+            std::exp(static_cast<Sample>(-1.0) /
+                     (sampleRate_ * static_cast<Sample>(0.005)));
+        reset();
     }
 
     void reset() noexcept {
         svf_.reset();
         ladder_.reset();
         diode_.reset();
+        steiner_.reset();
         comb_.reset();
+        transitionGain_ = static_cast<Sample>(1.0);
     }
 
     void processBlock(FilterType type, Sample baseCutoffHz, Sample resonance, Sample drive,
                       const Sample* cutoffModHz, Sample* alignedBuffer, std::size_t numSamples,
                       FilterSlope slope = FilterSlope::Slope12dB,
-                      Sample baseMorph = 0.0f, const Sample* morphMod = nullptr) noexcept {
-        if (type != activeType_) {
-            reset();
-            activeType_ = type;
+                      Sample baseMorph = 0.0f, const Sample* morphMod = nullptr,
+                      const Sample* resonanceMod = nullptr,
+                      const Sample* driveMod = nullptr) noexcept {
+        pendingType_ = type;
+        pendingSlope_ = slope;
+        if (type == activeType_) {
+            pendingSlope_ = slope;
         }
-        switch (type) {
+
+        const bool slopeChanged = (activeType_ == FilterType::SvfMorph
+                                || activeType_ == FilterType::SvfNotch
+                                || activeType_ == FilterType::Ladder)
+                               && pendingSlope_ != activeSlope_;
+        const bool waitingForModeChange = pendingType_ != activeType_ || slopeChanged;
+        const Sample transitionTarget = waitingForModeChange
+            ? static_cast<Sample>(0.0)
+            : static_cast<Sample>(1.0);
+
+        switch (activeType_) {
             case FilterType::Ladder:
-                ladder_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples, slope);
+                ladder_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples,
+                                     activeSlope_, resonanceMod, driveMod);
                 break;
             case FilterType::Diode:
-                diode_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples);
+                diode_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples,
+                                    resonanceMod, driveMod);
                 break;
             case FilterType::SteinerParker:
-                steiner_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples, baseMorph, morphMod);
+                steiner_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples,
+                                      baseMorph, morphMod, resonanceMod, driveMod);
                 break;
             case FilterType::Comb:
-                comb_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples, baseMorph, morphMod);
+                comb_.processBlock(baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples,
+                                   baseMorph, morphMod, resonanceMod, driveMod);
                 break;
             case FilterType::SvfMorph:
             case FilterType::SvfNotch:
             default:
-                svf_.processBlock(type, baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples, slope, baseMorph, morphMod);
+                svf_.processBlock(activeType_, baseCutoffHz, resonance, drive, cutoffModHz, alignedBuffer, numSamples,
+                                  activeSlope_, baseMorph, morphMod, resonanceMod, driveMod);
                 break;
+        }
+        if (transitionGain_ != transitionTarget) {
+            for (std::size_t i = 0; i < numSamples; ++i) {
+                transitionGain_ += transitionCoeff_ *
+                    (transitionTarget - transitionGain_);
+                alignedBuffer[i] *= transitionGain_;
+            }
+        }
+        if (waitingForModeChange && transitionGain_ <= static_cast<Sample>(0.01)) {
+            reset();
+            activeType_ = pendingType_;
+            activeSlope_ = pendingSlope_;
+            transitionGain_ = static_cast<Sample>(0.0);
         }
     }
 
@@ -91,6 +129,11 @@ public:
 private:
     Sample sampleRate_{ 48000.0f };
     FilterType activeType_{ FilterType::SvfMorph };
+    FilterType pendingType_{ FilterType::SvfMorph };
+    FilterSlope activeSlope_{ FilterSlope::Slope12dB };
+    FilterSlope pendingSlope_{ FilterSlope::Slope12dB };
+    Sample transitionCoeff_{ static_cast<Sample>(0.004158) };
+    Sample transitionGain_{ static_cast<Sample>(1.0) };
     SteinerParkerFilter steiner_;
     SvfFilter svf_{};
     LadderFilter ladder_{};

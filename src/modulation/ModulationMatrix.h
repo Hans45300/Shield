@@ -49,6 +49,15 @@ public:
                        const params::ParameterStore& store,
                        const VoiceModSources& sources,
                        std::size_t numSamples) noexcept {
+        const ModulationRoutingTable::ReadScope read(table);
+        evaluateVoice(table, store, sources, numSamples, read.token());
+    }
+
+    void evaluateVoice(const ModulationRoutingTable& table,
+                       const params::ParameterStore& store,
+                       const VoiceModSources& sources,
+                       std::size_t numSamples,
+                       ModulationRoutingTable::ReadToken token) noexcept {
         targetBuffers_.fill(nullptr);
         usedBufferCount_ = 0;
 
@@ -56,11 +65,11 @@ public:
             return;
         }
 
-        const std::size_t limit = table.highWaterMark();
+        const std::size_t limit = table.highWaterMark(token);
         const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
 
         for (std::size_t s = 0; s < limit; ++s) {
-            const ModSlotState slot = table.getSlot(s);
+            const ModSlotState slot = table.getSlot(s, token);
             if (!slot.enabled || slot.source == ModSource::None) {
                 continue;
             }
@@ -102,7 +111,8 @@ public:
             }
 
             const Sample scaledDepth = isLogFreq
-                ? slot.depth * (std::log2(meta.maxValue) - std::log2(meta.minValue))
+                ? slot.depth * logFrequencyRangeInOctaves(
+                    slot.destination, slot.source, meta)
                 : slot.depth * (meta.maxValue - meta.minValue);
 
             accumulateSource(slot.source, sources, scaledDepth, destBuf, numSamples);
@@ -119,6 +129,13 @@ public:
                 for (std::size_t i = 0; i < numSamples; ++i) {
                     const Sample oct = math::clamp(buf[i], logMin, logMax);
                     buf[i] = math::clamp(std::exp2(oct), meta.minValue, meta.maxValue);
+                }
+            } else if (meta.displayMode == params::DisplayMode::Choice
+                       || meta.displayMode == params::DisplayMode::Toggle) {
+                for (std::size_t i = 0; i < numSamples; ++i) {
+                    const Sample clamped = math::clamp(
+                        buf[i], meta.minValue, meta.maxValue);
+                    buf[i] = std::round(clamped);
                 }
             } else {
                 const simd::Batch<Sample> minBatch(meta.minValue);
@@ -148,6 +165,18 @@ public:
                                const VoiceModSources& sources,
                                std::size_t sampleIndex,
                                std::array<Sample, params::kNumParameters>& outModulated) const noexcept {
+        const ModulationRoutingTable::ReadScope read(table);
+        computeSnapshotValues(
+            table, store, sources, sampleIndex, outModulated, read.token());
+    }
+
+    void computeSnapshotValues(
+        const ModulationRoutingTable& table,
+        const params::ParameterStore& store,
+        const VoiceModSources& sources,
+        std::size_t sampleIndex,
+        std::array<Sample, params::kNumParameters>& outModulated,
+        ModulationRoutingTable::ReadToken token) const noexcept {
         for (std::size_t p = 0; p < params::kNumParameters; ++p) {
             const auto id = static_cast<params::ParamId>(p);
             const auto& meta = store.getMeta(id);
@@ -160,9 +189,9 @@ public:
             }
         }
 
-        const std::size_t limit = table.highWaterMark();
+        const std::size_t limit = table.highWaterMark(token);
         for (std::size_t s = 0; s < limit; ++s) {
-            const ModSlotState slot = table.getSlot(s);
+            const ModSlotState slot = table.getSlot(s, token);
             if (!slot.enabled || slot.source == ModSource::None) {
                 continue;
             }
@@ -176,7 +205,8 @@ public:
             const Sample srcVal = readScalarSource(slot.source, sources, sampleIndex);
 
             if (meta.displayMode == params::DisplayMode::FrequencyHz && meta.minValue > static_cast<Sample>(0.0)) {
-                const Sample octRange = std::log2(meta.maxValue) - std::log2(meta.minValue);
+                const Sample octRange = logFrequencyRangeInOctaves(
+                    slot.destination, slot.source, meta);
                 outModulated[dstIdx] += srcVal * slot.depth * octRange;
             } else {
                 outModulated[dstIdx] += srcVal * slot.depth * (meta.maxValue - meta.minValue);
@@ -191,12 +221,29 @@ public:
                 const Sample oct = math::clamp(outModulated[p], std::log2(meta.minValue), std::log2(meta.maxValue));
                 outModulated[p] = math::clamp(std::exp2(oct), meta.minValue, meta.maxValue);
             } else {
-                outModulated[p] = math::clamp(outModulated[p], meta.minValue, meta.maxValue);
+                const Sample clamped = math::clamp(
+                    outModulated[p], meta.minValue, meta.maxValue);
+                outModulated[p] =
+                    (meta.displayMode == params::DisplayMode::Choice
+                     || meta.displayMode == params::DisplayMode::Toggle)
+                        ? std::round(clamped)
+                        : clamped;
             }
         }
     }
 
 private:
+    static Sample logFrequencyRangeInOctaves(
+        params::ParamId destination,
+        ModSource source,
+        const params::ParameterMeta& meta) noexcept {
+        if (destination == params::ParamId::Filter1Cutoff
+            && isEnvSource(source)) {
+            return kFilterEnvelopeOctaves;
+        }
+        return std::log2(meta.maxValue) - std::log2(meta.minValue);
+    }
+
     Sample* getPoolBuffer(std::size_t poolIdx) noexcept {
         return alignedBase_ + (poolIdx * stride_);
     }

@@ -4,6 +4,7 @@
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
+#include <cmath>
 #include <unordered_set>
 
 using namespace shield;
@@ -52,6 +53,47 @@ TEST_CASE("Parameters - Clamping and normalized [0, 1] conversion", "[parameters
 
     store.setNormalizedValue(ParamId::Osc1Pan, 1.0f);
     REQUIRE(store.getBaseValue(ParamId::Osc1Pan) == Approx(1.0f));
+}
+
+TEST_CASE("Parameters - Normalized mappings preserve logarithmic curves", "[parameters][mapping]") {
+    ParameterStore store;
+
+    store.setBaseValue(ParamId::Lfo1Shape, 12.0f);
+    REQUIRE(store.getBaseValue(ParamId::Lfo1Shape) == Approx(12.0f));
+
+    store.setNormalizedValue(ParamId::Filter1Cutoff, 0.5f);
+    REQUIRE(store.getBaseValue(ParamId::Filter1Cutoff)
+            == Approx(std::sqrt(20.0f * 20000.0f)).margin(1e-3f));
+    REQUIRE(store.getNormalizedValue(ParamId::Filter1Cutoff)
+            == Approx(0.5f).margin(1e-6f));
+
+    store.setNormalizedValue(ParamId::Env1Attack, 0.5f);
+    REQUIRE(store.getBaseValue(ParamId::Env1Attack)
+            == Approx(std::sqrt(0.001f * 10.0f)).margin(1e-6f));
+
+    store.setNormalizedValue(ParamId::Env1Sustain, 0.5f);
+    REQUIRE(store.getBaseValue(ParamId::Env1Sustain)
+            == Approx(0.5f).margin(1e-6f));
+
+    REQUIRE(store.getMeta(ParamId::Env1Attack).displayMode
+            == DisplayMode::TimeSec);
+    REQUIRE(store.getMeta(ParamId::FxDelayTimeMs).displayMode
+            == DisplayMode::TimeMs);
+    REQUIRE(store.getMeta(ParamId::Lfo1OutputSlew).displayMode
+            == DisplayMode::TimeMs);
+}
+
+TEST_CASE("Parameters - Committing a snapshot publishes all values together", "[parameters][snapshots]") {
+    ParameterStore store;
+    auto snapshot = store.defaultValues();
+    snapshot[static_cast<std::size_t>(ParamId::Osc1Fold)] = 7.25f;
+    snapshot[static_cast<std::size_t>(ParamId::Filter1Cutoff)] = 1234.0f;
+
+    store.commitValues(snapshot);
+    const auto restored = store.snapshotValues();
+
+    REQUIRE(restored[static_cast<std::size_t>(ParamId::Osc1Fold)] == Approx(7.25f));
+    REQUIRE(restored[static_cast<std::size_t>(ParamId::Filter1Cutoff)] == Approx(1234.0f));
 }
 
 TEST_CASE("Parameters - Explicit audio-rate identification", "[parameters][audiorate]") {

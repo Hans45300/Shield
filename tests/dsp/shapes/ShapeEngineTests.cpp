@@ -8,6 +8,7 @@
 #include "dsp/shapes/BaseShapes.h"
 #include "dsp/shapes/EdgeConditioner.h"
 #include "dsp/shapes/ShapeProcessors.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <vector>
@@ -90,6 +91,29 @@ TEST_CASE("Shape Engine - All 11 BaseShapes stay within [-1, 1] and match SIMD",
             }
         }
     }
+}
+
+TEST_CASE("Shape Engine - Stepped maps normalized parameter to 2 through 32 levels", "[dsp][shapes][stepped]") {
+    constexpr std::size_t numPoints = 256;
+    auto countLevels = [](Sample normalizedParam) {
+        std::vector<Sample> levels;
+        for (std::size_t i = 0; i < numPoints; ++i) {
+            const Sample phase =
+                static_cast<Sample>(i) / static_cast<Sample>(numPoints);
+            const Sample value = BaseShapes::evalStepped(phase, normalizedParam);
+            if (std::none_of(levels.begin(), levels.end(),
+                             [value](Sample candidate) {
+                                 return std::abs(candidate - value) < 1e-5f;
+                             })) {
+                levels.push_back(value);
+            }
+        }
+        return levels.size();
+    };
+
+    REQUIRE(countLevels(0.0f) == 2);
+    REQUIRE(countLevels(0.5f) == 17);
+    REQUIRE(countLevels(1.0f) == 32);
 }
 
 TEST_CASE("Shape Engine - EdgeConditioner + Fold produces rich folding on Square wave", "[dsp][shapes]") {

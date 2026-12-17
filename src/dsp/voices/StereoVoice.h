@@ -18,10 +18,12 @@ struct VoiceBlockParams {
     BaseShapeParams oscShape{};
     Sample oscEdgeSlew{ static_cast<Sample>(0.0) };
     OscillatorBlockInput oscInput{};
+    const Sample* oscPitchCentsMod{ nullptr };
 
     BaseShapeParams osc2Shape{};
     Sample osc2EdgeSlew{ static_cast<Sample>(0.0) };
     OscillatorBlockInput osc2Input{};
+    const Sample* osc2PitchCentsMod{ nullptr };
     Sample osc2Pan{ static_cast<Sample>(0.0) };
 
     BaseShapeParams subShape{};
@@ -38,6 +40,7 @@ struct VoiceBlockParams {
     Sample filterDrive{ static_cast<Sample>(1.0) };
     const Sample* filterCutoffModHz{ nullptr };
     const Sample* filterResonanceMod{ nullptr };
+    const Sample* filterDriveMod{ nullptr };
     FilterSlope filterSlope{ FilterSlope::Slope12dB };
     Sample filterKeyTrack{ static_cast<Sample>(0.0) };
 
@@ -54,11 +57,24 @@ public:
     StereoVoice() noexcept = default;
 
     void prepare(Sample sampleRate, std::uint32_t voiceIndex) noexcept {
+        sampleRate_ = (sampleRate > static_cast<Sample>(0.0))
+            ? sampleRate
+            : static_cast<Sample>(48000.0);
         voiceIndex_ = voiceIndex;
-        oscBank_.prepare(sampleRate);
-        noiseGen_.prepare(sampleRate, 0xB015E000ULL + static_cast<std::uint64_t>(voiceIndex) * 6151ULL);
-        filterL_.prepare(sampleRate);
-        filterR_.prepare(sampleRate);
+        cutoffSlewCoeff_ = static_cast<Sample>(1.0) -
+                           std::exp(static_cast<Sample>(-1.0) /
+                                    (sampleRate_ * static_cast<Sample>(0.003)));
+        controlSlewCoeff_ = static_cast<Sample>(1.0) -
+                            std::exp(static_cast<Sample>(-1.0) /
+                                     (sampleRate_ * static_cast<Sample>(0.005)));
+        velocitySlewCoeff_ = static_cast<Sample>(1.0) -
+                             std::exp(static_cast<Sample>(-1.0) /
+                                      (sampleRate_ * static_cast<Sample>(0.005)));
+        oscBank_.prepare(sampleRate_);
+        noiseGen_.prepare(sampleRate_, 0xB015E000ULL + static_cast<std::uint64_t>(voiceIndex) * 6151ULL);
+        filterL_.prepare(sampleRate_);
+        filterR_.prepare(sampleRate_);
+        spatial_.prepare(sampleRate_);
         spatial_.initVoiceSeed(0x5A170000ULL + static_cast<std::uint64_t>(voiceIndex) * 7919ULL);
         reset();
     }
@@ -71,6 +87,15 @@ public:
         oscBank_.reset();
         filterL_.reset();
         filterR_.reset();
+        spatial_.reset();
+        smoothedCutoffHz_ = static_cast<Sample>(0.0);
+        smoothedResonance_ = static_cast<Sample>(0.0);
+        smoothedDrive_ = static_cast<Sample>(1.0);
+        smoothedVelocity_ = static_cast<Sample>(1.0);
+        cutoffInitialized_ = false;
+        resonanceInitialized_ = false;
+        driveInitialized_ = false;
+        velocityInitialized_ = false;
     }
 
     void noteOn(Sample midiNote, Sample velocity, bool resetOscPhase = true) noexcept {
@@ -79,12 +104,18 @@ public:
         midiNote_ = midiNote;
         perNotePitchOffsetSemis_ = static_cast<Sample>(0.0);
         velocity_ = velocity;
+        if (!wasActive) {
+            velocityInitialized_ = false;
+        }
         if (resetOscPhase && !wasActive) {
             oscBank_.reset();
             filterL_.reset();
             filterR_.reset();
+            resetFilterControls();
         }
-        spatial_.triggerNote();
+        if (retriggerWasRequested(resetOscPhase, wasActive)) {
+            spatial_.triggerNote(!wasActive);
+        }
     }
     void noteOff() noexcept {}
     void kill() noexcept { active_ = false; }
@@ -104,9 +135,15 @@ public:
         const Sample effectiveNote = midiNote_ + perNotePitchOffsetSemis_;
 
         // 1. Oscillateurs + 4 familles de modulation inter-oscillateurs
+        OscillatorBlockInput oscInput = params.oscInput;
+        OscillatorBlockInput osc2Input = params.osc2Input;
+        combinePitchModulation(oscInput, params.oscPitchCentsMod,
+                               pitch1Scratch_.data(), numSamples);
+        combinePitchModulation(osc2Input, params.osc2PitchCentsMod,
+                               pitch2Scratch_.data(), numSamples);
         oscBank_.render(effectiveNote,
-                        params.oscShape,  params.oscEdgeSlew,  params.oscInput,  params.pan,
-                        params.osc2Shape, params.osc2EdgeSlew, params.osc2Input, params.osc2Pan,
+                        params.oscShape,  params.oscEdgeSlew,  oscInput,  params.pan,
+                        params.osc2Shape, params.osc2EdgeSlew, osc2Input, params.osc2Pan,
                         params.subShape,  params.subEdgeSlew,  params.subInput,  params.subPan,
                         params.oscMod, voiceBufL_.data(), voiceBufR_.data(), numSamples);
 
@@ -117,52 +154,170 @@ public:
         }
 
         // 3. Key Tracking + Double Filtre Multi-Mode L/R
-        const Sample effectiveResonance = (params.filterResonanceMod != nullptr) ? params.filterResonanceMod[0] : params.filterResonance;
         const Sample keyFactor = (std::abs(params.filterKeyTrack) > static_cast<Sample>(1e-5))
-            ? std::exp2(params.filterKeyTrack * (effectiveNote - 60.0f) * (1.0f / 12.0f)) : 1.0f;
+            ? std::exp2(params.filterKeyTrack * (effectiveNote - static_cast<Sample>(60.0)) *
+                       (static_cast<Sample>(1.0) / static_cast<Sample>(12.0)))
+            : static_cast<Sample>(1.0);
 
         const Sample effectiveCutoffHz = params.filterCutoffHz * keyFactor;
-        const Sample* effectiveCutoffMod = params.filterCutoffModHz;
-        if (params.filterCutoffModHz != nullptr && std::abs(keyFactor - 1.0f) > 1e-5f) {
-            for (std::size_t k = 0; k < numSamples; ++k) voiceCutoffBuf_[k] = params.filterCutoffModHz[k] * keyFactor;
-            effectiveCutoffMod = voiceCutoffBuf_.data();
-        }
+        const Sample smoothCutoffHz = sanitizeControl(effectiveCutoffHz, static_cast<Sample>(20.0),
+                                                       static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
+        const bool usesCutoffBuffer = smoothControlBuffer(
+            smoothCutoffHz, params.filterCutoffModHz, keyFactor,
+            static_cast<Sample>(20.0), static_cast<Sample>(20000.0),
+            cutoffSlewCoeff_, smoothedCutoffHz_, cutoffInitialized_,
+            voiceCutoffBuf_.data(), numSamples);
 
-        filterL_.processBlock(params.filterType, effectiveCutoffHz, effectiveResonance, params.filterDrive,
-                              effectiveCutoffMod, voiceBufL_.data(), numSamples, params.filterSlope, params.filterMorph, params.filterMorphMod);
-        filterR_.processBlock(params.filterType, effectiveCutoffHz, effectiveResonance, params.filterDrive,
-                              effectiveCutoffMod, voiceBufR_.data(), numSamples, params.filterSlope, params.filterMorph, params.filterMorphMod);
+        const Sample smoothResonance = sanitizeControl(params.filterResonance, static_cast<Sample>(0.0),
+                                                        static_cast<Sample>(0.0), static_cast<Sample>(1.0));
+        const bool usesResonanceBuffer = smoothControlBuffer(
+            smoothResonance, params.filterResonanceMod, static_cast<Sample>(1.0),
+            static_cast<Sample>(0.0), static_cast<Sample>(1.0),
+            controlSlewCoeff_, smoothedResonance_, resonanceInitialized_,
+            voiceResonanceBuf_.data(), numSamples);
+
+        const Sample smoothDrive = sanitizeControl(params.filterDrive, static_cast<Sample>(1.0),
+                                                    static_cast<Sample>(0.1), static_cast<Sample>(10.0));
+        const bool usesDriveBuffer = smoothControlBuffer(
+            smoothDrive, params.filterDriveMod, static_cast<Sample>(1.0),
+            static_cast<Sample>(0.1), static_cast<Sample>(10.0),
+            controlSlewCoeff_, smoothedDrive_, driveInitialized_,
+            voiceDriveBuf_.data(), numSamples);
+
+        filterL_.processBlock(params.filterType, smoothedCutoffHz_, smoothedResonance_, smoothedDrive_,
+                              usesCutoffBuffer ? voiceCutoffBuf_.data() : nullptr,
+                              voiceBufL_.data(), numSamples, params.filterSlope,
+                              params.filterMorph, params.filterMorphMod,
+                              usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
+                              usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
+        filterR_.processBlock(params.filterType, smoothedCutoffHz_, smoothedResonance_, smoothedDrive_,
+                              usesCutoffBuffer ? voiceCutoffBuf_.data() : nullptr,
+                              voiceBufR_.data(), numSamples, params.filterSlope,
+                              params.filterMorph, params.filterMorphMod,
+                              usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
+                              usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
 
         // 4. Spatial Engine + Enveloppe d'amplitude
         spatial_.processBlock(voiceBufL_.data(), voiceBufR_.data(), numSamples, 0.0f, params.width, params.randomSpread);
 
-        const simd::Batch<Sample> velBatch(velocity_);
+        const Sample targetVelocity = sanitizeControl(
+            velocity_, static_cast<Sample>(1.0),
+            static_cast<Sample>(0.0), static_cast<Sample>(1.0));
+        smoothControlBuffer(targetVelocity, nullptr, static_cast<Sample>(1.0),
+                            static_cast<Sample>(0.0), static_cast<Sample>(1.0),
+                            velocitySlewCoeff_, smoothedVelocity_, velocityInitialized_,
+                            voiceVelocityBuf_.data(), numSamples);
+
         const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
         std::size_t i = 0;
         if (params.ampEnvelopeBuffer != nullptr) {
             for (; i < vecEnd; i += simd::kWidth) {
-                const auto env = simd::load(&params.ampEnvelopeBuffer[i]) * velBatch;
+                const auto env = simd::load(&params.ampEnvelopeBuffer[i]) *
+                                 simd::load(&voiceVelocityBuf_[i]);
                 simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * env);
                 simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * env);
             }
             for (; i < numSamples; ++i) {
-                const Sample env = params.ampEnvelopeBuffer[i] * velocity_;
+                const Sample env = params.ampEnvelopeBuffer[i] * voiceVelocityBuf_[i];
                 alignedMixOutL[i] += voiceBufL_[i] * env;
                 alignedMixOutR[i] += voiceBufR_[i] * env;
             }
         } else {
             for (; i < vecEnd; i += simd::kWidth) {
-                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * velBatch);
-                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * velBatch);
+                const auto velocity = simd::load(&voiceVelocityBuf_[i]);
+                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * velocity);
+                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * velocity);
             }
             for (; i < numSamples; ++i) {
-                alignedMixOutL[i] += voiceBufL_[i] * velocity_;
-                alignedMixOutR[i] += voiceBufR_[i] * velocity_;
+                alignedMixOutL[i] += voiceBufL_[i] * voiceVelocityBuf_[i];
+                alignedMixOutR[i] += voiceBufR_[i] * voiceVelocityBuf_[i];
             }
         }
     }
 
 private:
+    static bool retriggerWasRequested(bool resetOscPhase, bool wasActive) noexcept {
+        return resetOscPhase || !wasActive;
+    }
+
+    void resetFilterControls() noexcept {
+        cutoffInitialized_ = false;
+        resonanceInitialized_ = false;
+        driveInitialized_ = false;
+    }
+
+    static Sample sanitizeControl(Sample value, Sample fallback, Sample minValue, Sample maxValue) noexcept {
+        const Sample safeValue = std::isfinite(value) ? value : fallback;
+        return math::clamp(safeValue, minValue, maxValue);
+    }
+
+    static bool smoothControlBuffer(Sample baseTarget,
+                                    const Sample* targetBuffer,
+                                    Sample targetScale,
+                                    Sample minValue,
+                                    Sample maxValue,
+                                    Sample coefficient,
+                                    Sample& current,
+                                    bool& initialized,
+                                    Sample* alignedDest,
+                                    std::size_t numSamples) noexcept {
+        if (numSamples == 0) {
+            return false;
+        }
+
+        const Sample firstTarget = (targetBuffer != nullptr)
+            ? sanitizeControl(targetBuffer[0] * targetScale, baseTarget, minValue, maxValue)
+            : baseTarget;
+        if (!initialized) {
+            current = firstTarget;
+            initialized = true;
+        }
+
+        if (targetBuffer == nullptr &&
+            std::abs(baseTarget - current) <= static_cast<Sample>(1e-6)) {
+            current = baseTarget;
+            for (std::size_t i = 0; i < numSamples; ++i) {
+                alignedDest[i] = current;
+            }
+            return false;
+        }
+
+        for (std::size_t i = 0; i < numSamples; ++i) {
+            const Sample rawTarget = (targetBuffer != nullptr)
+                ? targetBuffer[i] * targetScale
+                : baseTarget;
+            const Sample target = sanitizeControl(rawTarget, baseTarget, minValue, maxValue);
+            current += coefficient * (target - current);
+            alignedDest[i] = current;
+        }
+        return true;
+    }
+
+    static void combinePitchModulation(
+        OscillatorBlockInput& input,
+        const Sample* pitchCentsMod,
+        Sample* alignedScratch,
+        std::size_t numSamples) noexcept {
+        if (input.pitchModSemis == nullptr && pitchCentsMod == nullptr) {
+            return;
+        }
+
+        for (std::size_t i = 0; i < numSamples; ++i) {
+            const Sample semitones = (input.pitchModSemis != nullptr)
+                ? input.pitchModSemis[i]
+                : input.pitchSemis;
+            const Sample cents = (pitchCentsMod != nullptr)
+                ? pitchCentsMod[i]
+                : input.pitchCents;
+            alignedScratch[i] = semitones +
+                cents * static_cast<Sample>(0.01);
+        }
+
+        input.pitchSemis = static_cast<Sample>(0.0);
+        input.pitchCents = static_cast<Sample>(0.0);
+        input.pitchModSemis = alignedScratch;
+    }
+
 #if defined(_MSC_VER)
 #pragma warning(push)
 #pragma warning(disable : 4324)
@@ -171,6 +326,11 @@ private:
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceBufR_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> monoAuxBuf_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceResonanceBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceDriveBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceVelocityBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> pitch1Scratch_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> pitch2Scratch_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
@@ -181,7 +341,19 @@ private:
     SpatialProcessor spatial_{};
 
     std::uint32_t voiceIndex_{ 0 };
+    Sample sampleRate_{ static_cast<Sample>(48000.0) };
     Sample midiNote_{ 60.0f }, perNotePitchOffsetSemis_{ 0.0f }, velocity_{ 1.0f };
+    Sample cutoffSlewCoeff_{ static_cast<Sample>(0.00692) };
+    Sample controlSlewCoeff_{ static_cast<Sample>(0.004158) };
+    Sample velocitySlewCoeff_{ static_cast<Sample>(0.004158) };
+    Sample smoothedCutoffHz_{ static_cast<Sample>(0.0) };
+    Sample smoothedResonance_{ static_cast<Sample>(0.0) };
+    Sample smoothedDrive_{ static_cast<Sample>(1.0) };
+    Sample smoothedVelocity_{ static_cast<Sample>(1.0) };
+    bool cutoffInitialized_{ false };
+    bool resonanceInitialized_{ false };
+    bool driveInitialized_{ false };
+    bool velocityInitialized_{ false };
     bool active_{ false };
 };
 

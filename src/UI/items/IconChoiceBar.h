@@ -146,7 +146,7 @@ private:
     }
 
     void selectIndex(int idx) {
-        store_.setBaseValue(paramId_, static_cast<float>(idx));
+        store_.commitBaseValueFromUi(paramId_, static_cast<float>(idx));
         repaint();
         if (onSelectionChanged) {
             onSelectionChanged();

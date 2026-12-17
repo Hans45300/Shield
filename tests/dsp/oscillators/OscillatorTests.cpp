@@ -3,8 +3,10 @@
 
 #include "common/Simd.h"
 #include "dsp/oscillators/Oscillator.h"
+#include "dsp/voices/OscillatorModBank.h"
 #include <array>
 #include <cmath>
+#include <memory>
 
 using namespace shield;
 using namespace shield::dsp;
@@ -82,4 +84,63 @@ TEST_CASE("Oscillator - Audio-rate FM and Fold modulation remain bounded on odd 
         REQUIRE(output[i] >= -1.05f);
         REQUIRE(output[i] <= 1.05f);
     }
+}
+
+TEST_CASE("OscillatorModBank - Source pan changes are slewed per sample", "[dsp][oscillators][mix]") {
+    constexpr Sample sampleRate = 48000.0f;
+    constexpr std::size_t blockSize = 64;
+
+    auto bank = std::make_unique<OscillatorModBank>();
+    bank->prepare(sampleRate);
+
+    BaseShapeParams triangle{};
+    triangle.type = BaseShapeType::Triangle;
+    triangle.bandLimited = false;
+
+    OscillatorBlockInput osc1{};
+    osc1.level = 1.0f;
+    OscillatorBlockInput osc2{};
+    osc2.level = 0.0f;
+    OscillatorBlockInput sub{};
+    sub.level = 0.0f;
+    OscModParams modulation{};
+
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
+
+    bank->render(0.0f,
+                 triangle, 0.0f, osc1, 0.0f,
+                 triangle, 0.0f, osc2, 0.0f,
+                 triangle, 0.0f, sub, 0.0f,
+                 modulation, outL.data(), outR.data(), blockSize);
+    REQUIRE(outL[0] == Approx(outR[0]).margin(1e-5f));
+
+    bank->render(0.0f,
+                 triangle, 0.0f, osc1, 1.0f,
+                 triangle, 0.0f, osc2, 0.0f,
+                 triangle, 0.0f, sub, 0.0f,
+                 modulation, outL.data(), outR.data(), blockSize);
+
+    REQUIRE(std::abs(outL[0]) > 0.9f);
+    REQUIRE(std::abs(outR[0]) > 0.9f);
+    REQUIRE(std::abs(outL.back()) < std::abs(outL.front()));
+    REQUIRE(std::abs(outR.back()) > std::abs(outR.front()));
+
+    bank->reset();
+    osc2.level = 1.0f;
+    bank->render(0.0f,
+                 triangle, 0.0f, osc1, 0.0f,
+                 triangle, 0.0f, osc2, 0.0f,
+                 triangle, 0.0f, sub, 0.0f,
+                 modulation, outL.data(), outR.data(), blockSize);
+
+    osc2.level = 0.0f;
+    bank->render(0.0f,
+                 triangle, 0.0f, osc1, 0.0f,
+                 triangle, 0.0f, osc2, 0.0f,
+                 triangle, 0.0f, sub, 0.0f,
+                 modulation, outL.data(), outR.data(), blockSize);
+
+    REQUIRE(std::abs(outL.front()) > 1.8f);
+    REQUIRE(std::abs(outL.back()) < std::abs(outL.front()));
 }

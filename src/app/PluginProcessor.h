@@ -1,6 +1,7 @@
 #pragma once
 
 #include "audio/AudioEngine.h"
+#include "app/ParameterStoreAudioParameter.h"
 #include "common/Simd.h"
 #include "common/Types.h"
 #include "midi/MidiCcMap.h"
@@ -15,10 +16,11 @@
 
 namespace shield::app {
 
-class ShieldAudioProcessor : public juce::AudioProcessor {
+class ShieldAudioProcessor : public juce::AudioProcessor,
+                             private params::ParameterStoreUiListener {
 public:
     ShieldAudioProcessor();
-    ~ShieldAudioProcessor() override = default;
+    ~ShieldAudioProcessor() override;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
@@ -32,7 +34,7 @@ public:
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 0.0; }
+    double getTailLengthSeconds() const override;
 
     int getNumPrograms() override { return 1; }
     int getCurrentProgram() override { return 0; }
@@ -54,7 +56,13 @@ public:
     presets::PresetDocument& currentPreset() noexcept { return currentPreset_; }
     const presets::PresetDocument& currentPreset() const noexcept { return currentPreset_; }
 
+    void notifyHostOfParameterStoreChange();
+
 private:
+    void parameterChangedFromUi(params::ParamId id) override;
+    void parameterGestureStarted(params::ParamId id) override;
+    void parameterGestureEnded(params::ParamId id) override;
+
 #if defined(_MSC_VER)
 #pragma warning(push)
 #pragma warning(disable : 4324)
@@ -66,6 +74,7 @@ private:
 #endif
 
     params::ParameterStore parameterStore_{};
+    std::array<juce::AudioProcessorParameter*, params::kNumParameters> hostParameters_{};
     params::SnapshotChannel snapshotChannel_{};
     audio::AudioEngine audioEngine_{};
     presets::PresetDocument currentPreset_{};

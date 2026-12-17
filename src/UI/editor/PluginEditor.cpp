@@ -92,11 +92,13 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
     presetBar_.onPrev = [this, updatePresetBarUI, refreshAllModStates] {
         if (processor_.presetManager().stepPreset(-1, processor_.parameterStore(), &processor_.modulationTable(), processor_.currentPreset())) {
+            processor_.notifyHostOfParameterStoreChange();
             syncControlsFromStore(); refreshAllModStates(); updatePresetBarUI();
         }
     };
     presetBar_.onNext = [this, updatePresetBarUI, refreshAllModStates] {
         if (processor_.presetManager().stepPreset(1, processor_.parameterStore(), &processor_.modulationTable(), processor_.currentPreset())) {
+            processor_.notifyHostOfParameterStoreChange();
             syncControlsFromStore(); refreshAllModStates(); updatePresetBarUI();
         }
     };
@@ -139,6 +141,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     };
 
     presetBrowser_.onPresetLoaded = [this, updatePresetBarUI, refreshAllModStates] {
+        processor_.notifyHostOfParameterStoreChange();
         syncControlsFromStore(); refreshAllModStates(); updatePresetBarUI();
     };
     presetBrowser_.onMetadataChanged = updatePresetBarUI;
@@ -168,6 +171,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
             case params::DisplayMode::Decibels:
                 return juce::String(val, 1) + " dB";
             case params::DisplayMode::TimeMs:
+                return juce::String(val, 1) + " ms";
             case params::DisplayMode::TimeSec:
                 return (val < 1.0f) ? juce::String(val * 1000.0f, 1) + " ms" : juce::String(val, 2) + " s";
             case params::DisplayMode::Toggle:
@@ -329,6 +333,11 @@ void ShieldAudioProcessorEditor::resized() {
 }
 
 void ShieldAudioProcessorEditor::timerCallback() {
+    const std::uint32_t currentParameterRevision = processor_.parameterStore().revision();
+    if (currentParameterRevision != lastParameterRevision_) {
+        lastParameterRevision_ = currentParameterRevision;
+        syncControlsFromStore();
+    }
     const std::uint32_t currentMidiRev = processor_.midiCcMap().revision();
     if (currentMidiRev != lastMidiRevision_) {
         lastMidiRevision_ = currentMidiRev;

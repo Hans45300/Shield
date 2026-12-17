@@ -8,10 +8,55 @@ namespace shield::app {
 
 ShieldAudioProcessor::ShieldAudioProcessor()
     : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)) {
+    parameterStore_.setUiListener(this);
+
+    for (std::size_t i = 0; i < params::kNumParameters; ++i) {
+        const auto id = static_cast<params::ParamId>(i);
+        if (id == params::ParamId::UiTheme) {
+            continue;
+        }
+
+        auto* parameter = new ParameterStoreAudioParameter(parameterStore_, id, i);
+        addParameter(parameter);
+        hostParameters_[i] = parameter;
+    }
+}
+
+ShieldAudioProcessor::~ShieldAudioProcessor() {
+    parameterStore_.setUiListener(nullptr);
+}
+
+void ShieldAudioProcessor::parameterChangedFromUi(params::ParamId id) {
+    if (auto* parameter = hostParameters_[static_cast<std::size_t>(id)]) {
+        parameter->setValueNotifyingHost(
+            parameterStore_.getNormalizedValue(id));
+    }
+}
+
+void ShieldAudioProcessor::parameterGestureStarted(params::ParamId id) {
+    if (auto* parameter = hostParameters_[static_cast<std::size_t>(id)]) {
+        parameter->beginChangeGesture();
+    }
+}
+
+void ShieldAudioProcessor::parameterGestureEnded(params::ParamId id) {
+    if (auto* parameter = hostParameters_[static_cast<std::size_t>(id)]) {
+        parameter->endChangeGesture();
+    }
+}
+
+void ShieldAudioProcessor::notifyHostOfParameterStoreChange() {
+    for (std::size_t i = 0; i < hostParameters_.size(); ++i) {
+        if (auto* parameter = hostParameters_[i]) {
+            parameter->setValueNotifyingHost(
+                parameterStore_.getNormalizedValue(static_cast<params::ParamId>(i)));
+        }
+    }
 }
 
 void ShieldAudioProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock*/) {
     audioEngine_.prepare(static_cast<Sample>(sampleRate));
+    setLatencySamples(audioEngine_.latencySamples());
     midiProcessor_.reset(audioEngine_);
 }
 
@@ -21,6 +66,23 @@ void ShieldAudioProcessor::releaseResources() {
 
 bool ShieldAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const {
     return layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
+}
+
+double ShieldAudioProcessor::getTailLengthSeconds() const {
+    double tailSeconds = std::max(
+        0.0, static_cast<double>(
+            parameterStore_.getBaseValue(params::ParamId::Env1Release)));
+
+    if (parameterStore_.getBaseValue(params::ParamId::FxDelayEnabled) >= 0.5f) {
+        tailSeconds += 4.0;
+    }
+    if (parameterStore_.getBaseValue(params::ParamId::FxChorusEnabled) >= 0.5f) {
+        tailSeconds += 0.1;
+    }
+    if (parameterStore_.getBaseValue(params::ParamId::FxReverbEnabled) >= 0.5f) {
+        tailSeconds += 8.0;
+    }
+    return tailSeconds;
 }
 
 void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
@@ -44,12 +106,25 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     float* dawOutL = buffer.getWritePointer(0);
     float* dawOutR = buffer.getWritePointer(1);
     int currentSample = 0;
+    auto transportAtSample = [&](int sampleOffset) noexcept {
+        mod::TransportInfo chunkTransport = transport;
+        const double sampleRate = getSampleRate();
+        if (chunkTransport.isPlaying
+            && chunkTransport.bpm > 0.0
+            && sampleRate > 0.0) {
+            const double elapsedSeconds =
+                static_cast<double>(sampleOffset) / sampleRate;
+            chunkTransport.ppqPosition +=
+                elapsedSeconds * (chunkTransport.bpm / 60.0);
+        }
+        return chunkTransport;
+    };
 
     for (const auto metadata : midiMessages) {
         const int eventPos = std::clamp(metadata.samplePosition, 0, totalSamples);
         while (currentSample < eventPos) {
             const std::size_t chunk = std::min<std::size_t>(kMaxBlockSize, static_cast<std::size_t>(eventPos - currentSample));
-            audioEngine_.processBlock(parameterStore_, modRoutingTable_, transport, snapshotChannel_,
+            audioEngine_.processBlock(parameterStore_, modRoutingTable_, transportAtSample(currentSample), snapshotChannel_,
                                       alignedOutL_.data(), alignedOutR_.data(), chunk);
             std::memcpy(dawOutL + currentSample, alignedOutL_.data(), chunk * sizeof(float));
             std::memcpy(dawOutR + currentSample, alignedOutR_.data(), chunk * sizeof(float));
@@ -61,7 +136,7 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
     while (currentSample < totalSamples) {
         const std::size_t chunk = std::min<std::size_t>(kMaxBlockSize, static_cast<std::size_t>(totalSamples - currentSample));
-        audioEngine_.processBlock(parameterStore_, modRoutingTable_, transport, snapshotChannel_,
+        audioEngine_.processBlock(parameterStore_, modRoutingTable_, transportAtSample(currentSample), snapshotChannel_,
                                   alignedOutL_.data(), alignedOutR_.data(), chunk);
         std::memcpy(dawOutL + currentSample, alignedOutL_.data(), chunk * sizeof(float));
         std::memcpy(dawOutR + currentSample, alignedOutR_.data(), chunk * sizeof(float));
