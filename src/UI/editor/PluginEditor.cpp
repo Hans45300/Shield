@@ -1,6 +1,8 @@
+#include "presets/MidiMapSerializer.h"
 #include "UI/editor/PluginEditor.h"
 #include "app/PluginProcessor.h"
 #include <cmath>
+#include <BinaryData.h>
 
 namespace shield::ui {
 
@@ -44,6 +46,18 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       polyAtBadge_(modDragOverlay_, mod::ModSource::PolyAftertouch, "POLY AT"),
       noteBadge_(modDragOverlay_, mod::ModSource::Note, "NOTE"),
       midiKeyboard_(processor.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
+
+    logoImage_ = juce::ImageCache::getFromMemory(
+        BinaryData::icon_big_png,
+        BinaryData::icon_big_pngSize
+    );
+
+    modDragOverlay_.onMidiMappingChanged = [this] {
+        processor_.saveGlobalMidiMappings();
+    };
+
+    midiMenuButton_.onClick = [this] { openGlobalMidiMenu(); };
+    addAndMakeVisible(midiMenuButton_);
 
     setResizable(true, true);
     setResizeLimits(1020, 540, 2720, 1440);
@@ -240,14 +254,34 @@ void ShieldAudioProcessorEditor::parentHierarchyChanged() {
 void ShieldAudioProcessorEditor::paint(juce::Graphics& g) {
     const auto& c = theme::current();
     g.fillAll(c.windowBg);
+
     const int topH = juce::jmax(36, getHeight() / 16);
     auto topBar = getLocalBounds().removeFromTop(topH);
-    g.setColour(c.panelBg); g.fillRect(topBar);
-    g.setColour(c.borderSubtle); g.drawHorizontalLine(topBar.getBottom(), 0.0f, static_cast<float>(getWidth()));
+    g.setColour(c.panelBg);
+    g.fillRect(topBar);
+    g.setColour(c.borderSubtle);
+    g.drawHorizontalLine(topBar.getBottom(), 0.0f, static_cast<float>(getWidth()));
+
+    auto brandArea = topBar.withTrimmedLeft(juce::roundToInt(static_cast<float>(topH) * 0.28f));
+
+    // Dessin de l'icône à gauche du nom
+    if (logoImage_.isValid()) {
+        const int iconSize = juce::roundToInt(static_cast<float>(topH) * 0.62f);
+        const int iconY = (topH - iconSize) / 2;
+        g.setImageResamplingQuality(juce::Graphics::ResamplingQuality::highResamplingQuality);
+        g.drawImage(logoImage_,
+                    brandArea.getX(), iconY, iconSize, iconSize,
+                    0, 0, logoImage_.getWidth(), logoImage_.getHeight());
+        brandArea.removeFromLeft(iconSize + juce::roundToInt(static_cast<float>(topH) * 0.18f));
+    }
+
+
     const float logoFont = juce::jlimit(14.0f, 32.0f, static_cast<float>(topH) * 0.46f);
-    g.setColour(c.accentCyan); g.setFont(juce::FontOptions(logoFont, juce::Font::bold));
-    g.drawText("SHIELD", topBar.withTrimmedLeft(juce::roundToInt(static_cast<float>(topH) * 0.38f)), juce::Justification::centredLeft);
+    g.setColour(c.accentCyan);
+    g.setFont(juce::FontOptions(logoFont, juce::Font::bold));
+    g.drawText("SHIELD", brandArea, juce::Justification::centredLeft);
 }
+
 void ShieldAudioProcessorEditor::resized() {
     auto area = getLocalBounds();
     const float uiScale = static_cast<float>(getWidth()) / 1080.0f;
@@ -257,6 +291,8 @@ void ShieldAudioProcessorEditor::resized() {
     auto topBar = area.removeFromTop(topH).reduced(sx(12), juce::jmax(4, topH / 7));
 
     themeSelector_.setBounds(topBar.removeFromRight(sx(58)));
+    topBar.removeFromRight(sx(6));
+    midiMenuButton_.setBounds(topBar.removeFromRight(sx(48)));
     topBar.removeFromRight(sx(10));
     voiceCounterLabel_.setFont(juce::FontOptions(juce::jlimit(11.0f, 24.0f, static_cast<float>(topH) * 0.34f), juce::Font::bold));
     voiceCounterLabel_.setBounds(topBar.removeFromRight(sx(115)));
@@ -354,6 +390,13 @@ void ShieldAudioProcessorEditor::timerCallback() {
     for (auto& lp : lfoPanels_) if (lp != nullptr) { lp->updateFromSnapshot(snap); lp->updateModArcs(snap.modulation.modulatedValues); }
     for (auto& ep : envPanels_) if (ep != nullptr) { ep->updateFromSnapshot(snap); ep->updateModArcs(snap.modulation.modulatedValues); }
     tooltipOverlay_.updateFromMouse();
+
+    const auto currentLearn = processor_.midiCcMap().learningParam();
+    if (wasLearningParam_.has_value() && !currentLearn.has_value()) {
+        processor_.saveGlobalMidiMappings();
+        modDragOverlay_.repaint();
+    }
+    wasLearningParam_ = currentLearn;
 }
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {
@@ -362,6 +405,52 @@ void ShieldAudioProcessorEditor::syncControlsFromStore() {
     for (auto& ep : envPanels_) ep->syncFromStore();
     themeSelector_.repaint();
     voiceModeSelector_.repaint();
+}
+
+void ShieldAudioProcessorEditor::openGlobalMidiMenu() {
+    juce::PopupMenu menu;
+    menu.addItem(1, "Save MIDI Profile...");
+    menu.addItem(2, "Load MIDI Profile...");
+    menu.addSeparator();
+    menu.addItem(3, "Clear All MIDI Mappings");
+
+    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(midiMenuButton_),
+        [this](int res) {
+            if (res == 1) {
+                auto chooser = std::make_shared<juce::FileChooser>(
+                    "Export MIDI Profile",
+                    juce::File(presets::MidiMapSerializer::getDefaultStoragePath().parent_path().string()),
+                    "*.json");
+                chooser->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles,
+                    [this, chooser](const juce::FileChooser& fc) {
+                        const auto file = fc.getResult();
+                        if (file != juce::File{}) {
+                            presets::MidiMapSerializer::saveToFile(
+                                file.withFileExtension(".json").getFullPathName().toStdString(),
+                                processor_.midiCcMap(), processor_.parameterStore());
+                        }
+                    });
+            } else if (res == 2) {
+                auto chooser = std::make_shared<juce::FileChooser>(
+                    "Import MIDI Profile",
+                    juce::File(presets::MidiMapSerializer::getDefaultStoragePath().parent_path().string()),
+                    "*.json");
+                chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                    [this, chooser](const juce::FileChooser& fc) {
+                        const auto file = fc.getResult();
+                        if (file.existsAsFile() && presets::MidiMapSerializer::loadFromFile(
+                                file.getFullPathName().toStdString(),
+                                processor_.midiCcMap(), processor_.parameterStore())) {
+                            processor_.saveGlobalMidiMappings();
+                            modDragOverlay_.repaint();
+                        }
+                    });
+            } else if (res == 3) {
+                processor_.midiCcMap().clearAll();
+                processor_.saveGlobalMidiMappings();
+                modDragOverlay_.repaint();
+            }
+        });
 }
 
 } // namespace shield::ui

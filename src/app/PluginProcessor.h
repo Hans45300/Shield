@@ -58,6 +58,9 @@ public:
 
     void notifyHostOfParameterStoreChange();
 
+    void saveGlobalMidiMappings() const;
+    void loadGlobalMidiMappings();
+
 private:
     void parameterChangedFromUi(params::ParamId id) override;
     void parameterGestureStarted(params::ParamId id) override;

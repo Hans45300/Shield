@@ -1,0 +1,187 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Shield Samples",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Minimoog Fat Ladder Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Triple-oscillator Minimoog Model D bass with 24dB Ladder drive, subtle detune and expressive filter snap.",
+        "tags": ["Minimoog", "Moog", "Bass", "Ladder", "Analog"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.14, "osc1.pitch_semis": -12.0, "osc1.pitch_cents": -4.0, "osc1.level": 0.80,
+        "osc2.shape": 4.0, "osc2.shape_param": 0.62, "osc2.edge_slew": 0.14, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.68,
+        "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.56,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.36, "filter1.drive": 2.4, "filter1.key_track": 0.55, "filter1.env_amount": 0.48,
+        "env1.attack": 0.004, "env1.decay": 0.42, "env1.sustain": 0.72, "env1.release": 0.16,
+        "env2.attack": 0.006, "env2.decay": 0.28, "env2.sustain": 0.12, "env2.release": 0.18,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.5, "lfo1.fade_in": 0.25,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 1.6, "fx.dist.tone": 6200.0, "fx.dist.mix": 0.20,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.14, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "lfo1.depth", "depth": 0.55, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "TB-303 Acid Squelch Line",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Classic Roland TB-303 liquid acid line using Sharkfin waveform, Diode Acid filter and velocity accent.",
+        "tags": ["TB-303", "Roland", "Acid", "Bass", "Diode"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 8.0, "osc1.shape_param": 0.45, "osc1.edge_slew": 0.06, "osc1.pitch_semis": -12.0, "osc1.level": 0.84,
+        "osc2.level": 0.0,
+        "filter1.type": 3.0, "filter1.slope": 1.0, "filter1.cutoff": 220.0, "filter1.resonance": 0.74, "filter1.drive": 2.9, "filter1.key_track": 0.45, "filter1.env_amount": 0.56,
+        "env1.attack": 0.002, "env1.decay": 0.34, "env1.sustain": 0.35, "env1.release": 0.10,
+        "env2.attack": 0.003, "env2.decay": 0.19, "env2.sustain": 0.04, "env2.release": 0.11,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 3.4, "fx.dist.tone": 5200.0, "fx.dist.mix": 0.32,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.36, "fx.delay.tone": 4200.0, "fx.delay.mix": 0.22,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.42, "enabled": true },
+        { "source": "velocity", "destination": "filter1.resonance", "depth": 0.16, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.48, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "DX7 Crystal FM E-Bell",
+        "author": "Shield Factory",
+        "category": "Keys",
+        "notes": "80s Yamaha DX7 phase-modulated electric tine bell with fast transient harmonic strike and stereo chorus.",
+        "tags": ["DX7", "Yamaha", "FM", "Keys", "Bell", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.30, "spatial.random_pos": 0.55,
+        "osc1.shape": 0.0, "osc1.level": 0.78,
+        "osc2.shape": 11.0, "osc2.shape_param": 0.35, "osc2.pitch_semis": 19.0, "osc2.pitch_cents": 3.0, "osc2.level": 0.14,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.32,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.16,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 4800.0, "filter1.resonance": 0.12, "filter1.key_track": 0.75,
+        "env1.attack": 0.002, "env1.decay": 1.65, "env1.sustain": 0.18, "env1.release": 0.65,
+        "env2.attack": 0.001, "env2.decay": 0.14, "env2.sustain": 0.0, "env2.release": 0.12,
+        "env3.attack": 0.001, "env3.decay": 0.55, "env3.sustain": 0.05, "env3.release": 0.35,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.45, "fx.chorus.depth": 0.42, "fx.chorus.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.pre_delay": 0.025, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.32,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.46, "enabled": true },
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.22, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.28, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "CS-80 Blade Runner Brass Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Lush Yamaha CS-80 cinematic brass pad with slow filter bloom, PolyLFO per-voice drift and polyphonic aftertouch.",
+        "tags": ["CS-80", "Yamaha", "Pad", "Brass", "Cinematic", "Vangelis"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.45, "spatial.random_pos": 0.75,
+        "osc1.shape": 5.0, "osc1.shape_param": 0.38, "osc1.edge_slew": 0.16, "osc1.pitch_cents": -6.0, "osc1.level": 0.68,
+        "osc2.shape": 4.0, "osc2.shape_param": 0.55, "osc2.edge_slew": 0.16, "osc2.pitch_cents": 6.0, "osc2.level": 0.66, "osc2.unison_voices": 3.0, "osc2.unison_detune": 0.24, "osc2.unison_spread": 0.90,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 420.0, "filter1.resonance": 0.32, "filter1.drive": 1.45, "filter1.key_track": 0.65, "filter1.env_amount": 0.42,
+        "env1.attack": 0.18, "env1.decay": 0.85, "env1.sustain": 0.84, "env1.release": 1.15,
+        "env2.delay": 0.04, "env2.attack": 0.42, "env2.decay": 1.10, "env2.sustain": 0.48, "env2.release": 0.95,
+        "plfo1.shape": 0.0, "plfo1.rate": 4.8, "plfo1.depth": 0.25, "plfo1.trigger_mode": 0.0, "plfo1.fade_in": 0.40,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.35, "fx.chorus.depth": 0.38, "fx.chorus.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.42, "fx.reverb.width": 1.0, "fx.reverb.mix": 0.44,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.44, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.65, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.22, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Buchla West Coast Fold Pluck",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Buchla Music Easel complex oscillator pluck combining wavefolding, phase bend, warp modulation and lowpass gate envelope.",
+        "tags": ["Buchla", "West Coast", "Wavefold", "Pluck", "Modular"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.25, "spatial.random_pos": 0.65,
+        "osc1.shape": 1.0, "osc1.bend": 0.18, "osc1.fold": 2.2, "osc1.fold_offset": 0.12, "osc1.level": 0.80,
+        "osc2.shape": 6.0, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 2.0, "osc2.level": 0.28,
+        "osc_mod.source": 0.0, "osc_mod.warp_mode": 1.0, "osc_mod.warp_depth": 0.24,
+        "filter1.type": 5.0, "filter1.slope": 0.0, "filter1.cutoff": 680.0, "filter1.resonance": 0.28, "filter1.drive": 1.5, "filter1.key_track": 0.70, "filter1.env_amount": 0.44,
+        "env1.attack": 0.002, "env1.decay": 0.48, "env1.sustain": 0.0, "env1.release": 0.26,
+        "env2.attack": 0.003, "env2.decay": 0.32, "env2.sustain": 0.0, "env2.release": 0.20,
+        "env3.attack": 0.004, "env3.decay": 0.26, "env3.sustain": 0.0, "env3.release": 0.18,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.fold", "depth": 0.45, "enabled": true },
+        { "source": "env3", "destination": "osc1.bend", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "osc1.fold", "depth": 0.28, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc_mod.warp_depth", "depth": 0.45, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Juno-106 Sunset Chorus Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Warm Roland Juno-106 PWM pulse and sub-square pad bathed in lush BBD stereo chorus and tape-style reverb.",
+        "tags": ["Juno-106", "Roland", "Pad", "Chorus", "Synthwave", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.35, "spatial.random_pos": 0.45,
+        "osc1.shape": 3.0, "osc1.skew": 0.48, "osc1.edge_slew": 0.14, "osc1.level": 0.74,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.16, "osc2.pitch_cents": 4.0, "osc2.level": 0.46,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.48,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 920.0, "filter1.resonance": 0.22, "filter1.drive": 1.25, "filter1.key_track": 0.60, "filter1.env_amount": 0.28,
+        "env1.attack": 0.085, "env1.decay": 0.75, "env1.sustain": 0.86, "env1.release": 0.68,
+        "env2.attack": 0.12, "env2.decay": 0.90, "env2.sustain": 0.42, "env2.release": 0.60,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.85, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.52, "fx.chorus.depth": 0.58, "fx.chorus.feedback": 0.18, "fx.chorus.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.pre_delay": 0.02, "fx.reverb.damping": 0.48, "fx.reverb.mix": 0.34,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.skew", "depth": 0.38, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.35, "enabled": true }
+      ]
+    }
+  ]
+}

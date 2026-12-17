@@ -5,6 +5,7 @@
 #include <atomic>
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 namespace shield::midi {
 
@@ -99,6 +100,21 @@ public:
 
     std::uint32_t revision() const noexcept {
         return revision_.load(std::memory_order_acquire);
+    }
+
+    std::vector<MidiCcBinding> exportAllBindings() const {
+        std::vector<MidiCcBinding> result;
+        for (std::size_t i = 0; i < kTableSize; ++i) {
+            const std::uint16_t raw = table_[i].load(std::memory_order_acquire);
+            if (raw != kUnassigned && raw < params::kNumParameters) {
+                result.push_back(MidiCcBinding{
+                    .channel  = static_cast<std::uint8_t>((i / kNumCcs) + 1),
+                    .ccNumber = static_cast<std::uint8_t>(i % kNumCcs),
+                    .paramId  = static_cast<params::ParamId>(raw)
+                });
+            }
+        }
+        return result;
     }
 
 private:

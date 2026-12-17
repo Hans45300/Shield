@@ -1,0 +1,1023 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Shield 1980",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Prophet-5 Poly Mod Brass",
+        "author": "Shield Factory",
+        "category": "Brass",
+        "notes": "80s Prophet-5 poly-mod brass using Saw & Square with Env3 cross-modulating pitch/filter and poly aftertouch vibrato.",
+        "tags": ["Prophet-5", "1980s", "Brass", "PolyMod", "Aftertouch", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.32, "spatial.random_pos": 0.62,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_cents": -5.0, "osc1.level": 0.76,
+        "osc2.shape": 3.0, "osc2.skew": 0.42, "osc2.edge_slew": 0.12, "osc2.pitch_cents": 6.0, "osc2.level": 0.72,
+        "sub.shape": 2.0, "sub.octave_down": 0.0, "sub.level": 0.36,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 2.0, "osc_mod.fm_depth": 0.04,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 340.0, "filter1.resonance": 0.34, "filter1.drive": 1.45, "filter1.key_track": 0.68, "filter1.env_amount": 0.46,
+        "env1.attack": 0.024, "env1.decay": 0.68, "env1.sustain": 0.82, "env1.release": 0.42,
+        "env2.attack": 0.055, "env2.decay": 0.74, "env2.sustain": 0.38, "env2.release": 0.38,
+        "env3.attack": 0.002, "env3.decay": 0.085, "env3.sustain": 0.0, "env3.release": 0.08,
+        "plfo1.shape": 0.0, "plfo1.rate": 5.4, "plfo1.depth": 0.15, "plfo1.trigger_mode": 0.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.32, "fx.chorus.mix": 0.24,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.28,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.22, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "env2.attack", "depth": -0.04, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.70, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.20, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.20, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "OB-Xa Velvet Detune Strings",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Oberheim OB-Xa warm Saw & PWM Square string machine with multi-stage envelope swell and per-voice PWM drift.",
+        "tags": ["Oberheim", "OB-Xa", "1980s", "Strings", "Pad", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.48, "spatial.random_pos": 0.78,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.16, "osc1.pitch_cents": -8.0, "osc1.level": 0.70,
+        "osc2.shape": 3.0, "osc2.skew": 0.46, "osc2.edge_slew": 0.15, "osc2.pitch_cents": 8.0, "osc2.level": 0.66,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 520.0, "filter1.resonance": 0.24, "filter1.drive": 1.30, "filter1.key_track": 0.64, "filter1.env_amount": 0.34,
+        "env1.attack": 0.24, "env1.decay": 0.90, "env1.sustain": 0.86, "env1.release": 1.25,
+        "env2.delay": 0.06, "env2.attack": 0.48, "env2.decay": 1.20, "env2.sustain": 0.52, "env2.release": 1.10,
+        "env3.attack": 0.85, "env3.decay": 1.80, "env3.sustain": 0.60, "env3.release": 1.40,
+        "plfo1.shape": 0.0, "plfo1.rate": 0.68, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
+        "plfo2.shape": 0.0, "plfo2.rate": 0.23, "plfo2.depth": 1.0, "plfo2.trigger_mode": 0.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.52, "fx.chorus.feedback": 0.16, "fx.chorus.mix": 0.42,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.86, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.40,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "osc2.skew", "depth": 0.36, "enabled": true },
+        { "source": "plfo2", "destination": "osc1.pitch_cents", "depth": 0.07, "enabled": true },
+        { "source": "env3", "destination": "spatial.width", "depth": 0.24, "enabled": true },
+        { "source": "velocity", "destination": "env1.attack", "depth": -0.14, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.22, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc2.level", "depth": 0.22, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Synclavier FM Sine Harp",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "1980s Synclavier digital FM harp crafted solely from Sine waves, multi-stage harmonic envelopes and poly aftertouch shimmer.",
+        "tags": ["Synclavier", "1980s", "FM", "Pluck", "Harp", "Sine", "Aftertouch"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.36, "spatial.random_pos": 0.68,
+        "osc1.shape": 0.0, "osc1.level": 0.80,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 2.0, "osc2.level": 0.22,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.34,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.06,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 3200.0, "filter1.resonance": 0.16, "filter1.key_track": 0.80, "filter1.env_amount": 0.24,
+        "env1.attack": 0.002, "env1.decay": 1.45, "env1.sustain": 0.12, "env1.release": 0.75,
+        "env2.attack": 0.001, "env2.decay": 0.12, "env2.sustain": 0.0, "env2.release": 0.14,
+        "env3.attack": 0.002, "env3.decay": 0.46, "env3.sustain": 0.04, "env3.release": 0.30,
+        "env4.delay": 0.12, "env4.attack": 0.35, "env4.decay": 0.90, "env4.sustain": 0.18, "env4.release": 0.60,
+        "plfo1.shape": 0.0, "plfo1.rate": 6.2, "plfo1.depth": 0.0, "plfo1.trigger_mode": 1.0,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6800.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.pre_delay": 0.025, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.36,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.44, "enabled": true },
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.20, "enabled": true },
+        { "source": "env4", "destination": "osc2.level", "depth": 0.24, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.26, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc_mod.fm_depth", "depth": 0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.60, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.24, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Jupiter-8 Cross-Mod Sync Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Roland Jupiter-8 expressive sync & cross-mod solo lead with velocity bite, envelope pitch sweep and poly aftertouch vibrato.",
+        "tags": ["Jupiter-8", "Roland", "1980s", "Lead", "Sync", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.10, "osc1.pitch_semis": 7.0, "osc1.level": 0.76,
+        "osc2.shape": 3.0, "osc2.skew": 0.38, "osc2.edge_slew": 0.10, "osc2.pitch_semis": 0.0, "osc2.level": 0.64,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "osc_mod.source": 0.0, "osc_mod.sync_mode": 1.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.05,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1450.0, "filter1.resonance": 0.34, "filter1.drive": 1.38, "filter1.key_track": 0.72, "filter1.env_amount": 0.32,
+        "env1.attack": 0.008, "env1.decay": 0.45, "env1.sustain": 0.86, "env1.release": 0.32,
+        "env2.attack": 0.018, "env2.decay": 0.48, "env2.sustain": 0.36, "env2.release": 0.28,
+        "env3.attack": 0.004, "env3.decay": 0.28, "env3.sustain": 0.10, "env3.release": 0.20,
+        "plfo1.shape": 0.0, "plfo1.rate": 5.6, "plfo1.depth": 0.12, "plfo1.fade_in": 0.25,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.26, "enabled": true },
+        { "source": "velocity", "destination": "env3.decay", "depth": 0.12, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.pitch_semis", "depth": 0.16, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.68, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc_mod.fm_depth", "depth": 0.34, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "D-50 Fantasia Bell Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "Roland D-50 LA-synthesis classic combining a crystalline Sine-FM attack transient with a warm Saw/Square breathy pad.",
+        "tags": ["D-50", "Roland", "1980s", "Fantasia", "Pad", "Bell", "Sine", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.44, "spatial.random_pos": 0.72,
+        "osc1.shape": 0.0, "osc1.level": 0.68,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.16, "osc2.pitch_cents": 5.0, "osc2.level": 0.10,
+        "sub.shape": 3.0, "sub.skew": 0.44, "sub.octave_down": 0.0, "sub.level": 0.08,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.02,
+        "noise.color": 0.35, "noise.resonance": 0.45, "noise.level": 0.0,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 640.0, "filter1.resonance": 0.26, "filter1.drive": 1.25, "filter1.key_track": 0.66, "filter1.env_amount": 0.32,
+        "env1.attack": 0.004, "env1.decay": 1.40, "env1.sustain": 0.78, "env1.release": 1.15,
+        "env2.attack": 0.001, "env2.decay": 0.18, "env2.sustain": 0.0, "env2.release": 0.15,
+        "env3.delay": 0.08, "env3.attack": 0.55, "env3.decay": 1.20, "env3.sustain": 0.80, "env3.release": 1.10,
+        "env4.attack": 0.003, "env4.decay": 0.14, "env4.sustain": 0.0, "env4.release": 0.10,
+        "plfo1.shape": 0.0, "plfo1.rate": 0.90, "plfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.46, "fx.chorus.mix": 0.38,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.44,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.48, "enabled": true },
+        { "source": "env3", "destination": "osc2.level", "depth": 0.62, "enabled": true },
+        { "source": "env3", "destination": "sub.level", "depth": 0.48, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.24, "enabled": true },
+        { "source": "plfo1", "destination": "sub.skew", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.30, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc2.level", "depth": 0.25, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Polysix Punchy Italo Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "1980s Korg Polysix punchy octave bass blending Saw, Square PWM and Sine sub with velocity filter punch and Ensemble chorus.",
+        "tags": ["Polysix", "Korg", "1980s", "Bass", "Italo", "Saw", "Square", "Sine"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_semis": -12.0, "osc1.level": 0.78,
+        "osc2.shape": 3.0, "osc2.skew": 0.40, "osc2.edge_slew": 0.12, "osc2.pitch_semis": 0.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.54,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.62,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 150.0, "filter1.resonance": 0.38, "filter1.drive": 1.85, "filter1.key_track": 0.56, "filter1.env_amount": 0.54,
+        "env1.attack": 0.002, "env1.decay": 0.38, "env1.sustain": 0.52, "env1.release": 0.14,
+        "env2.attack": 0.003, "env2.decay": 0.21, "env2.sustain": 0.06, "env2.release": 0.14,
+        "env3.attack": 0.001, "env3.decay": 0.045, "env3.sustain": 0.0, "env3.release": 0.05,
+        "lfo1.shape": 0.0, "lfo1.rate": 1.35, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.62, "fx.chorus.depth": 0.30, "fx.chorus.mix": 0.22,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.14, "enabled": true },
+        { "source": "lfo1", "destination": "osc2.skew", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "env2.decay", "depth": 0.08, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "CS-80 Ring Mod Space Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Yamaha CS-80 expressive Sine/Saw lead with poly-aftertouch ring modulation shimmer, filter bloom and pitch ribbon glide.",
+        "tags": ["CS-80", "Yamaha", "1980s", "Lead", "RingMod", "Aftertouch", "Sine", "Saw"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.38, "spatial.random_pos": 0.65,
+        "osc1.shape": 0.0, "osc1.level": 0.74,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.14, "osc2.pitch_semis": 7.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.46,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.04,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 620.0, "filter1.resonance": 0.36, "filter1.drive": 1.40, "filter1.key_track": 0.72, "filter1.env_amount": 0.36,
+        "env1.attack": 0.065, "env1.decay": 0.70, "env1.sustain": 0.88, "env1.release": 0.75,
+        "env2.attack": 0.14, "env2.decay": 0.85, "env2.sustain": 0.45, "env2.release": 0.65,
+        "env3.attack": 0.008, "env3.decay": 0.18, "env3.sustain": 0.0, "env3.release": 0.12,
+        "plfo1.shape": 0.0, "plfo1.rate": 5.2, "plfo1.depth": 0.10, "plfo1.trigger_mode": 0.0,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.42,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.14, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc_mod.amp_mix", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.72, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.24, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.24, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "DX7 Electric Tine Piano",
+        "author": "Shield Factory",
+        "category": "Keys",
+        "notes": "1983 Yamaha DX7 Rhodes-style FM electric piano built purely from Sine waves with velocity bell bark and tremolo.",
+        "tags": ["DX7", "Yamaha", "1980s", "Keys", "EPiano", "FM", "Sine", "Aftertouch"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.34, "spatial.random_pos": 0.50,
+        "osc1.shape": 0.0, "osc1.level": 0.82,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 24.0, "osc2.pitch_cents": 2.0, "osc2.level": 0.14,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.36,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.05,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 2600.0, "filter1.resonance": 0.14, "filter1.key_track": 0.75, "filter1.env_amount": 0.22,
+        "env1.attack": 0.002, "env1.decay": 2.20, "env1.sustain": 0.16, "env1.release": 0.55,
+        "env2.attack": 0.001, "env2.decay": 0.09, "env2.sustain": 0.0, "env2.release": 0.10,
+        "env3.attack": 0.002, "env3.decay": 0.65, "env3.sustain": 0.06, "env3.release": 0.35,
+        "lfo1.shape": 0.0, "lfo1.rate": 4.2, "lfo1.depth": 0.18,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.28,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.38, "enabled": true },
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.18, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.42, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.28, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pan", "depth": 0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc_mod.fm_depth", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.depth", "depth": 0.55, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Juno-60 Arpeggio Pluck",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Snappy 1982 Roland Juno-60 arpeggiator pluck combining Saw, PWM Square and sub-octave with velocity decay and stereo chorus.",
+        "tags": ["Juno-60", "Roland", "1980s", "Pluck", "Arp", "Synthpop", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.30, "spatial.random_pos": 0.48,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.level": 0.76,
+        "osc2.shape": 3.0, "osc2.skew": 0.44, "osc2.edge_slew": 0.12, "osc2.pitch_cents": 4.0, "osc2.level": 0.62,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.46,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 380.0, "filter1.resonance": 0.34, "filter1.drive": 1.32, "filter1.key_track": 0.66, "filter1.env_amount": 0.52,
+        "env1.attack": 0.002, "env1.decay": 0.42, "env1.sustain": 0.18, "env1.release": 0.26,
+        "env2.attack": 0.002, "env2.decay": 0.22, "env2.sustain": 0.04, "env2.release": 0.18,
+        "plfo1.shape": 0.0, "plfo1.rate": 1.45, "plfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.54, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.44,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.36, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.24,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "osc2.skew", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "env2.decay", "depth": 0.10, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Minimoog Thriller Sub Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "80s pop/funk Minimoog bass blending Square, Saw and Sine sub through a 24dB Ladder filter with snappy velocity bite.",
+        "tags": ["Minimoog", "Moog", "1980s", "Bass", "Funk", "Pop", "Square", "Saw", "Sine"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 3.0, "osc1.skew": 0.46, "osc1.edge_slew": 0.12, "osc1.pitch_semis": -12.0, "osc1.level": 0.78,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.12, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.64,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.66,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 145.0, "filter1.resonance": 0.40, "filter1.drive": 2.10, "filter1.key_track": 0.52, "filter1.env_amount": 0.54,
+        "env1.attack": 0.002, "env1.decay": 0.36, "env1.sustain": 0.64, "env1.release": 0.14,
+        "env2.attack": 0.003, "env2.decay": 0.20, "env2.sustain": 0.06, "env2.release": 0.14,
+        "env3.attack": 0.001, "env3.decay": 0.04, "env3.sustain": 0.0, "env3.release": 0.04,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 1.5, "fx.dist.tone": 5800.0, "fx.dist.mix": 0.18,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.78
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.12, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "filter1.drive", "depth": 0.22, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.28, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "PPG Wave Choir Sweep",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "80s hybrid vocal choir pad using FM-modulated Sine/Square partials, bandpass/lowpass morphing and poly-aftertouch breath.",
+        "tags": ["PPG", "Hybrid", "1980s", "Pad", "Choir", "Vocal", "Sine", "Square"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.50, "spatial.random_pos": 0.80,
+        "osc1.shape": 0.0, "osc1.level": 0.74,
+        "osc2.shape": 3.0, "osc2.skew": 0.35, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.42,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.46,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.08,
+        "noise.color": 0.20, "noise.resonance": 0.55, "noise.level": 0.04,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 720.0, "filter1.resonance": 0.36, "filter1.morph": 0.22, "filter1.key_track": 0.74, "filter1.env_amount": 0.26,
+        "env1.attack": 0.28, "env1.decay": 0.95, "env1.sustain": 0.86, "env1.release": 1.35,
+        "env2.attack": 0.42, "env2.decay": 1.10, "env2.sustain": 0.52, "env2.release": 1.10,
+        "plfo1.shape": 0.0, "plfo1.rate": 4.9, "plfo1.depth": 0.14, "plfo1.fade_in": 0.45,
+        "plfo2.shape": 0.0, "plfo2.rate": 0.35, "plfo2.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.38, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.46,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "plfo2", "destination": "filter1.morph", "depth": 0.24, "enabled": true },
+        { "source": "plfo2", "destination": "osc2.skew", "depth": 0.30, "enabled": true },
+        { "source": "velocity", "destination": "noise.level", "depth": 0.12, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.65, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.18, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Matrix-12 S&H Rhythm Keys",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Oberheim Matrix-12 polyphonic Sample & Hold rhythmic keys modulating Square width and filter cutoff per voice.",
+        "tags": ["Matrix-12", "Oberheim", "1980s", "Pluck", "S&H", "Rhythm", "Saw", "Square"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.36, "spatial.random_pos": 0.64,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.level": 0.72,
+        "osc2.shape": 3.0, "osc2.skew": 0.38, "osc2.edge_slew": 0.12, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.58,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.40,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 480.0, "filter1.resonance": 0.38, "filter1.drive": 1.35, "filter1.key_track": 0.64, "filter1.env_amount": 0.34,
+        "env1.attack": 0.004, "env1.decay": 0.56, "env1.sustain": 0.42, "env1.release": 0.38,
+        "env2.attack": 0.005, "env2.decay": 0.30, "env2.sustain": 0.12, "env2.release": 0.24,
+        "plfo1.category": 1.0, "plfo1.rate_mode": 2.0, "plfo1.division": 7.0, "plfo1.depth": 1.0, "plfo1.bipolar": 1.0,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "filter1.cutoff", "depth": 0.26, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.skew", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.resonance", "depth": 0.24, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Jupiter-8 Poly Unison Stab",
+        "author": "Shield Factory",
+        "category": "Synth",
+        "notes": "80s Roland Jupiter-8 punchy polyphonic Saw & Square stab with detuned unison spread and velocity filter snap.",
+        "tags": ["Jupiter-8", "Roland", "1980s", "Synth", "Stab", "Unison", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.40, "spatial.random_pos": 0.65,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.level": 0.72, "osc1.unison_voices": 3.0, "osc1.unison_detune": 0.22, "osc1.unison_spread": 0.85,
+        "osc2.shape": 3.0, "osc2.skew": 0.42, "osc2.edge_slew": 0.12, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.56,
+        "sub.shape": 2.0, "sub.octave_down": 0.0, "sub.level": 0.40,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 420.0, "filter1.resonance": 0.32, "filter1.drive": 1.45, "filter1.key_track": 0.66, "filter1.env_amount": 0.50,
+        "env1.attack": 0.003, "env1.decay": 0.44, "env1.sustain": 0.24, "env1.release": 0.28,
+        "env2.attack": 0.004, "env2.decay": 0.26, "env2.sustain": 0.08, "env2.release": 0.22,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.42, "fx.chorus.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "osc1.unison_detune", "depth": 0.14, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.35, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "DX7 Solid Bass Guitar",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Classic 1980s Yamaha DX7 Solid Bass using Sine phase modulation, snappy transient pluck envelope and velocity slap.",
+        "tags": ["DX7", "Yamaha", "1980s", "Bass", "SolidBass", "FM", "Sine", "House"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 0.0, "osc1.pitch_semis": -12.0, "osc1.level": 0.84,
+        "osc2.shape": 0.0, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 2.0, "osc2.level": 0.18,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.56,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.14,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1800.0, "filter1.resonance": 0.18, "filter1.drive": 1.35, "filter1.key_track": 0.65, "filter1.env_amount": 0.24,
+        "env1.attack": 0.002, "env1.decay": 0.48, "env1.sustain": 0.42, "env1.release": 0.16,
+        "env2.attack": 0.001, "env2.decay": 0.11, "env2.sustain": 0.0, "env2.release": 0.10,
+        "env3.attack": 0.001, "env3.decay": 0.34, "env3.sustain": 0.12, "env3.release": 0.14,
+        "env4.attack": 0.001, "env4.decay": 0.035, "env4.sustain": 0.0, "env4.release": 0.03,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 1.4, "fx.dist.tone": 6400.0, "fx.dist.mix": 0.16,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.78
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.44, "enabled": true },
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.24, "enabled": true },
+        { "source": "env4", "destination": "osc1.pitch_semis", "depth": 0.14, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.38, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc_mod.fm_depth", "depth": 0.22, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "OB-8 Jump Poly Brass",
+        "author": "Shield Factory",
+        "category": "Brass",
+        "notes": "Anthemic 1984 Oberheim OB-8 stadium poly-saw brass with wide stereo pan spread, punchy filter attack and aftertouch swell.",
+        "tags": ["Oberheim", "OB-8", "1980s", "Brass", "Anthem", "Saw", "Aftertouch"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.46, "spatial.random_pos": 0.80,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.14, "osc1.pitch_cents": -7.0, "osc1.level": 0.76, "osc1.pan": -0.25,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.14, "osc2.pitch_cents": 7.0, "osc2.level": 0.76, "osc2.pan": 0.25,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.38,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 560.0, "filter1.resonance": 0.26, "filter1.drive": 1.48, "filter1.key_track": 0.68, "filter1.env_amount": 0.44,
+        "env1.attack": 0.014, "env1.decay": 0.62, "env1.sustain": 0.84, "env1.release": 0.36,
+        "env2.attack": 0.022, "env2.decay": 0.58, "env2.sustain": 0.42, "env2.release": 0.34,
+        "plfo1.shape": 0.0, "plfo1.rate": 5.3, "plfo1.depth": 0.10, "plfo1.fade_in": 0.30,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.40, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.32,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.62, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.18, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Fairlight CMI Glass Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "80s Fairlight CMI ethereal glass harmonic pad blending pure Sine partials, filtered air breath and polyphonic aftertouch shimmer.",
+        "tags": ["Fairlight", "CMI", "1980s", "Pad", "Glass", "Ethereal", "Sine", "Aftertouch"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.50, "spatial.random_pos": 0.82,
+        "osc1.shape": 0.0, "osc1.level": 0.72,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 19.0, "osc2.pitch_cents": 3.0, "osc2.level": 0.36,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.05,
+        "noise.color": 0.45, "noise.resonance": 0.62, "noise.level": 0.05,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1400.0, "filter1.resonance": 0.28, "filter1.key_track": 0.76, "filter1.env_amount": 0.26,
+        "env1.attack": 0.32, "env1.decay": 1.20, "env1.sustain": 0.84, "env1.release": 1.45,
+        "env2.attack": 0.45, "env2.decay": 1.30, "env2.sustain": 0.48, "env2.release": 1.20,
+        "env3.attack": 0.015, "env3.decay": 0.42, "env3.sustain": 0.08, "env3.release": 0.35,
+        "plfo1.shape": 0.0, "plfo1.rate": 0.42, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
+        "plfo2.shape": 0.0, "plfo2.rate": 5.5, "plfo2.depth": 0.08,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.36, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.46,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.24, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.level", "depth": 0.22, "enabled": true },
+        { "source": "velocity", "destination": "noise.level", "depth": 0.14, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc_mod.fm_depth", "depth": 0.26, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo2.depth", "depth": 0.65, "enabled": true },
+        { "source": "plfo2", "destination": "osc2.pitch_cents", "depth": 0.20, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "SH-101 Liquid Electro Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "1982 Roland SH-101 rubbery electro/synthwave bass mixing Saw, PWM Square and sub-square with resonant 24dB filter envelope.",
+        "tags": ["SH-101", "Roland", "1980s", "Bass", "Electro", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_semis": -12.0, "osc1.level": 0.76,
+        "osc2.shape": 3.0, "osc2.skew": 0.44, "osc2.edge_slew": 0.12, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 3.0, "osc2.level": 0.58,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.62,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 140.0, "filter1.resonance": 0.48, "filter1.drive": 1.65, "filter1.key_track": 0.58, "filter1.env_amount": 0.58,
+        "env1.attack": 0.002, "env1.decay": 0.34, "env1.sustain": 0.54, "env1.release": 0.12,
+        "env2.attack": 0.002, "env2.decay": 0.18, "env2.sustain": 0.05, "env2.release": 0.12,
+        "lfo1.shape": 0.0, "lfo1.rate": 1.65, "lfo1.depth": 1.0,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.30, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.18,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc2.skew", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "filter1.resonance", "depth": 0.14, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Prophet-VS Vector Sine Clav",
+        "author": "Shield Factory",
+        "category": "Keys",
+        "notes": "1986 Sequential Prophet-VS percussive hybrid clavinet combining Sine ring-mod transient, Square body and poly-aftertouch bite.",
+        "tags": ["Prophet-VS", "Sequential", "1980s", "Keys", "Clav", "Sine", "Square", "Aftertouch"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.32, "spatial.random_pos": 0.56,
+        "osc1.shape": 3.0, "osc1.skew": 0.32, "osc1.edge_slew": 0.10, "osc1.level": 0.76,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 19.0, "osc2.pitch_cents": 3.0, "osc2.level": 0.36,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.14,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 520.0, "filter1.resonance": 0.36, "filter1.drive": 1.40, "filter1.key_track": 0.70, "filter1.env_amount": 0.48,
+        "env1.attack": 0.002, "env1.decay": 0.54, "env1.sustain": 0.16, "env1.release": 0.28,
+        "env2.attack": 0.001, "env2.decay": 0.22, "env2.sustain": 0.05, "env2.release": 0.18,
+        "env3.attack": 0.001, "env3.decay": 0.16, "env3.sustain": 0.02, "env3.release": 0.14,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.58, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.24,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc_mod.amp_mix", "depth": 0.44, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.amp_mix", "depth": 0.26, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.skew", "depth": -0.24, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "JX-8P Soundtrack Poly Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "1985 Roland JX-8P lush DCO soundtrack pad layering Saw, PWM Square and Sine sub with poly-aftertouch warmth and chorus.",
+        "tags": ["JX-8P", "Roland", "1980s", "Pad", "Soundtrack", "Saw", "Square", "Sine"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.46, "spatial.random_pos": 0.74,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.16, "osc1.pitch_cents": -6.0, "osc1.level": 0.72,
+        "osc2.shape": 3.0, "osc2.skew": 0.46, "osc2.edge_slew": 0.15, "osc2.pitch_cents": 6.0, "osc2.level": 0.68,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.48,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 480.0, "filter1.resonance": 0.28, "filter1.drive": 1.36, "filter1.key_track": 0.66, "filter1.env_amount": 0.38,
+        "env1.attack": 0.22, "env1.decay": 0.95, "env1.sustain": 0.86, "env1.release": 1.30,
+        "env2.delay": 0.05, "env2.attack": 0.44, "env2.decay": 1.15, "env2.sustain": 0.46, "env2.release": 1.05,
+        "plfo1.shape": 0.0, "plfo1.rate": 0.72, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
+        "plfo2.shape": 0.0, "plfo2.rate": 5.1, "plfo2.depth": 0.08,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.56, "fx.chorus.feedback": 0.18, "fx.chorus.mix": 0.46,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.42,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "osc2.skew", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "env1.attack", "depth": -0.12, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo2.depth", "depth": 0.64, "enabled": true },
+        { "source": "plfo2", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "plfo2", "destination": "osc2.pitch_cents", "depth": 0.18, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "DX7 Marimba Wood Mallet",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "80s Yamaha DX7 hollow wooden marimba mallet built from Sine waves, fast 2-octave harmonic strike and stereo ping-pong delay.",
+        "tags": ["DX7", "Yamaha", "1980s", "Pluck", "Marimba", "Mallet", "FM", "Sine"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.36, "spatial.random_pos": 0.68,
+        "osc1.shape": 0.0, "osc1.level": 0.82,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 24.0, "osc2.pitch_cents": 2.0, "osc2.level": 0.16,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.34,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.04,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 2200.0, "filter1.resonance": 0.22, "filter1.key_track": 0.80, "filter1.env_amount": 0.28,
+        "env1.attack": 0.001, "env1.decay": 0.36, "env1.sustain": 0.0, "env1.release": 0.24,
+        "env2.attack": 0.001, "env2.decay": 0.045, "env2.sustain": 0.0, "env2.release": 0.05,
+        "env3.attack": 0.001, "env3.decay": 0.18, "env3.sustain": 0.0, "env3.release": 0.14,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.28,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.46, "enabled": true },
+        { "source": "env3", "destination": "filter1.cutoff", "depth": 0.24, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.38, "enabled": true },
+        { "source": "velocity", "destination": "env1.decay", "depth": 0.12, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.26, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "MS-20 Screaming Sync Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Aggressive 80s Korg MS-20 style hard-sync solo lead with resonant high-drive filter, pitch sweep and channel aftertouch bite.",
+        "tags": ["MS-20", "Korg", "1980s", "Lead", "Sync", "Aggressive", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.pitch_semis": 12.0, "osc1.level": 0.78,
+        "osc2.shape": 3.0, "osc2.skew": 0.36, "osc2.edge_slew": 0.08, "osc2.pitch_semis": 0.0, "osc2.level": 0.66,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.46,
+        "osc_mod.source": 0.0, "osc_mod.sync_mode": 1.0,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1150.0, "filter1.resonance": 0.52, "filter1.drive": 2.35, "filter1.key_track": 0.74, "filter1.env_amount": 0.38,
+        "env1.attack": 0.006, "env1.decay": 0.42, "env1.sustain": 0.86, "env1.release": 0.24,
+        "env2.attack": 0.014, "env2.decay": 0.38, "env2.sustain": 0.34, "env2.release": 0.22,
+        "env3.attack": 0.004, "env3.decay": 0.24, "env3.sustain": 0.12, "env3.release": 0.18,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.8, "lfo1.depth": 0.10, "lfo1.fade_in": 0.22,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.4, "fx.dist.tone": 6200.0, "fx.dist.mix": 0.26,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.mix": 0.24,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc1.pitch_semis", "depth": 0.22, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "lfo1.depth", "depth": 0.65, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Emulator II Organ Choir",
+        "author": "Shield Factory",
+        "category": "Keys",
+        "notes": "1984 E-mu Emulator II lo-fi synth-organ choir blending Sine fifths, hollow Square and rotary-style stereo chorus.",
+        "tags": ["Emulator", "E-mu", "1980s", "Keys", "Organ", "Choir", "Sine", "Square"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.38, "spatial.random_pos": 0.60,
+        "osc1.shape": 0.0, "osc1.level": 0.76,
+        "osc2.shape": 3.0, "osc2.skew": 0.50, "osc2.edge_slew": 0.18, "osc2.pitch_semis": 7.0, "osc2.pitch_cents": 3.0, "osc2.level": 0.46,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.52,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1250.0, "filter1.resonance": 0.24, "filter1.drive": 1.30, "filter1.key_track": 0.65, "filter1.env_amount": 0.24,
+        "env1.attack": 0.018, "env1.decay": 0.40, "env1.sustain": 0.88, "env1.release": 0.38,
+        "env2.attack": 0.002, "env2.decay": 0.055, "env2.sustain": 0.0, "env2.release": 0.06,
+        "plfo1.shape": 0.0, "plfo1.rate": 5.9, "plfo1.depth": 0.16, "plfo1.trigger_mode": 0.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.78, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.40,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.34,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc2.level", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.26, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.68, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.16, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.16, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Moog Taurus II Pedal Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Massive 80s Moog Taurus bass pedals combining two detuned Saws, -2 octave Sine sub and resonant 24dB Ladder warmth.",
+        "tags": ["Taurus", "Moog", "1980s", "Bass", "Sub", "Ladder", "Saw", "Sine"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.16, "osc1.pitch_semis": -12.0, "osc1.pitch_cents": -6.0, "osc1.level": 0.78,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.16, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.76,
+        "sub.shape": 0.0, "sub.octave_down": 1.0, "sub.level": 0.72,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 135.0, "filter1.resonance": 0.38, "filter1.drive": 2.55, "filter1.key_track": 0.50, "filter1.env_amount": 0.44,
+        "env1.attack": 0.012, "env1.decay": 0.75, "env1.sustain": 0.84, "env1.release": 0.36,
+        "env2.attack": 0.016, "env2.decay": 0.48, "env2.sustain": 0.24, "env2.release": 0.32,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 1.5, "fx.dist.tone": 4600.0, "fx.dist.mix": 0.18,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "filter1.drive", "depth": 0.24, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "CZ-101 Phase Distorted Pluck",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "1984 Casio CZ-101 resonant phase-distorted Sine/Square pluck with fast envelope bend/skew animation and stereo delay.",
+        "tags": ["CZ-101", "Casio", "1980s", "Pluck", "PhaseDistortion", "Sine", "Square"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.34, "spatial.random_pos": 0.62,
+        "osc1.shape": 0.0, "osc1.bend": 0.24, "osc1.skew": 0.36, "osc1.level": 0.80,
+        "osc2.shape": 3.0, "osc2.skew": 0.44, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.48,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 640.0, "filter1.resonance": 0.38, "filter1.drive": 1.35, "filter1.key_track": 0.72, "filter1.env_amount": 0.44,
+        "env1.attack": 0.002, "env1.decay": 0.48, "env1.sustain": 0.14, "env1.release": 0.28,
+        "env2.attack": 0.002, "env2.decay": 0.24, "env2.sustain": 0.04, "env2.release": 0.18,
+        "env3.attack": 0.001, "env3.decay": 0.18, "env3.sustain": 0.02, "env3.release": 0.14,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.26,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.bend", "depth": 0.48, "enabled": true },
+        { "source": "env3", "destination": "osc1.skew", "depth": -0.32, "enabled": true },
+        { "source": "velocity", "destination": "osc1.bend", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Memorymoog Cosmic Unison Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "1982 Memorymoog colossal 3-oscillator Ladder pad with detuned unison, slow filter bloom and polyphonic aftertouch swell.",
+        "tags": ["Memorymoog", "Moog", "1980s", "Pad", "Unison", "Ladder", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.48, "spatial.random_pos": 0.80,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.16, "osc1.pitch_cents": -7.0, "osc1.level": 0.72, "osc1.unison_voices": 3.0, "osc1.unison_detune": 0.24, "osc1.unison_spread": 0.90,
+        "osc2.shape": 3.0, "osc2.skew": 0.44, "osc2.edge_slew": 0.16, "osc2.pitch_cents": 7.0, "osc2.level": 0.64,
+        "sub.shape": 2.0, "sub.octave_down": 0.0, "sub.level": 0.48,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 380.0, "filter1.resonance": 0.32, "filter1.drive": 1.75, "filter1.key_track": 0.64, "filter1.env_amount": 0.42,
+        "env1.attack": 0.26, "env1.decay": 1.10, "env1.sustain": 0.86, "env1.release": 1.35,
+        "env2.delay": 0.06, "env2.attack": 0.52, "env2.decay": 1.25, "env2.sustain": 0.48, "env2.release": 1.15,
+        "plfo1.shape": 0.0, "plfo1.rate": 0.62, "plfo1.depth": 1.0,
+        "plfo2.shape": 0.0, "plfo2.rate": 5.2, "plfo2.depth": 0.08,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.36, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.38,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.44,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "osc2.skew", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo2.depth", "depth": 0.65, "enabled": true },
+        { "source": "plfo2", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "plfo2", "destination": "osc2.pitch_cents", "depth": 0.18, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "DX7 Tubular Chime Bells",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "80s Yamaha DX7 orchestral tubular bells using inharmonic Sine FM ratios, long cathedral decay and polyphonic shimmer.",
+        "tags": ["DX7", "Yamaha", "1980s", "Pluck", "Bells", "Chimes", "FM", "Sine"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.42, "spatial.random_pos": 0.76,
+        "osc1.shape": 0.0, "osc1.level": 0.80,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 19.0, "osc2.pitch_cents": 14.0, "osc2.level": 0.24,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.36,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.12,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 4400.0, "filter1.resonance": 0.16, "filter1.key_track": 0.82, "filter1.env_amount": 0.22,
+        "env1.attack": 0.001, "env1.decay": 2.80, "env1.sustain": 0.06, "env1.release": 1.40,
+        "env2.attack": 0.001, "env2.decay": 0.16, "env2.sustain": 0.0, "env2.release": 0.14,
+        "env3.attack": 0.002, "env3.decay": 0.95, "env3.sustain": 0.08, "env3.release": 0.65,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.38, "fx.chorus.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.46,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.48, "enabled": true },
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.24, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "env1.decay", "depth": 0.18, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc_mod.fm_depth", "depth": 0.26, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Sequential Six-Trak Pulse Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "1984 Sequential Six-Trak punchy sequenced synth-bass pairing narrow Square PWM, Saw body and snappy 24dB filter envelope.",
+        "tags": ["Six-Trak", "Sequential", "1980s", "Bass", "Sequencer", "Square", "Saw"],
+        "favorite": false
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 3.0, "osc1.skew": 0.30, "osc1.edge_slew": 0.10, "osc1.pitch_semis": -12.0, "osc1.level": 0.80,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.10, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.62,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.54,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 160.0, "filter1.resonance": 0.42, "filter1.drive": 1.65, "filter1.key_track": 0.60, "filter1.env_amount": 0.56,
+        "env1.attack": 0.002, "env1.decay": 0.32, "env1.sustain": 0.36, "env1.release": 0.12,
+        "env2.attack": 0.002, "env2.decay": 0.17, "env2.sustain": 0.04, "env2.release": 0.11,
+        "lfo1.shape": 0.0, "lfo1.rate": 1.85, "lfo1.depth": 1.0,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.32, "fx.delay.tone": 5000.0, "fx.delay.mix": 0.20,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.skew", "depth": 0.26, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "osc1.skew", "depth": -0.16, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Oscar Duophonic Screamer Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "1983 Oxford OSCar aggressive duophonic lead combining detuned Saw/Square with high-drive Steiner-Parker filter and pitch attack.",
+        "tags": ["OSCar", "1980s", "Lead", "Duophonic", "Steiner", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.pitch_semis": 0.0, "osc1.pitch_cents": -5.0, "osc1.level": 0.78,
+        "osc2.shape": 3.0, "osc2.skew": 0.38, "osc2.edge_slew": 0.08, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.64,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.48,
+        "filter1.type": 5.0, "filter1.slope": 2.0, "filter1.cutoff": 920.0, "filter1.resonance": 0.48, "filter1.drive": 2.65, "filter1.key_track": 0.72, "filter1.env_amount": 0.42,
+        "env1.attack": 0.006, "env1.decay": 0.44, "env1.sustain": 0.86, "env1.release": 0.26,
+        "env2.attack": 0.012, "env2.decay": 0.36, "env2.sustain": 0.32, "env2.release": 0.22,
+        "env3.attack": 0.002, "env3.decay": 0.055, "env3.sustain": 0.0, "env3.release": 0.04,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.7, "lfo1.depth": 0.10, "lfo1.fade_in": 0.24,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.2, "fx.dist.tone": 6600.0, "fx.dist.mix": 0.24,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.24,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.16, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "lfo1.depth", "depth": 0.65, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.resonance", "depth": 0.26, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Elka Synthex Laser Harp",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "1982 Elka Synthex iconic Jean-Michel Jarre laser harp lead using cross-modulated Square/Saw, resonant filter sweep and BBD chorus.",
+        "tags": ["Synthex", "Elka", "1980s", "Lead", "LaserHarp", "Jarre", "Square", "Saw"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.40, "spatial.random_pos": 0.66,
+        "osc1.shape": 3.0, "osc1.skew": 0.34, "osc1.edge_slew": 0.10, "osc1.level": 0.78,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.10, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.64,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 2.0, "osc_mod.fm_depth": 0.06,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 680.0, "filter1.resonance": 0.46, "filter1.drive": 1.45, "filter1.key_track": 0.74, "filter1.env_amount": 0.52,
+        "env1.attack": 0.002, "env1.decay": 0.68, "env1.sustain": 0.62, "env1.release": 0.48,
+        "env2.attack": 0.003, "env2.decay": 0.36, "env2.sustain": 0.18, "env2.release": 0.34,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.56, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.18, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.skew", "depth": 0.32, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Korg M1 Universe Choir Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "1988 Korg M1 iconic Universe pad layering a Sine harmonic chime attack, breathy air transient and lush Saw/Square choir.",
+        "tags": ["M1", "Korg", "1980s", "Universe", "Pad", "Choir", "Sine", "Saw", "Square"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.48, "spatial.random_pos": 0.78,
+        "osc1.shape": 0.0, "osc1.level": 0.72,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.16, "osc2.pitch_cents": 6.0, "osc2.level": 0.14,
+        "sub.shape": 3.0, "sub.skew": 0.44, "sub.octave_down": 0.0, "sub.level": 0.10,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.04,
+        "noise.color": 0.30, "noise.resonance": 0.52, "noise.level": 0.0,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 680.0, "filter1.resonance": 0.26, "filter1.drive": 1.30, "filter1.key_track": 0.68, "filter1.env_amount": 0.32,
+        "env1.attack": 0.005, "env1.decay": 1.50, "env1.sustain": 0.82, "env1.release": 1.25,
+        "env2.attack": 0.001, "env2.decay": 0.20, "env2.sustain": 0.0, "env2.release": 0.16,
+        "env3.delay": 0.10, "env3.attack": 0.62, "env3.decay": 1.30, "env3.sustain": 0.84, "env3.release": 1.15,
+        "env4.attack": 0.004, "env4.decay": 0.18, "env4.sustain": 0.0, "env4.release": 0.12,
+        "plfo1.shape": 0.0, "plfo1.rate": 0.82, "plfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.42,
+        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.46,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.44, "enabled": true },
+        { "source": "env3", "destination": "osc2.level", "depth": 0.58, "enabled": true },
+        { "source": "env3", "destination": "sub.level", "depth": 0.46, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.22, "enabled": true },
+        { "source": "plfo1", "destination": "sub.skew", "depth": 0.30, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc2.level", "depth": 0.24, "enabled": true }
+      ]
+    }
+]
+}

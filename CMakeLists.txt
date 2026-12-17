@@ -170,11 +170,24 @@ shield_link_module(shield_audio PRIVATE shield_dsp shield_modulation shield_plat
 
 shield_add_module(shield_presets "src/presets")
 shield_link_module(shield_presets PUBLIC shield_common shield_parameters shield_midi)
-shield_link_module(shield_presets PRIVATE nlohmann_json::nlohmann_json shield_platform)
+shield_link_module(shield_presets PRIVATE nlohmann_json::nlohmann_json shield_platform juce::juce_core)
 
 # --- Couche 5 : UI ---
+juce_add_binary_data(shield_assets
+    SOURCES
+        resources/icon_big.png
+)
+
 shield_add_module(shield_ui "src/ui")
-shield_link_module(shield_ui PUBLIC shield_common shield_parameters shield_midi juce::juce_gui_basics juce::juce_audio_utils juce::juce_audio_processors)
+shield_link_module(shield_ui PUBLIC
+    shield_common
+    shield_parameters
+    shield_midi
+    shield_assets
+    juce::juce_gui_basics
+    juce::juce_audio_utils
+    juce_audio_processors
+)
 shield_link_module(shield_ui PRIVATE shield_dsp melatonin_blur)
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_CONFIGURATION_TYPES)
     shield_link_module(shield_ui PRIVATE melatonin_inspector)
@@ -201,6 +214,8 @@ juce_add_plugin(Shield
     PLUGIN_CODE Shd1
     FORMATS ${SHIELD_PLUGIN_FORMATS}
     PRODUCT_NAME "Shield"
+    ICON_BIG   "${CMAKE_CURRENT_SOURCE_DIR}/resources/icon_big.png"
+    ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/resources/icon_small.png"
 )
 
 file(GLOB_RECURSE SHIELD_APP_SOURCES CONFIGURE_DEPENDS

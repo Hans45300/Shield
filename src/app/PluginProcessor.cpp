@@ -1,4 +1,5 @@
 #include "app/PluginProcessor.h"
+#include "presets/MidiMapSerializer.h"
 #include "presets/PresetSerializer.h"
 #include "UI/editor/PluginEditor.h"
 #include <algorithm>
@@ -157,6 +158,18 @@ void ShieldAudioProcessor::setStateInformation(const void* data, int sizeInBytes
     if (auto loaded = presets::PresetSerializer::deserializeFromJson(jsonView, parameterStore_, &modRoutingTable_); loaded.has_value()) {
         currentPreset_ = std::move(loaded.value());
     }
+}
+
+void ShieldAudioProcessor::saveGlobalMidiMappings() const {
+    presets::MidiMapSerializer::saveToFile(
+        presets::MidiMapSerializer::getDefaultStoragePath(),
+        midiCcMap_, parameterStore_);
+}
+
+void ShieldAudioProcessor::loadGlobalMidiMappings() {
+    presets::MidiMapSerializer::loadFromFile(
+        presets::MidiMapSerializer::getDefaultStoragePath(),
+        midiCcMap_, parameterStore_);
 }
 
 juce::AudioProcessorEditor* ShieldAudioProcessor::createEditor() {

@@ -168,6 +168,9 @@ public:
     }
 
     bool isDragging() const noexcept { return isDragging_; }
+
+    std::function<void()> onMidiMappingChanged;
+
 private:
     struct TargetEntry {
         juce::Component* control{ nullptr };
@@ -286,6 +289,7 @@ private:
             }
             if (res == 88882 && targetParamOpt.has_value()) {
                 midiCcMap_.clearParam(*targetParamOpt);
+                if (onMidiMappingChanged) onMidiMappingChanged();
                 repaint();
                 return;
             }

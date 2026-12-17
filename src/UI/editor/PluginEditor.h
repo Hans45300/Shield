@@ -41,7 +41,9 @@ public:
 private:
     void timerCallback() override;
     void syncControlsFromStore();
-
+    void openGlobalMidiMenu();
+    
+    juce::Image logoImage_;
     app::ShieldAudioProcessor& processor_;
     ShieldLookAndFeel lookAndFeel_;
 
@@ -89,6 +91,9 @@ private:
 
     std::uint32_t lastMidiRevision_{ 0 };
     std::uint32_t lastParameterRevision_{ 0 };
+
+    std::optional<params::ParamId> wasLearningParam_;
+    juce::TextButton midiMenuButton_{ "MIDI" };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessorEditor)
 };
