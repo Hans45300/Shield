@@ -197,9 +197,10 @@ endif()
 # 5. DÉFINITION DU PLUGIN SHIELD (COUCHE APP)
 # ==============================================================================
 
-set(SHIELD_PLUGIN_FORMATS VST3 Standalone)
-if(APPLE)
-    list(APPEND SHIELD_PLUGIN_FORMATS AU)
+if(WIN32 OR (UNIX AND NOT APPLE))
+    set(SHIELD_PLUGIN_FORMATS Standalone VST3 LV2)
+elseif(APPLE)
+    set(SHIELD_PLUGIN_FORMATS Standalone AU VST3)
 endif()
 
 juce_add_plugin(Shield
