@@ -13,7 +13,7 @@ ShieldAudioProcessor::ShieldAudioProcessor()
 
     for (std::size_t i = 0; i < params::kNumParameters; ++i) {
         const auto id = static_cast<params::ParamId>(i);
-        if (id == params::ParamId::UiTheme) {
+        if (id == params::ParamId::UiTheme || id == params::ParamId::MasterBpm) {
             continue;
         }
 
@@ -95,13 +95,24 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     if (totalSamples <= 0 || numChannels < 2) return;
 
     mod::TransportInfo transport{};
-    if (auto* currentPlayHead = getPlayHead()) {
-        if (const auto pos = currentPlayHead->getPosition()) {
-            if (const auto bpm = pos->getBpm()) transport.bpm = *bpm;
-            if (const auto ppq = pos->getPpqPosition()) transport.ppqPosition = *ppq;
-            transport.isPlaying = pos->getIsPlaying();
+    bool hostHasTempo = false;
+    if (wrapperType != wrapperType_Standalone) {
+        if (auto* currentPlayHead = getPlayHead()) {
+            if (const auto pos = currentPlayHead->getPosition()) {
+                if (const auto bpm = pos->getBpm(); bpm.has_value() && *bpm > 0.0) {
+                    transport.bpm = *bpm;
+                    hostHasTempo = true;
+                }
+                if (const auto ppq = pos->getPpqPosition()) transport.ppqPosition = *ppq;
+                transport.isPlaying = pos->getIsPlaying();
+            }
         }
     }
+    if (!hostHasTempo) {
+        transport.bpm = static_cast<double>(parameterStore_.getBaseValue(params::ParamId::MasterBpm));
+    }
+    hasHostTempo_.store(hostHasTempo, std::memory_order_release);
+
     keyboardState_.processNextMidiBuffer(midiMessages, 0, totalSamples, true);
 
     float* dawOutL = buffer.getWritePointer(0);

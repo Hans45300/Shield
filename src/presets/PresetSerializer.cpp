@@ -118,6 +118,9 @@ std::string PresetSerializer::serializeToJson(const params::ParameterStore& stor
             continue; // Le thème UI reste une préférence globale, pas écrasé par les presets
         }
         paramsObj[std::string(params::getStableKey(id))] = parameterValues[i];
+        if (id == params::ParamId::UiTheme || id == params::ParamId::MasterBpm) {
+            continue;
+        }
     }
     for (const auto& unknown : doc.unknownParameters) {
         if (!paramsObj.contains(unknown.key)) {
@@ -170,13 +173,14 @@ std::optional<PresetDocument> PresetSerializer::deserializeFromJson(std::string_
     auto stagedValues = store.defaultValues();
     stagedValues[static_cast<std::size_t>(params::ParamId::UiTheme)] =
         store.getBaseValue(params::ParamId::UiTheme);
+    stagedValues[static_cast<std::size_t>(params::ParamId::MasterBpm)] =
+        store.getBaseValue(params::ParamId::MasterBpm);
 
     if (root.contains("parameters") && root["parameters"].is_object()) {
         for (const auto& [key, val] : root["parameters"].items()) {
-            if (!val.is_number() || key == "ui.theme") {
+             if (!val.is_number() || key == "ui.theme" || key == "master.bpm") {
                 continue;
-            }
-            const auto numVal = static_cast<Sample>(val.get<double>());
+            }            const auto numVal = static_cast<Sample>(val.get<double>());
             if (const auto paramId = store.findByStableKey(key); paramId.has_value()) {
                 const auto idx = static_cast<std::size_t>(paramId.value());
                 const auto& meta = store.getMeta(paramId.value());

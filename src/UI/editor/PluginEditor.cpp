@@ -36,6 +36,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
           { "Light Theme", ShieldIconFactory::createIconPath(KnobIconType::ThemeLight), true }
       }),
       modulationSourcesPanel_(processor.parameterStore(), modDragOverlay_),
+      arpPanel_(processor.parameterStore()),
       midiKeyboard_(processor.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
 
     logoImage_ = juce::ImageCache::getFromMemory(
@@ -183,6 +184,23 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     voiceCounterLabel_.setColour(juce::Label::textColourId, juce::Colour(0xff38bdf8));
     addAndMakeVisible(voiceCounterLabel_);
 
+    const auto& bpmMeta = processor_.parameterStore().getMeta(params::ParamId::MasterBpm);
+    masterBpmSlider_.setSliderStyle(juce::Slider::LinearBar);
+    masterBpmSlider_.setRange(bpmMeta.minValue, bpmMeta.maxValue, 0.1);
+    masterBpmSlider_.setTextValueSuffix(" BPM");
+    masterBpmSlider_.setDoubleClickReturnValue(true, bpmMeta.defaultValue);
+    masterBpmSlider_.onDragStart   = [this] { processor_.parameterStore().beginParameterGesture(params::ParamId::MasterBpm); };
+    masterBpmSlider_.onDragEnd     = [this] { processor_.parameterStore().endParameterGesture(params::ParamId::MasterBpm); };
+    masterBpmSlider_.onValueChange = [this] {
+        processor_.parameterStore().setBaseValueFromUi(params::ParamId::MasterBpm, static_cast<float>(masterBpmSlider_.getValue()));
+    };
+    addChildComponent(masterBpmSlider_);
+    tooltipOverlay_.registerControl(masterBpmSlider_, {
+        "Master Tempo (Standalone)",
+        [formatParamValue] { return juce::String(formatParamValue(params::ParamId::MasterBpm)) + " BPM"; },
+        "Drag / Double-click: Set Standalone BPM (DAW tempo overrides in plugin mode)"
+    });
+
     helpers::initPanels(*this, modDragOverlay_, tooltipOverlay_, formatParamValue, panelList());
 
     for (std::size_t i = 0; i < lfoPanels_.size(); ++i) {
@@ -272,6 +290,12 @@ void ShieldAudioProcessorEditor::resized() {
     voiceCounterLabel_.setFont(juce::FontOptions(juce::jlimit(11.0f, 24.0f, static_cast<float>(topH) * 0.34f), juce::Font::bold));
     voiceCounterLabel_.setBounds(topBar.removeFromRight(sx(115)));
     topBar.removeFromRight(sx(8));
+    const bool showMasterBpm = !processor_.hasHostTempo();
+    masterBpmSlider_.setVisible(showMasterBpm);
+    if (showMasterBpm) {
+        masterBpmSlider_.setBounds(topBar.removeFromRight(sx(88)));
+        topBar.removeFromRight(sx(8));
+    }
 
     presetBar_.setBounds(topBar);
 
@@ -341,6 +365,9 @@ void ShieldAudioProcessorEditor::resized() {
 
     auto modulationSourcesArea = area.removeFromLeft(mixerW);
     modulationSourcesPanel_.setBounds(modulationSourcesArea.removeFromTop(modulationSourcesArea.getHeight() / 2));
+    modulationSourcesArea.removeFromTop(gap);
+
+    arpPanel_.setBounds(modulationSourcesArea);
     area.removeFromLeft(gap);
 
     const int envColW = (area.getWidth() - gap * 2) / 3;
@@ -370,6 +397,15 @@ void ShieldAudioProcessorEditor::timerCallback() {
 
     voiceCounterLabel_.setText("VOICES: " + juce::String(snap.voices.activeVoiceCount) + " / " + juce::String(static_cast<int>(kMaxPolyphony)),
                                juce::dontSendNotification);
+
+                               const bool showMasterBpm = !processor_.hasHostTempo();
+    if (masterBpmSlider_.isVisible() != showMasterBpm) {
+        resized();
+    }
+    if (showMasterBpm && !masterBpmSlider_.isMouseButtonDown()) {
+        masterBpmSlider_.setValue(processor_.parameterStore().getBaseValue(params::ParamId::MasterBpm), juce::dontSendNotification);
+    }
+
     helpers::updatePanelsFromSnapshot(snap, panelList());
     for (auto& lp : lfoPanels_) if (lp != nullptr) { lp->updateFromSnapshot(snap); lp->updateModArcs(snap.modulation.modulatedValues); }
     for (auto& ep : envPanels_) if (ep != nullptr) { ep->updateFromSnapshot(snap); ep->updateModArcs(snap.modulation.modulatedValues); }

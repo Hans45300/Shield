@@ -7,6 +7,7 @@
 #include "UI/items/ModulationDragOverlay.h"
 #include "UI/items/PresetBar.h"
 #include "UI/items/SilkscreenIcon.h"
+#include "UI/panels/ArpPanel.h"
 #include "UI/panels/EffectsPanel.h"
 #include "UI/panels/EnvelopePanel.h"
 #include "UI/panels/FilterPanel.h"
@@ -60,14 +61,6 @@ private:
     FormantPanel formantPanel_;
     NoisePanel noisePanel_;
     MixerPanel mixerPanel_;
-    std::array<std::unique_ptr<EnvelopePanel>, 6> envPanels_;
-
-    auto panelList() noexcept {
-        return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_, formantPanel_,
-                        noisePanel_, mixerPanel_, scopePanel_, oscModPanel_,
-                        distPanel_, chorusPanel_, delayPanel_, reverbPanel_, limiterPanel_);
-    }
-    
 
     DistortionPanel distPanel_;
     ChorusPanel chorusPanel_;
@@ -75,10 +68,23 @@ private:
     ReverbPanel reverbPanel_;
     LimiterPanel limiterPanel_;
 
-    ModulationDragOverlay modDragOverlay_;
     ModulationSourcesPanel modulationSourcesPanel_;
-    juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };
+    ArpPanel arpPanel_;
 
+    std::array<std::unique_ptr<EnvelopePanel>, 6> envPanels_;
+
+    return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_, formantPanel_,
+                    noisePanel_, mixerPanel_, scopePanel_, oscModPanel_, arpPanel_,
+                    distPanel_, chorusPanel_, delayPanel_, reverbPanel_, limiterPanel_);
+
+    
+
+
+    ModulationDragOverlay modDragOverlay_;
+
+    juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };
+    juce::Slider masterBpmSlider_;
+    
     std::array<std::unique_ptr<LfoPanel>, 8> lfoPanels_;
 
     MidiKeyboard midiKeyboard_;

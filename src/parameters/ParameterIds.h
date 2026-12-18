@@ -181,6 +181,18 @@ enum class ParamId : std::uint16_t {
     SpatialWidth,
     SpatialRandomPos,
     MasterGain,
+    MasterBpm,
+
+    // --- Arpégiateur ---
+    ArpEnabled,
+    ArpLatch,
+    ArpPattern,
+    ArpDivision,
+    ArpModifier,
+    ArpOctaves,
+    ArpGate,
+    ArpSwing,
+    ArpVelocityMode,
 
     VoiceMode,
 
@@ -395,6 +407,17 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::SpatialWidth:     return "spatial.width";
         case ParamId::SpatialRandomPos: return "spatial.random_pos";
         case ParamId::MasterGain:       return "master.gain";
+        case ParamId::MasterBpm:        return "master.bpm";
+
+        case ParamId::ArpEnabled:       return "arp.enabled";
+        case ParamId::ArpLatch:         return "arp.latch";
+        case ParamId::ArpPattern:       return "arp.pattern";
+        case ParamId::ArpDivision:      return "arp.division";
+        case ParamId::ArpModifier:      return "arp.modifier";
+        case ParamId::ArpOctaves:       return "arp.octaves";
+        case ParamId::ArpGate:          return "arp.gate";
+        case ParamId::ArpSwing:         return "arp.swing";
+        case ParamId::ArpVelocityMode:  return "arp.velocity_mode";
 
         case ParamId::VoiceMode: return "engine.voice_mode";
 

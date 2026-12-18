@@ -9,6 +9,7 @@
 #include "dsp/core/ParameterSmoother.h"
 #include "dsp/effects/MasterEffectsRack.h"
 #include "dsp/voices/StereoVoice.h"
+#include "midi/ArpeggiatorEngine.h"
 #include "modulation/AdvancedLfo.h"
 #include "modulation/DahdsrEnvelope.h"
 #include "modulation/ModulationMatrix.h"
@@ -44,6 +45,7 @@ public:
         masterGainSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         masterGainInitialized_ = false;
         allocator_.reset();
+        arpeggiator_.prepare(sampleRate_);
     }
 
     void reset() noexcept {
@@ -58,6 +60,7 @@ public:
         masterGainSmoother_.reset(static_cast<Sample>(1.0));
         masterGainInitialized_ = false;
         allocator_.reset();
+        arpeggiator_.reset();
     }
 
     void setVoiceMode(VoiceMode mode) noexcept {
@@ -92,55 +95,39 @@ public:
         }
     }
     void noteOn(int midiNote, Sample velocity, const params::ParameterStore& store) noexcept {
-        const auto noteIdx = static_cast<std::size_t>(midiNote & 0x7F);
-        notePolyAftertouch_[noteIdx] = 0.0f;
-        notePerNotePitchSemis_[noteIdx] = 0.0f;
-
-        const Sample vel = math::clamp(velocity, 0.0f, 1.0f);
-        lastNoteVelocity_ = vel;
-        lastMidiNote_ = midiNote;
-        if (vel <= 0.0f) { noteOff(midiNote, store); return; }
         const auto readScope = store.pinReadBank();
         syncVoiceMode(store);
-
-        bool anyVoiceActive = false;
-        for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
-            if (voices_[i].isActive()) { anyVoiceActive = true; break; }
-        }
-
-        const auto decision = allocator_.allocateOnNoteOn(midiNote, vel, voices_, envs_);
-        const std::size_t vIdx = decision.voiceIndex;
-        const bool retrigger = decision.retrigger;
-        voices_[vIdx].noteOn(static_cast<Sample>(midiNote), vel, retrigger);
-
-        for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
-            const auto envParams = AudioParameterReader::readEnvParamsByIndex(store, modMatrix_, e);
-            envTriggerParams_[vIdx][e] = envParams;
-            envs_[vIdx][e].noteOn(envParams, retrigger);
-        }
-        if (retrigger) {
-            if (!anyVoiceActive) {
-                for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
-                    globalLfos_[m].noteOn(AudioParameterReader::readLfoParamsByIndex(store, modMatrix_, m));
-                }
-            }
-            for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
-                const auto lfoParams = AudioParameterReader::readLfoParamsByIndex(
-                    store, modMatrix_, mod::kNumMonoLfos + p);
-                polyLfoTriggerParams_[vIdx][p] = lfoParams;
-                polyLfos_[vIdx][p].noteOn(lfoParams);
-            }
-        }
+        const auto arpParams = readArpParams(store);
+        arpeggiator_.noteOn(
+            static_cast<std::uint8_t>(midiNote & 0x7F),
+            math::clamp(velocity, 0.0f, 1.0f),
+            arpParams,
+            [this, &store](std::uint8_t n, Sample v) noexcept { triggerVoiceNoteOn(static_cast<int>(n), v, store); },
+            [this, &store](std::uint8_t n) noexcept { noteOffImpl(static_cast<int>(n), &store); });
     }
 
     void noteOff(int midiNote) noexcept {
+        if (arpeggiator_.isActive()) {
+            midi::ArpParams offParams{};
+            offParams.enabled = true;
+            arpeggiator_.noteOff(
+                static_cast<std::uint8_t>(midiNote & 0x7F), offParams,
+                [](std::uint8_t, Sample) noexcept {},
+                [this](std::uint8_t n) noexcept { noteOffImpl(static_cast<int>(n), nullptr); });
+            return;
+        }
         noteOffImpl(midiNote, nullptr);
     }
 
     void noteOff(int midiNote, const params::ParameterStore& store) noexcept {
         const auto readScope = store.pinReadBank();
         syncVoiceMode(store);
-        noteOffImpl(midiNote, &store);
+        const auto arpParams = readArpParams(store);
+        arpeggiator_.noteOff(
+            static_cast<std::uint8_t>(midiNote & 0x7F),
+            arpParams,
+            [this, &store](std::uint8_t n, Sample v) noexcept { triggerVoiceNoteOn(static_cast<int>(n), v, store); },
+            [this, &store](std::uint8_t n) noexcept { noteOffImpl(static_cast<int>(n), &store); });
     }
 
     void processBlock(const params::ParameterStore& store,
@@ -156,6 +143,11 @@ public:
         const mod::ModulationRoutingTable::ReadScope routingRead(modTable);
         const auto routingToken = routingRead.token();
         syncVoiceMode(store);
+        const auto arpParams = readArpParams(store);
+        arpeggiator_.processBlock(
+            arpParams, transport.bpm, numSamples,
+            [this, &store](std::uint8_t n, Sample v) noexcept { triggerVoiceNoteOn(static_cast<int>(n), v, store); },
+            [this, &store](std::uint8_t n) noexcept { noteOffImpl(static_cast<int>(n), &store); });
 
         clearAlignedBuffer(alignedOutL, numSamples);
         clearAlignedBuffer(alignedOutR, numSamples);
@@ -267,6 +259,61 @@ public:
     }
 
 private:
+
+    static midi::ArpParams readArpParams(const params::ParameterStore& store) noexcept {
+        midi::ArpParams p{};
+        p.enabled      = (store.getBaseValue(params::ParamId::ArpEnabled) >= 0.5f);
+        p.latch        = (store.getBaseValue(params::ParamId::ArpLatch) >= 0.5f);
+        p.pattern      = static_cast<midi::ArpPattern>(std::clamp(static_cast<int>(std::round(store.getBaseValue(params::ParamId::ArpPattern))), 0, static_cast<int>(midi::ArpPattern::Count) - 1));
+        p.division     = static_cast<midi::ArpDivision>(std::clamp(static_cast<int>(std::round(store.getBaseValue(params::ParamId::ArpDivision))), 0, 8));
+        p.modifier     = static_cast<midi::ArpModifier>(std::clamp(static_cast<int>(std::round(store.getBaseValue(params::ParamId::ArpModifier))), 0, 2));
+        p.octaves      = static_cast<std::uint8_t>(std::clamp(static_cast<int>(std::round(store.getBaseValue(params::ParamId::ArpOctaves))), 1, 4));
+        p.gate         = math::clamp(store.getBaseValue(params::ParamId::ArpGate), 0.05f, 1.0f);
+        p.swing        = math::clamp(store.getBaseValue(params::ParamId::ArpSwing), 0.0f, 0.75f);
+        p.velocityMode = static_cast<midi::ArpVelocityMode>(std::clamp(static_cast<int>(std::round(store.getBaseValue(params::ParamId::ArpVelocityMode))), 0, static_cast<int>(midi::ArpVelocityMode::Count) - 1));
+        return p;
+    }
+
+    void triggerVoiceNoteOn(int midiNote, Sample velocity, const params::ParameterStore& store) noexcept {
+        const auto noteIdx = static_cast<std::size_t>(midiNote & 0x7F);
+        notePolyAftertouch_[noteIdx] = 0.0f;
+        notePerNotePitchSemis_[noteIdx] = 0.0f;
+
+        const Sample vel = math::clamp(velocity, 0.0f, 1.0f);
+        lastNoteVelocity_ = vel;
+        lastMidiNote_ = midiNote;
+        if (vel <= 0.0f) { noteOffImpl(midiNote, &store); return; }
+
+        bool anyVoiceActive = false;
+        for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
+            if (voices_[i].isActive()) { anyVoiceActive = true; break; }
+        }
+
+        const auto decision = allocator_.allocateOnNoteOn(midiNote, vel, voices_, envs_);
+        const std::size_t vIdx = decision.voiceIndex;
+        const bool retrigger = decision.retrigger;
+        voices_[vIdx].noteOn(static_cast<Sample>(midiNote), vel, retrigger);
+
+        for (std::size_t e = 0; e < mod::kNumEnvelopes; ++e) {
+            const auto envParams = AudioParameterReader::readEnvParamsByIndex(store, modMatrix_, e);
+            envTriggerParams_[vIdx][e] = envParams;
+            envs_[vIdx][e].noteOn(envParams, retrigger);
+        }
+        if (retrigger) {
+            if (!anyVoiceActive) {
+                for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
+                    globalLfos_[m].noteOn(AudioParameterReader::readLfoParamsByIndex(store, modMatrix_, m));
+                }
+            }
+            for (std::size_t p = 0; p < mod::kNumPolyLfos; ++p) {
+                const auto lfoParams = AudioParameterReader::readLfoParamsByIndex(
+                    store, modMatrix_, mod::kNumMonoLfos + p);
+                polyLfoTriggerParams_[vIdx][p] = lfoParams;
+                polyLfos_[vIdx][p].noteOn(lfoParams);
+            }
+        }
+    }
+
     void syncVoiceMode(const params::ParameterStore& store) noexcept {
         const auto modeIdx = static_cast<int>(
             std::round(store.getBaseValue(params::ParamId::VoiceMode)));
@@ -338,6 +385,7 @@ private:
 
     Sample sampleRate_{ 48000.0f };
     VoiceAllocator allocator_{};
+    midi::ArpeggiatorEngine arpeggiator_{};
     std::array<dsp::StereoVoice, kMaxPolyphony> voices_{};
     std::array<std::array<mod::DahdsrEnvelope, mod::kNumEnvelopes>, kMaxPolyphony> envs_{};
     std::array<std::array<mod::DahdsrParams, mod::kNumEnvelopes>, kMaxPolyphony> envTriggerParams_{};

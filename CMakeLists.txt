@@ -155,7 +155,6 @@ shield_link_module(shield_parameters PUBLIC shield_common)
 shield_add_module(shield_dsp "src/dsp")
 shield_link_module(shield_dsp PUBLIC shield_common shield_parameters juce::juce_dsp juce::juce_audio_processors juce::juce_graphics)
 shield_link_module(shield_dsp PRIVATE chowdsp::chowdsp_dsp_utils chowdsp::chowdsp_filters chowdsp::chowdsp_sources)
-shield_link_module(shield_dsp PRIVATE chowdsp::chowdsp_dsp_utils chowdsp::chowdsp_filters chowdsp::chowdsp_sources)
 
 shield_add_module(shield_modulation "src/modulation")
 shield_link_module(shield_modulation PUBLIC shield_common shield_parameters shield_dsp)
@@ -166,7 +165,7 @@ shield_link_module(shield_midi PUBLIC shield_common shield_parameters juce::juce
 
 shield_add_module(shield_audio "src/audio")
 shield_link_module(shield_audio PUBLIC shield_common shield_parameters)
-shield_link_module(shield_audio PRIVATE shield_dsp shield_modulation shield_platform)
+shield_link_module(shield_audio PRIVATE shield_dsp shield_modulation shield_midi shield_platform)
 
 shield_add_module(shield_presets "src/presets")
 shield_link_module(shield_presets PUBLIC shield_common shield_parameters shield_midi)

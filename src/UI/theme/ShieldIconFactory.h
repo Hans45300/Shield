@@ -38,7 +38,8 @@ enum class KnobIconType {
     OneShot,
     Level,
     Pan,
-    Formant
+    Formant,
+    Arp
 };
 
 struct ShieldIconFactory {
@@ -256,6 +257,16 @@ struct ShieldIconFactory {
                 p.quadraticTo(0.49f, 0.25f, 0.56f, 0.75f);
                 p.quadraticTo(0.68f, 0.85f, 0.76f, 0.35f);
                 p.quadraticTo(0.84f, 0.85f, 0.95f, 0.85f);
+                break;
+
+            case KnobIconType::Arp:
+                // Trois marches ascendantes d'arpège
+                p.startNewSubPath(0.08f, 0.80f); p.lineTo(0.36f, 0.80f);
+                p.startNewSubPath(0.36f, 0.50f); p.lineTo(0.64f, 0.50f);
+                p.startNewSubPath(0.64f, 0.20f); p.lineTo(0.92f, 0.20f);
+                p.addEllipse(0.16f, 0.72f, 0.14f, 0.14f);
+                p.addEllipse(0.44f, 0.42f, 0.14f, 0.14f);
+                p.addEllipse(0.72f, 0.12f, 0.14f, 0.14f);
                 break;
 
             }

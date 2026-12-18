@@ -501,10 +501,21 @@ private:
         registerParam(ParamId::SpatialWidth,     "Spatial Width",       0.0f, 2.0f,     1.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::SpatialRandomPos, "Voice Spread",        0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::MasterGain,       "Master Gain",         0.0f, 1.5f,     0.8f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::MasterBpm,        "Master Tempo",       40.0f, 300.0f, 120.0f,   DisplayMode::Linear,      false);
+        // Arpégiateur
+        registerParam(ParamId::ArpEnabled,       "Arp On",              0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
+        registerParam(ParamId::ArpLatch,         "Arp Latch",           0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
+        registerParam(ParamId::ArpPattern,       "Arp Pattern",         0.0f,   8.0f,   0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::ArpDivision,      "Arp Division",        0.0f,   8.0f,   6.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::ArpModifier,      "Arp Modifier",        0.0f,   2.0f,   0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::ArpOctaves,       "Arp Octaves",         1.0f,   4.0f,   1.0f,   DisplayMode::Linear,      false);
+        registerParam(ParamId::ArpGate,          "Arp Gate",            0.05f,  1.0f,   0.5f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::ArpSwing,         "Arp Swing",           0.0f,   0.75f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::ArpVelocityMode,  "Arp Velocity",        0.0f,   3.0f,   0.0f,   DisplayMode::Choice,      false);
 
         registerParam(ParamId::VoiceMode, "Voice Mode", 0.0f, 2.0f, 0.0f, DisplayMode::Choice, false);
 
-                // --- Effets Post-Voix ---
+        // --- Effets Post-Voix ---
         registerParam(ParamId::FxDistEnabled,      "Distortion On",       0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::FxDistMode,         "Distortion Mode",     0.0f,   3.0f,   0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxDistDrive,        "Distortion Drive",    1.0f,  20.0f,   2.5f,   DisplayMode::Linear,      false);

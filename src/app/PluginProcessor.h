@@ -13,6 +13,7 @@
 #include "presets/PresetManager.h"
 #include <array>
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <atomic>
 
 namespace shield::app {
 
@@ -57,6 +58,7 @@ public:
     const presets::PresetDocument& currentPreset() const noexcept { return currentPreset_; }
 
     void notifyHostOfParameterStoreChange();
+    bool hasHostTempo() const noexcept { return hasHostTempo_.load(std::memory_order_acquire); }
 
     void saveGlobalMidiMappings() const;
     void loadGlobalMidiMappings();
@@ -86,6 +88,7 @@ private:
     midi::MidiCcMap midiCcMap_{};
     midi::MidiProcessor midiProcessor_{};
     presets::PresetManager presetManager_{};
+    std::atomic<bool> hasHostTempo_{ false };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessor)
 };

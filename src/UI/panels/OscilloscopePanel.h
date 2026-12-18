@@ -20,6 +20,8 @@ class OscilloscopePanel : public juce::Component {
 public:
     enum class DisplayMode : int {
         Waveform = 0,
+        SplitWaveform,
+        MidSide,
         Lissajous,
         SpectrumEq,
         Count
@@ -69,12 +71,14 @@ public:
             .title = "Master Analyzer",
             .valueProvider = [this] {
                 switch (displayMode_) {
-                    case DisplayMode::Lissajous:  return "Mode: Stereo XY (Lissajous)";
-                    case DisplayMode::SpectrumEq: return "Mode: Pitch / Frequency EQ Bands";
-                    default:                      return "Mode: Stereo Waveform (L: Cyan / R: Amber)";
+                    case DisplayMode::SplitWaveform: return "Mode: Split Stereo (Top: L / Bottom: R)";
+                    case DisplayMode::MidSide:       return "Mode: Mid / Side (Mid: Cyan / Side: Amber)";
+                    case DisplayMode::Lissajous:     return "Mode: Stereo XY (Lissajous)";
+                    case DisplayMode::SpectrumEq:    return "Mode: Pitch / Frequency EQ Bands";
+                    default:                         return "Mode: Stereo Overlay (L: Cyan / R: Amber)";
                 }
             },
-            .actionsHint = "Click: Cycle Waveform / Stereo XY / Spectrum EQ"
+            .actionsHint = "Click: Cycle Overlay / Split / Mid-Side / Stereo XY / Spectrum"
         });
         helpers::registerSliderTooltip(store_, overlay, masterGainSlider_, params::ParamId::MasterGain, fmt,
                                        "Drag: Master Output Gain | Double-click: 80%");
@@ -109,18 +113,22 @@ public:
         g.setColour(c.accentCyan);
         g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
 
-        const char* titleTxt = (displayMode_ == DisplayMode::Lissajous)  ? "SCOPE XY"
-                             : (displayMode_ == DisplayMode::SpectrumEq) ? "SPECTRUM"
-                                                                         : "SCOPE";
-        g.drawText(titleTxt, 10, 4, 95, headerH, juce::Justification::centredLeft);
+        const char* titleTxt = (displayMode_ == DisplayMode::SplitWaveform) ? "SCOPE SPLIT"
+                             : (displayMode_ == DisplayMode::MidSide)       ? "MID / SIDE"
+                             : (displayMode_ == DisplayMode::Lissajous)     ? "SCOPE XY"
+                             : (displayMode_ == DisplayMode::SpectrumEq)    ? "SPECTRUM"
+                                                                            : "SCOPE";
+        g.drawText(titleTxt, 10, 4, 104, headerH, juce::Justification::centredLeft);
 
-        // Légende couleur L (Cyan) / R (Ambre) dans l'en-tête
-        const float legFont = juce::jlimit(8.5f, 13.0f, titleFont * 0.72f);
-        g.setFont(juce::FontOptions(legFont, juce::Font::bold));
-        g.setColour(c.accentCyan);
-        g.drawText("L", 98, 4, 14, headerH, juce::Justification::centred);
-        g.setColour(c.modAmber);
-        g.drawText("R", 112, 4, 14, headerH, juce::Justification::centred);
+        if (displayMode_ != DisplayMode::Lissajous) {
+            const float legFont = juce::jlimit(8.5f, 13.0f, titleFont * 0.72f);
+            g.setFont(juce::FontOptions(legFont, juce::Font::bold));
+            const bool isMs = (displayMode_ == DisplayMode::MidSide);
+            g.setColour(c.accentCyan);
+            g.drawText(isMs ? "M" : "L", 112, 4, 14, headerH, juce::Justification::centred);
+            g.setColour(c.modAmber);
+            g.drawText(isMs ? "S" : "R", 126, 4, 14, headerH, juce::Justification::centred);
+        }
 
         if (scopeBounds_.isEmpty()) return;
 
@@ -180,43 +188,57 @@ public:
                 }
             }
         } else {
-            // Mode Waveform stéréo synchronisée par passage à zéro (L = Cyan, R = Ambre)
-            g.setColour(c.borderSubtle.withAlpha(0.5f));
-            g.drawHorizontalLine(scopeBounds_.getCentreY(), sb.getX() + 3.0f, sb.getRight() - 3.0f);
-
-            std::size_t triggerIdx = 0;
-            constexpr std::size_t kSearchEnd = params::kSnapshotWaveformPoints / 2;
-            for (std::size_t i = 1; i < kSearchEnd; ++i) {
-                if (waveL_[i - 1] <= 0.0f && waveL_[i] > 0.0f) {
-                    triggerIdx = i;
-                    break;
-                }
-            }
-
+            const std::size_t triggerIdx = findZeroCrossingTrigger();
             const std::size_t drawCount = params::kSnapshotWaveformPoints - triggerIdx;
-            const float cy = plot.getCentreY();
-            const float halfH = plot.getHeight() * 0.46f;
             const float stepX = plot.getWidth() / static_cast<float>(std::max<std::size_t>(1, drawCount - 1));
 
-            juce::Path pathR, pathL;
-            for (std::size_t i = 0; i < drawCount; ++i) {
-                const float x = plot.getX() + static_cast<float>(i) * stepX;
-                const float yR = cy - juce::jlimit(-1.0f, 1.0f, waveR_[triggerIdx + i]) * halfH;
-                const float yL = cy - juce::jlimit(-1.0f, 1.0f, waveL_[triggerIdx + i]) * halfH;
-                if (i == 0) {
-                    pathR.startNewSubPath(x, yR);
-                    pathL.startNewSubPath(x, yL);
-                } else {
-                    pathR.lineTo(x, yR);
-                    pathL.lineTo(x, yL);
+            juce::Path pathA, pathB; // A = L ou Mid (Cyan) | B = R ou Side (Ambre)
+            pathA.preallocateSpace(static_cast<int>(drawCount) * 3);
+            pathB.preallocateSpace(static_cast<int>(drawCount) * 3);
+
+            if (displayMode_ == DisplayMode::SplitWaveform) {
+                const float topCy = plot.getY() + plot.getHeight() * 0.25f;
+                const float botCy = plot.getY() + plot.getHeight() * 0.75f;
+                const float halfH = plot.getHeight() * 0.22f;
+
+                g.setColour(c.borderSubtle.withAlpha(0.55f));
+                g.drawHorizontalLine(scopeBounds_.getCentreY(), sb.getX() + 3.0f, sb.getRight() - 3.0f);
+                g.setColour(c.borderSubtle.withAlpha(0.28f));
+                g.drawHorizontalLine(static_cast<int>(topCy), sb.getX() + 3.0f, sb.getRight() - 3.0f);
+                g.drawHorizontalLine(static_cast<int>(botCy), sb.getX() + 3.0f, sb.getRight() - 3.0f);
+
+                for (std::size_t i = 0; i < drawCount; ++i) {
+                    const float x = plot.getX() + static_cast<float>(i) * stepX;
+                    const float yL = topCy - juce::jlimit(-1.0f, 1.0f, waveL_[triggerIdx + i]) * halfH;
+                    const float yR = botCy - juce::jlimit(-1.0f, 1.0f, waveR_[triggerIdx + i]) * halfH;
+                    if (i == 0) { pathA.startNewSubPath(x, yL); pathB.startNewSubPath(x, yR); }
+                    else        { pathA.lineTo(x, yL);        pathB.lineTo(x, yR); }
+                }
+            } else {
+                const float cy = plot.getCentreY();
+                const float halfH = plot.getHeight() * 0.46f;
+                g.setColour(c.borderSubtle.withAlpha(0.5f));
+                g.drawHorizontalLine(scopeBounds_.getCentreY(), sb.getX() + 3.0f, sb.getRight() - 3.0f);
+
+                const bool isMs = (displayMode_ == DisplayMode::MidSide);
+                for (std::size_t i = 0; i < drawCount; ++i) {
+                    const float x = plot.getX() + static_cast<float>(i) * stepX;
+                    const float l = waveL_[triggerIdx + i];
+                    const float r = waveR_[triggerIdx + i];
+                    const float sigA = isMs ? (l + r) * 0.5f : l;
+                    const float sigB = isMs ? (l - r) * 0.5f : r;
+                    const float yA = cy - juce::jlimit(-1.0f, 1.0f, sigA) * halfH;
+                    const float yB = cy - juce::jlimit(-1.0f, 1.0f, sigB) * halfH;
+                    if (i == 0) { pathA.startNewSubPath(x, yA); pathB.startNewSubPath(x, yB); }
+                    else        { pathA.lineTo(x, yA);        pathB.lineTo(x, yB); }
                 }
             }
-            g.setColour(c.modAmber.withAlpha(0.90f));
-            g.strokePath(pathR, juce::PathStrokeType(1.7f));
-            g.setColour(c.accentCyan);
-            g.strokePath(pathL, juce::PathStrokeType(1.8f));
-        }
 
+            g.setColour(c.modAmber.withAlpha(0.90f));
+            g.strokePath(pathB, juce::PathStrokeType(1.7f));
+            g.setColour(c.accentCyan);
+            g.strokePath(pathA, juce::PathStrokeType(1.8f));
+        }
         // Crête-mètres stéréo L (Cyan) / R (Ambre)
         if (!meterBounds_.isEmpty()) {
             const int barW = std::max(2, (meterBounds_.getWidth() - 2) / 2);
@@ -238,15 +260,23 @@ public:
         auto area = getLocalBounds().reduced(pad);
         area.removeFromTop(juce::jmax(16, getHeight() / 12));
 
-        const int rightW = juce::jmax(48, static_cast<int>(area.getWidth() * 0.24f));
+        // 1. Colonne des 3 potentiomètres tout à droite
+        const int rightW = juce::jmax(44, static_cast<int>(area.getWidth() * 0.22f));
         auto rightCol = area.removeFromRight(rightW);
         area.removeFromRight(pad);
 
+        // 2. Vu-mètres stéréo sur toute la hauteur, juste à gauche des potentiomètres
+        const int meterW = juce::jlimit(8, 14, static_cast<int>(area.getWidth() * 0.05f));
+        meterBounds_ = area.removeFromRight(meterW);
+        area.removeFromRight(pad);
+
+        // 3. Écran de l'oscilloscope à gauche
         scopeBounds_ = area;
         scopeScreen_.setBounds(scopeBounds_);
 
+        const int cellH = juce::jmax(34, rightCol.getHeight() / 3);
         auto placeControl = [&](juce::Slider& slider, SilkscreenIcon& icon) {
-            auto cell = rightCol.removeFromTop(juce::jmax(36, rightCol.getHeight() / 4));
+            auto cell = rightCol.removeFromTop(cellH);
             const int iconH = juce::jmax(10, cell.getHeight() / 4);
             icon.setBounds(cell.removeFromTop(iconH));
             const int knobSz = helpers::knobDiameter(slider);
@@ -255,15 +285,25 @@ public:
         placeControl(widthSlider_, widthIcon_);
         placeControl(spreadSlider_, spreadIcon_);
         placeControl(masterGainSlider_, masterGainIcon_);
-
-        rightCol.removeFromTop(pad);
-        meterBounds_ = rightCol.withSizeKeepingCentre(
-            juce::jmin(12, rightCol.getWidth() / 2),
-            rightCol.getHeight());
     }
 
+
 private:
-    void computeSpectrumBands() noexcept {
+
+std::size_t findZeroCrossingTrigger() const noexcept {
+    constexpr std::size_t kSearchEnd = params::kSnapshotWaveformPoints / 2;
+    for (std::size_t i = 1; i < kSearchEnd; ++i) {
+        const float prev = (waveL_[i - 1] + waveR_[i - 1]) * 0.5f;
+        const float curr = (waveL_[i] + waveR_[i]) * 0.5f;
+        if (prev <= 0.0f && curr > 0.0f) {
+            return i;
+        }
+    }
+    return 0;
+}
+
+
+void computeSpectrumBands() noexcept {
         constexpr std::size_t N = params::kSnapshotWaveformPoints;
         constexpr float kTwoPi = 6.28318530718f;
         constexpr float kMinBin = 1.0f;   // Graves (~180 Hz sur fenêtre 256)
