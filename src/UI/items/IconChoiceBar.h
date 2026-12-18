@@ -70,14 +70,9 @@ public:
                                    : (isHovered ? c.subPanelBg : c.plotBg));
             g.fillRect(cell);
 
-            if (i > 0) {
-                g.setColour(c.borderSubtle);
-                g.drawLine(x0, 0.0f, x0, cellH, 1.0f);
-            }
-
-            if (isSelected || isModTarget) {
-                g.setColour(isSelected ? c.accentCyan : c.modAmber);
-                g.drawRect(cell.reduced(0.5f), 1.5f);
+            if (isSelected || isHovered) {
+                g.setColour(isSelected ? c.accentCyan : c.borderMid);
+                g.drawRect(cell.reduced(0.5f), 1.0f);
             }
 
             const auto& item = items_[static_cast<std::size_t>(i)];
@@ -91,7 +86,7 @@ public:
                 g.setColour(isSelected ? c.accentCyan
                                        : (isModTarget ? c.modAmber
                                                       : (isHovered ? c.textSecondary : c.textMuted)));
-                g.strokePath(p, juce::PathStrokeType((isSelected || isModTarget) ? 1.7f : 1.3f,
+                g.strokePath(p, juce::PathStrokeType(1.3f,
                                                      juce::PathStrokeType::curved,
                                                      juce::PathStrokeType::rounded));
             }

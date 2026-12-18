@@ -43,9 +43,9 @@ public:
     void resized() override {
         auto area = getLocalBounds();
         const int h = area.getHeight();
-        const int navW  = juce::jmax(20, h);
-        const int favW  = juce::jmax(22, h);
-        const int saveW = juce::jmax(38, static_cast<int>(h * 1.7f));
+        const int navW  = juce::jlimit(22, 32, h);
+        const int favW  = juce::jlimit(24, 34, h);
+        const int saveW = juce::jlimit(42, 58, static_cast<int>(h * 1.7f));
         const int gap   = 2;
 
         prevBtn_.setBounds(area.removeFromLeft(navW));

@@ -229,15 +229,30 @@ private:
     }
 
     void importPresetDialog() {
-        chooser_ = std::make_unique<juce::FileChooser>("Import Preset (.json)", juce::File{}, "*.json");
-        chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+        chooser_ = std::make_unique<juce::FileChooser>("Import Presets (.json)", juce::File{}, "*.json");
+        chooser_->launchAsync(juce::FileBrowserComponent::openMode
+                                 | juce::FileBrowserComponent::canSelectFiles
+                                 | juce::FileBrowserComponent::canSelectMultipleItems,
             [this](const juce::FileChooser& fc) {
-                const auto file = fc.getResult();
-                if (file.existsAsFile()) {
-                    const std::string targetBank = (bankBox_.getSelectedId() > 1) ? bankBox_.getText().toStdString() : "User";
-                    if (manager_.importPresetFile(file.getFullPathName().toStdString(), targetBank)) {
-                        refreshFiltersAndList();
+                const auto files = fc.getResults();
+                if (files.isEmpty()) return;
+
+                const std::string targetBank = (bankBox_.getSelectedId() > 1) ? bankBox_.getText().toStdString() : "User";
+                bool importedAny = false;
+                juce::StringArray failedFiles;
+                for (const auto& file : files) {
+                    if (file.existsAsFile() && manager_.importPresetFile(file.getFullPathName().toStdString(), targetBank)) {
+                        importedAny = true;
+                    } else {
+                        failedFiles.add(file.getFullPathName());
                     }
+                }
+                if (importedAny) refreshFiltersAndList();
+                if (!failedFiles.isEmpty()) {
+                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
+                        "Preset Import",
+                        "The following presets could not be imported:\n" + failedFiles.joinIntoString("\n"),
+                        "OK", this);
                 }
             });
     }
@@ -257,12 +272,29 @@ private:
     }
 
     void importBankDialog() {
-        chooser_ = std::make_unique<juce::FileChooser>("Import Bank Bundle (.shieldbank.json)", juce::File{}, "*.json");
-        chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+        chooser_ = std::make_unique<juce::FileChooser>("Import Bank Bundles (.shieldbank.json)", juce::File{}, "*.json");
+        chooser_->launchAsync(juce::FileBrowserComponent::openMode
+                                 | juce::FileBrowserComponent::canSelectFiles
+                                 | juce::FileBrowserComponent::canSelectMultipleItems,
             [this](const juce::FileChooser& fc) {
-                const auto file = fc.getResult();
-                if (file.existsAsFile() && manager_.importBankBundle(file.getFullPathName().toStdString()) > 0) {
-                    refreshFiltersAndList();
+                const auto files = fc.getResults();
+                if (files.isEmpty()) return;
+
+                bool importedAny = false;
+                juce::StringArray failedFiles;
+                for (const auto& file : files) {
+                    if (file.existsAsFile() && manager_.importBankBundle(file.getFullPathName().toStdString()) > 0) {
+                        importedAny = true;
+                    } else {
+                        failedFiles.add(file.getFullPathName());
+                    }
+                }
+                if (importedAny) refreshFiltersAndList();
+                if (!failedFiles.isEmpty()) {
+                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
+                        "Bank Import",
+                        "No presets could be imported from the following bank bundles:\n" + failedFiles.joinIntoString("\n"),
+                        "OK", this);
                 }
             });
     }

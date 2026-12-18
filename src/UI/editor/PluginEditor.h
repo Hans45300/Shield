@@ -2,6 +2,7 @@
 
 #include "UI/items/HoverTooltipOverlay.h"
 #include "UI/items/IconChoiceBar.h"
+#include "UI/items/MidiKeyboard.h"
 #include "UI/items/ModSourceBadge.h"
 #include "UI/items/ModulationDragOverlay.h"
 #include "UI/items/PresetBar.h"
@@ -11,6 +12,7 @@
 #include "UI/panels/FilterPanel.h"
 #include "UI/panels/LfoPanel.h"
 #include "UI/panels/MixerPanel.h"
+#include "UI/panels/ModulationSourcesPanel.h"
 #include "UI/panels/NoisePanel.h"
 #include "UI/panels/OscillatorPanel.h"
 #include "UI/panels/OscModPanel.h"
@@ -72,21 +74,15 @@ private:
     LimiterPanel limiterPanel_;
 
     ModulationDragOverlay modDragOverlay_;
-    ModSourceBadge velBadge_;
-    ModSourceBadge modWheelBadge_;
-    ModSourceBadge pitchWheelBadge_;
-    ModSourceBadge chanAtBadge_;
-    ModSourceBadge polyAtBadge_;
-    ModSourceBadge noteBadge_;
+    ModulationSourcesPanel modulationSourcesPanel_;
     juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };
 
     std::array<std::unique_ptr<LfoPanel>, 8> lfoPanels_;
 
-    juce::MidiKeyboardComponent midiKeyboard_;
+    MidiKeyboard midiKeyboard_;
     HoverTooltipOverlay tooltipOverlay_;
 
     PresetBar presetBar_;
-    IconChoiceBar voiceModeSelector_;
     PresetBrowserOverlay presetBrowser_;
 
     std::uint32_t lastMidiRevision_{ 0 };

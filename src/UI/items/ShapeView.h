@@ -27,12 +27,9 @@ public:
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         liveWaveform_ = snap.waveform.samples;
         modulatedParams_ = snap.modulation.modulatedValues;
-        if (ids_.categoryId.has_value()) {
         if (ids_.categoryId.has_value() && ids_.lfoIndex < snap.modulation.lfoPhase.size()) {
             livePhase_ = snap.modulation.lfoPhase[ids_.lfoIndex];
             stochHistory_[stochWritePos_] = snap.modulation.lfoValue[ids_.lfoIndex];
-            stochWritePos_ = (stochWritePos_ + 1) % stochHistory_.size();
-        }
             stochWritePos_ = (stochWritePos_ + 1) % stochHistory_.size();
         }
         repaint();
@@ -43,9 +40,9 @@ public:
         const auto bounds = getLocalBounds().toFloat().reduced(2.0f);
 
         g.setColour(c.plotBg);
-        g.fillRoundedRectangle(bounds, 6.0f);
+        g.fillRect(bounds);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(bounds, 6.0f, 1.2f);
+        g.drawRect(bounds, 1.0f);
 
         const auto plot = bounds.reduced(8.0f, 10.0f);
         if (plot.getWidth() <= 4.0f || plot.getHeight() <= 4.0f) {
@@ -82,9 +79,8 @@ public:
         juce::Path baseStroke, baseFill;
         makePaths(basePreview, baseStroke, &baseFill);
 
-        juce::ColourGradient baseGrad(c.accentCyanFillTop, plot.getCentreX(), plot.getY(),
-                                      c.accentCyanFillTop, plot.getCentreX(), plot.getBottom(), false);
-        baseGrad.addColour(0.5, c.accentCyanFill);
+        const auto baseGrad = theme::makeGradient(c.accentCyanFillTop, { plot.getCentreX(), plot.getY() },
+                                                  c.accentCyanFill, { plot.getCentreX(), plot.getBottom() }, true);
         g.setGradientFill(baseGrad);
         g.fillPath(baseFill);
 
@@ -99,9 +95,8 @@ public:
             juce::Path modStroke, modFill;
             makePaths(modPreview, modStroke, &modFill);
 
-            juce::ColourGradient modGrad(c.modAmberFill, plot.getCentreX(), plot.getY(),
-                                         c.modAmberFill, plot.getCentreX(), plot.getBottom(), false);
-            modGrad.addColour(0.5, c.modAmber.withAlpha(0.03f));
+            const auto modGrad = theme::makeGradient(c.modAmberFill, { plot.getCentreX(), plot.getY() },
+                                                     c.modAmber.withAlpha(0.03f), { plot.getCentreX(), plot.getBottom() }, true);
             g.setGradientFill(modGrad);
             g.fillPath(modFill);
 

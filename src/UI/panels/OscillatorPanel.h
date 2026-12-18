@@ -183,9 +183,9 @@ public:
         const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(b, 8.0f);
+        g.fillRoundedRectangle(b, 3.0f);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(b, 8.0f, 1.0f);
+        g.drawRoundedRectangle(b, 3.0f, 1.0f);
 
         const float titleFont = juce::jlimit(10.0f, 20.0f, static_cast<float>(getHeight()) * 0.048f);
         g.setColour(c.accentCyan);
@@ -195,9 +195,9 @@ public:
         auto drawGroupBox = [&](juce::Rectangle<int> box, const juce::String& label) {
             if (box.isEmpty()) return;
             g.setColour(c.subPanelBg);
-            g.fillRoundedRectangle(box.toFloat(), 5.0f);
+            g.fillRoundedRectangle(box.toFloat(), 2.0f);
             g.setColour(c.borderSubtle);
-            g.drawRoundedRectangle(box.toFloat(), 5.0f, 1.0f);
+            g.drawRoundedRectangle(box.toFloat(), 2.0f, 1.0f);
 
             const float grpFont = juce::jlimit(8.0f, 15.0f, static_cast<float>(box.getHeight()) * 0.12f);
             g.setColour(c.textMuted);
@@ -225,7 +225,7 @@ public:
 
         auto placeGroupCell = [](juce::Rectangle<int> cell, juce::Slider& s, SilkscreenIcon& icon) {
             icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 4)));
-            const int sz = juce::jmax(16, juce::jmin(cell.getHeight(), cell.getWidth()) - 2);
+            const int sz = helpers::knobDiameter(s);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
@@ -248,7 +248,7 @@ public:
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW);
             icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 3)));
-            const int sz = juce::jmax(16, juce::jmin(cell.getHeight(), cell.getWidth()) - 1);
+            const int sz = helpers::knobDiameter(s);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
@@ -264,10 +264,12 @@ public:
 
         area.removeFromBottom(pad);
 
-        const int selectorW = juce::jmax(46, static_cast<int>(area.getWidth() * 0.19f));
+        const int selectorW = juce::jlimit(64, 140, static_cast<int>(area.getWidth() * 0.19f));
         shapeSelector_.setBounds(area.removeFromRight(selectorW));
         area.removeFromRight(pad);
-        shapeView_.setBounds(area);
+        const int viewW = juce::jmin(area.getWidth(), juce::roundToInt(static_cast<float>(area.getHeight()) * 1.6f));
+        const int viewH = juce::jmin(area.getHeight(), juce::roundToInt(static_cast<float>(viewW) / 1.6f));
+        shapeView_.setBounds(area.withSizeKeepingCentre(viewW, viewH));
     }
 
 private:

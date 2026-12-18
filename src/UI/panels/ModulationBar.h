@@ -3,6 +3,7 @@
 #include "modulation/ModulationTypes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
+#include "UI/bindings/UiBindingHelpers.h"
 #include <array>
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -83,8 +84,9 @@ public:
             auto row = area.removeFromTop(rowH).reduced(2, 2);
 
             // Potentiomètre Depth à droite
-            auto knobArea = row.removeFromRight(36);
-            slotControls_[i].depthSlider.setBounds(knobArea.withSizeKeepingCentre(32, 32));
+            const int knobSize = helpers::knobDiameter(slotControls_[i].depthSlider);
+            auto knobArea = row.removeFromRight(knobSize + 4);
+            slotControls_[i].depthSlider.setBounds(knobArea.withSizeKeepingCentre(knobSize, knobSize));
             row.removeFromRight(6);
 
             // Source (gauche) et Destination (droite) côte à côte

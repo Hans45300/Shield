@@ -211,6 +211,58 @@ TEST_CASE("AudioEngine - Publishes all 5 Snapshots coherently", "[audio][snapsho
     REQUIRE(hasWaveformEnergy);
 }
 
+TEST_CASE("AudioEngine - Snapshots report filter envelope overflow and clear it", "[audio][snapshots][limits]") {
+    constexpr std::size_t blockSize = 512;
+    ParameterStore store;
+    store.setBaseValue(ParamId::Env2Delay, 0.0f);
+    store.setBaseValue(ParamId::Env2Attack, 0.001f);
+    store.setBaseValue(ParamId::Env2Hold, 0.0f);
+    store.setBaseValue(ParamId::Env2Decay, 0.001f);
+    store.setBaseValue(ParamId::Env2Sustain, 1.0f);
+
+    const auto id = ParamId::Filter1Cutoff;
+    const auto index = static_cast<std::size_t>(id);
+    const auto& meta = store.getMeta(id);
+    Sample cutoff = meta.maxValue;
+    Sample amount = 1.0f;
+    bool below = false;
+    bool above = true;
+    SECTION("Upper boundary") {}
+    SECTION("Lower boundary") {
+        cutoff = meta.minValue;
+        amount = -1.0f;
+        below = true;
+        above = false;
+    }
+    store.setBaseValue(id, cutoff);
+    store.setBaseValue(ParamId::Filter1EnvAmount, amount);
+
+    SnapshotChannel snapshots;
+    auto engine = std::make_unique<AudioEngine>();
+    engine->prepare(48000.0f);
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
+    engine->noteOn(60, 1.0f, store);
+    engine->processBlock(store, snapshots, outL.data(), outR.data(), blockSize);
+
+    REQUIRE(snapshots.consume());
+    const auto& modulated = snapshots.readBuffer().modulation;
+    REQUIRE(modulated.envValue[1] > 0.0f);
+    REQUIRE(modulated.modulatedValues[index] == Approx(cutoff));
+    REQUIRE(modulated.limits[index].belowMinimum == below);
+    REQUIRE(modulated.limits[index].aboveMaximum == above);
+
+    store.setBaseValue(ParamId::Filter1EnvAmount, 0.0f);
+    // Reuse every producer buffer so no older overflow flags can survive.
+    for (int block = 0; block < 3; ++block) {
+        engine->processBlock(store, snapshots, outL.data(), outR.data(), blockSize);
+        REQUIRE(snapshots.consume());
+        const auto& cleared = snapshots.readBuffer().modulation;
+        REQUIRE_FALSE(cleared.limits[index].belowMinimum);
+        REQUIRE_FALSE(cleared.limits[index].aboveMaximum);
+    }
+}
+
 TEST_CASE("AudioEngine - Dynamic ModulationMatrix modulates audio-rate targets and updates Snapshots", "[audio][matrix][audiorate]") {
     constexpr Sample sampleRate = 48000.0f;
     constexpr std::size_t blockSize = 512;

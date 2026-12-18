@@ -213,6 +213,7 @@ juce_add_plugin(Shield
     COPY_PLUGIN_AFTER_BUILD ${SHIELD_COPY_PLUGIN}
     PLUGIN_MANUFACTURER_CODE Shld
     PLUGIN_CODE Shd1
+    LV2URI "https://github.com/Hans45300/Shield"
     FORMATS ${SHIELD_PLUGIN_FORMATS}
     PRODUCT_NAME "Shield"
     ICON_BIG   "${CMAKE_CURRENT_SOURCE_DIR}/resources/icon_big.png"

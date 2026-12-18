@@ -25,7 +25,7 @@ public:
         juce::Path scaled = path_;
         scaled.scaleToFit(iconArea.getX(), iconArea.getY(), iconArea.getWidth(), iconArea.getHeight(), false);
 
-        const float strokeW = juce::jlimit(1.2f, 2.6f, iconH * 0.13f);
+        constexpr float strokeW = 1.0f;
         g.setColour(theme::current().textMuted);
         g.strokePath(scaled, juce::PathStrokeType(strokeW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }

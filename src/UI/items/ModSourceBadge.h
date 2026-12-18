@@ -26,14 +26,13 @@ public:
         const auto& c = theme::current();
         const auto bounds = getLocalBounds().toFloat().reduced(0.5f);
         const float h = bounds.getHeight();
-        const float radius = juce::jlimit(3.5f, 8.0f, h * 0.20f);
 
         const bool hovered = isMouseOver();
         g.setColour(hasActiveRoutes_ ? c.modAmberFill : (hovered ? c.controlHover : c.controlBg));
-        g.fillRoundedRectangle(bounds, radius);
+        g.fillRect(bounds);
 
         g.setColour(hasActiveRoutes_ ? c.modAmber : (hovered ? c.accentCyan : c.borderMid));
-        g.drawRoundedRectangle(bounds, radius, hasActiveRoutes_ ? 1.4f : 1.0f);
+        g.drawRect(bounds, hasActiveRoutes_ ? 1.4f : 1.0f);
 
         // Poignée de glissement (6 points) proportionnelle à la hauteur
         g.setColour(hasActiveRoutes_ ? c.modAmber : c.textMuted);

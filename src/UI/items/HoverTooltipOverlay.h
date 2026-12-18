@@ -109,20 +109,20 @@ public:
         const juce::Rectangle<float> box(x, y, boxW, boxH);
 
         // Fond HUD translucide + bordure subtile
-        g.setColour(juce::Colour(0xb80f172a).withMultipliedAlpha(alpha_));
+        g.setColour(juce::Colour(0xb8242424).withMultipliedAlpha(alpha_));
         g.fillRoundedRectangle(box, 6.0f);
-        g.setColour(juce::Colour(0x9938bdf8).withMultipliedAlpha(alpha_));
+        g.setColour(juce::Colour(0x99888888).withMultipliedAlpha(alpha_));
         g.drawRoundedRectangle(box, 6.0f, 1.0f);
 
         auto textArea = box.reduced(10.0f, 7.0f);
 
         // Titre
-        g.setColour(juce::Colour(0xfff8fafc).withMultipliedAlpha(alpha_));
+        g.setColour(juce::Colour(0xffffffff).withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(12.5f, juce::Font::bold));
         g.drawText(info.title, textArea.removeFromTop(18.0f), juce::Justification::centredLeft, true);
 
         // Valeurs (1 ligne par paramètre)
-        g.setColour(juce::Colour(0xff38bdf8).withMultipliedAlpha(alpha_));
+        g.setColour(juce::Colour(0xffdddddd).withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(11.5f));
         for (const auto& line : valueLines) {
             if (line.isNotEmpty()) {
@@ -131,7 +131,7 @@ public:
         }
 
         // Actions souris
-        g.setColour(juce::Colour(0xff94a3b8).withMultipliedAlpha(alpha_));
+        g.setColour(juce::Colour(0xffbbbbbb).withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(10.5f));
         for (const auto& hint : hintLines) {
             if (hint.isNotEmpty()) {

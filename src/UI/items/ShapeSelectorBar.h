@@ -81,14 +81,11 @@ public:
                                    : (isHovered ? c.subPanelBg : c.plotBg));
             g.fillRect(cell);
 
-            g.setColour(c.borderSubtle);
-            g.drawRect(cell, 1.0f);
-
             const auto activeCol = (idx >= static_cast<int>(kBaseShapesCount)) ? c.modAmber : c.accentCyan;
 
-            if (isSelected || isModTarget) {
-                g.setColour(isSelected ? activeCol : c.modAmber);
-                g.drawRect(cell.reduced(0.5f), 1.5f);
+            if (isSelected || isHovered) {
+                g.setColour(isSelected ? activeCol : c.borderMid);
+                g.drawRect(cell.reduced(0.5f), 1.0f);
             }
 
             const float padX = juce::jmin(3.0f, cell.getWidth() * 0.14f);

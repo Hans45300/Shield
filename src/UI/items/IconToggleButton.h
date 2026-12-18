@@ -42,10 +42,10 @@ public:
         const bool hovered = isMouseOver();
 
         g.setColour(isOn_ ? c.controlHover : (hovered ? c.subPanelBg : c.plotBg));
-        g.fillRoundedRectangle(bounds, 4.0f);
+        g.fillRect(bounds);
 
         g.setColour(isOn_ ? c.accentCyan : (hovered ? c.borderMid : c.borderSubtle));
-        g.drawRoundedRectangle(bounds, 4.0f, isOn_ ? 1.5f : 1.0f);
+        g.drawRect(bounds, isOn_ ? 1.5f : 1.0f);
 
         const auto plot = bounds.reduced(bounds.getWidth() * 0.20f, bounds.getHeight() * 0.18f);
         if (plot.getWidth() > 2.0f && plot.getHeight() > 2.0f) {

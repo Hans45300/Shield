@@ -10,11 +10,6 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     : AudioProcessorEditor(&processor),
       processor_(processor),
       modDragOverlay_(processor.parameterStore(), processor.modulationTable(), processor.midiCcMap()),
-      voiceModeSelector_(processor.parameterStore(), params::ParamId::VoiceMode, {
-          { "Poly",   ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
-          { "Mono",   ShieldIconFactory::createIconPath(KnobIconType::OneShot),      true },
-          { "Legato", ShieldIconFactory::createIconPath(KnobIconType::Slew),         true }
-      }),
       presetBrowser_(processor.presetManager(), processor.parameterStore(),
                      processor.modulationTable(), processor.currentPreset()),
       osc1Panel_(processor.parameterStore(), OscillatorBinding::forOsc1()),
@@ -39,12 +34,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
           { "Dark Theme",  ShieldIconFactory::createIconPath(KnobIconType::ThemeDark),  true },
           { "Light Theme", ShieldIconFactory::createIconPath(KnobIconType::ThemeLight), true }
       }),
-      velBadge_(modDragOverlay_, mod::ModSource::Velocity, "VEL"),
-      modWheelBadge_(modDragOverlay_, mod::ModSource::ModWheel, "MOD"),
-      pitchWheelBadge_(modDragOverlay_, mod::ModSource::PitchWheel, "PB"),
-      chanAtBadge_(modDragOverlay_, mod::ModSource::ChannelAftertouch, "AT"),
-      polyAtBadge_(modDragOverlay_, mod::ModSource::PolyAftertouch, "POLY AT"),
-      noteBadge_(modDragOverlay_, mod::ModSource::Note, "NOTE"),
+      modulationSourcesPanel_(processor.parameterStore(), modDragOverlay_),
       midiKeyboard_(processor.keyboardState(), juce::MidiKeyboardComponent::horizontalKeyboard) {
 
     logoImage_ = juce::ImageCache::getFromMemory(
@@ -60,24 +50,19 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     addAndMakeVisible(midiMenuButton_);
 
     setResizable(true, true);
-    setResizeLimits(1020, 540, 2720, 1440);
+    setResizeLimits(960, 540, 2720, 1440);
     if (auto* editorConstrainer = getConstrainer()) {
-        editorConstrainer->setFixedAspectRatio(1600.0 / 860.0);
+        editorConstrainer->setFixedAspectRatio(1440.0 / 780.0);
     }
-    setSize(1600, 860);
     setLookAndFeel(&lookAndFeel_);
+    setSize(1440, 780);
 
     auto refreshAllModStates = [this] {
         const auto& table = processor_.modulationTable();
         modDragOverlay_.refreshTargetStates();
         helpers::refreshPanelsModState(table, panelList());
 
-        velBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::Velocity));
-        modWheelBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::ModWheel));
-        pitchWheelBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::PitchWheel));
-        chanAtBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::ChannelAftertouch));
-        polyAtBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::PolyAftertouch));
-        noteBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::Note));
+        modulationSourcesPanel_.refreshRouteState(table);
         for (auto& lp : lfoPanels_) {
             lp->refreshBadgeState(table);
             lp->refreshModulationState(table);
@@ -161,11 +146,9 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     presetBrowser_.onMetadataChanged = updatePresetBarUI;
 
     addAndMakeVisible(presetBar_);
-    addAndMakeVisible(voiceModeSelector_);
     updatePresetBarUI();
 
-    addAndMakeVisible(velBadge_); addAndMakeVisible(modWheelBadge_); addAndMakeVisible(pitchWheelBadge_);
-    addAndMakeVisible(chanAtBadge_); addAndMakeVisible(polyAtBadge_); addAndMakeVisible(noteBadge_);
+    addAndMakeVisible(modulationSourcesPanel_);
     addAndMakeVisible(modDragOverlay_);
     addAndMakeVisible(tooltipOverlay_);
     addChildComponent(presetBrowser_);
@@ -217,20 +200,10 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
     addAndMakeVisible(midiKeyboard_);
 
-    auto regBadgeTooltip = [&](ModSourceBadge& badge, const juce::String& title, const juce::String& desc) {
-        tooltipOverlay_.registerControl(badge, ControlHelpInfo{
-            .title = title, .valueProvider = [desc] { return desc; },
-            .actionsHint = "Drag onto any knob or selector to modulate"
-        });
-    };
-    regBadgeTooltip(velBadge_,        "MIDI Note Velocity",        "Unipolar [0% .. 100%]");
-    regBadgeTooltip(modWheelBadge_,   "MIDI Mod Wheel (CC1)",      "Unipolar [0% .. 100%]");
-    regBadgeTooltip(pitchWheelBadge_, "MIDI Pitch Bend Wheel",     "Bipolar [-100% .. +100%]");
-    regBadgeTooltip(chanAtBadge_,     "MIDI Channel Aftertouch",   "Unipolar [0% .. 100%]");
-    regBadgeTooltip(polyAtBadge_,     "MIDI Polyphonic Aftertouch","Per-Note [0% .. 100%]");
-    regBadgeTooltip(noteBadge_,       "MIDI Key / Note Tracking",  "Bipolar (Center = C4)");
+    modulationSourcesPanel_.registerTooltips(tooltipOverlay_);
 
     syncControlsFromStore();
+    refreshAllModStates();
     modDragOverlay_.toFront(false);
     tooltipOverlay_.toFront(false);
     presetBrowser_.toFront(false);
@@ -283,6 +256,7 @@ void ShieldAudioProcessorEditor::paint(juce::Graphics& g) {
 }
 
 void ShieldAudioProcessorEditor::resized() {
+    lookAndFeel_.setDefaultKnobRadius(juce::roundToInt(12.0f * static_cast<float>(getWidth()) / 1440.0f));
     auto area = getLocalBounds();
     const float uiScale = static_cast<float>(getWidth()) / 1080.0f;
     auto sx = [uiScale](int basePx) { return juce::roundToInt(static_cast<float>(basePx) * uiScale); };
@@ -297,15 +271,7 @@ void ShieldAudioProcessorEditor::resized() {
     voiceCounterLabel_.setFont(juce::FontOptions(juce::jlimit(11.0f, 24.0f, static_cast<float>(topH) * 0.34f), juce::Font::bold));
     voiceCounterLabel_.setBounds(topBar.removeFromRight(sx(115)));
     topBar.removeFromRight(sx(8));
-    voiceModeSelector_.setBounds(topBar.removeFromRight(sx(84)));
-    topBar.removeFromRight(sx(12));
 
-    topBar.removeFromLeft(sx(96));
-    auto placeBadge = [&](ModSourceBadge& badge, int baseW) { badge.setBounds(topBar.removeFromLeft(sx(baseW))); topBar.removeFromLeft(sx(5)); };
-    placeBadge(velBadge_, 48); placeBadge(modWheelBadge_, 50); placeBadge(pitchWheelBadge_, 44);
-    placeBadge(chanAtBadge_, 44); placeBadge(polyAtBadge_, 68); placeBadge(noteBadge_, 52);
-
-    topBar.removeFromLeft(sx(8));
     presetBar_.setBounds(topBar);
 
     const int gap = juce::jmax(3, juce::roundToInt(2.5f * uiScale));
@@ -353,13 +319,29 @@ void ShieldAudioProcessorEditor::resized() {
     const int subW    = juce::roundToInt(static_cast<float>(oscW) * 0.82f);
     const int oscModW = juce::roundToInt(static_cast<float>(oscW) * 0.56f);
     subPanel_.setBounds(row2.removeFromLeft(subW)); row2.removeFromLeft(gap);
-    oscModPanel_.setBounds(row2.removeFromLeft(oscModW)); row2.removeFromLeft(gap);
-    noisePanel_.setBounds(row2.removeFromRight(noiseW)); row2.removeFromRight(gap);
+
+    auto oscModColumn = row2.removeFromLeft(oscModW);
+    row2.removeFromLeft(gap);
+
+    const int compactH = (oscModColumn.getHeight() - gap) / 2;
+    oscModPanel_.setBounds(oscModColumn.removeFromTop(compactH));
+    oscModColumn.removeFromTop(gap);
+    noisePanel_.setBounds(oscModColumn);
+
+    row2.removeFromRight(noiseW);
+    row2.removeFromRight(gap);
     filterPanel_.setBounds(row2);
     area.removeFromTop(gap);
 
-    mixerPanel_.setBounds(area.removeFromLeft(oscW));
+    const int originalMixerW = oscW;
+    const int mixerW = originalMixerW / 2;
+    mixerPanel_.setBounds(area.removeFromLeft(mixerW));
     area.removeFromLeft(gap);
+
+    auto modulationSourcesArea = area.removeFromLeft(mixerW);
+    modulationSourcesPanel_.setBounds(modulationSourcesArea.removeFromTop(modulationSourcesArea.getHeight() / 2));
+    area.removeFromLeft(gap);
+
     const int envColW = (area.getWidth() - gap * 2) / 3;
     for (std::size_t idx = 0; idx < 6; ++idx) {
         if (envPanels_[idx] == nullptr) continue;
@@ -383,6 +365,7 @@ void ShieldAudioProcessorEditor::timerCallback() {
     auto& snapChan = processor_.snapshotChannel();
     snapChan.consume();
     const auto& snap = snapChan.readBuffer();
+    modDragOverlay_.updateModulationLimits(snap.modulation);
 
     voiceCounterLabel_.setText("VOICES: " + juce::String(snap.voices.activeVoiceCount) + " / " + juce::String(static_cast<int>(kMaxPolyphony)),
                                juce::dontSendNotification);
@@ -404,7 +387,7 @@ void ShieldAudioProcessorEditor::syncControlsFromStore() {
     for (auto& lp : lfoPanels_) lp->syncFromStore();
     for (auto& ep : envPanels_) ep->syncFromStore();
     themeSelector_.repaint();
-    voiceModeSelector_.repaint();
+    modulationSourcesPanel_.syncFromStore();
 }
 
 void ShieldAudioProcessorEditor::openGlobalMidiMenu() {

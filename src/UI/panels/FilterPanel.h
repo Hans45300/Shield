@@ -47,9 +47,9 @@ public:
         const auto bounds = getLocalBounds().toFloat().reduced(2.0f);
 
         g.setColour(c.plotBg);
-        g.fillRoundedRectangle(bounds, 6.0f);
+        g.fillRect(bounds);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(bounds, 6.0f, 1.2f);
+        g.drawRect(bounds, 1.2f);
 
         const auto plot = bounds.reduced(8.0f, 8.0f);
         if (plot.getWidth() <= 4.0f || plot.getHeight() <= 4.0f) return;
@@ -72,8 +72,8 @@ public:
 
         juce::Path baseFill;
         juce::Path baseStroke = buildResponsePath(plot, zeroDbY, baseType, baseSlope, baseCut, baseRes, baseMrph, &baseFill);
-        juce::ColourGradient baseGrad(c.accentCyanFillTop, plot.getCentreX(), plot.getY(),
-                                      c.accentCyanFill,    plot.getCentreX(), plot.getBottom(), false);
+        const auto baseGrad = theme::makeGradient(c.accentCyanFillTop, { plot.getCentreX(), plot.getY() },
+                                                  c.accentCyanFill, { plot.getCentreX(), plot.getBottom() });
         g.setGradientFill(baseGrad);
         g.fillPath(baseFill);
         g.setColour(juce::Colour(c.accentCyan));
@@ -89,8 +89,8 @@ public:
 
             juce::Path modFill;
             juce::Path modStroke = buildResponsePath(plot, zeroDbY, modType, modSlope, modCut, modRes, modMrph, &modFill);
-            juce::ColourGradient modGrad(c.modAmberFill,            plot.getCentreX(), plot.getY(),
-                                         c.modAmber.withAlpha(0.03f), plot.getCentreX(), plot.getBottom(), false);
+            const auto modGrad = theme::makeGradient(c.modAmberFill, { plot.getCentreX(), plot.getY() },
+                                                     c.modAmber.withAlpha(0.03f), { plot.getCentreX(), plot.getBottom() });
             g.setGradientFill(modGrad);
             g.fillPath(modFill);
 
@@ -348,7 +348,7 @@ public:
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW).reduced(1, 0);
             icon.setBounds(cell.removeFromTop(juce::jmax(10, cell.getHeight() / 4)));
-            const int sz = juce::jmin(cell.getHeight(), cell.getWidth()) - 1;
+            const int sz = helpers::knobDiameter(s);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
         placeKnobCol(cutoffSlider_, cutoffIcon_); placeKnobCol(resonanceSlider_, resonanceIcon_);

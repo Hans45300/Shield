@@ -14,6 +14,100 @@ using namespace shield::mod;
 using namespace shield::params;
 using Catch::Approx;
 
+TEST_CASE("ModulationMatrix - Snapshot limits distinguish overflow from exact boundaries", "[modulation][matrix][snapshots][limits]") {
+    ParameterStore store;
+    store.setBaseValue(ParamId::Osc1Fold, 6.5f);
+    ModulationRoutingTable table;
+    VoiceModSources sources{};
+    sources.modWheel = 1.0f;
+    ModulationMatrix matrix;
+    ModulationSnapshot snapshot{};
+    const auto index = static_cast<std::size_t>(ParamId::Osc1Fold);
+
+    Sample depth = 0.0f;
+    Sample expected = 6.5f;
+    bool below = false;
+    bool above = false;
+    SECTION("Lower overflow") {
+        depth = -0.75f;
+        expected = 1.0f;
+        below = true;
+    }
+    SECTION("Upper overflow") {
+        depth = 0.75f;
+        expected = 12.0f;
+        above = true;
+    }
+    SECTION("Exactly at minimum") {
+        depth = -0.5f;
+        expected = 1.0f;
+    }
+    SECTION("Exactly at maximum") {
+        depth = 0.5f;
+        expected = 12.0f;
+    }
+    SECTION("Opposing routes cancel before limits are checked") {
+        depth = 1.0f;
+        table.setSlot(1, ModSlotState{ ModSource::ModWheel, ParamId::Osc1Fold, -1.0f, true });
+    }
+    table.setSlot(0, ModSlotState{ ModSource::ModWheel, ParamId::Osc1Fold, depth, true });
+    matrix.computeSnapshotValues(table, store, sources, 0, snapshot.modulatedValues, &snapshot.limits);
+    REQUIRE(snapshot.modulatedValues[index] == Approx(expected));
+    REQUIRE(snapshot.limits[index].belowMinimum == below);
+    REQUIRE(snapshot.limits[index].aboveMaximum == above);
+
+    std::array<Sample, kNumParameters> withoutLimits{};
+    matrix.computeSnapshotValues(table, store, sources, 0, withoutLimits);
+    REQUIRE(snapshot.modulatedValues == withoutLimits);
+
+    table.setSlot(0, ModSlotState{});
+    table.setSlot(1, ModSlotState{});
+    matrix.computeSnapshotValues(table, store, sources, 0, snapshot.modulatedValues, &snapshot.limits);
+    REQUIRE_FALSE(snapshot.limits[index].belowMinimum);
+    REQUIRE_FALSE(snapshot.limits[index].aboveMaximum);
+}
+
+TEST_CASE("ModulationMatrix - Snapshot limits handle logarithmic targets before clamping", "[modulation][matrix][snapshots][limits][log]") {
+    ParameterStore store;
+    ModulationRoutingTable table;
+    ModulationMatrix matrix;
+    VoiceModSources sources{};
+    sources.modWheel = 1.0f;
+    ModulationSnapshot snapshot{};
+    const auto id = ParamId::Filter1Cutoff;
+    const auto index = static_cast<std::size_t>(id);
+    const auto& meta = store.getMeta(id);
+
+    Sample base = 1000.0f;
+    Sample depth = 0.0f;
+    Sample expected = base;
+    bool below = false;
+    bool above = false;
+    SECTION("Lower overflow") {
+        depth = -1.0f;
+        expected = meta.minValue;
+        below = true;
+    }
+    SECTION("Upper overflow") {
+        depth = 1.0f;
+        expected = meta.maxValue;
+        above = true;
+    }
+    SECTION("Exactly at minimum without overflow") {
+        base = expected = meta.minValue;
+    }
+    SECTION("Exactly at maximum without overflow") {
+        base = expected = meta.maxValue;
+    }
+    store.setBaseValue(id, base);
+    table.setSlot(0, ModSlotState{ ModSource::ModWheel, id, depth, true });
+    const ModulationRoutingTable::ReadScope read(table);
+    matrix.computeSnapshotValues(table, store, sources, 0, snapshot.modulatedValues, read.token(), &snapshot.limits);
+    REQUIRE(snapshot.modulatedValues[index] == Approx(expected));
+    REQUIRE(snapshot.limits[index].belowMinimum == below);
+    REQUIRE(snapshot.limits[index].aboveMaximum == above);
+}
+
 TEST_CASE("ModulationMatrix - Returns nullptr for unmodulated targets", "[modulation][matrix]") {
     ParameterStore store;
     ModulationRoutingTable table;

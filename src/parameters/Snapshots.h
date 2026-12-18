@@ -30,8 +30,16 @@ struct FilterSnapshot {
     Sample modulatedResonance{ static_cast<Sample>(0.0) };
 };
 
+// Strict boundary crossings before clamping, sampled for UI telemetry.
+struct ModulationLimits {
+    bool belowMinimum{ false };
+    bool aboveMaximum{ false };
+};
+
 struct ModulationSnapshot {
     std::array<Sample, kNumParameters> modulatedValues{};
+    // Audio writes; UI reads through SnapshotChannel's SPSC buffer exchange.
+    std::array<ModulationLimits, kNumParameters> limits{};
     std::array<Sample, 6> envPhase{};
     std::array<Sample, 6> envStageProgress{};
     std::array<Sample, 6> envValue{};

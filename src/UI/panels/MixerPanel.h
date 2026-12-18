@@ -128,7 +128,7 @@ private:
             g.setColour(c.borderSubtle);
             g.drawRoundedRectangle(b, 5.0f, 1.0f);
 
-            const float fontH = juce::jlimit(8.5f, 15.0f, static_cast<float>(getHeight()) * 0.055f);
+            const float fontH = juce::jlimit(7.5f, 11.0f, static_cast<float>(getHeight()) * 0.04f);
             g.setColour(c.textMuted);
             g.setFont(juce::FontOptions(fontH, juce::Font::bold));
             g.drawText(binding_.name, 2, 3, getWidth() - 4, juce::jmax(13, getHeight() / 11), juce::Justification::centred);
@@ -142,7 +142,7 @@ private:
             const int panIconH = juce::jmax(10, getHeight() / 16);
             panIcon_.setBounds(area.removeFromTop(panIconH));
 
-            const int panKnobSz = juce::jmax(18, juce::jmin(area.getWidth() - 4, static_cast<int>(getHeight() * 0.16f)));
+            const int panKnobSz = helpers::knobDiameter(panSlider_);
             panSlider_.setBounds(area.removeFromTop(panKnobSz + 2).withSizeKeepingCentre(panKnobSz, panKnobSz));
 
             area.removeFromTop(4);
@@ -150,7 +150,8 @@ private:
             // 2. Bas de tranche : icône Level + Fader linéaire vertical
             levelIcon_.setBounds(area.removeFromBottom(panIconH));
             area.removeFromBottom(2);
-            levelSlider_.setBounds(area);
+            const int faderW = juce::jmin(24, area.getWidth() * 2 / 3);
+            levelSlider_.setBounds(area.withSizeKeepingCentre(faderW, area.getHeight()));
         }
 
     private:

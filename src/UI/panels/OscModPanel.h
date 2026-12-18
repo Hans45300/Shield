@@ -89,9 +89,9 @@ public:
         const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(b, 8.0f);
+        g.fillRoundedRectangle(b, 3.0f);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(b, 8.0f, 1.0f);
+        g.drawRoundedRectangle(b, 3.0f, 1.0f);
 
         const float titleFont = juce::jlimit(10.0f, 18.0f, static_cast<float>(getHeight()) * 0.048f);
         g.setColour(c.accentCyan);
@@ -104,22 +104,19 @@ public:
         auto area = getLocalBounds().reduced(pad);
 
         const int headerH = juce::jmax(18, getHeight() / 10);
-        auto header = area.removeFromTop(headerH);
-        header.removeFromLeft(66);
-        sourceBar_.setBounds(header);
-        area.removeFromTop(pad);
-
-        const int syncH = juce::jmax(16, area.getHeight() / 7);
-        syncBar_.setBounds(area.removeFromTop(syncH));
+        auto header = area.removeFromTop(headerH).withTrimmedLeft(66);
+        sourceBar_.setBounds(header.removeFromLeft(header.getWidth() / 2));
+        header.removeFromLeft(pad);
+        syncBar_.setBounds(header);
         area.removeFromTop(pad);
 
         const int colW = area.getWidth() / 3;
         auto placeFamilyCol = [&](IconChoiceBar& modeBar, SilkscreenIcon& icon, juce::Slider& slider) {
             auto col = area.removeFromLeft(colW).reduced(1, 0);
-            modeBar.setBounds(col.removeFromTop(juce::jmax(16, col.getHeight() / 5)));
+            modeBar.setBounds(col.removeFromTop(juce::jmax(16, col.getHeight() / 4)));
             col.removeFromTop(pad);
             icon.setBounds(col.removeFromTop(juce::jmax(10, col.getHeight() / 5)));
-            const int sz = juce::jmax(18, juce::jmin(col.getHeight(), col.getWidth()) - 2);
+            const int sz = helpers::knobDiameter(slider);
             slider.setBounds(col.withSizeKeepingCentre(sz, sz));
         };
 

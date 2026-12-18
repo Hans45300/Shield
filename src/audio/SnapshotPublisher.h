@@ -79,7 +79,7 @@ public:
         const std::size_t lastSampleIdx = (numSamples > 0) ? (numSamples - 1) : 0;
         modMatrix.computeSnapshotValues(
             modTable, store, lastSources, lastSampleIdx,
-            snap.modulation.modulatedValues, routingToken);
+            snap.modulation.modulatedValues, routingToken, &snap.modulation.limits);
 
         const Sample envAmt = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1EnvAmount)];
         if (std::abs(envAmt) > static_cast<Sample>(1e-5)) {
@@ -88,6 +88,9 @@ public:
             const Sample boosted = snap.modulation.modulatedValues[cutIdx]
                                  * std::exp2(snap.modulation.envValue[1] * envAmt *
                                              AudioParameterReader::kFilterEnvelopeOctaves);
+            auto& limits = snap.modulation.limits[cutIdx];
+            limits.belowMinimum = limits.belowMinimum || boosted < meta.minValue;
+            limits.aboveMaximum = limits.aboveMaximum || boosted > meta.maxValue;
             snap.modulation.modulatedValues[cutIdx] = std::clamp(boosted, meta.minValue, meta.maxValue);
         }
 

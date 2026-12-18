@@ -58,9 +58,9 @@ public:
         const auto bounds = getLocalBounds().toFloat().reduced(1.5f);
 
         g.setColour(c.plotBg);
-        g.fillRoundedRectangle(bounds, 5.0f);
+        g.fillRect(bounds);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(bounds, 5.0f, 1.0f);
+        g.drawRect(bounds, 1.0f);
 
         const auto plot = bounds.reduced(8.0f, 7.0f);
         if (plot.getWidth() <= 8.0f || plot.getHeight() <= 8.0f) {
@@ -91,8 +91,8 @@ public:
         fillPath.lineTo(pts[0].x, plot.getBottom());
         fillPath.closeSubPath();
 
-        juce::ColourGradient baseFillGrad(c.accentCyanFillTop, plot.getCentreX(), plot.getY(),
-                                          c.accentCyanFill,    plot.getCentreX(), plot.getBottom(), false);
+        const auto baseFillGrad = theme::makeGradient(c.accentCyanFillTop, { plot.getCentreX(), plot.getY() },
+                                                      c.accentCyanFill, { plot.getCentreX(), plot.getBottom() });
         g.setGradientFill(baseFillGrad);
         g.fillPath(fillPath);
 
@@ -120,8 +120,8 @@ public:
             modFill.lineTo(modPts[0].x, plot.getBottom());
             modFill.closeSubPath();
 
-            juce::ColourGradient modFillGrad(c.modAmberFill, plot.getCentreX(), plot.getY(),
-                                             c.modAmber.withAlpha(0.03f), plot.getCentreX(), plot.getBottom(), false);
+            const auto modFillGrad = theme::makeGradient(c.modAmberFill, { plot.getCentreX(), plot.getY() },
+                                                         c.modAmber.withAlpha(0.03f), { plot.getCentreX(), plot.getBottom() });
             g.setGradientFill(modFillGrad);
             g.fillPath(modFill);
 
@@ -435,7 +435,7 @@ public:
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW).reduced(1, 0);
             icon.setBounds(cell.removeFromTop(juce::jmax(10, cell.getHeight() / 4)));
-            const int sz = juce::jmin(cell.getHeight(), cell.getWidth()) - 1;
+            const int sz = helpers::knobDiameter(s);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 

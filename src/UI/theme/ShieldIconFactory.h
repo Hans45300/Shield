@@ -150,9 +150,9 @@ struct ShieldIconFactory {
 
             case KnobIconType::ThemeDark:
                 // Croissant de lune net (deux arcs Bézier jointifs)
-                p.startNewSubPath(0.68f, 0.14f);
-                p.cubicTo(0.28f, 0.18f, 0.28f, 0.82f, 0.68f, 0.86f);
-                p.cubicTo(0.46f, 0.72f, 0.46f, 0.28f, 0.68f, 0.14f);
+                p.startNewSubPath(0.22f, 0.12f);
+                p.cubicTo(1.10f, 0.12f, 1.10f, 0.88f, 0.22f, 0.88f);
+                p.cubicTo(0.60f, 0.73f, 0.60f, 0.27f, 0.22f, 0.12f);
                 p.closeSubPath();
                 break;
 

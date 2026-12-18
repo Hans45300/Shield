@@ -6,6 +6,7 @@
 #include "modulation/ModulationTypes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
+#include "parameters/Snapshots.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -160,14 +161,16 @@ public:
         return (buf != nullptr) ? buf[0] : baseValue;
     }
 
+    // Optional limits are overwritten from the summed values before clamping.
     void computeSnapshotValues(const ModulationRoutingTable& table,
                                const params::ParameterStore& store,
                                const VoiceModSources& sources,
                                std::size_t sampleIndex,
-                               std::array<Sample, params::kNumParameters>& outModulated) const noexcept {
+                               std::array<Sample, params::kNumParameters>& outModulated,
+                               std::array<params::ModulationLimits, params::kNumParameters>* outLimits = nullptr) const noexcept {
         const ModulationRoutingTable::ReadScope read(table);
         computeSnapshotValues(
-            table, store, sources, sampleIndex, outModulated, read.token());
+            table, store, sources, sampleIndex, outModulated, read.token(), outLimits);
     }
 
     void computeSnapshotValues(
@@ -176,7 +179,8 @@ public:
         const VoiceModSources& sources,
         std::size_t sampleIndex,
         std::array<Sample, params::kNumParameters>& outModulated,
-        ModulationRoutingTable::ReadToken token) const noexcept {
+        ModulationRoutingTable::ReadToken token,
+        std::array<params::ModulationLimits, params::kNumParameters>* outLimits = nullptr) const noexcept {
         for (std::size_t p = 0; p < params::kNumParameters; ++p) {
             const auto id = static_cast<params::ParamId>(p);
             const auto& meta = store.getMeta(id);
@@ -218,9 +222,17 @@ public:
             const auto& meta = store.getMeta(id);
 
             if (meta.displayMode == params::DisplayMode::FrequencyHz && meta.minValue > static_cast<Sample>(0.0)) {
-                const Sample oct = math::clamp(outModulated[p], std::log2(meta.minValue), std::log2(meta.maxValue));
+                const Sample minOct = std::log2(meta.minValue);
+                const Sample maxOct = std::log2(meta.maxValue);
+                if (outLimits != nullptr) {
+                    (*outLimits)[p] = { outModulated[p] < minOct, outModulated[p] > maxOct };
+                }
+                const Sample oct = math::clamp(outModulated[p], minOct, maxOct);
                 outModulated[p] = math::clamp(std::exp2(oct), meta.minValue, meta.maxValue);
             } else {
+                if (outLimits != nullptr) {
+                    (*outLimits)[p] = { outModulated[p] < meta.minValue, outModulated[p] > meta.maxValue };
+                }
                 const Sample clamped = math::clamp(
                     outModulated[p], meta.minValue, meta.maxValue);
                 outModulated[p] =

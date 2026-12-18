@@ -51,7 +51,7 @@ inline void layoutHeaderAndKnobs(juce::Rectangle<int> localBounds, IconToggleBut
     for (auto [slider, icon] : knobs) {
         auto col = area.removeFromLeft(colW).reduced(1, 0);
         icon->setBounds(col.removeFromTop(juce::jmax(10, col.getHeight() / 4)));
-        const int sz = juce::jmax(16, juce::jmin(col.getHeight(), col.getWidth()) - 1);
+        const int sz = helpers::knobDiameter(*slider, true);
         slider->setBounds(col.withSizeKeepingCentre(sz, sz));
     }
 }

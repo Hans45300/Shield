@@ -126,9 +126,9 @@ public:
 
         const auto sb = scopeBounds_.toFloat();
         g.setColour(c.subPanelBg);
-        g.fillRoundedRectangle(sb, 5.0f);
+        g.fillRect(sb);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(sb, 5.0f, 1.0f);
+        g.drawRect(sb, 1.0f);
 
         const auto plot = sb.reduced(4.0f, 4.0f);
         if (plot.getWidth() <= 4.0f || plot.getHeight() <= 4.0f) return;
@@ -249,9 +249,7 @@ public:
             auto cell = rightCol.removeFromTop(juce::jmax(36, rightCol.getHeight() / 4));
             const int iconH = juce::jmax(10, cell.getHeight() / 4);
             icon.setBounds(cell.removeFromTop(iconH));
-            const int knobSz = juce::jmax(
-                18,
-                juce::jmin(cell.getWidth() - 2, cell.getHeight() - 2));
+            const int knobSz = helpers::knobDiameter(slider);
             slider.setBounds(cell.withSizeKeepingCentre(knobSz, knobSz));
         };
         placeControl(widthSlider_, widthIcon_);

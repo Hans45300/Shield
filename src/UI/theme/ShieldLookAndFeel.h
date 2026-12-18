@@ -33,6 +33,19 @@ public:
         return ShieldIconFactory::createIconPath(type);
     }
 
+    void drawButtonBackground(juce::Graphics& g,
+                              juce::Button& button,
+                              const juce::Colour&,
+                              bool isHighlighted,
+                              bool isDown) override {
+        const auto& c = theme::current();
+        const auto bounds = button.getLocalBounds().toFloat().reduced(0.5f);
+        g.setColour(isDown ? c.controlHover : (isHighlighted ? c.subPanelBg : c.controlBg));
+        g.fillRect(bounds);
+        g.setColour(isHighlighted || isDown ? c.borderMid : c.borderSubtle);
+        g.drawRect(bounds, 1.0f);
+    }
+
     void drawComboBox(juce::Graphics& g,
                       int width, int height,
                       bool isButtonDown,
@@ -43,10 +56,10 @@ public:
         const bool isModulated = static_cast<bool>(box.getProperties().getWithDefault("isModulated", false));
 
         g.setColour(isButtonDown ? c.controlHover : c.controlBg);
-        g.fillRoundedRectangle(bounds, 4.0f);
+        g.fillRect(bounds);
 
         g.setColour(isModulated ? c.modAmber : c.borderMid);
-        g.drawRoundedRectangle(bounds, 4.0f, isModulated ? 1.5f : 1.0f);
+        g.drawRect(bounds, isModulated ? 1.5f : 1.0f);
 
         const float arrowX = static_cast<float>(buttonX) + static_cast<float>(buttonW) * 0.5f;
         const float arrowY = static_cast<float>(buttonY) + static_cast<float>(buttonH) * 0.5f;

@@ -192,6 +192,20 @@ public:
             .actionsHint = "Drag onto any knob or selector to modulate"
         });
 
+        overlay.registerControl(triggerBar_, ControlHelpInfo{
+            .title = badgeTitle + " Trigger",
+            .valueProvider = [this] { return triggerBar_.getHoveredOrSelectedName(); },
+            .actionsHint = "Click: Select trigger mode | Mouse Wheel: Cycle",
+            .hoverDelaySeconds = 0.55
+        });
+
+        overlay.registerControl(rateModeBar_, ControlHelpInfo{
+            .title = badgeTitle + " Rate Mode",
+            .valueProvider = [this] { return rateModeBar_.getHoveredOrSelectedName(); },
+            .actionsHint = "Click: Select Hz / Seconds / Tempo | Mouse Wheel: Cycle",
+            .hoverDelaySeconds = 0.55
+        });
+
         helpers::registerSliderTooltip(store_, overlay, bendSlider_,       binding_.shape.bend,         fmt, "Drag: Curve | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, foldSlider_,       binding_.shape.fold,         fmt, "Drag: Wavefold | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, foldOffsetSlider_, *binding_.shape.foldOffsetId, fmt, "Drag: Asymmetric Fold Offset | Double-click: 0%");
@@ -217,9 +231,9 @@ public:
         const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(b, 8.0f);
+        g.fillRoundedRectangle(b, 3.0f);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(b, 8.0f, 1.0f);
+        g.drawRoundedRectangle(b, 3.0f, 1.0f);
     }
 
     void resized() override {
@@ -239,6 +253,14 @@ public:
 
         rightArea.removeFromTop(pad);
 
+        const int flagsH = juce::jmax(14, getHeight() / 11);
+        auto flagsRow = rightArea.removeFromTop(flagsH);
+        const int flagW = (flagsRow.getWidth() - pad) / 2;
+        bipolarBtn_.setBounds(flagsRow.removeFromLeft(flagW));
+        oneShotBtn_.setBounds(flagsRow.removeFromRight(flagW));
+
+        rightArea.removeFromTop(pad);
+
         const int modeH = juce::jmax(14, getHeight() / 11);
         rateModeBar_.setBounds(rightArea.removeFromTop(modeH));
 
@@ -246,20 +268,12 @@ public:
         if (isTempo) {
             rightArea.removeFromTop(pad);
             const int tempoH = juce::jmax(14, getHeight() / 11);
-            auto tempoRow = rightArea.removeFromTop(tempoH);
-            const int modW = juce::jmax(40, tempoRow.getWidth() / 3);
-            modifierBar_.setBounds(tempoRow.removeFromRight(modW));
-            tempoRow.removeFromRight(pad);
-            divisionBox_.setBounds(tempoRow);
+            modifierBar_.setBounds(rightArea.removeFromTop(tempoH));
+            rightArea.removeFromTop(pad);
+            divisionBox_.setBounds(rightArea.removeFromTop(tempoH));
         }
 
         rightArea.removeFromTop(pad);
-
-        const int flagsH = juce::jmax(14, getHeight() / 11);
-        auto flagsRow = rightArea.removeFromTop(flagsH);
-        const int flagW = (flagsRow.getWidth() - pad) / 2;
-        bipolarBtn_.setBounds(flagsRow.removeFromLeft(flagW));
-        oneShotBtn_.setBounds(flagsRow.removeFromRight(flagW));
 
         const int timingH = juce::jmax(26, static_cast<int>(getHeight() * 0.25f));
         auto timingRow = rightArea.removeFromBottom(timingH);
@@ -268,7 +282,7 @@ public:
 
         auto placeTimingKnob = [](juce::Rectangle<int> cell, juce::Slider& s, SilkscreenIcon& icon) {
             icon.setBounds(cell.removeFromTop(juce::jmax(8, cell.getHeight() / 4)));
-            const int sz = juce::jmax(13, juce::jmin(cell.getHeight(), cell.getWidth()) - 1);
+            const int sz = helpers::knobDiameter(s);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
@@ -290,7 +304,7 @@ public:
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW);
             icon.setBounds(cell.removeFromTop(juce::jmax(8, cell.getHeight() / 3)));
-            const int sz = juce::jmax(13, juce::jmin(cell.getHeight(), cell.getWidth()) - 1);
+            const int sz = helpers::knobDiameter(s);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
@@ -306,10 +320,12 @@ public:
 
         area.removeFromBottom(pad);
 
-        const int selectorW = juce::jmax(58, static_cast<int>(area.getWidth() * 0.28f));
+        const int selectorW = juce::jlimit(64, 140, static_cast<int>(area.getWidth() * 0.28f));
         shapeSelector_.setBounds(area.removeFromRight(selectorW));
         area.removeFromRight(pad);
-        shapeView_.setBounds(area);
+        const int viewW = juce::jmin(area.getWidth(), juce::roundToInt(static_cast<float>(area.getHeight()) * 1.6f));
+        const int viewH = juce::jmin(area.getHeight(), juce::roundToInt(static_cast<float>(viewW) / 1.6f));
+        shapeView_.setBounds(area.withSizeKeepingCentre(viewW, viewH));
         shapeView_.repaint();
     }
 

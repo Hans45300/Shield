@@ -14,6 +14,12 @@
 
 namespace shield::ui::helpers {
 
+// Shared rotary diameter supplied by the editor's look-and-feel, independent of each panel's cells.
+inline int knobDiameter(juce::Slider& slider, bool large = false) {
+    const int diameter = slider.getLookAndFeel().getSliderThumbRadius(slider) * 2;
+    return large ? diameter * 3 / 2 : diameter;
+}
+
 inline void syncSliderFromStore(const params::ParameterStore& store,
                                 juce::Slider& slider,
                                 params::ParamId id) {

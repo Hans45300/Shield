@@ -4,6 +4,7 @@
 #include "modulation/ModulationTypes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
+#include "parameters/Snapshots.h"
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <memory>
@@ -33,6 +34,23 @@ public:
     void registerTarget(juce::Component& control, params::ParamId paramId) {
         targets_.push_back({ &control, paramId });
         control.addMouseListener(this, false);
+    }
+
+    void updateModulationLimits(const params::ModulationSnapshot& snapshot) {
+        for (const auto& target : targets_) {
+            auto* slider = dynamic_cast<juce::Slider*>(target.control);
+            if (slider == nullptr) continue;
+
+            const auto& limits = snapshot.limits[static_cast<std::size_t>(target.paramId)];
+            auto& sliderProperties = slider->getProperties();
+            const bool wasBelow = static_cast<bool>(sliderProperties.getWithDefault("modBelowMinimum", false));
+            const bool wasAbove = static_cast<bool>(sliderProperties.getWithDefault("modAboveMaximum", false));
+            if (wasBelow != limits.belowMinimum || wasAbove != limits.aboveMaximum) {
+                sliderProperties.set("modBelowMinimum", limits.belowMinimum);
+                sliderProperties.set("modAboveMaximum", limits.aboveMaximum);
+                slider->repaint();
+            }
+        }
     }
 
     void beginSourceDrag(mod::ModSource source, juce::Point<float> startPosInOverlay) {
@@ -110,9 +128,9 @@ public:
                     const auto b = getLocalArea(t.control, t.control->getLocalBounds()).toFloat().expanded(3.0f);
                     const auto cyan = juce::Colour(0xff38bdf8);
                     g.setColour(cyan.withAlpha(0.25f));
-                    g.fillRoundedRectangle(b, 5.0f);
+                    g.fillRect(b);
                     g.setColour(cyan);
-                    g.drawRoundedRectangle(b, 5.0f, 1.8f);
+                    g.drawRect(b, 1.8f);
                     break;
                 }
             }
@@ -130,9 +148,9 @@ public:
                 g.setColour(amber);
                 g.drawEllipse(targetBounds, 1.8f);
             } else {
-                g.fillRoundedRectangle(targetBounds, 5.0f);
+                g.fillRect(targetBounds);
                 g.setColour(amber);
-                g.drawRoundedRectangle(targetBounds, 5.0f, 1.8f);
+                g.drawRect(targetBounds, 1.8f);
             }
         }
 
@@ -150,7 +168,7 @@ public:
     void refreshTargetStates() noexcept {
         const std::size_t limit = table_.highWaterMark();
         for (auto& entry : targets_) {
-            if (entry.control == nullptr || dynamic_cast<juce::Slider*>(entry.control) != nullptr) continue;
+            if (entry.control == nullptr) continue;
             bool modulated = false;
             for (std::size_t i = 0; i < limit; ++i) {
                 const auto slot = table_.getSlot(i);

@@ -7,6 +7,7 @@
 #include "UI/items/HoverTooltipOverlay.h"
 #include "UI/items/ModulationDragOverlay.h"
 #include "UI/items/SilkscreenIcon.h"
+#include "UI/theme/ShieldSliderLookAndFeel.h"
 #include "UI/theme/ShieldThemeColors.h"
 #include <array>
 #include <functional>
@@ -25,7 +26,8 @@ public:
 
     void paint(juce::Graphics& g) override {
         const auto& c = theme::current();
-        const auto b = getLocalBounds().toFloat().reduced(0.5f);
+        const auto bounds = getLocalBounds().toFloat().reduced(0.5f);
+        const auto b = bounds.withTrimmedTop(3.0f);
 
         juce::ColourGradient grad(
             juce::Colour(0xFF7B4B2A), b.getX(), b.getCentreY(),       // Brown (-1.0)
@@ -55,6 +57,9 @@ public:
 
         g.setColour(c.borderSubtle);
         g.drawRect(b, 1.0f);
+        ShieldSliderLookAndFeel::drawModulationLimitIndicators(g, *this,
+            { bounds.getX(), bounds.getY(), 2.0f, 2.0f },
+            { bounds.getRight() - 2.0f, bounds.getY(), 2.0f, 2.0f });
     }
 };
 
@@ -136,24 +141,19 @@ public:
 
         const int barH = juce::jmax(16, area.getHeight() / 7);
         colorSlider_.setBounds(area.removeFromTop(barH));
-        area.removeFromTop(pad * 2);
-
-        const int rowH = (area.getHeight() - pad) / 2;
-        auto topRow = area.removeFromTop(rowH);
         area.removeFromTop(pad);
-        auto botRow = area;
 
         auto placeCell = [](juce::Rectangle<int> cell, juce::Slider& s, SilkscreenIcon& icon) {
             icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 4)));
-            const int sz = juce::jmax(18, juce::jmin(cell.getHeight(), cell.getWidth()) - 2);
+            const int sz = helpers::knobDiameter(s);
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
-        const int halfW = topRow.getWidth() / 2;
-        placeCell(topRow.removeFromLeft(halfW), rateSlider_,      rateIcon_);
-        placeCell(topRow,                       densitySlider_,   densityIcon_);
-        placeCell(botRow.removeFromLeft(halfW), resonanceSlider_, resonanceIcon_);
-        placeCell(botRow,                       driveSlider_,     driveIcon_);
+        const int quarterW = area.getWidth() / 4;
+        placeCell(area.removeFromLeft(quarterW), rateSlider_,      rateIcon_);
+        placeCell(area.removeFromLeft(quarterW), densitySlider_,   densityIcon_);
+        placeCell(area.removeFromLeft(quarterW), resonanceSlider_, resonanceIcon_);
+        placeCell(area,                          driveSlider_,     driveIcon_);
     }
 
 private:
