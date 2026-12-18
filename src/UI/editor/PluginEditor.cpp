@@ -18,6 +18,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       subPanel_(processor.parameterStore(), SubBinding::forSub()),
       oscModPanel_(processor.parameterStore()),
       filterPanel_(processor.parameterStore()),
+      formantPanel_(processor.parameterStore()),
       mixerPanel_(processor_.parameterStore(), {
           { "OSC 1", params::ParamId::Osc1Level,  params::ParamId::Osc1Pan },
           { "OSC 2", params::ParamId::Osc2Level,  params::ParamId::Osc2Pan },
@@ -328,7 +329,7 @@ void ShieldAudioProcessorEditor::resized() {
     oscModColumn.removeFromTop(gap);
     noisePanel_.setBounds(oscModColumn);
 
-    row2.removeFromRight(noiseW);
+    formantPanel_.setBounds(row2.removeFromRight(noiseW));
     row2.removeFromRight(gap);
     filterPanel_.setBounds(row2);
     area.removeFromTop(gap);

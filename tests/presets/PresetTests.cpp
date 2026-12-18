@@ -84,3 +84,35 @@ TEST_CASE("Presets - Rejects malformed JSON gracefully", "[presets]") {
     const auto invalid = PresetSerializer::deserializeFromJson("{ invalid json :::", store);
     REQUIRE_FALSE(invalid.has_value());
 }
+
+TEST_CASE("Presets - Round-trip serialization preserves Formant parameters and modulations", "[presets][formant]") {
+    ParameterStore sourceStore;
+    sourceStore.setBaseValue(ParamId::FormantEnabled, 1.0f);
+    sourceStore.setBaseValue(ParamId::FormantX, 0.25f);
+    sourceStore.setBaseValue(ParamId::FormantY, 0.80f);
+    sourceStore.setBaseValue(ParamId::FormantShift, -5.5f);
+    sourceStore.setBaseValue(ParamId::FormantResonance, 0.72f);
+    sourceStore.setBaseValue(ParamId::FormantMix, 0.85f);
+    sourceStore.setBaseValue(ParamId::FormantSpread, 0.60f);
+
+    mod::ModulationRoutingTable sourceMod;
+    sourceMod.setSlot(0, { mod::ModSource::Lfo1, ParamId::FormantX, 0.45f, true });
+
+    const std::string jsonStr = PresetSerializer::serializeToJson(sourceStore, {}, &sourceMod);
+
+    ParameterStore targetStore;
+    mod::ModulationRoutingTable targetMod;
+    const auto loadedOpt = PresetSerializer::deserializeFromJson(jsonStr, targetStore, &targetMod);
+
+    REQUIRE(loadedOpt.has_value());
+    REQUIRE(targetStore.getBaseValue(ParamId::FormantEnabled) == Approx(1.0f));
+    REQUIRE(targetStore.getBaseValue(ParamId::FormantX) == Approx(0.25f));
+    REQUIRE(targetStore.getBaseValue(ParamId::FormantY) == Approx(0.80f));
+    REQUIRE(targetStore.getBaseValue(ParamId::FormantShift) == Approx(-5.5f));
+    REQUIRE(targetStore.getBaseValue(ParamId::FormantResonance) == Approx(0.72f));
+    REQUIRE(targetStore.getBaseValue(ParamId::FormantMix) == Approx(0.85f));
+    REQUIRE(targetStore.getBaseValue(ParamId::FormantSpread) == Approx(0.60f));
+    REQUIRE(targetMod.getSlot(0).destination == ParamId::FormantX);
+    REQUIRE(targetMod.getSlot(0).depth == Approx(0.45f));
+}
+

@@ -171,6 +171,14 @@ public:
         vp.filterMorphMod     = matrix.getBuffer(ParamId::Filter1Morph);
         vp.filterKeyTrack     = matrix.getBlockValue(ParamId::Filter1KeyTrack, store.getBaseValue(ParamId::Filter1KeyTrack));
 
+        vp.formant.enabled    = (matrix.getBlockValue(ParamId::FormantEnabled, store.getBaseValue(ParamId::FormantEnabled)) >= 0.5f);
+        vp.formant.x          = matrix.getBlockValue(ParamId::FormantX, store.getBaseValue(ParamId::FormantX));
+        vp.formant.y          = matrix.getBlockValue(ParamId::FormantY, store.getBaseValue(ParamId::FormantY));
+        vp.formant.shiftSemis = matrix.getBlockValue(ParamId::FormantShift, store.getBaseValue(ParamId::FormantShift));
+        vp.formant.resonance  = matrix.getBlockValue(ParamId::FormantResonance, store.getBaseValue(ParamId::FormantResonance));
+        vp.formant.mix        = matrix.getBlockValue(ParamId::FormantMix, store.getBaseValue(ParamId::FormantMix));
+        vp.formant.spread     = matrix.getBlockValue(ParamId::FormantSpread, store.getBaseValue(ParamId::FormantSpread));
+
         return vp;
     }
 

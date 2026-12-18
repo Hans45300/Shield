@@ -10,6 +10,7 @@
 #include "UI/panels/EffectsPanel.h"
 #include "UI/panels/EnvelopePanel.h"
 #include "UI/panels/FilterPanel.h"
+#include "UI/panels/FormantPanel.h"
 #include "UI/panels/LfoPanel.h"
 #include "UI/panels/MixerPanel.h"
 #include "UI/panels/ModulationSourcesPanel.h"
@@ -56,12 +57,13 @@ private:
     OscModPanel oscModPanel_;
     SubPanel subPanel_;
     FilterPanel filterPanel_;
+    FormantPanel formantPanel_;
     NoisePanel noisePanel_;
     MixerPanel mixerPanel_;
     std::array<std::unique_ptr<EnvelopePanel>, 6> envPanels_;
 
     auto panelList() noexcept {
-        return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_,
+        return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_, formantPanel_,
                         noisePanel_, mixerPanel_, scopePanel_, oscModPanel_,
                         distPanel_, chorusPanel_, delayPanel_, reverbPanel_, limiterPanel_);
     }

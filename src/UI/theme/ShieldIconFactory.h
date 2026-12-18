@@ -37,7 +37,8 @@ enum class KnobIconType {
     Bipolar,
     OneShot,
     Level,
-    Pan
+    Pan,
+    Formant
 };
 
 struct ShieldIconFactory {
@@ -246,6 +247,17 @@ struct ShieldIconFactory {
                 p.startNewSubPath(0.25f, 0.30f); p.lineTo(0.10f, 0.50f); p.lineTo(0.25f, 0.70f);
                 p.startNewSubPath(0.75f, 0.30f); p.lineTo(0.90f, 0.50f); p.lineTo(0.75f, 0.70f);
                 break;
+
+            case KnobIconType::Formant:
+                // Trois pics de résonance vocale (F1, F2, F3)
+                p.startNewSubPath(0.05f, 0.85f);
+                p.quadraticTo(0.18f, 0.85f, 0.25f, 0.15f);
+                p.quadraticTo(0.32f, 0.85f, 0.42f, 0.72f);
+                p.quadraticTo(0.49f, 0.25f, 0.56f, 0.75f);
+                p.quadraticTo(0.68f, 0.85f, 0.76f, 0.35f);
+                p.quadraticTo(0.84f, 0.85f, 0.95f, 0.85f);
+                break;
+
             }
         return p;
     }

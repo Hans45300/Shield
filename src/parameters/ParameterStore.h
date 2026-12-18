@@ -386,6 +386,15 @@ private:
         registerParam(ParamId::Filter1KeyTrack,  "Filter 1 Key Track",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
         registerParam(ParamId::Filter1EnvAmount, "Filter 1 Env Amount",-1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
 
+        // Filtre Formant
+        registerParam(ParamId::FormantEnabled,   "Formant On",          0.0f,  1.0f, 0.0f, DisplayMode::Toggle,     false);
+        registerParam(ParamId::FormantX,         "Formant X",           0.0f,  1.0f, 0.5f, DisplayMode::Percentage, false);
+        registerParam(ParamId::FormantY,         "Formant Y",           0.0f,  1.0f, 0.5f, DisplayMode::Percentage, false);
+        registerParam(ParamId::FormantShift,     "Formant Shift",     -24.0f, 24.0f, 0.0f, DisplayMode::Semitones,  false);
+        registerParam(ParamId::FormantResonance, "Formant Resonance",   0.0f,  1.0f, 0.5f, DisplayMode::Percentage, false);
+        registerParam(ParamId::FormantMix,       "Formant Mix",         0.0f,  1.0f, 1.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::FormantSpread,    "Formant Spread",      0.0f,  1.0f, 0.0f, DisplayMode::Percentage, false);
+
         // Enveloppe 1
         // Enveloppe 1 (AMP - 5 étages AHDSR)
         registerParam(ParamId::Env1Attack,  "Env 1 Attack",  0.001f, 10.0f, 0.01f, DisplayMode::TimeSec,     false);

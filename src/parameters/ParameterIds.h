@@ -97,6 +97,15 @@ enum class ParamId : std::uint16_t {
     Filter1Morph,
     Filter1KeyTrack,
     Filter1EnvAmount,
+
+    // --- Filtre Formant (Par voix, Stéréo X/Y) ---
+    FormantEnabled,
+    FormantX,
+    FormantY,
+    FormantShift,
+    FormantResonance,
+    FormantMix,
+    FormantSpread,
     
     // --- Enveloppe 1 : AMP (5 étages AHDSR) ---
     Env1Attack,
@@ -345,6 +354,14 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Filter1Morph:     return "filter1.morph";
         case ParamId::Filter1KeyTrack:   return "filter1.key_track";
         case ParamId::Filter1EnvAmount:  return "filter1.env_amount";
+
+        case ParamId::FormantEnabled:   return "formant.enabled";
+        case ParamId::FormantX:         return "formant.x";
+        case ParamId::FormantY:         return "formant.y";
+        case ParamId::FormantShift:     return "formant.shift";
+        case ParamId::FormantResonance: return "formant.resonance";
+        case ParamId::FormantMix:       return "formant.mix";
+        case ParamId::FormantSpread:    return "formant.spread";
 
         case ParamId::Env1Attack:       return "env1.attack";
         case ParamId::Env1Hold:         return "env1.hold";

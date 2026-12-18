@@ -4,6 +4,7 @@
 #include "common/Types.h"
 #include "dsp/core/StereoMixHelpers.h"
 #include "dsp/filters/MultiModeFilter.h"
+#include "dsp/filters/StereoFormantFilter.h"
 #include "dsp/oscillators/NoiseEngine.h"
 #include "dsp/voices/OscillatorModBank.h"
 #include "dsp/voices/SpatialProcessor.h"
@@ -44,6 +45,8 @@ struct VoiceBlockParams {
     FilterSlope filterSlope{ FilterSlope::Slope12dB };
     Sample filterKeyTrack{ static_cast<Sample>(0.0) };
 
+    FormantBlockParams formant{};
+
     Sample pan{ static_cast<Sample>(0.0) };
     Sample width{ static_cast<Sample>(1.0) };
     Sample randomSpread{ static_cast<Sample>(0.0) };
@@ -74,6 +77,7 @@ public:
         noiseGen_.prepare(sampleRate_, 0xB015E000ULL + static_cast<std::uint64_t>(voiceIndex) * 6151ULL);
         filterL_.prepare(sampleRate_);
         filterR_.prepare(sampleRate_);
+        formantFilter_.prepare(sampleRate_);
         spatial_.prepare(sampleRate_);
         spatial_.initVoiceSeed(0x5A170000ULL + static_cast<std::uint64_t>(voiceIndex) * 7919ULL);
         reset();
@@ -87,6 +91,7 @@ public:
         oscBank_.reset();
         filterL_.reset();
         filterR_.reset();
+        formantFilter_.reset();
         spatial_.reset();
         smoothedCutoffHz_ = static_cast<Sample>(0.0);
         smoothedResonance_ = static_cast<Sample>(0.0);
@@ -111,12 +116,14 @@ public:
             oscBank_.reset();
             filterL_.reset();
             filterR_.reset();
+            formantFilter_.reset();
             resetFilterControls();
         }
         if (retriggerWasRequested(resetOscPhase, wasActive)) {
             spatial_.triggerNote(!wasActive);
         }
     }
+
     void noteOff() noexcept {}
     void kill() noexcept { active_ = false; }
 
@@ -196,6 +203,9 @@ public:
                               params.filterMorph, params.filterMorphMod,
                               usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
                               usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
+
+        // 3b. Filtre Formant Stéréo (X/Y)
+        formantFilter_.processBlockStereo(params.formant, voiceBufL_.data(), voiceBufR_.data(), numSamples);
 
         // 4. Spatial Engine + Enveloppe d'amplitude
         spatial_.processBlock(voiceBufL_.data(), voiceBufR_.data(), numSamples, 0.0f, params.width, params.randomSpread);
@@ -338,6 +348,7 @@ private:
     OscillatorModBank oscBank_{};
     NoiseEngine noiseGen_{};
     MultiModeFilter filterL_{}, filterR_{};
+    StereoFormantFilter formantFilter_{};
     SpatialProcessor spatial_{};
 
     std::uint32_t voiceIndex_{ 0 };
