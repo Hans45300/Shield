@@ -200,6 +200,15 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         [formatParamValue] { return juce::String(formatParamValue(params::ParamId::MasterBpm)) + " BPM"; },
         "Drag / Double-click: Set Standalone BPM (DAW tempo overrides in plugin mode)"
     });
+    struct BpmPopupTrigger final : juce::MouseListener {
+        std::function<void()> onRightClick;
+        explicit BpmPopupTrigger(std::function<void()> cb) : onRightClick(std::move(cb)) {}
+        void mouseDown(const juce::MouseEvent& e) override {
+            if (e.mods.isPopupMenu() && onRightClick) onRightClick();
+        }
+    };
+    bpmMenuListener_ = std::make_unique<BpmPopupTrigger>([this] { openMasterBpmMenu(); });
+    masterBpmSlider_.addMouseListener(bpmMenuListener_.get(), true);
 
     helpers::initPanels(*this, modDragOverlay_, tooltipOverlay_, formatParamValue, panelList());
 
@@ -469,6 +478,42 @@ void ShieldAudioProcessorEditor::openGlobalMidiMenu() {
                 processor_.midiCcMap().clearAll();
                 processor_.saveGlobalMidiMappings();
                 modDragOverlay_.repaint();
+            }
+        });
+}
+ 
+void ShieldAudioProcessorEditor::openMasterBpmMenu() {
+    juce::PopupMenu menu;
+    menu.addItem(1, "Enter Exact BPM...");
+    menu.addSeparator();
+    menu.addItem(60, "60 BPM");
+    menu.addItem(90, "90 BPM");
+    menu.addItem(100, "100 BPM");
+    menu.addItem(120, "120 BPM");
+    menu.addItem(128, "128 BPM");
+    menu.addItem(140, "140 BPM");
+    menu.addItem(160, "160 BPM");
+
+    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(masterBpmSlider_),
+        [this](int res) {
+            if (res == 1) {
+                auto* aw = new juce::AlertWindow("Master Tempo", "Enter exact tempo (40 - 300 BPM):", juce::MessageBoxIconType::NoIcon);
+                aw->addTextEditor("bpm", juce::String(processor_.parameterStore().getBaseValue(params::ParamId::MasterBpm), 1), "BPM:");
+                aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
+                aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
+                aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw](int r) {
+                    std::unique_ptr<juce::AlertWindow> cleanup(aw);
+                    if (r == 1) {
+                        const float entered = aw->getTextEditorContents("bpm").getFloatValue();
+                        const auto& meta = processor_.parameterStore().getMeta(params::ParamId::MasterBpm);
+                        if (entered > 0.0f) {
+                            processor_.parameterStore().commitBaseValueFromUi(
+                                params::ParamId::MasterBpm, juce::jlimit(meta.minValue, meta.maxValue, entered));
+                        }
+                    }
+                }));
+            } else if (res >= 40) {
+                processor_.parameterStore().commitBaseValueFromUi(params::ParamId::MasterBpm, static_cast<float>(res));
             }
         });
 }

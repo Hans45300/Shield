@@ -73,17 +73,18 @@ private:
 
     std::array<std::unique_ptr<EnvelopePanel>, 6> envPanels_;
 
-    return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_, formantPanel_,
-                    noisePanel_, mixerPanel_, scopePanel_, oscModPanel_, arpPanel_,
-                    distPanel_, chorusPanel_, delayPanel_, reverbPanel_, limiterPanel_);
-
-    
-
+    auto panelList() noexcept {
+        return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_, formantPanel_,
+                        noisePanel_, mixerPanel_, scopePanel_, oscModPanel_, arpPanel_,
+                        distPanel_, chorusPanel_, delayPanel_, reverbPanel_, limiterPanel_);
+    }
 
     ModulationDragOverlay modDragOverlay_;
 
     juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };
     juce::Slider masterBpmSlider_;
+    std::unique_ptr<juce::MouseListener> bpmMenuListener_;
+    void openMasterBpmMenu();
     
     std::array<std::unique_ptr<LfoPanel>, 8> lfoPanels_;
 

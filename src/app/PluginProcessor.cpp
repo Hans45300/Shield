@@ -99,7 +99,7 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     if (wrapperType != wrapperType_Standalone) {
         if (auto* currentPlayHead = getPlayHead()) {
             if (const auto pos = currentPlayHead->getPosition()) {
-                if (const auto bpm = pos->getBpm(); bpm.has_value() && *bpm > 0.0) {
+                if (const auto bpm = pos->getBpm(); bpm && *bpm > 0.0) {
                     transport.bpm = *bpm;
                     hostHasTempo = true;
                 }
