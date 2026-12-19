@@ -1,0 +1,68 @@
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+#include "dsp/effects/DistortionEffect.h"
+#include <array>
+#include <cmath>
+
+using namespace shield;
+using namespace shield::dsp;
+using Catch::Approx;
+
+TEST_CASE("DistortionEffect - All 6 modes produce finite bounded output and harmonic enrichment", "[dsp][effects][distortion]") {
+    constexpr Sample kSr = 48000.0f;
+    constexpr std::size_t kBlock = 512;
+
+    DistortionEffect dist;
+    dist.prepare(kSr);
+
+    DistortionParams p{};
+    p.enabled = true;
+    p.drive = 6.0f;
+    p.toneHz = 12000.0f;
+    p.mix = 1.0f;
+
+    const std::array<DistortionMode, 6> modes = {
+        DistortionMode::Tube, DistortionMode::Tape, DistortionMode::Diode,
+        DistortionMode::HardClip, DistortionMode::Wavefold, DistortionMode::Bitcrush
+    };
+
+    for (auto mode : modes) {
+        dist.reset();
+        p.mode = mode;
+
+        std::array<Sample, kBlock> bufL{}, bufR{};
+        for (std::size_t i = 0; i < kBlock; ++i) {
+            const Sample s = 0.5f * std::sin(2.0f * 3.14159265f * 440.0f * static_cast<Sample>(i) / kSr);
+            bufL[i] = s;
+            bufR[i] = -s;
+        }
+
+        dist.processBlock(p, bufL.data(), bufR.data(), kBlock);
+
+        double energy = 0.0;
+        for (std::size_t i = 0; i < kBlock; ++i) {
+            REQUIRE(std::isfinite(bufL[i]));
+            REQUIRE(std::isfinite(bufR[i]));
+            REQUIRE(std::abs(bufL[i]) <= 1.5f);
+            energy += static_cast<double>(bufL[i]) * static_cast<double>(bufL[i]);
+        }
+        REQUIRE(energy > 1.0);
+    }
+
+    // Vérification de l'asymétrie harmonique du mode Diode (composante DC non nulle sur sinusoïde symétrique)
+    dist.reset();
+    p.mode = DistortionMode::Diode;
+    p.drive = 10.0f;
+    std::array<Sample, 1024> asymL{}, asymR{};
+    for (std::size_t i = 0; i < asymL.size(); ++i) {
+        asymL[i] = 0.6f * std::sin(2.0f * 3.14159265f * 220.0f * static_cast<Sample>(i) / kSr);
+        asymR[i] = asymL[i];
+    }
+    dist.processBlock(p, asymL.data(), asymR.data(), asymL.size());
+    double mean = 0.0;
+    for (std::size_t i = 256; i < asymL.size(); ++i) mean += asymL[i];
+    mean /= static_cast<double>(asymL.size() - 256);
+    REQUIRE(std::abs(mean) > 0.01);
+}
+

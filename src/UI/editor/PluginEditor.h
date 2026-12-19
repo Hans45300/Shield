@@ -66,6 +66,7 @@ private:
     ChorusPanel chorusPanel_;
     DelayPanel delayPanel_;
     ReverbPanel reverbPanel_;
+    BusCompressorPanel compPanel_;
     LimiterPanel limiterPanel_;
 
     ModulationSourcesPanel modulationSourcesPanel_;
@@ -76,7 +77,7 @@ private:
     auto panelList() noexcept {
         return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_, formantPanel_,
                         noisePanel_, mixerPanel_, scopePanel_, oscModPanel_, arpPanel_,
-                        distPanel_, chorusPanel_, delayPanel_, reverbPanel_, limiterPanel_);
+                        distPanel_, chorusPanel_, delayPanel_, reverbPanel_, compPanel_, limiterPanel_);
     }
 
     ModulationDragOverlay modDragOverlay_;

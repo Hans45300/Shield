@@ -202,8 +202,9 @@ enum class ParamId : std::uint16_t {
     FxDistEnabled, FxDistMode, FxDistDrive, FxDistTone, FxDistMix,
     FxChorusEnabled, FxChorusMode, FxChorusRate, FxChorusDepth, FxChorusFeedback, FxChorusMix,
     FxDelayEnabled, FxDelayMode, FxDelaySync, FxDelayTimeMs, FxDelayDivision, FxDelayFeedback, FxDelayTone, FxDelayMix,
-    FxReverbEnabled, FxReverbSize, FxReverbPreDelay, FxReverbDamping, FxReverbWidth, FxReverbMix,
-    FxLimiterEnabled, FxLimiterThreshold, FxLimiterCeiling, FxLimiterRelease,
+    FxReverbEnabled, FxReverbMode, FxReverbSize, FxReverbPreDelay, FxReverbDamping, FxReverbWidth, FxReverbMix,
+    FxCompEnabled, FxCompMode, FxCompThreshold, FxCompRatio, FxCompMakeup, FxCompMix,
+    FxLimiterEnabled, FxLimiterMode, FxLimiterThreshold, FxLimiterCeiling, FxLimiterRelease,
 
     Count
 };
@@ -444,13 +445,22 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::FxDelayMix:         return "fx.delay.mix";
 
         case ParamId::FxReverbEnabled:    return "fx.reverb.enabled";
+        case ParamId::FxReverbMode:       return "fx.reverb.mode";
         case ParamId::FxReverbSize:       return "fx.reverb.size";
         case ParamId::FxReverbPreDelay:   return "fx.reverb.pre_delay";
         case ParamId::FxReverbDamping:    return "fx.reverb.damping";
         case ParamId::FxReverbWidth:      return "fx.reverb.width";
         case ParamId::FxReverbMix:        return "fx.reverb.mix";
 
+        case ParamId::FxCompEnabled:      return "fx.comp.enabled";
+        case ParamId::FxCompMode:         return "fx.comp.mode";
+        case ParamId::FxCompThreshold:    return "fx.comp.threshold";
+        case ParamId::FxCompRatio:        return "fx.comp.ratio";
+        case ParamId::FxCompMakeup:       return "fx.comp.makeup";
+        case ParamId::FxCompMix:          return "fx.comp.mix";
+
         case ParamId::FxLimiterEnabled:   return "fx.limiter.enabled";
+        case ParamId::FxLimiterMode:      return "fx.limiter.mode";
         case ParamId::FxLimiterThreshold: return "fx.limiter.threshold";
         case ParamId::FxLimiterCeiling:   return "fx.limiter.ceiling";
         case ParamId::FxLimiterRelease:   return "fx.limiter.release";

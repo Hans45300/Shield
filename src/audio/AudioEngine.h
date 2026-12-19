@@ -247,7 +247,7 @@ public:
         fxRack_.processBlock(fxParams, alignedOutL, alignedOutR, numSamples);
 
         SnapshotPublisher::publish(store, modTable, modMatrix_, globalSources, voices_, envs_, allocator_,
-                                   globalLfos_, polyLfos_, sampleRate_, fxRack_.limiterGainReductionDb(),
+                                   globalLfos_, polyLfos_, sampleRate_, fxRack_.compGainReductionDb(), fxRack_.limiterGainReductionDb(),
                                    snapshotChannel, alignedOutL, alignedOutR, numSamples,
                                    routingToken);
     }

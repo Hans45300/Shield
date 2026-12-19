@@ -517,20 +517,20 @@ private:
 
         // --- Effets Post-Voix ---
         registerParam(ParamId::FxDistEnabled,      "Distortion On",       0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
-        registerParam(ParamId::FxDistMode,         "Distortion Mode",     0.0f,   3.0f,   0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::FxDistMode,         "Distortion Mode",     0.0f,   5.0f,   0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxDistDrive,        "Distortion Drive",    1.0f,  20.0f,   2.5f,   DisplayMode::Linear,      false);
         registerParam(ParamId::FxDistTone,         "Distortion Tone",   200.0f, 18000.0f, 8500.0f, DisplayMode::FrequencyHz, false);
         registerParam(ParamId::FxDistMix,          "Distortion Mix",      0.0f,   1.0f,   0.5f,   DisplayMode::Percentage,  false);
 
         registerParam(ParamId::FxChorusEnabled,    "Chorus On",           0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
-        registerParam(ParamId::FxChorusMode,       "Chorus Mode",         0.0f,   2.0f,   0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::FxChorusMode,       "Chorus Mode",         0.0f,   5.0f,   0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxChorusRate,       "Chorus Rate",         0.05f,  8.0f,   0.65f,  DisplayMode::FrequencyHz, false);
         registerParam(ParamId::FxChorusDepth,      "Chorus Depth",        0.0f,   1.0f,   0.45f,  DisplayMode::Percentage,  false);
         registerParam(ParamId::FxChorusFeedback,   "Chorus Feedback",    -0.85f,  0.85f,  0.15f,  DisplayMode::Percentage,  false);
         registerParam(ParamId::FxChorusMix,        "Chorus Mix",          0.0f,   1.0f,   0.45f,  DisplayMode::Percentage,  false);
 
         registerParam(ParamId::FxDelayEnabled,     "Delay On",            0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
-        registerParam(ParamId::FxDelayMode,        "Delay Mode",          0.0f,   2.0f,   1.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::FxDelayMode,        "Delay Mode",          0.0f,   4.0f,   1.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxDelaySync,        "Delay Tempo Sync",    0.0f,   1.0f,   1.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::FxDelayTimeMs,      "Delay Time",         10.0f, 2000.0f, 375.0f,  DisplayMode::TimeMs,      false);
         registerParam(ParamId::FxDelayDivision,    "Delay Division",      0.0f,   8.0f,   4.0f,   DisplayMode::Choice,      false);
@@ -539,13 +539,22 @@ private:
         registerParam(ParamId::FxDelayMix,         "Delay Mix",           0.0f,   1.0f,   0.35f,  DisplayMode::Percentage,  false);
 
         registerParam(ParamId::FxReverbEnabled,    "Reverb On",           0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
+        registerParam(ParamId::FxReverbMode,       "Reverb Mode",         0.0f,   3.0f,   0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxReverbSize,       "Reverb Size",         0.05f,  1.0f,   0.62f,  DisplayMode::Percentage,  false);
         registerParam(ParamId::FxReverbPreDelay,   "Reverb Pre-Delay",    0.0f,   0.15f,  0.015f, DisplayMode::TimeSec,     false);
         registerParam(ParamId::FxReverbDamping,    "Reverb Damping",      0.0f,   1.0f,   0.45f,  DisplayMode::Percentage,  false);
         registerParam(ParamId::FxReverbWidth,      "Reverb Width",        0.0f,   1.0f,   0.90f,  DisplayMode::Percentage,  false);
         registerParam(ParamId::FxReverbMix,        "Reverb Mix",          0.0f,   1.0f,   0.32f,  DisplayMode::Percentage,  false);
 
+        registerParam(ParamId::FxCompEnabled,      "Compressor On",       0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
+        registerParam(ParamId::FxCompMode,         "Compressor Mode",     0.0f,   2.0f,   0.0f,   DisplayMode::Choice,      false);
+        registerParam(ParamId::FxCompThreshold,    "Compressor Threshold",-30.0f,  0.0f, -12.0f,   DisplayMode::Decibels,    false);
+        registerParam(ParamId::FxCompRatio,        "Compressor Ratio",     1.5f,  10.0f,   3.0f,   DisplayMode::Linear,      false);
+        registerParam(ParamId::FxCompMakeup,       "Compressor Makeup",    0.0f,  12.0f,   0.0f,   DisplayMode::Decibels,    false);
+        registerParam(ParamId::FxCompMix,          "Compressor Mix",       0.0f,   1.0f,   1.0f,   DisplayMode::Percentage,  false);
+
         registerParam(ParamId::FxLimiterEnabled,   "Limiter On",          0.0f,   1.0f,   1.0f,   DisplayMode::Toggle,      false);
+        registerParam(ParamId::FxLimiterMode,      "Limiter Mode",        0.0f,   2.0f,   0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxLimiterThreshold, "Limiter Threshold", -24.0f,   0.0f,  -2.0f,   DisplayMode::Decibels,    false);
         registerParam(ParamId::FxLimiterCeiling,   "Limiter Ceiling",   -12.0f,   0.0f,  -0.3f,   DisplayMode::Decibels,    false);
         registerParam(ParamId::FxLimiterRelease,   "Limiter Release",     0.01f,  0.50f,  0.08f,  DisplayMode::TimeSec,     false);

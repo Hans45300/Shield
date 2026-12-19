@@ -30,6 +30,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       chorusPanel_(processor.parameterStore()),
       delayPanel_(processor.parameterStore()),
       reverbPanel_(processor.parameterStore()),
+      compPanel_(processor.parameterStore()),
       limiterPanel_(processor.parameterStore()),
       themeSelector_(processor.parameterStore(), params::ParamId::UiTheme, {
           { "Dark Theme",  ShieldIconFactory::createIconPath(KnobIconType::ThemeDark),  true },
@@ -321,11 +322,12 @@ void ShieldAudioProcessorEditor::resized() {
     auto fxRow = area.removeFromBottom(fxRowH);
     area.removeFromBottom(gap);
 
-    const int fxColW = (fxRow.getWidth() - gap * 4) / 5;
+    const int fxColW = (fxRow.getWidth() - gap * 5) / 6;
     distPanel_.setBounds(fxRow.removeFromLeft(fxColW));   fxRow.removeFromLeft(gap);
     chorusPanel_.setBounds(fxRow.removeFromLeft(fxColW)); fxRow.removeFromLeft(gap);
     delayPanel_.setBounds(fxRow.removeFromLeft(fxColW));  fxRow.removeFromLeft(gap);
     reverbPanel_.setBounds(fxRow.removeFromLeft(fxColW)); fxRow.removeFromLeft(gap);
+    compPanel_.setBounds(fxRow.removeFromLeft(fxColW)); fxRow.removeFromLeft(gap);
     limiterPanel_.setBounds(fxRow);
 
     // Grille supérieure (4 rangées de hauteur rowH)

@@ -32,6 +32,7 @@ public:
                         const std::array<mod::AdvancedLfo, mod::kNumMonoLfos>& globalLfos,
                         const std::array<std::array<mod::AdvancedLfo, mod::kNumPolyLfos>, kMaxPolyphony>& polyLfos,
                         Sample sampleRate,
+                        Sample compGainReductionDb,
                         Sample limiterGainReductionDb,
                         params::SnapshotChannel& channel,
                         const Sample* alignedOutL,
@@ -121,6 +122,7 @@ public:
         }
         snap.waveform.peakL = peakL;
         snap.waveform.peakR = peakR;
+        snap.waveform.compGainReductionDb = compGainReductionDb;
         snap.waveform.limiterGainReductionDb = limiterGainReductionDb;
 
         const std::size_t copyCount = std::min<std::size_t>(params::kSnapshotWaveformPoints, numSamples);
