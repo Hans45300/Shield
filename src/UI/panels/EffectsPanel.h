@@ -32,6 +32,49 @@ inline void drawPanelFrame(juce::Graphics& g, juce::Rectangle<int> bounds, const
     g.drawText(title, 26, 3, 95, juce::jmax(15, bounds.getHeight() / 6), juce::Justification::centredLeft);
 }
 
+struct FxTitleDragCallbacks {
+    std::function<void(int screenX)> onDragStart;
+    std::function<void(int screenX)> onDragMove;
+    std::function<void()> onDragEnd;
+};
+
+class FxTitleDragListener final : public juce::MouseListener {
+public:
+    FxTitleDragListener(juce::Component& owner, FxTitleDragCallbacks cb)
+        : owner_(owner), cb_(std::move(cb)) {
+        owner_.addMouseListener(this, false);
+    }
+    ~FxTitleDragListener() override { owner_.removeMouseListener(this); }
+
+    void mouseMove(const juce::MouseEvent& e) override {
+        owner_.setMouseCursor(isInTitleZone(e.getPosition()) ? juce::MouseCursor::DraggingHandCursor : juce::MouseCursor::NormalCursor);
+    }
+    void mouseDown(const juce::MouseEvent& e) override {
+        if (e.mods.isLeftButtonDown() && isInTitleZone(e.getPosition())) {
+            dragging_ = true;
+            if (cb_.onDragStart) cb_.onDragStart(e.getScreenX());
+        }
+    }
+    void mouseDrag(const juce::MouseEvent& e) override {
+        if (dragging_ && cb_.onDragMove) cb_.onDragMove(e.getScreenX());
+    }
+    void mouseUp(const juce::MouseEvent&) override {
+        if (dragging_) {
+            dragging_ = false;
+            if (cb_.onDragEnd) cb_.onDragEnd();
+        }
+    }
+
+private:
+    bool isInTitleZone(juce::Point<int> pt) const noexcept {
+        const int headerH = juce::jmax(16, owner_.getHeight() / 6);
+        return pt.y >= 0 && pt.y <= headerH + 2 && pt.x >= 24 && pt.x <= juce::jmin(115, owner_.getWidth() - 62);
+    }
+    juce::Component& owner_;
+    FxTitleDragCallbacks cb_;
+    bool dragging_{ false };
+};
+
 inline void layoutHeaderAndKnobs(juce::Rectangle<int> localBounds, IconToggleButton& powerBtn,
                                  juce::Component* modeComp, int modeWidth,
                                  std::initializer_list<std::pair<juce::Slider*, SilkscreenIcon*>> knobs) {
@@ -54,6 +97,49 @@ inline void layoutHeaderAndKnobs(juce::Rectangle<int> localBounds, IconToggleBut
         const int sz = helpers::knobDiameter(*slider, true);
         slider->setBounds(col.withSizeKeepingCentre(sz, sz));
     }
+
+    struct FxTitleDragCallbacks {
+        std::function<void(int screenX)> onDragStart;
+        std::function<void(int screenX)> onDragMove;
+        std::function<void()> onDragEnd;
+    };
+
+    class FxTitleDragListener final : public juce::MouseListener {
+    public:
+        FxTitleDragListener(juce::Component& owner, FxTitleDragCallbacks cb)
+            : owner_(owner), cb_(std::move(cb)) {
+            owner_.addMouseListener(this, false);
+        }
+        ~FxTitleDragListener() override { owner_.removeMouseListener(this); }
+
+        void mouseMove(const juce::MouseEvent& e) override {
+            owner_.setMouseCursor(isInTitleZone(e.getPosition()) ? juce::MouseCursor::DraggingHandCursor : juce::MouseCursor::NormalCursor);
+        }
+        void mouseDown(const juce::MouseEvent& e) override {
+            if (e.mods.isLeftButtonDown() && isInTitleZone(e.getPosition())) {
+                dragging_ = true;
+                if (cb_.onDragStart) cb_.onDragStart(e.getScreenX());
+            }
+        }
+        void mouseDrag(const juce::MouseEvent& e) override {
+            if (dragging_ && cb_.onDragMove) cb_.onDragMove(e.getScreenX());
+        }
+        void mouseUp(const juce::MouseEvent&) override {
+            if (dragging_) {
+                dragging_ = false;
+                if (cb_.onDragEnd) cb_.onDragEnd();
+            }
+        }
+
+    private:
+        bool isInTitleZone(juce::Point<int> pt) const noexcept {
+            const int headerH = juce::jmax(16, owner_.getHeight() / 6);
+            return pt.y >= 0 && pt.y <= headerH + 2 && pt.x >= 24 && pt.x <= juce::jmin(115, owner_.getWidth() - 62);
+        }
+        juce::Component& owner_;
+        FxTitleDragCallbacks cb_;
+        bool dragging_{ false };
+    };
 }
 } // namespace fx_detail
 class DistortionPanel : public juce::Component {

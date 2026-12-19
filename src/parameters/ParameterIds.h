@@ -199,6 +199,7 @@ enum class ParamId : std::uint16_t {
     UiTheme,
 
         // --- Effets Post-Voix (Distortion, Chorus, Delay, Reverb, Limiter) ---
+    FxRoutingOrder,
     FxDistEnabled, FxDistMode, FxDistDrive, FxDistTone, FxDistMix,
     FxChorusEnabled, FxChorusMode, FxChorusRate, FxChorusDepth, FxChorusFeedback, FxChorusMix,
     FxDelayEnabled, FxDelayMode, FxDelaySync, FxDelayTimeMs, FxDelayDivision, FxDelayFeedback, FxDelayTone, FxDelayMix,
@@ -422,6 +423,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
 
         case ParamId::VoiceMode: return "engine.voice_mode";
 
+        case ParamId::FxRoutingOrder:     return "fx.routing.order";
         case ParamId::FxDistEnabled:      return "fx.dist.enabled";
         case ParamId::FxDistMode:         return "fx.dist.mode";
         case ParamId::FxDistDrive:        return "fx.dist.drive";

@@ -40,8 +40,9 @@ enum class ShapeProcessorType : std::uint8_t {
 // Contexte d'évaluation d'une forme (partagé entre Oscillateurs, LFO et UI)
 struct BaseShapeParams {
     BaseShapeType type{ BaseShapeType::Sine };
-    Sample shapeParam{ static_cast<Sample>(0.5) }; // Paramètre primaire (ex: Pulse Width, Détune Supersaw, Nombre de pas Stepped)
-    bool bandLimited{ true };                      // true = Oscillateur audio (PolyBLEP), false = LFO / Preview UI
+    Sample shapeParam{ static_cast<Sample>(0.5) };
+    const Sample* shapeParamMod{ nullptr };
+    bool bandLimited{ true };
 };
 
 } // namespace shield::dsp

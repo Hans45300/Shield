@@ -175,19 +175,23 @@ public:
         return (s1 + m * s2) / (T(static_cast<Sample>(1.0)) + m);
     }
 
-    // 13. FormantSync : harmonique fenêtrée (timbre vocal / résonant)
+    // 13. FormantSync : harmonique fenêtrée (timbre vocal / résonant sans saut DC ni clic)
     template <typename T>
     static T evalFormantSync(const T& phase, const T& harmonic) noexcept {
         const T h = T(static_cast<Sample>(1.5)) + math::clamp(harmonic, T(static_cast<Sample>(0.0)), T(static_cast<Sample>(1.0))) * T(static_cast<Sample>(6.5));
-        const T window = T(static_cast<Sample>(1.0)) - phase;
-        T carrier{};
+        const T one(static_cast<Sample>(1.0));
+        const T invP = one - phase;
+        T envSin{}, carrier{};
         if constexpr (math::isBatch<T>) {
+            envSin = xsimd::sin(phase * T(math::kPi));
             carrier = xsimd::sin(phase * h * T(math::kTwoPi));
         } else {
+            envSin = std::sin(phase * math::kPi);
             carrier = std::sin(phase * h * math::kTwoPi);
         }
-        return carrier * window;
+        return carrier * envSin * invP * T(static_cast<Sample>(1.35));
     }
+
     // Point d'entrée unifié (dispatch par type)
     template <typename T>
     static T evaluate(BaseShapeType type,

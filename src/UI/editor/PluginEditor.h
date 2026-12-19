@@ -41,6 +41,7 @@ public:
     void parentHierarchyChanged() override;
     void paint(juce::Graphics& g) override;
     void resized() override;
+    void paintOverChildren(juce::Graphics& g) override;
 
 private:
     void timerCallback() override;
@@ -100,6 +101,14 @@ private:
 
     std::optional<params::ParamId> wasLearningParam_;
     juce::TextButton midiMenuButton_{ "MIDI" };
+
+    std::array<std::unique_ptr<fx_detail::FxTitleDragListener>, 5> fxDragListeners_;
+    juce::Rectangle<int> fxRowBounds_;
+    int draggedFxSlot_{ -1 };
+    int hoverFxSlot_{ -1 };
+    int dragFxCurrentScreenX_{ 0 };
+    int dragFxOffsetX_{ 0 };
+    void layoutEffectsRow(juce::Rectangle<int> fxRow, int gap);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessorEditor)
 };

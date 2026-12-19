@@ -213,6 +213,52 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
     helpers::initPanels(*this, modDragOverlay_, tooltipOverlay_, formatParamValue, panelList());
 
+    std::array<juce::Component*, 5> fxPanels = { &distPanel_, &chorusPanel_, &delayPanel_, &reverbPanel_, &compPanel_ };
+    for (std::size_t idx = 0; idx < fxPanels.size(); ++idx) {
+        auto* panel = fxPanels[idx];
+        const auto fxType = static_cast<dsp::ReorderableFx>(idx);
+        fxDragListeners_[idx] = std::make_unique<fx_detail::FxTitleDragListener>(*panel, fx_detail::FxTitleDragCallbacks{
+            .onDragStart = [this, panel, fxType](int screenX) {
+                const auto order = dsp::decodeFxOrder(static_cast<std::uint8_t>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::FxRoutingOrder))));
+                for (int s = 0; s < 5; ++s) if (order[static_cast<std::size_t>(s)] == fxType) { draggedFxSlot_ = s; break; }
+                hoverFxSlot_ = draggedFxSlot_;
+                dragFxCurrentScreenX_ = screenX;
+                dragFxOffsetX_ = screenX - panel->getScreenX();
+                panel->toFront(false);
+                modDragOverlay_.toFront(false);
+                tooltipOverlay_.toFront(false);
+                repaint();
+            },
+            .onDragMove = [this](int screenX) {
+                if (draggedFxSlot_ < 0 || fxRowBounds_.isEmpty()) return;
+                dragFxCurrentScreenX_ = screenX;
+                const int localCenterX = (screenX - dragFxOffsetX_) - getScreenX() + (fxRowBounds_.getWidth() / 12);
+                const int colStep = fxRowBounds_.getWidth() / 6;
+                hoverFxSlot_ = juce::jlimit(0, 4, (localCenterX - fxRowBounds_.getX()) / juce::jmax(1, colStep));
+                resized();
+                repaint();
+            },
+            .onDragEnd = [this] {
+                if (draggedFxSlot_ >= 0 && hoverFxSlot_ >= 0 && draggedFxSlot_ != hoverFxSlot_) {
+                    auto order = dsp::decodeFxOrder(static_cast<std::uint8_t>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::FxRoutingOrder))));
+                    const auto moved = order[static_cast<std::size_t>(draggedFxSlot_)];
+                    if (draggedFxSlot_ < hoverFxSlot_) {
+                        for (int s = draggedFxSlot_; s < hoverFxSlot_; ++s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s + 1)];
+                    } else {
+                        for (int s = draggedFxSlot_; s > hoverFxSlot_; --s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s - 1)];
+                    }
+                    order[static_cast<std::size_t>(hoverFxSlot_)] = moved;
+                    processor_.parameterStore().commitBaseValueFromUi(params::ParamId::FxRoutingOrder, static_cast<float>(dsp::encodeFxOrder(order)));
+                }
+                draggedFxSlot_ = -1;
+                hoverFxSlot_ = -1;
+                resized();
+                repaint();
+            }
+        });
+    }
+
+
     for (std::size_t i = 0; i < lfoPanels_.size(); ++i) {
         lfoPanels_[i] = std::make_unique<LfoPanel>(processor.parameterStore(), modDragOverlay_, LfoBinding::forIndex(i));
         addAndMakeVisible(*lfoPanels_[i]);
@@ -321,14 +367,8 @@ void ShieldAudioProcessorEditor::resized() {
     const int fxRowH = juce::jmax(64, static_cast<int>(area.getHeight() * 0.135f));
     auto fxRow = area.removeFromBottom(fxRowH);
     area.removeFromBottom(gap);
-
-    const int fxColW = (fxRow.getWidth() - gap * 5) / 6;
-    distPanel_.setBounds(fxRow.removeFromLeft(fxColW));   fxRow.removeFromLeft(gap);
-    chorusPanel_.setBounds(fxRow.removeFromLeft(fxColW)); fxRow.removeFromLeft(gap);
-    delayPanel_.setBounds(fxRow.removeFromLeft(fxColW));  fxRow.removeFromLeft(gap);
-    reverbPanel_.setBounds(fxRow.removeFromLeft(fxColW)); fxRow.removeFromLeft(gap);
-    compPanel_.setBounds(fxRow.removeFromLeft(fxColW)); fxRow.removeFromLeft(gap);
-    limiterPanel_.setBounds(fxRow);
+    fxRowBounds_ = fxRow;
+    layoutEffectsRow(fxRow, gap);
 
     // Grille supérieure (4 rangées de hauteur rowH)
     const int rowH = (area.getHeight() - gap * 3) / 4;
@@ -519,5 +559,47 @@ void ShieldAudioProcessorEditor::openMasterBpmMenu() {
             }
         });
 }
+
+void ShieldAudioProcessorEditor::layoutEffectsRow(juce::Rectangle<int> fxRow, int gap) {
+    const int fxColW = (fxRow.getWidth() - gap * 5) / 6;
+    std::array<juce::Component*, 5> fxPanels = { &distPanel_, &chorusPanel_, &delayPanel_, &reverbPanel_, &compPanel_ };
+    auto order = dsp::decodeFxOrder(static_cast<std::uint8_t>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::FxRoutingOrder))));
+
+    if (draggedFxSlot_ >= 0 && hoverFxSlot_ >= 0) {
+        const auto moved = order[static_cast<std::size_t>(draggedFxSlot_)];
+        if (draggedFxSlot_ < hoverFxSlot_) {
+            for (int s = draggedFxSlot_; s < hoverFxSlot_; ++s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s + 1)];
+        } else {
+            for (int s = draggedFxSlot_; s > hoverFxSlot_; --s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s - 1)];
+        }
+        order[static_cast<std::size_t>(hoverFxSlot_)] = moved;
+    }
+
+    for (int slot = 0; slot < 5; ++slot) {
+        auto slotBounds = fxRow.removeFromLeft(fxColW);
+        fxRow.removeFromLeft(gap);
+        auto* panel = fxPanels[static_cast<std::size_t>(order[static_cast<std::size_t>(slot)])];
+        if (draggedFxSlot_ >= 0 && slot == hoverFxSlot_) {
+            const int draggedLocalX = juce::jlimit(fxRowBounds_.getX(), fxRowBounds_.getRight() - fxColW * 2 - gap,
+                                                   (dragFxCurrentScreenX_ - dragFxOffsetX_) - getScreenX());
+            panel->setBounds(draggedLocalX, slotBounds.getY() - 2, fxColW, slotBounds.getHeight());
+        } else {
+            panel->setBounds(slotBounds);
+        }
+    }
+    limiterPanel_.setBounds(fxRow);
+}
+
+void ShieldAudioProcessorEditor::paintOverChildren(juce::Graphics& g) {
+    if (draggedFxSlot_ >= 0 && hoverFxSlot_ >= 0 && !fxRowBounds_.isEmpty()) {
+        const auto& c = theme::current();
+        const int gap = juce::jmax(3, juce::roundToInt(2.5f * (static_cast<float>(getWidth()) / 1080.0f)));
+        const int fxColW = (fxRowBounds_.getWidth() - gap * 5) / 6;
+        const int targetX = fxRowBounds_.getX() + hoverFxSlot_ * (fxColW + gap);
+        g.setColour(c.accentCyan.withAlpha(0.45f));
+        g.drawRoundedRectangle(juce::Rectangle<int>(targetX, fxRowBounds_.getY(), fxColW, fxRowBounds_.getHeight()).toFloat(), 7.0f, 2.0f);
+    }
+}
+
 
 } // namespace shield::ui

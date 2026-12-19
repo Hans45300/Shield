@@ -3,6 +3,7 @@
 #include "common/Math.h"
 #include "common/Simd.h"
 #include "common/Types.h"
+#include "dsp/core/ParameterSmoother.h"
 #include "dsp/shapes/BaseShapes.h"
 #include "dsp/shapes/EdgeConditioner.h"
 #include "dsp/shapes/ShapeProcessors.h"
@@ -48,10 +49,13 @@ public:
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = sampleRate;
         edgeConditioner_.reset();
+        shapeParamSmoother_.prepare(sampleRate, static_cast<Sample>(5.0));
+        shapeParamInitialized_ = false;
     }
 
     void reset() noexcept {
         edgeConditioner_.reset();
+        shapeParamInitialized_ = false;
     }
 
     // =========================================================================
@@ -125,7 +129,22 @@ public:
             phase = applySinglePhaseProcessor(slot, phase, p1);
         }
 
-        Sample y = BaseShapes::evaluate(config.base.type, phase, config.base.shapeParam, phaseIncrement, config.base.bandLimited);
+        Sample sp = config.base.shapeParam;
+        if (config.base.shapeParamMod != nullptr) {
+            sp = config.base.shapeParamMod[sampleIdx];
+            shapeParamSmoother_.reset(sp);
+            shapeParamInitialized_ = true;
+        } else {
+            if (!shapeParamInitialized_) {
+                shapeParamSmoother_.reset(sp);
+                shapeParamInitialized_ = true;
+            } else {
+                shapeParamSmoother_.setTarget(sp);
+            }
+            sp = shapeParamSmoother_.next();
+        }
+
+        Sample y = BaseShapes::evaluate(config.base.type, phase, sp, phaseIncrement, config.base.bandLimited);
 
         edgeConditioner_.setSlewTime(config.edgeSlewTimeSeconds, sampleRate_);
         edgeConditioner_.processBlock(&y, 1);
@@ -225,82 +244,120 @@ private:
         }
     }
 
-    static void evaluateBaseShapeBlock(const BaseShapeParams& base,
-                                       Sample* phaseInPlaceOut,
-                                       const Sample* alignedPhaseIncrements,
-                                       std::size_t numSamples) noexcept {
-        const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
-        const simd::Batch<Sample> shapeParamBatch(base.shapeParam);
-        std::size_t i = 0;
-
-        for (; i < vecEnd; i += simd::kWidth) {
-            const auto p = simd::load(&phaseInPlaceOut[i]);
-            const auto dt = simd::load(&alignedPhaseIncrements[i]);
-            const auto y = BaseShapes::evaluate(base.type, p, shapeParamBatch, dt, base.bandLimited);
-            simd::store(&phaseInPlaceOut[i], y);
+    void evaluateBaseShapeBlock(const BaseShapeParams& base,
+                                Sample* phaseInPlaceOut,
+                                const Sample* alignedPhaseIncrements,
+                                std::size_t numSamples) noexcept {
+        if (base.shapeParamMod != nullptr) {
+            shapeParamSmoother_.reset(base.shapeParamMod[numSamples - 1]);
+            shapeParamInitialized_ = true;
+            const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
+            std::size_t i = 0;
+            for (; i < vecEnd; i += simd::kWidth) {
+                const auto p = simd::load(&phaseInPlaceOut[i]);
+                const auto sp = simd::load(&base.shapeParamMod[i]);
+                const auto dt = simd::load(&alignedPhaseIncrements[i]);
+                simd::store(&phaseInPlaceOut[i], BaseShapes::evaluate(base.type, p, sp, dt, base.bandLimited));
+            }
+            for (; i < numSamples; ++i) {
+                phaseInPlaceOut[i] = BaseShapes::evaluate(
+                    base.type, phaseInPlaceOut[i], base.shapeParamMod[i],
+                    alignedPhaseIncrements[i], base.bandLimited);
+            }
+            return;
         }
-        for (; i < numSamples; ++i) {
-            phaseInPlaceOut[i] = BaseShapes::evaluate(base.type,
-                                                      phaseInPlaceOut[i],
-base.shapeParam,
-alignedPhaseIncrements[i],
-base.bandLimited);
+
+        if (!shapeParamInitialized_) {
+            shapeParamSmoother_.reset(base.shapeParam);
+            shapeParamInitialized_ = true;
+        } else {
+            shapeParamSmoother_.setTarget(base.shapeParam);
+        }
+
+        if (!shapeParamSmoother_.isSmoothing()) {
+            const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
+            const simd::Batch<Sample> shapeParamBatch(shapeParamSmoother_.getCurrent());
+            std::size_t i = 0;
+            for (; i < vecEnd; i += simd::kWidth) {
+                const auto p = simd::load(&phaseInPlaceOut[i]);
+                const auto dt = simd::load(&alignedPhaseIncrements[i]);
+                simd::store(&phaseInPlaceOut[i], BaseShapes::evaluate(base.type, p, shapeParamBatch, dt, base.bandLimited));
+            }
+            for (; i < numSamples; ++i) {
+                phaseInPlaceOut[i] = BaseShapes::evaluate(
+                    base.type, phaseInPlaceOut[i], shapeParamSmoother_.getCurrent(),
+                    alignedPhaseIncrements[i], base.bandLimited);
+            }
+            return;
+        }
+
+        for (std::size_t i = 0; i < numSamples; ++i) {
+            const Sample sp = shapeParamSmoother_.next();
+            phaseInPlaceOut[i] = BaseShapes::evaluate(
+                base.type, phaseInPlaceOut[i], sp, alignedPhaseIncrements[i], base.bandLimited);
+        }
+    }
+
+    static void applyAmplitudeProcessorsBlock(const ShapeChainConfig& config,
+    Sample* buffer,
+    std::size_t numSamples,
+    const ShapeAudioRateMod& audioMod) noexcept {
+    const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
+    for (const auto& slot : config.processors) {
+        if (!slot.enabled || isPhaseProcessor(slot.type)) {
+            continue;
+        }
+        const Sample* modPtr = nullptr;
+        if (slot.type == ShapeProcessorType::Bend) {
+            modPtr = audioMod.bend;
+        } else if (slot.type == ShapeProcessorType::Fold) {
+            modPtr = audioMod.fold;
+        }
+        std::size_t i = 0;
+        if (modPtr != nullptr) {
+            for (; i < vecEnd; i += simd::kWidth) {
+                const auto y = simd::load(&buffer[i]);
+                const auto m = simd::load(&modPtr[i]);
+                simd::store(&buffer[i], applySingleAmplitudeProcessor(slot, y, m));
+            }
+            for (; i < numSamples; ++i) {
+                buffer[i] = applySingleAmplitudeProcessor(slot, buffer[i], modPtr[i]);
+            }
+        } else {
+            const simd::Batch<Sample> p1Batch(slot.param1);
+            for (; i < vecEnd; i += simd::kWidth) {
+                const auto y = simd::load(&buffer[i]);
+                simd::store(&buffer[i], applySingleAmplitudeProcessor(slot, y, p1Batch));
+            }
+            for (; i < numSamples; ++i) {
+                buffer[i] = applySingleAmplitudeProcessor(slot, buffer[i], slot.param1);
+            }
+        }
+    }
 }
-}
-static void applyAmplitudeProcessorsBlock(const ShapeChainConfig& config,
-Sample* buffer,
-std::size_t numSamples,
-const ShapeAudioRateMod& audioMod) noexcept {
-const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
-for (const auto& slot : config.processors) {
-if (!slot.enabled || isPhaseProcessor(slot.type)) {
-continue;
-}
-const Sample* modPtr = nullptr;
-if (slot.type == ShapeProcessorType::Bend) {
-modPtr = audioMod.bend;
-} else if (slot.type == ShapeProcessorType::Fold) {
-modPtr = audioMod.fold;
-}
-std::size_t i = 0;
-if (modPtr != nullptr) {
-for (; i < vecEnd; i += simd::kWidth) {
-const auto y = simd::load(&buffer[i]);
-const auto m = simd::load(&modPtr[i]);
-simd::store(&buffer[i], applySingleAmplitudeProcessor(slot, y, m));
-}
-for (; i < numSamples; ++i) {
-buffer[i] = applySingleAmplitudeProcessor(slot, buffer[i], modPtr[i]);
-}
-} else {
-const simd::Batch<Sample> p1Batch(slot.param1);
-for (; i < vecEnd; i += simd::kWidth) {
-const auto y = simd::load(&buffer[i]);
-simd::store(&buffer[i], applySingleAmplitudeProcessor(slot, y, p1Batch));
-}
-for (; i < numSamples; ++i) {
-buffer[i] = applySingleAmplitudeProcessor(slot, buffer[i], slot.param1);
-}
-}
-}
-}
+
+    Sample sampleRate_{ static_cast<Sample>(48000.0) };
+    EdgeConditioner edgeConditioner_{};
+    ParameterSmoother shapeParamSmoother_{};
+    bool shapeParamInitialized_{ false };
+
+
 static Sample applyPhaseProcessorsScalar(const ShapeChainConfig& config, Sample phase) noexcept {
-for (const auto& slot : config.processors) {
-if (slot.enabled && isPhaseProcessor(slot.type)) {
-phase = applySinglePhaseProcessor(slot, phase, slot.param1);
+    for (const auto& slot : config.processors) {
+        if (slot.enabled && isPhaseProcessor(slot.type)) {
+            phase = applySinglePhaseProcessor(slot, phase, slot.param1);
+        }
+    }
+    return phase;
 }
-}
-return phase;
-}
+
 static Sample applyAmplitudeProcessorsScalar(const ShapeChainConfig& config, Sample sample) noexcept {
-for (const auto& slot : config.processors) {
-if (slot.enabled && !isPhaseProcessor(slot.type)) {
-sample = applySingleAmplitudeProcessor(slot, sample, slot.param1);
+    for (const auto& slot : config.processors) {
+        if (slot.enabled && !isPhaseProcessor(slot.type)) {
+            sample = applySingleAmplitudeProcessor(slot, sample, slot.param1);
+        }
+    }
+    return sample;
 }
-}
-return sample;
-}
-Sample sampleRate_{ static_cast<Sample>(48000.0) };
-EdgeConditioner edgeConditioner_{};
 };
 } // namespace shield::dsp

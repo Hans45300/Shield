@@ -189,6 +189,7 @@ public:
         auto val = [&](ParamId id) noexcept { return matrix.getBlockValue(id, store.getBaseValue(id)); };
 
         dsp::MasterEffectsParams fx{};
+        fx.routingOrder = static_cast<std::uint8_t>(std::clamp<int>(static_cast<int>(std::round(val(ParamId::FxRoutingOrder))), 0, dsp::kMaxFxOrderIndex));
         fx.distortion.enabled = (val(ParamId::FxDistEnabled) >= 0.5f);
         fx.distortion.mode    = static_cast<dsp::DistortionMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxDistMode)), 0, 5));
         fx.distortion.drive   = val(ParamId::FxDistDrive);
@@ -252,10 +253,11 @@ private:
                                  params::ParamId unisonSpreadId, params::ParamId rectifyId, params::ParamId levelId, params::ParamId panId) noexcept {
         OscReadResult res{};
         const auto shapeIdx = static_cast<std::uint8_t>(matrix.getBlockValue(shapeId, store.getBaseValue(shapeId)));
-        res.shape.type = (shapeIdx < static_cast<std::uint8_t>(dsp::BaseShapeType::Count))
+        res.shape.type          = (shapeIdx < static_cast<std::uint8_t>(dsp::BaseShapeType::Count))
             ? static_cast<dsp::BaseShapeType>(shapeIdx) : dsp::BaseShapeType::Saw;
-        res.shape.shapeParam  = matrix.getBlockValue(shapeParamId, store.getBaseValue(shapeParamId));
-        res.shape.bandLimited = true;
+        res.shape.shapeParam    = matrix.getBlockValue(shapeParamId, store.getBaseValue(shapeParamId));
+        res.shape.shapeParamMod = matrix.getBuffer(shapeParamId);
+        res.shape.bandLimited   = true;
         res.edgeSlew          = matrix.getBlockValue(edgeSlewId, store.getBaseValue(edgeSlewId));
 
         res.input.pitchSemis      = store.getBaseValue(pitchSemisId);

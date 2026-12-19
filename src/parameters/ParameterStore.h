@@ -553,6 +553,7 @@ private:
         registerParam(ParamId::FxCompMakeup,       "Compressor Makeup",    0.0f,  12.0f,   0.0f,   DisplayMode::Decibels,    false);
         registerParam(ParamId::FxCompMix,          "Compressor Mix",       0.0f,   1.0f,   1.0f,   DisplayMode::Percentage,  false);
 
+        registerParam(ParamId::FxRoutingOrder,     "Effects Order",       0.0f, 119.0f,   0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxLimiterEnabled,   "Limiter On",          0.0f,   1.0f,   1.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::FxLimiterMode,      "Limiter Mode",        0.0f,   2.0f,   0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxLimiterThreshold, "Limiter Threshold", -24.0f,   0.0f,  -2.0f,   DisplayMode::Decibels,    false);
