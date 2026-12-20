@@ -4,12 +4,12 @@
   "bank": "Korg Mono/Poly",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MonoPoly 4-Osc Unison Monster",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Thick 4-oscillator stacked Korg Mono/Poly unison bass/lead with creamy 24dB SSM2044-style filter.",
+        "notes": "Thick 4-oscillator stacked Korg Mono/Poly unison bass/lead with Console compression and creamy 24dB SSM2044-style filter.",
         "tags": ["Mono/Poly", "Korg", "Unison", "Bass", "4-Osc"],
         "favorite": true
       },
@@ -24,6 +24,7 @@
         "env1.attack": 0.004, "env1.decay": 0.42, "env1.sustain": 0.74, "env1.release": 0.18,
         "env2.attack": 0.005, "env2.decay": 0.28, "env2.sustain": 0.14, "env2.release": 0.16,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.45, "fx.chorus.depth": 0.28, "fx.chorus.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.72,
         "fx.limiter.enabled": 1.0, "master.gain": 0.75
       },
       "modulations": [
@@ -33,12 +34,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MonoPoly Chord Memory Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Tribute to the Mono/Poly Chord Memory mode using Unison Harmonize intervals and warm 24dB filtering.",
+        "notes": "Tribute to the Mono/Poly Chord Memory mode using Unison Harmonize intervals, Opto glue and warm 24dB filtering.",
         "tags": ["Mono/Poly", "Chord", "Pad", "Harmonize"],
         "favorite": true
       },
@@ -55,7 +56,8 @@
         "env2.attack": 0.38, "env2.decay": 1.35, "env2.sustain": 0.46, "env2.release": 1.05,
         "lfo1.shape": 0.0, "lfo1.rate": 0.65, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.42,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.36,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -65,12 +67,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MonoPoly X-Mod & Sync Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Signature Mono/Poly Effects section lead combining Hard Sync and Cross-Modulation sweep.",
+        "notes": "Signature Mono/Poly Effects section lead combining Hard Sync, VCA Glue compression and Cross-Modulation sweep.",
         "tags": ["Mono/Poly", "Lead", "XMod", "Sync", "Solo"],
         "favorite": true
       },
@@ -87,7 +89,8 @@
         "env3.attack": 0.006, "env3.decay": 0.34, "env3.sustain": 0.12, "env3.release": 0.22,
         "lfo1.shape": 0.0, "lfo1.rate": 5.3, "lfo1.fade_in": 0.30,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.64, "fx.reverb.mix": 0.25,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.64, "fx.reverb.mix": 0.25,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -99,13 +102,13 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "SSM2044 Creamy Funk Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Round, liquid 24dB SSM2044-style Mono/Poly bass blending Triangle, PWM, and Square sub.",
-        "tags": ["Mono/Poly", "Bass", "Funk", "24dB"],
+        "notes": "Round, liquid 36dB SSM2044-style Mono/Poly bass blending Triangle, PWM, Console bus compression and Square sub.",
+        "tags": ["Mono/Poly", "Bass", "Funk", "36dB"],
         "favorite": false
       },
       "parameters": {
@@ -113,10 +116,11 @@
         "osc1.shape": 1.0, "osc1.edge_slew": 0.12, "osc1.pitch_semis": -12.0, "osc1.level": 0.74,
         "osc2.shape": 3.0, "osc2.skew": 0.36, "osc2.edge_slew": 0.12, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.64,
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.54,
-        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.46,
+        "filter1.type": 2.0, "filter1.slope": 3.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.46,
         "filter1.drive": 1.28, "filter1.key_track": 0.52, "filter1.env_amount": 0.54,
         "env1.attack": 0.003, "env1.decay": 0.36, "env1.sustain": 0.70, "env1.release": 0.15,
         "env2.attack": 0.005, "env2.decay": 0.23, "env2.sustain": 0.08, "env2.release": 0.14,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.72,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -126,12 +130,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MonoPoly Dual-MG Space Arp",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Cosmic Mono/Poly pluck driven by dual modulation generators (MG1 slow PWM + MG2 fast filter).",
+        "notes": "Cosmic Mono/Poly pluck driven by dual modulation generators (MG1 slow PWM + MG2 fast filter) and DualPoly34 delay.",
         "tags": ["Mono/Poly", "Arp", "Dual-LFO", "Space"],
         "favorite": false
       },
@@ -147,8 +151,8 @@
         "env2.attack": 0.003, "env2.decay": 0.28, "env2.sustain": 0.08, "env2.release": 0.26,
         "lfo1.shape": 0.0, "lfo1.rate": 0.55, "lfo1.depth": 1.0,
         "lfo2.shape": 1.0, "lfo2.rate_mode": 2.0, "lfo2.division": 7.0, "lfo2.depth": 1.0,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.mix": 0.30,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.76, "fx.reverb.mix": 0.30,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -159,12 +163,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MonoPoly X-Mod Bell Chime",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Crystalline Mono/Poly cross-modulated bell chime with envelope-shaped FM and Ring Mod.",
+        "notes": "Crystalline Mono/Poly cross-modulated bell chime with envelope-shaped FM, Golden Ratio delay and Shimmer reverb.",
         "tags": ["Mono/Poly", "Bell", "XMod", "Chime"],
         "favorite": false
       },
@@ -181,9 +185,9 @@
         "env1.attack": 0.003, "env1.decay": 1.25, "env1.sustain": 0.0, "env1.release": 0.95,
         "env2.attack": 0.002, "env2.decay": 0.55, "env2.sustain": 0.10, "env2.release": 0.55,
         "env3.attack": 0.001, "env3.decay": 0.24, "env3.sustain": 0.0, "env3.release": 0.18,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.62, "fx.chorus.depth": 0.35, "fx.chorus.mix": 0.30,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.34,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.62, "fx.chorus.depth": 0.35, "fx.chorus.mix": 0.30,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [

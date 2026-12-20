@@ -1,0 +1,348 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Shield Percussion & Drums",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "TR-808 Sub Seismic Kick",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Classic analog 808 bass drum with pure Sine body, ultra-fast pitch transient, click noise burst, Ladder saturation and Console compression.",
+        "tags": ["Percussion", "Kick", "808", "Sub", "Analog", "Drum"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 0.0, "osc1.pitch_semis": -24.0, "osc1.level": 0.92,
+        "osc2.shape": 0.0, "osc2.pitch_semis": -12.0, "osc2.level": 0.24,
+        "sub.shape": 0.0, "sub.octave_down": 1.0, "sub.level": 0.55,
+        "noise.color": 0.45, "noise.rate": 16000.0, "noise.level": 0.0,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 140.0, "filter1.resonance": 0.22, "filter1.drive": 2.6, "filter1.key_track": 0.15, "filter1.env_amount": 0.34,
+        "env1.attack": 0.001, "env1.decay": 0.85, "env1.sustain": 0.0, "env1.release": 0.35,
+        "env2.attack": 0.001, "env2.decay": 0.095, "env2.sustain": 0.0, "env2.release": 0.08,
+        "env3.attack": 0.001, "env3.decay": 0.036, "env3.sustain": 0.0, "env3.release": 0.03,
+        "env4.attack": 0.001, "env4.decay": 0.012, "env4.sustain": 0.0, "env4.release": 0.01,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.0, "fx.dist.tone": 1800.0, "fx.dist.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
+        "fx.limiter.enabled": 1.0, "fx.limiter.threshold": -2.5, "fx.limiter.ceiling": -0.2,
+        "master.gain": 0.82
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.65, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.65, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.38, "enabled": true },
+        { "source": "velocity", "destination": "filter1.drive", "depth": 0.28, "enabled": true },
+        { "source": "mod_wheel", "destination": "env1.decay", "depth": 0.45, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "909 Punchy Club Kick",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Tight, high-impact club kick combining Triangle/Sine punch, mid-range beater snap, Console saturation and VCA Glue compression.",
+        "tags": ["Percussion", "Kick", "909", "Club", "Techno", "Punchy"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 1.0, "osc1.bend": 0.14, "osc1.pitch_semis": -24.0, "osc1.level": 0.88,
+        "osc2.shape": 0.0, "osc2.pitch_semis": -12.0, "osc2.level": 0.46,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.50,
+        "noise.color": 0.25, "noise.rate": 12000.0, "noise.resonance": 0.42, "noise.level": 0.0,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 180.0, "filter1.resonance": 0.34, "filter1.drive": 2.4, "filter1.key_track": 0.10, "filter1.env_amount": 0.48,
+        "env1.attack": 0.001, "env1.decay": 0.34, "env1.sustain": 0.0, "env1.release": 0.14,
+        "env2.attack": 0.001, "env2.decay": 0.068, "env2.sustain": 0.0, "env2.release": 0.05,
+        "env3.attack": 0.001, "env3.decay": 0.044, "env3.sustain": 0.0, "env3.release": 0.03,
+        "env4.attack": 0.001, "env4.decay": 0.016, "env4.sustain": 0.0, "env4.release": 0.01,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.4, "fx.dist.tone": 3200.0, "fx.dist.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -11.0, "fx.comp.ratio": 4.2, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.82,
+        "fx.limiter.enabled": 1.0, "fx.limiter.threshold": -2.0, "fx.limiter.ceiling": -0.2,
+        "master.gain": 0.82
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.78, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.78, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.55, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "fx.dist.drive", "depth": 0.35, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Analog Crack Snare Drum",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Punchy dual-shell analog snare pairing pitched Triangle/Sine drum body, crisp noise snare wire, Console saturation and Plate reverb.",
+        "tags": ["Percussion", "Snare", "808", "909", "Analog", "Drum"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.18, "spatial.random_pos": 0.30,
+        "osc1.shape": 1.0, "osc1.pitch_semis": -5.0, "osc1.level": 0.64,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 2.0, "osc2.level": 0.42,
+        "noise.color": 0.35, "noise.rate": 18000.0, "noise.resonance": 0.46, "noise.drive": 1.8, "noise.level": 0.0,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.morph": 0.18, "filter1.cutoff": 1450.0, "filter1.resonance": 0.34, "filter1.drive": 1.85, "filter1.key_track": 0.25, "filter1.env_amount": 0.42,
+        "env1.attack": 0.001, "env1.decay": 0.24, "env1.sustain": 0.0, "env1.release": 0.16,
+        "env2.attack": 0.001, "env2.decay": 0.14, "env2.sustain": 0.0, "env2.release": 0.10,
+        "env3.attack": 0.001, "env3.decay": 0.042, "env3.sustain": 0.0, "env3.release": 0.03,
+        "env4.attack": 0.002, "env4.decay": 0.21, "env4.sustain": 0.0, "env4.release": 0.15,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.1, "fx.dist.tone": 6800.0, "fx.dist.mix": 0.24,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.58, "fx.reverb.pre_delay": 0.018, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.78
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.52, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.48, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.88, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "noise.level", "depth": 0.28, "enabled": true },
+        { "source": "mod_wheel", "destination": "env4.decay", "depth": 0.42, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Crispy 808 Hi-Hat & Shaker",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Metallic 6-oscillator-style hi-hat combining Ring-Modulated inharmonic squares, Ultraviolet noise, highpass SVF and velocity open-hat decay.",
+        "tags": ["Percussion", "HiHat", "808", "Metallic", "RingMod", "Drum"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.24, "spatial.random_pos": 0.45,
+        "osc1.shape": 3.0, "osc1.skew": 0.34, "osc1.pitch_semis": 19.0, "osc1.pitch_cents": 17.0, "osc1.level": 0.32,
+        "osc2.shape": 3.0, "osc2.skew": 0.62, "osc2.pitch_semis": 24.0, "osc2.pitch_cents": -23.0, "osc2.level": 0.32,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.85,
+        "noise.color": 0.82, "noise.rate": 24000.0, "noise.resonance": 0.48, "noise.level": 0.68,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.morph": 0.85, "filter1.cutoff": 4200.0, "filter1.resonance": 0.38, "filter1.drive": 1.35, "filter1.key_track": 0.30,
+        "env1.attack": 0.001, "env1.decay": 0.085, "env1.sustain": 0.0, "env1.release": 0.06,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.48, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.18,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 3.2, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.65,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "env1.decay", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.24, "enabled": true },
+        { "source": "mod_wheel", "destination": "env1.decay", "depth": 0.65, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.resonance", "depth": 0.28, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "909 Multi-Burst Hand Clap",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Classic analog hand clap using low-density granular noise bursts, bandpass SVF filtering, Console saturation and Plate tail.",
+        "tags": ["Percussion", "Clap", "909", "Granular", "Analog", "Drum"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.38, "spatial.random_pos": 0.72,
+        "osc1.level": 0.0,
+        "osc2.level": 0.0,
+        "noise.color": 0.28, "noise.rate": 14000.0, "noise.density": 0.24, "noise.resonance": 0.56, "noise.drive": 2.1, "noise.level": 0.92,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.morph": 0.52, "filter1.cutoff": 1250.0, "filter1.resonance": 0.44, "filter1.drive": 1.75, "filter1.key_track": 0.20, "filter1.env_amount": 0.22,
+        "env1.attack": 0.001, "env1.decay": 0.22, "env1.sustain": 0.0, "env1.release": 0.16,
+        "env2.attack": 0.001, "env2.decay": 0.045, "env2.sustain": 0.0, "env2.release": 0.04,
+        "env3.attack": 0.001, "env3.decay": 0.035, "env3.sustain": 0.0, "env3.release": 0.03,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.64, "fx.reverb.pre_delay": 0.015, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.78
+      },
+      "modulations": [
+        { "source": "env3", "destination": "noise.density", "depth": 0.55, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.26, "enabled": true },
+        { "source": "velocity", "destination": "noise.density", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "env1.decay", "depth": 0.45, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Tabla & Talking Formant Drum",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Expressive pitched hand drum combining Sine/Triangle skin resonance, pitch bend envelope and per-voice Formant vowel filter.",
+        "tags": ["Percussion", "Tabla", "TalkingDrum", "Formant", "World", "Expressive"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.28, "spatial.random_pos": 0.55,
+        "osc1.shape": 0.0, "osc1.bend": 0.16, "osc1.level": 0.84,
+        "osc2.shape": 1.0, "osc2.pitch_semis": 7.0, "osc2.pitch_cents": 8.0, "osc2.level": 0.38,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.05,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1450.0, "filter1.resonance": 0.34, "filter1.drive": 1.35, "filter1.key_track": 0.75, "filter1.env_amount": 0.36,
+        "formant.enabled": 1.0, "formant.x": 0.32, "formant.y": 0.45, "formant.resonance": 0.58, "formant.mix": 0.56, "formant.spread": 0.35,
+        "env1.attack": 0.002, "env1.decay": 0.48, "env1.sustain": 0.0, "env1.release": 0.28,
+        "env2.attack": 0.002, "env2.decay": 0.22, "env2.sustain": 0.0, "env2.release": 0.16,
+        "env3.attack": 0.004, "env3.decay": 0.14, "env3.sustain": 0.0, "env3.release": 0.10,
+        "env4.attack": 0.001, "env4.decay": 0.045, "env4.sustain": 0.0, "env4.release": 0.04,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.22,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.68, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.60,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.34, "enabled": true },
+        { "source": "env3", "destination": "formant.x", "depth": 0.48, "enabled": true },
+        { "source": "env4", "destination": "osc_mod.fm_depth", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "formant.x", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "osc1.pitch_semis", "depth": 0.18, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.pitch_semis", "depth": 0.26, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "formant.y", "depth": 0.40, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "FM Steel Pan & Hang Drum",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Melodic metallic handpan combining Sine & OctaveSine partials, exponential FM harmonic strike, Golden Ratio delay and Shimmer tail.",
+        "tags": ["Percussion", "SteelPan", "HangDrum", "FM", "Melodic", "World"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.36, "spatial.random_pos": 0.62,
+        "osc1.shape": 0.0, "osc1.bend": 0.12, "osc1.level": 0.80,
+        "osc2.shape": 11.0, "osc2.shape_param": 0.36, "osc2.pitch_semis": 19.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.24,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.38,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.08,
+        "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 2600.0, "filter1.resonance": 0.24, "filter1.drive": 1.25, "filter1.key_track": 0.78, "filter1.env_amount": 0.28,
+        "env1.attack": 0.002, "env1.decay": 0.95, "env1.sustain": 0.04, "env1.release": 0.55,
+        "env2.attack": 0.001, "env2.decay": 0.09, "env2.sustain": 0.0, "env2.release": 0.08,
+        "env3.attack": 0.001, "env3.decay": 0.28, "env3.sustain": 0.0, "env3.release": 0.20,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.32, "fx.chorus.mix": 0.26,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.80, "fx.reverb.pre_delay": 0.025, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.34,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.44, "enabled": true },
+        { "source": "env3", "destination": "osc1.bend", "depth": 0.24, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.26, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc2.shape_param", "depth": 0.32, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Simmons SDS-V Electronic Toms",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "80s hexagonal Simmons tom-toms combining pitched Triangle/Sine shell, white noise stick transient, Console compression and gated Plate reverb.",
+        "tags": ["Percussion", "Simmons", "Toms", "80s", "Electronic", "Drum"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.38, "spatial.random_pos": 0.65,
+        "osc1.shape": 1.0, "osc1.pitch_semis": -12.0, "osc1.level": 0.84,
+        "osc2.shape": 0.0, "osc2.pitch_semis": 0.0, "osc2.level": 0.48,
+        "noise.color": 0.20, "noise.rate": 16000.0, "noise.resonance": 0.38, "noise.level": 0.0,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 380.0, "filter1.resonance": 0.28, "filter1.drive": 1.65, "filter1.key_track": 0.85, "filter1.env_amount": 0.46,
+        "env1.attack": 0.001, "env1.decay": 0.42, "env1.sustain": 0.0, "env1.release": 0.22,
+        "env2.attack": 0.001, "env2.decay": 0.16, "env2.sustain": 0.0, "env2.release": 0.12,
+        "env3.attack": 0.001, "env3.decay": 0.11, "env3.sustain": 0.0, "env3.release": 0.08,
+        "env4.attack": 0.001, "env4.decay": 0.022, "env4.sustain": 0.0, "env4.release": 0.02,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.72, "fx.reverb.pre_delay": 0.02, "fx.reverb.damping": 0.48, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.76,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.78
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.56, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.56, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.68, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "env3.decay", "depth": 0.14, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Taiko War Drum & Sub Impact",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Thunderous cinematic Taiko drum combining -2 octave Sine/Triangle skin, wavefolded transient boom, Console saturation and massive Hall tail.",
+        "tags": ["Percussion", "Taiko", "Cinematic", "Impact", "Sub", "Drum"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.44, "spatial.random_pos": 0.72,
+        "osc1.shape": 1.0, "osc1.fold": 1.45, "osc1.pitch_semis": -24.0, "osc1.level": 0.86,
+        "osc2.shape": 0.0, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.56,
+        "sub.shape": 0.0, "sub.octave_down": 1.0, "sub.level": 0.68,
+        "noise.color": -0.55, "noise.rate": 4800.0, "noise.resonance": 0.44, "noise.drive": 1.8, "noise.level": 0.0,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 220.0, "filter1.resonance": 0.32, "filter1.drive": 2.4, "filter1.key_track": 0.45, "filter1.env_amount": 0.48,
+        "env1.attack": 0.004, "env1.decay": 1.45, "env1.sustain": 0.0, "env1.release": 0.85,
+        "env2.attack": 0.003, "env2.decay": 0.36, "env2.sustain": 0.0, "env2.release": 0.28,
+        "env3.attack": 0.002, "env3.decay": 0.11, "env3.sustain": 0.0, "env3.release": 0.08,
+        "env4.attack": 0.002, "env4.decay": 0.048, "env4.sustain": 0.0, "env4.release": 0.04,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.2, "fx.dist.tone": 3600.0, "fx.dist.mix": 0.24,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.032, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.40,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.78
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.48, "enabled": true },
+        { "source": "env3", "destination": "osc1.fold", "depth": 0.34, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.56, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "filter1.drive", "depth": 0.24, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Industrial Anvil & Comb Gong",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Metallic clang and resonant gong combining Ring-Modulated inharmonic intervals, FM strike, key-tracked Comb resonator and Shimmer reverb.",
+        "tags": ["Percussion", "Metallic", "Gong", "Industrial", "Comb", "RingMod"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.46, "spatial.random_pos": 0.78,
+        "osc1.shape": 6.0, "osc1.fold": 1.85, "osc1.pitch_semis": 0.0, "osc1.level": 0.68,
+        "osc2.shape": 8.0, "osc2.shape_param": 0.38, "osc2.pitch_semis": 13.0, "osc2.pitch_cents": 27.0, "osc2.level": 0.64,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.62, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.14,
+        "noise.color": 0.45, "noise.rate": 18000.0, "noise.level": 0.0,
+        "filter1.type": 4.0, "filter1.cutoff": 261.63, "filter1.resonance": 0.72, "filter1.drive": 1.85, "filter1.key_track": 1.0, "filter1.env_amount": 0.0,
+        "env1.attack": 0.001, "env1.decay": 1.85, "env1.sustain": 0.04, "env1.release": 1.25,
+        "env2.attack": 0.001, "env2.decay": 0.12, "env2.sustain": 0.0, "env2.release": 0.10,
+        "env3.attack": 0.001, "env3.decay": 0.025, "env3.sustain": 0.0, "env3.release": 0.02,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.2, "fx.dist.tone": 6800.0, "fx.dist.mix": 0.26,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.44, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.38,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.72,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.46, "enabled": true },
+        { "source": "env3", "destination": "noise.level", "depth": 0.52, "enabled": true },
+        { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "filter1.resonance", "depth": 0.16, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.fold", "depth": 0.28, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc_mod.amp_mix", "depth": 0.35, "enabled": true }
+      ]
+    }
+  ]
+}

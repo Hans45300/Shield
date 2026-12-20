@@ -4,12 +4,12 @@
   "bank": "OSC OSCar",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "OSCar Chime Additive Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "British OSC OSCar harmonic additive pad blending OctaveSine, FormantSync, and 24dB warmth.",
+        "notes": "British OSC OSCar harmonic additive pad blending OctaveSine, FormantSync, Shimmer reverb and 24dB warmth.",
         "tags": ["OSCar", "OSC", "Pad", "Additive", "British"],
         "favorite": true
       },
@@ -26,7 +26,7 @@
         "lfo1.shape": 0.0, "lfo1.rate": 0.24, "lfo1.depth": 1.0,
         "lfo2.shape": 1.0, "lfo2.rate": 0.37, "lfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.44,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.38, "fx.reverb.width": 0.96, "fx.reverb.mix": 0.40,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.38, "fx.reverb.width": 0.96, "fx.reverb.mix": 0.38,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -37,12 +37,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "OSCar Rubber Overdrive Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Thick, punchy OSCar monophonic bass pairing digital harmonic bite with an overdriven 24dB filter.",
+        "notes": "Thick, punchy OSCar monophonic bass pairing digital harmonic bite with Console compression and an overdriven 24dB filter.",
         "tags": ["OSCar", "Bass", "Overdrive", "Mono", "24dB"],
         "favorite": true
       },
@@ -56,6 +56,7 @@
         "env1.attack": 0.003, "env1.decay": 0.38, "env1.sustain": 0.72, "env1.release": 0.16,
         "env2.attack": 0.004, "env2.decay": 0.24, "env2.sustain": 0.10, "env2.release": 0.14,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.2, "fx.dist.tone": 6400.0, "fx.dist.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.75
       },
       "modulations": [
@@ -65,12 +66,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "OSCar Huggett Vocal Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Expressive British hybrid solo lead blending FormantSync harmonics with warm 24dB filter.",
+        "notes": "Expressive British hybrid solo lead blending FormantSync harmonics, per-voice Formant filter and warm 24dB filter.",
         "tags": ["OSCar", "Lead", "Vocal", "Solo", "Jarre"],
         "favorite": true
       },
@@ -81,35 +82,38 @@
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.44,
         "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1550.0, "filter1.resonance": 0.32,
         "filter1.drive": 1.25, "filter1.key_track": 0.70, "filter1.env_amount": 0.26,
+        "formant.enabled": 1.0, "formant.x": 0.46, "formant.y": 0.54, "formant.resonance": 0.46, "formant.mix": 0.36,
         "env1.attack": 0.015, "env1.decay": 0.45, "env1.sustain": 0.86, "env1.release": 0.36,
         "env2.attack": 0.032, "env2.decay": 0.54, "env2.sustain": 0.46, "env2.release": 0.32,
         "env3.attack": 0.004, "env3.decay": 0.075, "env3.sustain": 0.0, "env3.release": 0.06,
         "lfo1.shape": 0.0, "lfo1.rate": 5.3, "lfo1.fade_in": 0.30,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
         { "source": "env3", "destination": "osc1.pitch_cents", "depth": -0.35, "enabled": true },
         { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
         { "source": "mod_wheel", "destination": "lfo1.depth", "depth": 0.65, "enabled": true },
-        { "source": "poly_aftertouch", "destination": "osc1.shape_param", "depth": 0.40, "enabled": true }
+        { "source": "poly_aftertouch", "destination": "osc1.shape_param", "depth": 0.40, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "formant.x", "depth": 0.35, "enabled": true }
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "OSCar 24-Harmonic Clav",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "Crisp digital-analog electric keys utilizing Stepped harmonic synthesis and Tape delay.",
+        "notes": "Crisp digital-analog electric keys utilizing Stepped harmonic synthesis, Dimension chorus and Tape delay.",
         "tags": ["OSCar", "Keys", "Digital", "Clav", "Velocity"],
         "favorite": false
       },
       "parameters": {
         "engine.voice_mode": 0.0,
         "spatial.width": 1.25, "spatial.random_pos": 0.50,
-        "osc1.shape": 8.0, "osc1.shape_param": 0.25, "osc1.level": 0.70,
+        "osc1.shape": 9.0, "osc1.shape_param": 0.25, "osc1.level": 0.70,
         "osc2.shape": 11.0, "osc2.shape_param": 0.45, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.48,
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.36,
         "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 480.0, "filter1.resonance": 0.32,
@@ -117,7 +121,7 @@
         "env1.attack": 0.003, "env1.decay": 0.68, "env1.sustain": 0.16, "env1.release": 0.38,
         "env2.attack": 0.002, "env2.decay": 0.30, "env2.sustain": 0.08, "env2.release": 0.26,
         "env3.attack": 0.001, "env3.decay": 0.18, "env3.sustain": 0.0, "env3.release": 0.14,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.55, "fx.chorus.depth": 0.32, "fx.chorus.mix": 0.28,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.55, "fx.chorus.depth": 0.32, "fx.chorus.mix": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.26,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
@@ -128,12 +132,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "OSCar Orbital Techno Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "90s UK rave/techno bassline pairing wavefolded sawtooth with driven 24dB filter punch.",
+        "notes": "90s UK rave/techno bassline pairing wavefolded sawtooth with Console compression and driven 24dB filter punch.",
         "tags": ["OSCar", "Bass", "Techno", "UK", "Fold"],
         "favorite": false
       },
@@ -148,6 +152,7 @@
         "env2.attack": 0.003, "env2.decay": 0.22, "env2.sustain": 0.06, "env2.release": 0.12,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.4, "fx.dist.tone": 6500.0, "fx.dist.mix": 0.30,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.75
       },
       "modulations": [
@@ -157,12 +162,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "OSCar Spectral Glass Strings",
         "author": "Shield Factory",
         "category": "Strings",
-        "notes": "Silky hybrid strings blending OctaveSine harmonics, softened saw, and lush 4-voice Ensemble.",
+        "notes": "Silky hybrid strings blending OctaveSine harmonics, softened saw, Shimmer reverb and lush 4-voice Ensemble.",
         "tags": ["OSCar", "Strings", "Hybrid", "Glass"],
         "favorite": false
       },
@@ -178,7 +183,7 @@
         "env2.attack": 0.48, "env2.decay": 1.35, "env2.sustain": 0.52, "env2.release": 1.15,
         "lfo1.shape": 0.0, "lfo1.rate": 4.8, "lfo1.fade_in": 0.40,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.46,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [

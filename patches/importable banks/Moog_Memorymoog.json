@@ -4,7 +4,7 @@
   "bank": "Moog Memorymoog",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Memorymoog 18-Osc Wall of Sound",
         "author": "Shield Factory",
@@ -27,7 +27,7 @@
         "env2.attack": 0.45, "env2.decay": 1.45, "env2.sustain": 0.48, "env2.release": 1.25,
         "lfo1.shape": 0.0, "lfo1.rate": 4.8, "lfo1.fade_in": 0.40,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.42,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.40, "fx.reverb.width": 0.96, "fx.reverb.mix": 0.38,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.40, "fx.reverb.width": 0.96, "fx.reverb.mix": 0.38,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -37,12 +37,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Polymoog Vox Humana",
         "author": "Shield Factory",
         "category": "Strings",
-        "notes": "Gary Numan's iconic Polymoog Vox Humana vocal-string hybrid using narrow pulse, FormantSync, and Ensemble.",
+        "notes": "Gary Numan's iconic Polymoog Vox Humana vocal-string hybrid using narrow pulse, FormantSync, per-voice Formant filter and Ensemble.",
         "tags": ["Polymoog", "Vox Humana", "Vocal", "Strings", "80s"],
         "favorite": true
       },
@@ -54,26 +54,28 @@
         "sub.shape": 2.0, "sub.edge_slew": 0.16, "sub.octave_down": 0.0, "sub.level": 0.36,
         "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1450.0, "filter1.resonance": 0.26,
         "filter1.drive": 1.12, "filter1.key_track": 0.62, "filter1.env_amount": 0.22,
+        "formant.enabled": 1.0, "formant.x": 0.48, "formant.y": 0.52, "formant.resonance": 0.46, "formant.mix": 0.38, "formant.spread": 0.40,
         "env1.attack": 0.28, "env1.decay": 1.15, "env1.sustain": 0.88, "env1.release": 1.15,
         "env2.attack": 0.36, "env2.decay": 1.30, "env2.sustain": 0.54, "env2.release": 1.05,
         "lfo1.shape": 0.0, "lfo1.rate": 4.9, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.52, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.50,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.36,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
         { "source": "lfo1", "destination": "osc1.skew", "depth": 0.22, "enabled": true },
         { "source": "lfo1", "destination": "osc2.pitch_cents", "depth": 0.14, "enabled": true },
+        { "source": "lfo1", "destination": "formant.x", "depth": 0.16, "enabled": true },
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true }
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Memorymoog Monumental Brass",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "Epic 3-oscillator Memorymoog polyphonic brass with velocity bite and aftertouch 24dB bloom.",
+        "notes": "Epic 3-oscillator Memorymoog polyphonic brass with Opto compression, velocity bite and aftertouch 24dB bloom.",
         "tags": ["Memorymoog", "Brass", "Epic", "Poly"],
         "favorite": true
       },
@@ -89,7 +91,8 @@
         "env2.attack": 0.080, "env2.decay": 0.68, "env2.sustain": 0.45, "env2.release": 0.42,
         "lfo1.shape": 0.0, "lfo1.rate": 5.1, "lfo1.fade_in": 0.35,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.32,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -100,12 +103,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Memorymoog Thunder Unison Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Colossal monophonic Memorymoog bass stacking all 3 oscillators across two octaves.",
+        "notes": "Colossal monophonic Memorymoog bass stacking all 3 oscillators across two octaves with 36dB slope and Console compression.",
         "tags": ["Memorymoog", "Bass", "Unison", "Mono", "Sub"],
         "favorite": false
       },
@@ -115,10 +118,11 @@
         "osc1.unison_voices": 2.0, "osc1.unison_detune": 0.16, "osc1.unison_spread": 0.50, "osc1.level": 0.72,
         "osc2.shape": 3.0, "osc2.skew": 0.40, "osc2.edge_slew": 0.10, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.62,
         "sub.shape": 1.0, "sub.octave_down": 1.0, "sub.level": 0.60,
-        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.36,
+        "filter1.type": 0.0, "filter1.slope": 3.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.36,
         "filter1.drive": 1.32, "filter1.key_track": 0.52, "filter1.env_amount": 0.54,
         "env1.attack": 0.004, "env1.decay": 0.40, "env1.sustain": 0.72, "env1.release": 0.18,
         "env2.attack": 0.005, "env2.decay": 0.25, "env2.sustain": 0.10, "env2.release": 0.15,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.75
       },
       "modulations": [
@@ -128,12 +132,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Memorymoog Arena Sync Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Singing 80s arena-rock solo lead with Hard Sync, subtle X-Mod, and ping-pong stereo delay.",
+        "notes": "Singing 80s arena-rock solo lead with Hard Sync, subtle X-Mod, VCA Glue compression and ping-pong stereo delay.",
         "tags": ["Memorymoog", "Lead", "Sync", "Solo", "80s"],
         "favorite": false
       },
@@ -150,7 +154,8 @@
         "env3.attack": 0.006, "env3.decay": 0.34, "env3.sustain": 0.12, "env3.release": 0.22,
         "lfo1.shape": 0.0, "lfo1.rate": 5.3, "lfo1.fade_in": 0.30,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.72, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -161,12 +166,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Memorymoog Symphonic Strings",
         "author": "Shield Factory",
         "category": "Strings",
-        "notes": "Rich two-octave Memorymoog string orchestra with slow PWM and wide voice panning.",
+        "notes": "Rich two-octave Memorymoog string orchestra with subtle unison spread, slow PWM and wide voice panning.",
         "tags": ["Memorymoog", "Strings", "Symphonic", "Warm"],
         "favorite": false
       },
@@ -174,6 +179,7 @@
         "engine.voice_mode": 0.0,
         "spatial.width": 1.35, "spatial.random_pos": 0.78,
         "osc1.shape": 2.0, "osc1.edge_slew": 0.16, "osc1.pitch_cents": -6.0, "osc1.level": 0.66,
+        "osc1.unison_voices": 2.0, "osc1.unison_detune": 0.12, "osc1.unison_spread": 0.75,
         "osc2.shape": 3.0, "osc2.skew": 0.40, "osc2.edge_slew": 0.16, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.52,
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.38,
         "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1550.0, "filter1.resonance": 0.20,
@@ -182,7 +188,7 @@
         "env2.attack": 0.48, "env2.decay": 1.40, "env2.sustain": 0.52, "env2.release": 1.20,
         "lfo1.shape": 0.0, "lfo1.rate": 0.75, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.46,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [

@@ -9,7 +9,7 @@
         "name": "Buchla 259 Harmonic Folder",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "West-Coast complex oscillator pluck combining Triangle/HalfSine wavefolding, phase bend and dual-envelope timbre decay.",
+        "notes": "West-Coast complex oscillator pluck combining Triangle/HalfSine wavefolding, phase bend, Golden Ratio delay and dual-envelope timbre decay.",
         "tags": ["Buchla", "WestCoast", "Wavefold", "Complex", "Pluck", "Aftertouch"],
         "favorite": true
       },
@@ -24,8 +24,8 @@
         "env1.attack": 0.002, "env1.decay": 0.56, "env1.sustain": 0.08, "env1.release": 0.34,
         "env2.attack": 0.003, "env2.decay": 0.32, "env2.sustain": 0.04, "env2.release": 0.24,
         "env3.attack": 0.004, "env3.decay": 0.26, "env3.sustain": 0.02, "env3.release": 0.20,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.34,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -38,14 +38,13 @@
         { "source": "mod_wheel", "destination": "osc1.fold", "depth": 0.40, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Serge Wave Multiplier Growl",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Serge modular wave-multiplier neuro bass using asymmetric fold, rectify, phase stretch and Acid Diode filter drive.",
+        "notes": "Serge modular wave-multiplier neuro bass using asymmetric fold, rectify, Acid Diode drive and Console bus compression.",
         "tags": ["Serge", "Modular", "Wavefold", "Bass", "Neuro", "Complex", "Rectify"],
         "favorite": true
       },
@@ -61,6 +60,7 @@
         "env3.attack": 0.045, "env3.decay": 0.52, "env3.sustain": 0.36, "env3.release": 0.22,
         "lfo1.shape": 4.0, "lfo1.rate": 2.4, "lfo1.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.6, "fx.dist.tone": 5600.0, "fx.dist.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -72,14 +72,13 @@
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.44, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Formant Stretch Choirscape",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Evolving vocal formant pad driven by FormantSync & PulseTriangle waves, phase stretch modulation, SVF morph and poly aftertouch.",
+        "notes": "Evolving vocal formant pad driven by FormantSync waves, per-voice stereo Formant filter, phase stretch modulation and poly aftertouch.",
         "tags": ["Formant", "Pad", "Complex", "PhaseStretch", "Morph", "Aftertouch", "Evolving"],
         "favorite": true
       },
@@ -90,28 +89,30 @@
         "osc2.shape": 10.0, "osc2.shape_param": 0.58, "osc2.bend": 0.20, "osc2.pitch_cents": 6.0, "osc2.level": 0.64,
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.46,
         "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 680.0, "filter1.resonance": 0.38, "filter1.morph": 0.26, "filter1.key_track": 0.72, "filter1.env_amount": 0.30,
+        "formant.enabled": 1.0, "formant.x": 0.38, "formant.y": 0.62, "formant.resonance": 0.52, "formant.mix": 0.45, "formant.spread": 0.42,
         "env1.attack": 0.34, "env1.decay": 1.25, "env1.sustain": 0.86, "env1.release": 1.50,
         "env2.delay": 0.08, "env2.attack": 0.62, "env2.decay": 1.40, "env2.sustain": 0.52, "env2.release": 1.25,
         "env3.attack": 0.90, "env3.decay": 2.10, "env3.sustain": 0.64, "env3.release": 1.50,
         "plfo1.shape": 0.0, "plfo1.rate": 0.38, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 4.8, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.34, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
         { "source": "env3", "destination": "osc1.phase_stretch", "depth": 0.32, "enabled": true },
         { "source": "plfo1", "destination": "osc1.shape_param", "depth": 0.36, "enabled": true },
         { "source": "plfo1", "destination": "filter1.morph", "depth": 0.28, "enabled": true },
+        { "source": "plfo1", "destination": "formant.x", "depth": 0.34, "enabled": true },
         { "source": "velocity", "destination": "osc1.fold", "depth": 0.24, "enabled": true },
         { "source": "poly_aftertouch", "destination": "osc1.phase_stretch", "depth": 0.38, "enabled": true },
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "formant.y", "depth": 0.38, "enabled": true },
         { "source": "poly_aftertouch", "destination": "plfo2.depth", "depth": 0.65, "enabled": true },
         { "source": "plfo2", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
         { "source": "mod_wheel", "destination": "osc2.bend", "depth": 0.46, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
@@ -134,8 +135,8 @@
         "env2.attack": 0.001, "env2.decay": 0.16, "env2.sustain": 0.0, "env2.release": 0.14,
         "env3.attack": 0.004, "env3.decay": 0.42, "env3.sustain": 0.12, "env3.release": 0.28,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.40, "fx.chorus.mix": 0.32,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.32,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.32,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -155,7 +156,7 @@
         "name": "HyperFold Cross-Mod Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Expressive solo lead pushing OctaveSine & Sharkfin through cross-FM, bend/fold envelopes and polyphonic aftertouch scream.",
+        "notes": "Expressive solo lead pushing OctaveSine & Sharkfin through cross-FM, bend/fold envelopes, VCA Glue compression and polyphonic aftertouch scream.",
         "tags": ["Wavefold", "Lead", "Complex", "CrossMod", "OctaveSine", "Aftertouch"],
         "favorite": true
       },
@@ -172,7 +173,8 @@
         "plfo1.shape": 0.0, "plfo1.rate": 5.6, "plfo1.depth": 0.10, "plfo1.fade_in": 0.24,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.1, "fx.dist.tone": 6800.0, "fx.dist.mix": 0.24,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -185,14 +187,13 @@
         { "source": "mod_wheel", "destination": "osc_mod.fm_depth", "depth": 0.36, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Comb Resonator Glass Harp",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Crystalline metallic harp combining HalfSine wavefolding, phase stretch transient and Comb filter resonance controlled by poly aftertouch.",
+        "notes": "Crystalline metallic harp combining HalfSine wavefolding, phase stretch transient, Shimmer reverb and Comb filter resonance controlled by poly aftertouch.",
         "tags": ["Comb", "Wavefold", "Pluck", "Complex", "Glass", "Aftertouch"],
         "favorite": true
       },
@@ -208,8 +209,8 @@
         "env2.attack": 0.001, "env2.decay": 0.18, "env2.sustain": 0.0, "env2.release": 0.16,
         "env3.attack": 0.003, "env3.decay": 0.52, "env3.sustain": 0.08, "env3.release": 0.38,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.42, "fx.chorus.mix": 0.34,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 6800.0, "fx.delay.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.42,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 6800.0, "fx.delay.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.38,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -228,7 +229,7 @@
         "name": "MakeNoise Subharmonic Fold Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "West-Coast subharmonic bass fusing folded Triangle, -2 octave Sub and 13-slot dynamic wave-shaping matrix.",
+        "notes": "West-Coast subharmonic bass fusing folded Triangle, -2 octave Sub, Console bus compression and 13-slot dynamic wave-shaping matrix.",
         "tags": ["MakeNoise", "WestCoast", "Wavefold", "Bass", "Complex", "Sub", "Aftertouch"],
         "favorite": true
       },
@@ -245,6 +246,7 @@
         "lfo1.shape": 4.0, "lfo1.rate": 1.85, "lfo1.depth": 1.0,
         "lfo2.shape": 0.0, "lfo2.rate": 0.42, "lfo2.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.2, "fx.dist.tone": 5400.0, "fx.dist.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -286,7 +288,8 @@
         "plfo1.shape": 0.0, "plfo1.rate": 5.5, "plfo1.depth": 0.10, "plfo1.fade_in": 0.25,
         "plfo2.shape": 0.0, "plfo2.rate": 0.65, "plfo2.depth": 1.0,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.32,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -306,13 +309,15 @@
         { "source": "mod_wheel", "destination": "filter1.morph", "depth": 0.32, "enabled": true }
       ]
     },
+
+
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Harmonic Fold Nebula Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Deep cinematic pad sweeping HalfSine & PulseTriangle wavefolds across 4 envelopes, dual PolyLFOs and polyphonic aftertouch.",
+        "notes": "Deep cinematic pad sweeping HalfSine & PulseTriangle wavefolds across 4 envelopes, Shimmer reverb, dual PolyLFOs and polyphonic aftertouch.",
         "tags": ["Pad", "Complex", "Wavefold", "Cinematic", "PolyLFO", "Aftertouch", "Evolving"],
         "favorite": true
       },
@@ -331,7 +336,7 @@
         "plfo1.shape": 0.0, "plfo1.rate": 0.32, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 4.9, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.34, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.44,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.46,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -357,7 +362,7 @@
         "name": "Klangwerk Metallic Fold Bells",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "Crystalline FM + wavefolded OctaveSine & FormantSync bells with multi-stage transient envelopes and Comb/SVF sparkle.",
+        "notes": "Crystalline FM + wavefolded OctaveSine & FormantSync bells with multi-stage transient envelopes, Golden Ratio delay and Shimmer sparkle.",
         "tags": ["Keys", "Bells", "Wavefold", "FM", "Complex", "OctaveSine", "Aftertouch"],
         "favorite": true
       },
@@ -375,8 +380,8 @@
         "env4.delay": 0.08, "env4.attack": 0.32, "env4.decay": 0.95, "env4.sustain": 0.16, "env4.release": 0.65,
         "plfo1.shape": 0.0, "plfo1.rate": 5.8, "plfo1.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.42, "fx.chorus.mix": 0.34,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6800.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.86, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.40,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6800.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.86, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.38,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -401,7 +406,7 @@
         "name": "Stepped Vector Sequence Pluck",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Rhythmic stepped-wave pluck with tempo-synced S&H PolyLFO, dynamic wavefolding, rectify edge and mod-wheel warp.",
+        "notes": "Rhythmic stepped-wave pluck with tempo-synced S&H PolyLFO, dynamic wavefolding, DualPoly34 delay and mod-wheel warp.",
         "tags": ["Stepped", "Pluck", "Complex", "S&H", "Sequence", "Wavefold", "Aftertouch"],
         "favorite": true
       },
@@ -417,8 +422,8 @@
         "env2.attack": 0.002, "env2.decay": 0.22, "env2.sustain": 0.04, "env2.release": 0.18,
         "env3.attack": 0.003, "env3.decay": 0.28, "env3.sustain": 0.06, "env3.release": 0.20,
         "plfo1.category": 1.0, "plfo1.rate_mode": 2.0, "plfo1.division": 7.0, "plfo1.depth": 1.0, "plfo1.bipolar": 1.0,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6000.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6000.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -443,7 +448,7 @@
         "name": "Rectified Acid Formant Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Hybrid acid/vocal bass driving FormantSync & Sharkfin waves with rectify, phase stretch and Diode Acid resonance.",
+        "notes": "Hybrid acid/vocal bass driving FormantSync & Sharkfin waves with per-voice Formant filter, Diode Acid resonance and Console bus compression.",
         "tags": ["Acid", "Formant", "Bass", "Complex", "Rectify", "Wavefold", "Diode"],
         "favorite": true
       },
@@ -454,24 +459,27 @@
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.62,
         "osc_mod.source": 0.0, "osc_mod.warp_mode": 1.0, "osc_mod.warp_depth": 0.22,
         "filter1.type": 3.0, "filter1.slope": 1.0, "filter1.cutoff": 210.0, "filter1.resonance": 0.68, "filter1.drive": 2.75, "filter1.key_track": 0.52, "filter1.env_amount": 0.54,
+        "formant.enabled": 1.0, "formant.x": 0.32, "formant.y": 0.48, "formant.resonance": 0.55, "formant.mix": 0.38,
         "env1.attack": 0.002, "env1.decay": 0.36, "env1.sustain": 0.44, "env1.release": 0.12,
         "env2.attack": 0.003, "env2.decay": 0.21, "env2.sustain": 0.06, "env2.release": 0.12,
         "env3.attack": 0.008, "env3.decay": 0.34, "env3.sustain": 0.16, "env3.release": 0.16,
         "lfo1.shape": 0.0, "lfo1.rate": 2.1, "lfo1.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.8, "fx.dist.tone": 5400.0, "fx.dist.mix": 0.26,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.34, "fx.delay.tone": 4600.0, "fx.delay.mix": 0.20,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
         { "source": "env2", "destination": "osc1.shape_param", "depth": 0.38, "enabled": true },
         { "source": "env2", "destination": "osc1.fold", "depth": 0.34, "enabled": true },
+        { "source": "env2", "destination": "formant.x", "depth": 0.36, "enabled": true },
         { "source": "env3", "destination": "osc2.bend", "depth": 0.36, "enabled": true },
         { "source": "lfo1", "destination": "osc1.phase_stretch", "depth": 0.24, "enabled": true },
         { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.38, "enabled": true },
         { "source": "velocity", "destination": "osc1.rectify", "depth": 0.28, "enabled": true },
         { "source": "velocity", "destination": "filter1.resonance", "depth": 0.16, "enabled": true },
         { "source": "channel_aftertouch", "destination": "osc1.shape_param", "depth": 0.36, "enabled": true },
-        { "source": "channel_aftertouch", "destination": "osc1.fold", "depth": 0.32, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "formant.y", "depth": 0.34, "enabled": true },
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.46, "enabled": true },
         { "source": "mod_wheel", "destination": "osc_mod.warp_depth", "depth": 0.38, "enabled": true },
         { "source": "note", "destination": "osc1.fold_offset", "depth": 0.20, "enabled": true },
@@ -484,7 +492,7 @@
         "name": "Pulsar Stretch Choir Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Lush vocal-pulsar pad blending PulseTriangle & FormantSync waves, deep phase stretch, SVF morphing and poly-aftertouch shimmer.",
+        "notes": "Lush vocal-pulsar pad blending PulseTriangle & FormantSync waves, stereo Formant filter, deep phase stretch and poly-aftertouch shimmer.",
         "tags": ["Pad", "Pulsar", "Formant", "Complex", "PhaseStretch", "Aftertouch", "Evolving"],
         "favorite": true
       },
@@ -496,13 +504,14 @@
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.48,
         "osc_mod.source": 0.0, "osc_mod.warp_mode": 0.0, "osc_mod.warp_depth": 0.14,
         "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 620.0, "filter1.resonance": 0.36, "filter1.morph": 0.20, "filter1.key_track": 0.70, "filter1.env_amount": 0.32,
+        "formant.enabled": 1.0, "formant.x": 0.54, "formant.y": 0.44, "formant.resonance": 0.48, "formant.mix": 0.42, "formant.spread": 0.48,
         "env1.attack": 0.34, "env1.decay": 1.30, "env1.sustain": 0.86, "env1.release": 1.55,
         "env2.delay": 0.06, "env2.attack": 0.60, "env2.decay": 1.40, "env2.sustain": 0.48, "env2.release": 1.25,
         "env3.attack": 0.90, "env3.decay": 2.00, "env3.sustain": 0.56, "env3.release": 1.45,
         "plfo1.shape": 0.0, "plfo1.rate": 0.36, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 5.0, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.36, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.46,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -510,12 +519,13 @@
         { "source": "env3", "destination": "osc1.phase_stretch", "depth": 0.34, "enabled": true },
         { "source": "env3", "destination": "osc2.shape_param", "depth": 0.30, "enabled": true },
         { "source": "plfo1", "destination": "osc1.shape_param", "depth": 0.36, "enabled": true },
-        { "source": "plfo1", "destination": "osc1.fold_offset", "depth": 0.26, "enabled": true },
+        { "source": "plfo1", "destination": "formant.x", "depth": 0.32, "enabled": true },
         { "source": "plfo1", "destination": "osc2.bend", "depth": 0.28, "enabled": true },
         { "source": "velocity", "destination": "osc1.fold", "depth": 0.26, "enabled": true },
         { "source": "velocity", "destination": "env1.attack", "depth": -0.14, "enabled": true },
         { "source": "poly_aftertouch", "destination": "osc1.phase_stretch", "depth": 0.38, "enabled": true },
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "formant.y", "depth": 0.36, "enabled": true },
         { "source": "poly_aftertouch", "destination": "plfo2.depth", "depth": 0.65, "enabled": true },
         { "source": "plfo2", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
         { "source": "mod_wheel", "destination": "osc_mod.warp_depth", "depth": 0.42, "enabled": true },
@@ -528,7 +538,7 @@
         "name": "Harmonic Fold Guitar Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Singing electric wavefolded solo lead using SawTriangle & HalfSine, feedback-like fold drive, Steiner filter and poly-aftertouch vibrato.",
+        "notes": "Singing electric wavefolded solo lead using SawTriangle & HalfSine, Console bus compression, Steiner filter and poly-aftertouch vibrato.",
         "tags": ["Lead", "Guitar", "Wavefold", "Complex", "SawTriangle", "Aftertouch"],
         "favorite": true
       },
@@ -546,7 +556,8 @@
         "plfo1.shape": 0.0, "plfo1.rate": 5.5, "plfo1.depth": 0.10, "plfo1.fade_in": 0.28,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.6, "fx.dist.tone": 6400.0, "fx.dist.mix": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.32,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -572,7 +583,7 @@
         "name": "Wavetable-Style Morphing Clav",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "Expressive funk-clavinet combining Trapezoid & Stepped waves, fast fold/skew snap, ring-mod bite and poly-aftertouch wah.",
+        "notes": "Expressive funk-clavinet combining Trapezoid & Stepped waves, fast fold/skew snap, Dimension chorus, Console compression and poly-aftertouch wah.",
         "tags": ["Keys", "Clav", "Wavefold", "Complex", "Trapezoid", "Stepped", "Aftertouch"],
         "favorite": true
       },
@@ -588,8 +599,9 @@
         "env2.attack": 0.001, "env2.decay": 0.22, "env2.sustain": 0.05, "env2.release": 0.18,
         "env3.attack": 0.001, "env3.decay": 0.16, "env3.sustain": 0.02, "env3.release": 0.14,
         "plfo1.shape": 0.0, "plfo1.rate": 1.4, "plfo1.depth": 1.0,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.56, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.26,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.56, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.24,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.2, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.70,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -614,7 +626,7 @@
         "name": "Sub-Harmonic Warp Reactor Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Heavy modern neuro/electro bass combining OctaveSine wavefolding, phase warp modulation, rectify grit and 24dB Ladder punch.",
+        "notes": "Heavy modern neuro/electro bass combining OctaveSine wavefolding, phase warp modulation, Console bus compression and 24dB Ladder punch.",
         "tags": ["Bass", "Neuro", "Wavefold", "Complex", "OctaveSine", "Warp", "Rectify"],
         "favorite": true
       },
@@ -630,6 +642,7 @@
         "env3.attack": 0.025, "env3.decay": 0.48, "env3.sustain": 0.28, "env3.release": 0.20,
         "lfo1.shape": 4.0, "lfo1.rate": 2.6, "lfo1.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.5, "fx.dist.tone": 5600.0, "fx.dist.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -655,7 +668,7 @@
         "name": "Kalimba Fold & Comb Resonator",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Organic percussive thumb-piano pluck combining HalfSine wavefolding, woody Comb resonance and poly-aftertouch harmonic bloom.",
+        "notes": "Organic percussive thumb-piano pluck combining HalfSine wavefolding, woody Comb resonance, Golden Ratio delay and poly-aftertouch bloom.",
         "tags": ["Pluck", "Kalimba", "Comb", "Wavefold", "Complex", "HalfSine", "Aftertouch"],
         "favorite": true
       },
@@ -670,9 +683,9 @@
         "env1.attack": 0.001, "env1.decay": 0.75, "env1.sustain": 0.04, "env1.release": 0.42,
         "env2.attack": 0.001, "env2.decay": 0.09, "env2.sustain": 0.0, "env2.release": 0.08,
         "env3.attack": 0.002, "env3.decay": 0.32, "env3.sustain": 0.04, "env3.release": 0.22,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.26,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.34,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.26,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -697,7 +710,7 @@
         "name": "Crystalline Morphing Brass",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "Modern hybrid brass fusing SawTriangle & PulseTriangle wavefolding, asymmetric skew swell and polyphonic aftertouch bloom.",
+        "notes": "Modern hybrid brass fusing SawTriangle & PulseTriangle wavefolding, asymmetric skew swell, Opto compression and polyphonic aftertouch bloom.",
         "tags": ["Brass", "Complex", "Wavefold", "Hybrid", "SawTriangle", "PulseTriangle", "Aftertouch"],
         "favorite": true
       },
@@ -714,7 +727,8 @@
         "env3.attack": 0.085, "env3.decay": 0.90, "env3.sustain": 0.36, "env3.release": 0.45,
         "plfo1.shape": 0.0, "plfo1.rate": 5.3, "plfo1.depth": 0.10, "plfo1.fade_in": 0.30,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.40, "fx.chorus.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -740,7 +754,7 @@
         "name": "Bipolar Fold Sub Reactor",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Deep modular bass combining asymmetric fold_offset, bipolar bend, phase stretch and 24dB Ladder drive.",
+        "notes": "Deep modular bass combining asymmetric fold_offset, bipolar bend, phase stretch, Console compression and 36dB Ladder drive.",
         "tags": ["Bass", "Modular", "Wavefold", "Complex", "Sub", "Ladder", "Aftertouch"],
         "favorite": true
       },
@@ -750,12 +764,13 @@
         "osc2.shape": 7.0, "osc2.shape_param": 0.44, "osc2.phase_stretch": 1.45, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.58,
         "sub.shape": 1.0, "sub.fold": 1.6, "sub.octave_down": 0.0, "sub.level": 0.66,
         "osc_mod.source": 0.0, "osc_mod.warp_mode": 1.0, "osc_mod.warp_depth": 0.28,
-        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.44, "filter1.drive": 2.65, "filter1.key_track": 0.54, "filter1.env_amount": 0.52,
+        "filter1.type": 2.0, "filter1.slope": 3.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.44, "filter1.drive": 2.65, "filter1.key_track": 0.54, "filter1.env_amount": 0.52,
         "env1.attack": 0.002, "env1.decay": 0.44, "env1.sustain": 0.74, "env1.release": 0.15,
         "env2.attack": 0.004, "env2.decay": 0.24, "env2.sustain": 0.10, "env2.release": 0.14,
         "env3.attack": 0.020, "env3.decay": 0.46, "env3.sustain": 0.24, "env3.release": 0.20,
         "lfo1.shape": 3.0, "lfo1.rate": 1.65, "lfo1.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.4, "fx.dist.tone": 5200.0, "fx.dist.mix": 0.24,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -780,7 +795,7 @@
         "name": "Spectral Glass Wavefold Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Shimmering glass pad blending OctaveSine & Trapezoid wavefolding, slow phase stretch, Comb/SVF morph and poly-aftertouch drift.",
+        "notes": "Shimmering glass pad blending OctaveSine & Trapezoid wavefolding, slow phase stretch, Shimmer reverb and poly-aftertouch drift.",
         "tags": ["Pad", "Glass", "Wavefold", "Complex", "OctaveSine", "PolyLFO", "Aftertouch"],
         "favorite": true
       },
@@ -798,7 +813,7 @@
         "plfo1.shape": 0.0, "plfo1.rate": 0.34, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 5.1, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.36, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.46,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -824,7 +839,7 @@
         "name": "Sharkfin Fold Acid Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Piercing acid-fusion solo lead driving Sharkfin & PulseTriangle through wavefolding, Diode Acid filter and poly-aftertouch scream.",
+        "notes": "Piercing acid-fusion solo lead driving Sharkfin & PulseTriangle through wavefolding, Diode Acid filter, Console compression and poly-aftertouch scream.",
         "tags": ["Lead", "Acid", "Sharkfin", "Wavefold", "Complex", "Diode", "Aftertouch"],
         "favorite": true
       },
@@ -841,6 +856,7 @@
         "plfo1.shape": 0.0, "plfo1.rate": 5.6, "plfo1.depth": 0.10, "plfo1.fade_in": 0.24,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.4, "fx.dist.tone": 6200.0, "fx.dist.mix": 0.26,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -866,7 +882,7 @@
         "name": "Harmonic Fold Rhodes Tines",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "Warm electric piano blending HalfSine wavefold bark, OctaveSine bell overtones, stereo auto-pan and poly-aftertouch shimmer.",
+        "notes": "Warm electric piano blending HalfSine wavefold bark, OctaveSine bell overtones, Dimension chorus, Opto compression and poly-aftertouch shimmer.",
         "tags": ["Keys", "EPiano", "Wavefold", "Complex", "HalfSine", "OctaveSine", "Aftertouch"],
         "favorite": true
       },
@@ -882,8 +898,9 @@
         "env2.attack": 0.001, "env2.decay": 0.11, "env2.sustain": 0.0, "env2.release": 0.12,
         "env3.attack": 0.002, "env3.decay": 0.55, "env3.sustain": 0.06, "env3.release": 0.34,
         "lfo1.shape": 0.0, "lfo1.rate": 3.8, "lfo1.depth": 0.22,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.36,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.32,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.32,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -923,9 +940,9 @@
         "env1.attack": 0.002, "env1.decay": 0.95, "env1.sustain": 0.08, "env1.release": 0.48,
         "env2.attack": 0.002, "env2.decay": 0.28, "env2.sustain": 0.04, "env2.release": 0.22,
         "env3.attack": 0.003, "env3.decay": 0.42, "env3.sustain": 0.06, "env3.release": 0.28,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -950,7 +967,7 @@
         "name": "Stepped Formant Sequence Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Groovy stepped-harmonic bass combining Stepped & FormantSync waves, tempo-synced LFO folding and 24dB Ladder punch.",
+        "notes": "Groovy stepped-harmonic bass combining Stepped & FormantSync waves, per-voice Formant filter, Console bus compression and 24dB Ladder punch.",
         "tags": ["Bass", "Stepped", "Formant", "Wavefold", "Complex", "Sequence", "Ladder"],
         "favorite": true
       },
@@ -961,17 +978,20 @@
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.64,
         "osc_mod.source": 0.0, "osc_mod.warp_mode": 0.0, "osc_mod.warp_depth": 0.24,
         "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 185.0, "filter1.resonance": 0.44, "filter1.drive": 2.55, "filter1.key_track": 0.56, "filter1.env_amount": 0.52,
+        "formant.enabled": 1.0, "formant.x": 0.42, "formant.y": 0.52, "formant.resonance": 0.46, "formant.mix": 0.34,
         "env1.attack": 0.002, "env1.decay": 0.38, "env1.sustain": 0.56, "env1.release": 0.14,
         "env2.attack": 0.003, "env2.decay": 0.20, "env2.sustain": 0.08, "env2.release": 0.14,
         "env3.attack": 0.010, "env3.decay": 0.36, "env3.sustain": 0.18, "env3.release": 0.16,
         "lfo1.category": 1.0, "lfo1.rate_mode": 2.0, "lfo1.division": 7.0, "lfo1.depth": 1.0, "lfo1.bipolar": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.2, "fx.dist.tone": 5600.0, "fx.dist.mix": 0.22,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.32, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.18,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
         { "source": "env2", "destination": "osc1.fold", "depth": 0.42, "enabled": true },
         { "source": "env2", "destination": "osc2.shape_param", "depth": 0.34, "enabled": true },
+        { "source": "env2", "destination": "formant.x", "depth": 0.32, "enabled": true },
         { "source": "env3", "destination": "osc2.bend", "depth": 0.32, "enabled": true },
         { "source": "lfo1", "destination": "osc1.shape_param", "depth": 0.28, "enabled": true },
         { "source": "lfo1", "destination": "osc1.fold_offset", "depth": 0.26, "enabled": true },
@@ -982,8 +1002,7 @@
         { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.30, "enabled": true },
         { "source": "mod_wheel", "destination": "osc_mod.warp_depth", "depth": 0.44, "enabled": true },
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true },
-        { "source": "note", "destination": "osc2.shape_param", "depth": 0.16, "enabled": true },
-        { "source": "env3", "destination": "osc1.rectify", "depth": 0.20, "enabled": true }
+        { "source": "note", "destination": "osc2.shape_param", "depth": 0.16, "enabled": true }
       ]
     },
     {
@@ -992,7 +1011,7 @@
         "name": "Harmonic Fold Brass Ensemble",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "Rich polyphonic brass ensemble combining Trapezoid & SawTriangle wavefolding, asymmetric skew swell and poly-aftertouch warmth.",
+        "notes": "Rich polyphonic brass ensemble combining Trapezoid & SawTriangle wavefolding, asymmetric skew swell, Opto compression and poly-aftertouch warmth.",
         "tags": ["Brass", "Ensemble", "Wavefold", "Complex", "Trapezoid", "SawTriangle", "Aftertouch"],
         "favorite": true
       },
@@ -1009,7 +1028,8 @@
         "env3.attack": 0.095, "env3.decay": 0.95, "env3.sustain": 0.38, "env3.release": 0.46,
         "plfo1.shape": 0.0, "plfo1.rate": 5.3, "plfo1.depth": 0.10, "plfo1.fade_in": 0.30,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.42, "fx.chorus.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.38,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.38,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -1035,7 +1055,7 @@
         "name": "Phase-Stretched Koto Pluck",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Expressive plucked koto combining Sharkfin phase stretch, wavefold transient, Comb resonance and poly-aftertouch pitch bend.",
+        "notes": "Expressive plucked koto combining Sharkfin phase stretch, wavefold transient, Comb resonance, Golden Ratio delay and poly-aftertouch pitch bend.",
         "tags": ["Pluck", "Koto", "Sharkfin", "Wavefold", "Complex", "Comb", "Aftertouch"],
         "favorite": true
       },
@@ -1050,8 +1070,93 @@
         "env1.attack": 0.002, "env1.decay": 0.88, "env1.sustain": 0.06, "env1.release": 0.45,
         "env2.attack": 0.001, "env2.decay": 0.14, "env2.sustain": 0.0, "env2.release": 0.12,
         "env3.attack": 0.003, "env3.decay": 0.36, "env3.sustain": 0.05, "env3.release": 0.24,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc1.fold", "depth": 0.44, "enabled": true },
+        { "source": "env2", "destination": "osc1.phase_stretch", "depth": -0.34, "enabled": true },
+        { "source": "env3", "destination": "osc1.shape_param", "depth": 0.32, "enabled": true },
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "osc1.fold", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "env1.decay", "depth": 0.14, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.pitch_semis", "depth": 0.14, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.resonance", "depth": 0.30, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.fold_offset", "depth": 0.36, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.fold", "depth": 0.42, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.32, "enabled": true },
+        { "source": "note", "destination": "osc1.phase_stretch", "depth": 0.16, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Harmonic Fold Brass Ensemble",
+        "author": "Shield Factory",
+        "category": "Brass",
+        "notes": "Rich polyphonic brass ensemble combining Trapezoid & SawTriangle wavefolding, asymmetric skew swell, Opto compression and poly-aftertouch warmth.",
+        "tags": ["Brass", "Ensemble", "Wavefold", "Complex", "Trapezoid", "SawTriangle", "Aftertouch"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.46, "spatial.random_pos": 0.78,
+        "osc1.shape": 7.0, "osc1.shape_param": 0.44, "osc1.bend": 0.16, "osc1.fold": 2.1, "osc1.pitch_cents": -6.0, "osc1.level": 0.76,
+        "osc2.shape": 4.0, "osc2.shape_param": 0.56, "osc2.skew": 0.42, "osc2.pitch_cents": 6.0, "osc2.level": 0.68,
+        "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.warp_mode": 1.0, "osc_mod.warp_depth": 0.16,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 420.0, "filter1.resonance": 0.32, "filter1.drive": 1.55, "filter1.key_track": 0.68, "filter1.env_amount": 0.44,
+        "env1.attack": 0.032, "env1.decay": 0.76, "env1.sustain": 0.86, "env1.release": 0.48,
+        "env2.attack": 0.075, "env2.decay": 0.82, "env2.sustain": 0.44, "env2.release": 0.44,
+        "env3.attack": 0.095, "env3.decay": 0.95, "env3.sustain": 0.38, "env3.release": 0.46,
+        "plfo1.shape": 0.0, "plfo1.rate": 5.3, "plfo1.depth": 0.10, "plfo1.fade_in": 0.30,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.42, "fx.chorus.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.38,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc1.fold", "depth": 0.34, "enabled": true },
+        { "source": "env3", "destination": "osc1.shape_param", "depth": 0.32, "enabled": true },
+        { "source": "env3", "destination": "osc_mod.warp_depth", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "osc1.fold", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "env2.attack", "depth": -0.04, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.fold", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.68, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.20, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.20, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.bend", "depth": 0.42, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "note", "destination": "osc2.skew", "depth": 0.16, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Phase-Stretched Koto Pluck",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Expressive plucked koto combining Sharkfin phase stretch, wavefold transient, Comb resonance, Golden Ratio delay and poly-aftertouch pitch bend.",
+        "tags": ["Pluck", "Koto", "Sharkfin", "Wavefold", "Complex", "Comb", "Aftertouch"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.40, "spatial.random_pos": 0.70,
+        "osc1.shape": 8.0, "osc1.shape_param": 0.46, "osc1.phase_stretch": 1.65, "osc1.fold": 2.4, "osc1.fold_offset": 0.14, "osc1.level": 0.80,
+        "osc2.shape": 11.0, "osc2.shape_param": 0.40, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 3.0, "osc2.level": 0.38,
+        "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.36,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.06,
+        "filter1.type": 4.0, "filter1.slope": 0.0, "filter1.cutoff": 1050.0, "filter1.resonance": 0.38, "filter1.drive": 1.45, "filter1.key_track": 0.80, "filter1.env_amount": 0.36,
+        "env1.attack": 0.002, "env1.decay": 0.88, "env1.sustain": 0.06, "env1.release": 0.45,
+        "env2.attack": 0.001, "env2.decay": 0.14, "env2.sustain": 0.0, "env2.release": 0.12,
+        "env3.attack": 0.003, "env3.decay": 0.36, "env3.sustain": 0.05, "env3.release": 0.24,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -1076,7 +1181,7 @@
         "name": "Harmonic Fold Clavichord",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "Intimate Baroque-meets-modular clavichord blending PulseTriangle & OctaveSine wavefolding with polyphonic aftertouch pitch bend.",
+        "notes": "Intimate Baroque-meets-modular clavichord blending PulseTriangle & OctaveSine wavefolding, Dimension chorus and polyphonic aftertouch pitch bend.",
         "tags": ["Keys", "Clavichord", "Wavefold", "Complex", "PulseTriangle", "OctaveSine", "Aftertouch"],
         "favorite": false
       },
@@ -1091,9 +1196,9 @@
         "env1.attack": 0.002, "env1.decay": 0.72, "env1.sustain": 0.18, "env1.release": 0.34,
         "env2.attack": 0.001, "env2.decay": 0.18, "env2.sustain": 0.04, "env2.release": 0.16,
         "env3.attack": 0.002, "env3.decay": 0.34, "env3.sustain": 0.06, "env3.release": 0.22,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.26,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.26,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.24,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -1118,7 +1223,7 @@
         "name": "Sub-Octave Wavefold Reese",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Dark rolling DnB/neuro Reese bass built from detuned SawTriangle & HalfSine wavefolding, phase stretch motion and 24dB Ladder drive.",
+        "notes": "Dark rolling DnB/neuro Reese bass built from detuned SawTriangle & HalfSine wavefolding, phase stretch motion, Console bus compression and 36dB Ladder drive.",
         "tags": ["Bass", "Reese", "DnB", "Wavefold", "Complex", "Ladder", "Aftertouch"],
         "favorite": true
       },
@@ -1128,13 +1233,14 @@
         "osc2.shape": 6.0, "osc2.phase_stretch": 1.38, "osc2.fold": 2.4, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 8.0, "osc2.level": 0.72,
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.68,
         "osc_mod.source": 0.0, "osc_mod.warp_mode": 1.0, "osc_mod.warp_depth": 0.24,
-        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 195.0, "filter1.resonance": 0.42, "filter1.drive": 2.75, "filter1.key_track": 0.52, "filter1.env_amount": 0.46,
+        "filter1.type": 2.0, "filter1.slope": 3.0, "filter1.cutoff": 195.0, "filter1.resonance": 0.42, "filter1.drive": 2.75, "filter1.key_track": 0.52, "filter1.env_amount": 0.46,
         "env1.attack": 0.008, "env1.decay": 0.56, "env1.sustain": 0.82, "env1.release": 0.22,
         "env2.attack": 0.025, "env2.decay": 0.44, "env2.sustain": 0.26, "env2.release": 0.24,
         "env3.attack": 0.060, "env3.decay": 0.68, "env3.sustain": 0.34, "env3.release": 0.28,
         "lfo1.shape": 0.0, "lfo1.rate": 1.45, "lfo1.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.5, "fx.dist.tone": 5400.0, "fx.dist.mix": 0.26,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -1160,7 +1266,7 @@
         "name": "Formant Sync Cyber Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Vocal-synth cyberpunk solo lead pairing FormantSync & Trapezoid wavefolding, hard sync sweep and poly-aftertouch vibrato.",
+        "notes": "Vocal-synth cyberpunk solo lead pairing FormantSync & Trapezoid wavefolding, per-voice Formant filter, Console compression and poly-aftertouch vibrato.",
         "tags": ["Lead", "Formant", "Cyber", "Wavefold", "Complex", "Sync", "Aftertouch"],
         "favorite": true
       },
@@ -1171,13 +1277,15 @@
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.46,
         "osc_mod.source": 0.0, "osc_mod.sync_mode": 1.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.06,
         "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1150.0, "filter1.resonance": 0.40, "filter1.drive": 2.15, "filter1.key_track": 0.74, "filter1.env_amount": 0.38,
+        "formant.enabled": 1.0, "formant.x": 0.46, "formant.y": 0.56, "formant.resonance": 0.48, "formant.mix": 0.36,
         "env1.attack": 0.006, "env1.decay": 0.48, "env1.sustain": 0.86, "env1.release": 0.30,
         "env2.attack": 0.014, "env2.decay": 0.40, "env2.sustain": 0.32, "env2.release": 0.26,
         "env3.attack": 0.004, "env3.decay": 0.26, "env3.sustain": 0.10, "env3.release": 0.20,
         "plfo1.shape": 0.0, "plfo1.rate": 5.6, "plfo1.depth": 0.10, "plfo1.fade_in": 0.24,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.2, "fx.dist.tone": 6400.0, "fx.dist.mix": 0.24,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -1188,7 +1296,7 @@
         { "source": "velocity", "destination": "osc1.fold", "depth": 0.32, "enabled": true },
         { "source": "velocity", "destination": "osc1.bend", "depth": 0.26, "enabled": true },
         { "source": "poly_aftertouch", "destination": "osc1.shape_param", "depth": 0.38, "enabled": true },
-        { "source": "poly_aftertouch", "destination": "osc1.fold", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "formant.x", "depth": 0.36, "enabled": true },
         { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.68, "enabled": true },
         { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.22, "enabled": true },
         { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.22, "enabled": true },
@@ -1203,7 +1311,7 @@
         "name": "Astral Wavefold Cathedral Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Monumental evolving cathedral pad uniting PulseTriangle & FormantSync wavefolding, 4 envelopes, dual PolyLFOs and 15 modulations.",
+        "notes": "Monumental evolving cathedral pad uniting PulseTriangle & FormantSync wavefolding, Shimmer reverb, 4 envelopes and dual PolyLFOs.",
         "tags": ["Pad", "Cathedral", "Wavefold", "Complex", "PolyLFO", "Aftertouch", "Evolving"],
         "favorite": true
       },
@@ -1222,7 +1330,7 @@
         "plfo1.shape": 0.0, "plfo1.rate": 0.32, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 5.0, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.34, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.50,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [

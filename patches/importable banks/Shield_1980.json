@@ -9,7 +9,7 @@
         "name": "Prophet-5 Poly Mod Brass",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "80s Prophet-5 poly-mod brass using Saw & Square with Env3 cross-modulating pitch/filter and poly aftertouch vibrato.",
+        "notes": "80s Prophet-5 poly-mod brass using Saw & Square with Env3 cross-modulating pitch/filter, Opto compression and poly aftertouch vibrato.",
         "tags": ["Prophet-5", "1980s", "Brass", "PolyMod", "Aftertouch", "Saw", "Square"],
         "favorite": true
       },
@@ -26,7 +26,8 @@
         "env3.attack": 0.002, "env3.decay": 0.085, "env3.sustain": 0.0, "env3.release": 0.08,
         "plfo1.shape": 0.0, "plfo1.rate": 5.4, "plfo1.depth": 0.15, "plfo1.trigger_mode": 0.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.32, "fx.chorus.mix": 0.24,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -40,14 +41,13 @@
         { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.20, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "OB-Xa Velvet Detune Strings",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Oberheim OB-Xa warm Saw & PWM Square string machine with multi-stage envelope swell and per-voice PWM drift.",
+        "notes": "Oberheim OB-Xa warm Saw & PWM Square string machine with multi-stage envelope swell, Opto glue and per-voice PWM drift.",
         "tags": ["Oberheim", "OB-Xa", "1980s", "Strings", "Pad", "Saw", "Square"],
         "favorite": true
       },
@@ -64,7 +64,8 @@
         "plfo1.shape": 0.0, "plfo1.rate": 0.68, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.23, "plfo2.depth": 1.0, "plfo2.trigger_mode": 0.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.52, "fx.chorus.feedback": 0.16, "fx.chorus.mix": 0.42,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.86, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.40,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.86, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.40,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.4, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.50,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -77,14 +78,13 @@
         { "source": "poly_aftertouch", "destination": "osc2.level", "depth": 0.22, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Synclavier FM Sine Harp",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "1980s Synclavier digital FM harp crafted solely from Sine waves, multi-stage harmonic envelopes and poly aftertouch shimmer.",
+        "notes": "1980s Synclavier digital FM harp crafted solely from Sine waves, Golden Ratio delay, Shimmer reverb and poly aftertouch shimmer.",
         "tags": ["Synclavier", "1980s", "FM", "Pluck", "Harp", "Sine", "Aftertouch"],
         "favorite": true
       },
@@ -101,8 +101,8 @@
         "env3.attack": 0.002, "env3.decay": 0.46, "env3.sustain": 0.04, "env3.release": 0.30,
         "env4.delay": 0.12, "env4.attack": 0.35, "env4.decay": 0.90, "env4.sustain": 0.18, "env4.release": 0.60,
         "plfo1.shape": 0.0, "plfo1.rate": 6.2, "plfo1.depth": 0.0, "plfo1.trigger_mode": 1.0,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6800.0, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.82, "fx.reverb.pre_delay": 0.025, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.36,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6800.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.82, "fx.reverb.pre_delay": 0.025, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -116,14 +116,13 @@
         { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.24, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Jupiter-8 Cross-Mod Sync Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Roland Jupiter-8 expressive sync & cross-mod solo lead with velocity bite, envelope pitch sweep and poly aftertouch vibrato.",
+        "notes": "Roland Jupiter-8 expressive sync & cross-mod solo lead with velocity bite, VCA Glue compression and poly aftertouch vibrato.",
         "tags": ["Jupiter-8", "Roland", "1980s", "Lead", "Sync", "Saw", "Square"],
         "favorite": true
       },
@@ -139,7 +138,8 @@
         "env3.attack": 0.004, "env3.decay": 0.28, "env3.sustain": 0.10, "env3.release": 0.20,
         "plfo1.shape": 0.0, "plfo1.rate": 5.6, "plfo1.depth": 0.12, "plfo1.fade_in": 0.25,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -152,14 +152,13 @@
         { "source": "mod_wheel", "destination": "osc_mod.fm_depth", "depth": 0.34, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "D-50 Fantasia Bell Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Roland D-50 LA-synthesis classic combining a crystalline Sine-FM attack transient with a warm Saw/Square breathy pad.",
+        "notes": "Roland D-50 LA-synthesis classic combining a crystalline Sine-FM attack transient, Shimmer reverb and a warm Saw/Square breathy pad.",
         "tags": ["D-50", "Roland", "1980s", "Fantasia", "Pad", "Bell", "Sine", "Saw", "Square"],
         "favorite": true
       },
@@ -178,7 +177,7 @@
         "env4.attack": 0.003, "env4.decay": 0.14, "env4.sustain": 0.0, "env4.release": 0.10,
         "plfo1.shape": 0.0, "plfo1.rate": 0.90, "plfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.46, "fx.chorus.mix": 0.38,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.44,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.42,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -192,14 +191,13 @@
         { "source": "poly_aftertouch", "destination": "osc2.level", "depth": 0.25, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Polysix Punchy Italo Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "1980s Korg Polysix punchy octave bass blending Saw, Square PWM and Sine sub with velocity filter punch and Ensemble chorus.",
+        "notes": "1980s Korg Polysix punchy octave bass blending Saw, Square PWM and Sine sub with Console bus compression and Ensemble chorus.",
         "tags": ["Polysix", "Korg", "1980s", "Bass", "Italo", "Saw", "Square", "Sine"],
         "favorite": true
       },
@@ -214,6 +212,7 @@
         "env3.attack": 0.001, "env3.decay": 0.045, "env3.sustain": 0.0, "env3.release": 0.05,
         "lfo1.shape": 0.0, "lfo1.rate": 1.35, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.62, "fx.chorus.depth": 0.30, "fx.chorus.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -231,7 +230,7 @@
         "name": "CS-80 Ring Mod Space Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Yamaha CS-80 expressive Sine/Saw lead with poly-aftertouch ring modulation shimmer, filter bloom and pitch ribbon glide.",
+        "notes": "Yamaha CS-80 expressive Sine/Saw lead with poly-aftertouch ring modulation shimmer, Opto compression and pitch ribbon glide.",
         "tags": ["CS-80", "Yamaha", "1980s", "Lead", "RingMod", "Aftertouch", "Sine", "Saw"],
         "favorite": true
       },
@@ -248,7 +247,8 @@
         "env3.attack": 0.008, "env3.decay": 0.18, "env3.sustain": 0.0, "env3.release": 0.12,
         "plfo1.shape": 0.0, "plfo1.rate": 5.2, "plfo1.depth": 0.10, "plfo1.trigger_mode": 0.0,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.42,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.42,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -267,7 +267,7 @@
         "name": "DX7 Electric Tine Piano",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "1983 Yamaha DX7 Rhodes-style FM electric piano built purely from Sine waves with velocity bell bark and tremolo.",
+        "notes": "1983 Yamaha DX7 Rhodes-style FM electric piano built purely from Sine waves with Opto compression, velocity bell bark and tremolo.",
         "tags": ["DX7", "Yamaha", "1980s", "Keys", "EPiano", "FM", "Sine", "Aftertouch"],
         "favorite": true
       },
@@ -284,7 +284,8 @@
         "env3.attack": 0.002, "env3.decay": 0.65, "env3.sustain": 0.06, "env3.release": 0.35,
         "lfo1.shape": 0.0, "lfo1.rate": 4.2, "lfo1.depth": 0.18,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.36,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -335,7 +336,7 @@
         "name": "Minimoog Thriller Sub Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "80s pop/funk Minimoog bass blending Square, Saw and Sine sub through a 24dB Ladder filter with snappy velocity bite.",
+        "notes": "80s pop/funk Minimoog bass blending Square, Saw and Sine sub through a 24dB Ladder filter with Console compression and snappy velocity bite.",
         "tags": ["Minimoog", "Moog", "1980s", "Bass", "Funk", "Pop", "Square", "Saw", "Sine"],
         "favorite": true
       },
@@ -349,6 +350,7 @@
         "env2.attack": 0.003, "env2.decay": 0.20, "env2.sustain": 0.06, "env2.release": 0.14,
         "env3.attack": 0.001, "env3.decay": 0.04, "env3.sustain": 0.0, "env3.release": 0.04,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 1.5, "fx.dist.tone": 5800.0, "fx.dist.mix": 0.18,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.78
       },
       "modulations": [
@@ -365,7 +367,7 @@
         "name": "PPG Wave Choir Sweep",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "80s hybrid vocal choir pad using FM-modulated Sine/Square partials, bandpass/lowpass morphing and poly-aftertouch breath.",
+        "notes": "80s hybrid vocal choir pad using FM-modulated Sine/Square partials, per-voice stereo Formant filter and poly-aftertouch breath.",
         "tags": ["PPG", "Hybrid", "1980s", "Pad", "Choir", "Vocal", "Sine", "Square"],
         "favorite": false
       },
@@ -378,17 +380,19 @@
         "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.08,
         "noise.color": 0.20, "noise.resonance": 0.55, "noise.level": 0.04,
         "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 720.0, "filter1.resonance": 0.36, "filter1.morph": 0.22, "filter1.key_track": 0.74, "filter1.env_amount": 0.26,
+        "formant.enabled": 1.0, "formant.x": 0.48, "formant.y": 0.52, "formant.resonance": 0.46, "formant.mix": 0.38, "formant.spread": 0.44,
         "env1.attack": 0.28, "env1.decay": 0.95, "env1.sustain": 0.86, "env1.release": 1.35,
         "env2.attack": 0.42, "env2.decay": 1.10, "env2.sustain": 0.52, "env2.release": 1.10,
         "plfo1.shape": 0.0, "plfo1.rate": 4.9, "plfo1.depth": 0.14, "plfo1.fade_in": 0.45,
         "plfo2.shape": 0.0, "plfo2.rate": 0.35, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.38, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.46,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.44,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
         { "source": "plfo2", "destination": "filter1.morph", "depth": 0.24, "enabled": true },
         { "source": "plfo2", "destination": "osc2.skew", "depth": 0.30, "enabled": true },
+        { "source": "plfo2", "destination": "formant.x", "depth": 0.28, "enabled": true },
         { "source": "velocity", "destination": "noise.level", "depth": 0.12, "enabled": true },
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
         { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.65, "enabled": true },
@@ -402,7 +406,7 @@
         "name": "Matrix-12 S&H Rhythm Keys",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Oberheim Matrix-12 polyphonic Sample & Hold rhythmic keys modulating Square width and filter cutoff per voice.",
+        "notes": "Oberheim Matrix-12 polyphonic Sample & Hold rhythmic keys modulating Square width and filter cutoff per voice with DualPoly34 delay.",
         "tags": ["Matrix-12", "Oberheim", "1980s", "Pluck", "S&H", "Rhythm", "Saw", "Square"],
         "favorite": false
       },
@@ -416,8 +420,8 @@
         "env1.attack": 0.004, "env1.decay": 0.56, "env1.sustain": 0.42, "env1.release": 0.38,
         "env2.attack": 0.005, "env2.decay": 0.30, "env2.sustain": 0.12, "env2.release": 0.24,
         "plfo1.category": 1.0, "plfo1.rate_mode": 2.0, "plfo1.division": 7.0, "plfo1.depth": 1.0, "plfo1.bipolar": 1.0,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -428,13 +432,14 @@
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true }
       ]
     },
+
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Jupiter-8 Poly Unison Stab",
         "author": "Shield Factory",
         "category": "Synth",
-        "notes": "80s Roland Jupiter-8 punchy polyphonic Saw & Square stab with detuned unison spread and velocity filter snap.",
+        "notes": "80s Roland Jupiter-8 punchy polyphonic Saw & Square stab with detuned unison spread, Console compression and velocity filter snap.",
         "tags": ["Jupiter-8", "Roland", "1980s", "Synth", "Stab", "Unison", "Saw", "Square"],
         "favorite": true
       },
@@ -448,7 +453,8 @@
         "env1.attack": 0.003, "env1.decay": 0.44, "env1.sustain": 0.24, "env1.release": 0.28,
         "env2.attack": 0.004, "env2.decay": 0.26, "env2.sustain": 0.08, "env2.release": 0.22,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.42, "fx.chorus.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.2, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -464,7 +470,7 @@
         "name": "DX7 Solid Bass Guitar",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Classic 1980s Yamaha DX7 Solid Bass using Sine phase modulation, snappy transient pluck envelope and velocity slap.",
+        "notes": "Classic 1980s Yamaha DX7 Solid Bass using Sine phase modulation, Console compression and snappy transient pluck envelope.",
         "tags": ["DX7", "Yamaha", "1980s", "Bass", "SolidBass", "FM", "Sine", "House"],
         "favorite": true
       },
@@ -480,6 +486,7 @@
         "env3.attack": 0.001, "env3.decay": 0.34, "env3.sustain": 0.12, "env3.release": 0.14,
         "env4.attack": 0.001, "env4.decay": 0.035, "env4.sustain": 0.0, "env4.release": 0.03,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 1.4, "fx.dist.tone": 6400.0, "fx.dist.mix": 0.16,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.78
       },
       "modulations": [
@@ -496,7 +503,7 @@
         "name": "OB-8 Jump Poly Brass",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "Anthemic 1984 Oberheim OB-8 stadium poly-saw brass with wide stereo pan spread, punchy filter attack and aftertouch swell.",
+        "notes": "Anthemic 1984 Oberheim OB-8 stadium poly-saw brass with wide stereo pan spread, Opto compression and aftertouch swell.",
         "tags": ["Oberheim", "OB-8", "1980s", "Brass", "Anthem", "Saw", "Aftertouch"],
         "favorite": true
       },
@@ -511,7 +518,8 @@
         "env2.attack": 0.022, "env2.decay": 0.58, "env2.sustain": 0.42, "env2.release": 0.34,
         "plfo1.shape": 0.0, "plfo1.rate": 5.3, "plfo1.depth": 0.10, "plfo1.fade_in": 0.30,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.40, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.32,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -528,7 +536,7 @@
         "name": "Fairlight CMI Glass Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "80s Fairlight CMI ethereal glass harmonic pad blending pure Sine partials, filtered air breath and polyphonic aftertouch shimmer.",
+        "notes": "80s Fairlight CMI ethereal glass harmonic pad blending pure Sine partials, filtered air breath, Shimmer reverb and polyphonic aftertouch.",
         "tags": ["Fairlight", "CMI", "1980s", "Pad", "Glass", "Ethereal", "Sine", "Aftertouch"],
         "favorite": true
       },
@@ -547,7 +555,7 @@
         "plfo1.shape": 0.0, "plfo1.rate": 0.42, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 5.5, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.36, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.46,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.44,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -566,7 +574,7 @@
         "name": "SH-101 Liquid Electro Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "1982 Roland SH-101 rubbery electro/synthwave bass mixing Saw, PWM Square and sub-square with resonant 24dB filter envelope.",
+        "notes": "1982 Roland SH-101 rubbery electro/synthwave bass mixing Saw, PWM Square and sub-square with Console compression and resonant 24dB filter envelope.",
         "tags": ["SH-101", "Roland", "1980s", "Bass", "Electro", "Saw", "Square"],
         "favorite": true
       },
@@ -580,6 +588,7 @@
         "env2.attack": 0.002, "env2.decay": 0.18, "env2.sustain": 0.05, "env2.release": 0.12,
         "lfo1.shape": 0.0, "lfo1.rate": 1.65, "lfo1.depth": 1.0,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.30, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.18,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -596,7 +605,7 @@
         "name": "Prophet-VS Vector Sine Clav",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "1986 Sequential Prophet-VS percussive hybrid clavinet combining Sine ring-mod transient, Square body and poly-aftertouch bite.",
+        "notes": "1986 Sequential Prophet-VS percussive hybrid clavinet combining Sine ring-mod transient, Dimension chorus, Square body and poly-aftertouch bite.",
         "tags": ["Prophet-VS", "Sequential", "1980s", "Keys", "Clav", "Sine", "Square", "Aftertouch"],
         "favorite": false
       },
@@ -611,7 +620,7 @@
         "env1.attack": 0.002, "env1.decay": 0.54, "env1.sustain": 0.16, "env1.release": 0.28,
         "env2.attack": 0.001, "env2.decay": 0.22, "env2.sustain": 0.05, "env2.release": 0.18,
         "env3.attack": 0.001, "env3.decay": 0.16, "env3.sustain": 0.02, "env3.release": 0.14,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.58, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.58, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.24,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
@@ -629,7 +638,7 @@
         "name": "JX-8P Soundtrack Poly Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "1985 Roland JX-8P lush DCO soundtrack pad layering Saw, PWM Square and Sine sub with poly-aftertouch warmth and chorus.",
+        "notes": "1985 Roland JX-8P lush DCO soundtrack pad layering Saw, PWM Square and Sine sub with Opto compression, poly-aftertouch warmth and chorus.",
         "tags": ["JX-8P", "Roland", "1980s", "Pad", "Soundtrack", "Saw", "Square", "Sine"],
         "favorite": true
       },
@@ -645,7 +654,8 @@
         "plfo1.shape": 0.0, "plfo1.rate": 0.72, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 5.1, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.56, "fx.chorus.feedback": 0.18, "fx.chorus.mix": 0.46,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.42,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.42,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -664,7 +674,7 @@
         "name": "DX7 Marimba Wood Mallet",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "80s Yamaha DX7 hollow wooden marimba mallet built from Sine waves, fast 2-octave harmonic strike and stereo ping-pong delay.",
+        "notes": "80s Yamaha DX7 hollow wooden marimba mallet built from Sine waves, fast 2-octave harmonic strike, Golden Ratio delay and Plate reverb.",
         "tags": ["DX7", "Yamaha", "1980s", "Pluck", "Marimba", "Mallet", "FM", "Sine"],
         "favorite": true
       },
@@ -679,8 +689,8 @@
         "env1.attack": 0.001, "env1.decay": 0.36, "env1.sustain": 0.0, "env1.release": 0.24,
         "env2.attack": 0.001, "env2.decay": 0.045, "env2.sustain": 0.0, "env2.release": 0.05,
         "env3.attack": 0.001, "env3.decay": 0.18, "env3.sustain": 0.0, "env3.release": 0.14,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.28,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -691,13 +701,14 @@
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.26, "enabled": true }
       ]
     },
+
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MS-20 Screaming Sync Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Aggressive 80s Korg MS-20 style hard-sync solo lead with resonant high-drive filter, pitch sweep and channel aftertouch bite.",
+        "notes": "Aggressive 80s Korg MS-20 style hard-sync solo lead with resonant high-drive filter, Console compression, pitch sweep and channel aftertouch bite.",
         "tags": ["MS-20", "Korg", "1980s", "Lead", "Sync", "Aggressive", "Saw", "Square"],
         "favorite": true
       },
@@ -714,6 +725,7 @@
         "lfo1.shape": 0.0, "lfo1.rate": 5.8, "lfo1.depth": 0.10, "lfo1.fade_in": 0.22,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.4, "fx.dist.tone": 6200.0, "fx.dist.mix": 0.26,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.mix": 0.24,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.72,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -731,7 +743,7 @@
         "name": "Emulator II Organ Choir",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "1984 E-mu Emulator II lo-fi synth-organ choir blending Sine fifths, hollow Square and rotary-style stereo chorus.",
+        "notes": "1984 E-mu Emulator II lo-fi synth-organ choir blending Sine fifths, hollow Square, per-voice Formant filter and rotary-style stereo chorus.",
         "tags": ["Emulator", "E-mu", "1980s", "Keys", "Organ", "Choir", "Sine", "Square"],
         "favorite": false
       },
@@ -742,17 +754,19 @@
         "osc2.shape": 3.0, "osc2.skew": 0.50, "osc2.edge_slew": 0.18, "osc2.pitch_semis": 7.0, "osc2.pitch_cents": 3.0, "osc2.level": 0.46,
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.52,
         "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 1250.0, "filter1.resonance": 0.24, "filter1.drive": 1.30, "filter1.key_track": 0.65, "filter1.env_amount": 0.24,
+        "formant.enabled": 1.0, "formant.x": 0.50, "formant.y": 0.48, "formant.resonance": 0.42, "formant.mix": 0.34, "formant.spread": 0.38,
         "env1.attack": 0.018, "env1.decay": 0.40, "env1.sustain": 0.88, "env1.release": 0.38,
         "env2.attack": 0.002, "env2.decay": 0.055, "env2.sustain": 0.0, "env2.release": 0.06,
         "plfo1.shape": 0.0, "plfo1.rate": 5.9, "plfo1.depth": 0.16, "plfo1.trigger_mode": 0.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.78, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.40,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
         { "source": "env2", "destination": "osc2.level", "depth": 0.34, "enabled": true },
         { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.26, "enabled": true },
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "formant.x", "depth": 0.30, "enabled": true },
         { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.68, "enabled": true },
         { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.16, "enabled": true },
         { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.16, "enabled": true }
@@ -764,7 +778,7 @@
         "name": "Moog Taurus II Pedal Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Massive 80s Moog Taurus bass pedals combining two detuned Saws, -2 octave Sine sub and resonant 24dB Ladder warmth.",
+        "notes": "Massive 80s Moog Taurus bass pedals combining two detuned Saws, -2 octave Sine sub, Console compression and resonant 36dB Ladder warmth.",
         "tags": ["Taurus", "Moog", "1980s", "Bass", "Sub", "Ladder", "Saw", "Sine"],
         "favorite": true
       },
@@ -773,10 +787,11 @@
         "osc1.shape": 2.0, "osc1.edge_slew": 0.16, "osc1.pitch_semis": -12.0, "osc1.pitch_cents": -6.0, "osc1.level": 0.78,
         "osc2.shape": 2.0, "osc2.edge_slew": 0.16, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.76,
         "sub.shape": 0.0, "sub.octave_down": 1.0, "sub.level": 0.72,
-        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 135.0, "filter1.resonance": 0.38, "filter1.drive": 2.55, "filter1.key_track": 0.50, "filter1.env_amount": 0.44,
+        "filter1.type": 2.0, "filter1.slope": 3.0, "filter1.cutoff": 135.0, "filter1.resonance": 0.38, "filter1.drive": 2.55, "filter1.key_track": 0.50, "filter1.env_amount": 0.44,
         "env1.attack": 0.012, "env1.decay": 0.75, "env1.sustain": 0.84, "env1.release": 0.36,
         "env2.attack": 0.016, "env2.decay": 0.48, "env2.sustain": 0.24, "env2.release": 0.32,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 1.5, "fx.dist.tone": 4600.0, "fx.dist.mix": 0.18,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -792,7 +807,7 @@
         "name": "CZ-101 Phase Distorted Pluck",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "1984 Casio CZ-101 resonant phase-distorted Sine/Square pluck with fast envelope bend/skew animation and stereo delay.",
+        "notes": "1984 Casio CZ-101 resonant phase-distorted Sine/Square pluck with fast envelope bend/skew animation, Dimension chorus and stereo delay.",
         "tags": ["CZ-101", "Casio", "1980s", "Pluck", "PhaseDistortion", "Sine", "Square"],
         "favorite": false
       },
@@ -806,7 +821,7 @@
         "env1.attack": 0.002, "env1.decay": 0.48, "env1.sustain": 0.14, "env1.release": 0.28,
         "env2.attack": 0.002, "env2.decay": 0.24, "env2.sustain": 0.04, "env2.release": 0.18,
         "env3.attack": 0.001, "env3.decay": 0.18, "env3.sustain": 0.02, "env3.release": 0.14,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.26,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
@@ -824,7 +839,7 @@
         "name": "Memorymoog Cosmic Unison Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "1982 Memorymoog colossal 3-oscillator Ladder pad with detuned unison, slow filter bloom and polyphonic aftertouch swell.",
+        "notes": "1982 Memorymoog colossal 3-oscillator Ladder pad with detuned unison, Opto glue, slow filter bloom and polyphonic aftertouch swell.",
         "tags": ["Memorymoog", "Moog", "1980s", "Pad", "Unison", "Ladder", "Saw", "Square"],
         "favorite": true
       },
@@ -840,7 +855,8 @@
         "plfo1.shape": 0.0, "plfo1.rate": 0.62, "plfo1.depth": 1.0,
         "plfo2.shape": 0.0, "plfo2.rate": 5.2, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.36, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.38,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.44,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.44,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -858,7 +874,7 @@
         "name": "DX7 Tubular Chime Bells",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "80s Yamaha DX7 orchestral tubular bells using inharmonic Sine FM ratios, long cathedral decay and polyphonic shimmer.",
+        "notes": "80s Yamaha DX7 orchestral tubular bells using inharmonic Sine FM ratios, Shimmer cathedral decay and polyphonic shimmer.",
         "tags": ["DX7", "Yamaha", "1980s", "Pluck", "Bells", "Chimes", "FM", "Sine"],
         "favorite": true
       },
@@ -874,7 +890,7 @@
         "env2.attack": 0.001, "env2.decay": 0.16, "env2.sustain": 0.0, "env2.release": 0.14,
         "env3.attack": 0.002, "env3.decay": 0.95, "env3.sustain": 0.08, "env3.release": 0.65,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.38, "fx.chorus.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.46,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.44,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -891,7 +907,7 @@
         "name": "Sequential Six-Trak Pulse Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "1984 Sequential Six-Trak punchy sequenced synth-bass pairing narrow Square PWM, Saw body and snappy 24dB filter envelope.",
+        "notes": "1984 Sequential Six-Trak punchy sequenced synth-bass pairing narrow Square PWM, Saw body, Console compression and snappy 24dB filter envelope.",
         "tags": ["Six-Trak", "Sequential", "1980s", "Bass", "Sequencer", "Square", "Saw"],
         "favorite": false
       },
@@ -905,6 +921,7 @@
         "env2.attack": 0.002, "env2.decay": 0.17, "env2.sustain": 0.04, "env2.release": 0.11,
         "lfo1.shape": 0.0, "lfo1.rate": 1.85, "lfo1.depth": 1.0,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.32, "fx.delay.tone": 5000.0, "fx.delay.mix": 0.20,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -921,7 +938,7 @@
         "name": "Oscar Duophonic Screamer Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "1983 Oxford OSCar aggressive duophonic lead combining detuned Saw/Square with high-drive Steiner-Parker filter and pitch attack.",
+        "notes": "1983 Oxford OSCar aggressive duophonic lead combining detuned Saw/Square with high-drive Steiner-Parker filter, Console compression and pitch attack.",
         "tags": ["OSCar", "1980s", "Lead", "Duophonic", "Steiner", "Saw", "Square"],
         "favorite": true
       },
@@ -937,6 +954,7 @@
         "lfo1.shape": 0.0, "lfo1.rate": 5.7, "lfo1.depth": 0.10, "lfo1.fade_in": 0.24,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.2, "fx.dist.tone": 6600.0, "fx.dist.mix": 0.24,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.24,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.72,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -954,7 +972,7 @@
         "name": "Elka Synthex Laser Harp",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "1982 Elka Synthex iconic Jean-Michel Jarre laser harp lead using cross-modulated Square/Saw, resonant filter sweep and BBD chorus.",
+        "notes": "1982 Elka Synthex iconic Jean-Michel Jarre laser harp lead using cross-modulated Square/Saw, VCA Glue compression, resonant filter sweep and BBD chorus.",
         "tags": ["Synthex", "Elka", "1980s", "Lead", "LaserHarp", "Jarre", "Square", "Saw"],
         "favorite": true
       },
@@ -970,7 +988,8 @@
         "env2.attack": 0.003, "env2.decay": 0.36, "env2.sustain": 0.18, "env2.release": 0.34,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.56, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.36,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -986,7 +1005,7 @@
         "name": "Korg M1 Universe Choir Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "1988 Korg M1 iconic Universe pad layering a Sine harmonic chime attack, breathy air transient and lush Saw/Square choir.",
+        "notes": "1988 Korg M1 iconic Universe pad layering a Sine harmonic chime attack, per-voice stereo Formant filter, Shimmer reverb and lush Saw/Square choir.",
         "tags": ["M1", "Korg", "1980s", "Universe", "Pad", "Choir", "Sine", "Saw", "Square"],
         "favorite": true
       },
@@ -999,13 +1018,14 @@
         "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.04,
         "noise.color": 0.30, "noise.resonance": 0.52, "noise.level": 0.0,
         "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 680.0, "filter1.resonance": 0.26, "filter1.drive": 1.30, "filter1.key_track": 0.68, "filter1.env_amount": 0.32,
+        "formant.enabled": 1.0, "formant.x": 0.46, "formant.y": 0.54, "formant.resonance": 0.44, "formant.mix": 0.34, "formant.spread": 0.40,
         "env1.attack": 0.005, "env1.decay": 1.50, "env1.sustain": 0.82, "env1.release": 1.25,
         "env2.attack": 0.001, "env2.decay": 0.20, "env2.sustain": 0.0, "env2.release": 0.16,
         "env3.delay": 0.10, "env3.attack": 0.62, "env3.decay": 1.30, "env3.sustain": 0.84, "env3.release": 1.15,
         "env4.attack": 0.004, "env4.decay": 0.18, "env4.sustain": 0.0, "env4.release": 0.12,
         "plfo1.shape": 0.0, "plfo1.rate": 0.82, "plfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.42,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.46,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.44,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -1014,10 +1034,11 @@
         { "source": "env3", "destination": "sub.level", "depth": 0.46, "enabled": true },
         { "source": "env4", "destination": "noise.level", "depth": 0.22, "enabled": true },
         { "source": "plfo1", "destination": "sub.skew", "depth": 0.30, "enabled": true },
+        { "source": "plfo1", "destination": "formant.x", "depth": 0.22, "enabled": true },
         { "source": "velocity", "destination": "osc_mod.fm_depth", "depth": 0.28, "enabled": true },
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true },
         { "source": "poly_aftertouch", "destination": "osc2.level", "depth": 0.24, "enabled": true }
       ]
     }
-]
+  ]
 }

@@ -1,0 +1,348 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Shield Sound Effects & FX",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Hyperdrive Tension Riser",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "4-bar escalating sci-fi riser sweeping pitch, Supersaw detune, filtered white noise, accelerando LFO wobble and Shimmer reverb.",
+        "tags": ["FX", "Riser", "Buildup", "Sci-Fi", "Supersaw", "Noise", "Cinematic"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.48, "spatial.random_pos": 0.80,
+        "osc1.shape": 5.0, "osc1.shape_param": 0.35, "osc1.pitch_semis": -12.0, "osc1.unison_voices": 4.0, "osc1.unison_detune": 0.14, "osc1.unison_spread": 0.90, "osc1.level": 0.68,
+        "osc2.shape": 2.0, "osc2.pitch_semis": 0.0, "osc2.pitch_cents": 7.0, "osc2.level": 0.56,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "noise.color": 0.45, "noise.rate": 22000.0, "noise.resonance": 0.58, "noise.drive": 1.8, "noise.level": 0.12,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 240.0, "filter1.resonance": 0.46, "filter1.drive": 1.65, "filter1.key_track": 0.40, "filter1.env_amount": 0.48,
+        "env1.attack": 0.45, "env1.hold": 2.80, "env1.decay": 1.50, "env1.sustain": 0.90, "env1.release": 1.20,
+        "env2.attack": 3.20, "env2.decay": 1.20, "env2.sustain": 0.92, "env2.release": 1.00,
+        "env3.attack": 3.60, "env3.decay": 1.00, "env3.sustain": 1.0, "env3.release": 0.90,
+        "lfo1.shape": 0.0, "lfo1.rate": 1.2, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.55, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.38,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.48, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.92, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.44,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.70,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.85, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.85, "enabled": true },
+        { "source": "env3", "destination": "osc1.unison_detune", "depth": 0.48, "enabled": true },
+        { "source": "env3", "destination": "noise.level", "depth": 0.46, "enabled": true },
+        { "source": "env3", "destination": "lfo1.rate", "depth": 0.65, "enabled": true },
+        { "source": "lfo1", "destination": "filter1.cutoff", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Sub-Drop Seismic Downlifter",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Massive bass drop & downlifter diving 3 octaves into sub-bass territory with filtered noise sweep, Tube drive and Console compression.",
+        "tags": ["FX", "Downlifter", "SubDrop", "BassDrop", "Impact", "EDM"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_semis": -12.0, "osc1.level": 0.82,
+        "osc2.shape": 0.0, "osc2.pitch_semis": -12.0, "osc2.level": 0.72,
+        "sub.shape": 0.0, "sub.octave_down": 1.0, "sub.level": 0.78,
+        "noise.color": -0.35, "noise.rate": 16000.0, "noise.resonance": 0.48, "noise.level": 0.48,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 140.0, "filter1.resonance": 0.36, "filter1.drive": 2.5, "filter1.key_track": 0.20, "filter1.env_amount": 0.62,
+        "env1.attack": 0.004, "env1.decay": 2.60, "env1.sustain": 0.0, "env1.release": 0.85,
+        "env2.attack": 0.004, "env2.decay": 1.85, "env2.sustain": 0.0, "env2.release": 0.65,
+        "env3.attack": 0.003, "env3.decay": 2.10, "env3.sustain": 0.0, "env3.release": 0.60,
+        "env4.attack": 0.005, "env4.decay": 1.40, "env4.sustain": 0.0, "env4.release": 0.50,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.4, "fx.dist.tone": 4200.0, "fx.dist.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.86, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.34,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 4.2, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.82,
+        "fx.limiter.enabled": 1.0, "fx.limiter.threshold": -2.0, "fx.limiter.ceiling": -0.2,
+        "master.gain": 0.80
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.90, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.90, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.45, "enabled": true },
+        { "source": "velocity", "destination": "filter1.drive", "depth": 0.28, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Bionic Droid S&H Computer",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Retro sci-fi droid chatter driven by high-rate Sample & Hold LFOs modulating pitch, FM depth, Formant vowels and stereo pan.",
+        "tags": ["FX", "Sci-Fi", "Droid", "S&H", "Retro", "Computer", "Formant"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "spatial.width": 1.38, "spatial.random_pos": 0.65,
+        "osc1.shape": 0.0, "osc1.level": 0.78,
+        "osc2.shape": 3.0, "osc2.skew": 0.36, "osc2.pitch_semis": 12.0, "osc2.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.14,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1650.0, "filter1.resonance": 0.48, "filter1.drive": 1.35, "filter1.key_track": 0.50,
+        "formant.enabled": 1.0, "formant.x": 0.48, "formant.y": 0.52, "formant.resonance": 0.52, "formant.mix": 0.42, "formant.spread": 0.35,
+        "env1.attack": 0.008, "env1.decay": 0.45, "env1.sustain": 0.85, "env1.release": 0.24,
+        "lfo1.category": 1.0, "lfo1.rate": 11.5, "lfo1.depth": 1.0, "lfo1.bipolar": 1.0,
+        "lfo2.category": 1.0, "lfo2.rate": 7.8, "lfo2.depth": 1.0, "lfo2.bipolar": 1.0,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.62, "fx.reverb.mix": 0.24,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.pitch_semis", "depth": 0.68, "enabled": true },
+        { "source": "lfo1", "destination": "formant.x", "depth": 0.58, "enabled": true },
+        { "source": "lfo2", "destination": "osc_mod.fm_depth", "depth": 0.46, "enabled": true },
+        { "source": "lfo2", "destination": "osc1.pan", "depth": 0.65, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.rate", "depth": 0.48, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Laser Blaster & Zap Cannon",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "High-energy arcade laser beam with ultra-fast pitch dive, Hard Sync harmonic sweep, Wavefold bite and stereo ping-pong echo.",
+        "tags": ["FX", "Laser", "Zap", "Arcade", "Sync", "Sci-Fi"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.32, "spatial.random_pos": 0.55,
+        "osc1.shape": 2.0, "osc1.fold": 1.65, "osc1.edge_slew": 0.06, "osc1.pitch_semis": -12.0, "osc1.level": 0.82,
+        "osc2.shape": 1.0, "osc2.pitch_semis": -12.0, "osc2.level": 0.64,
+        "osc_mod.source": 0.0, "osc_mod.sync_mode": 1.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.12,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 620.0, "filter1.resonance": 0.58, "filter1.drive": 1.85, "filter1.key_track": 0.50, "filter1.env_amount": 0.54,
+        "env1.attack": 0.001, "env1.decay": 0.28, "env1.sustain": 0.0, "env1.release": 0.16,
+        "env2.attack": 0.001, "env2.decay": 0.22, "env2.sustain": 0.0, "env2.release": 0.14,
+        "env3.attack": 0.001, "env3.decay": 0.16, "env3.sustain": 0.0, "env3.release": 0.10,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.44, "fx.delay.tone": 6800.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.68, "fx.reverb.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.95, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.95, "enabled": true },
+        { "source": "env3", "destination": "osc_mod.fm_depth", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "env3.decay", "depth": 0.18, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.fold", "depth": 0.36, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "King Tubby Dub Space Siren",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Classic Jamaican sound-system analog siren with LFO pitch modulation, Bandpass SVF resonance, Tape echo and Spring-style Plate reverb.",
+        "tags": ["FX", "Dub", "Siren", "Reggae", "TapeDelay", "LFO"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 1.0, "osc1.bend": 0.14, "osc1.level": 0.80,
+        "osc2.shape": 3.0, "osc2.skew": 0.42, "osc2.pitch_semis": 12.0, "osc2.level": 0.44,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.morph": 0.48, "filter1.cutoff": 1150.0, "filter1.resonance": 0.56, "filter1.drive": 1.85, "filter1.key_track": 0.50,
+        "env1.attack": 0.008, "env1.decay": 0.45, "env1.sustain": 0.88, "env1.release": 0.25,
+        "lfo1.shape": 0.0, "lfo1.rate": 4.2, "lfo1.depth": 1.0,
+        "lfo2.shape": 1.0, "lfo2.rate": 0.55, "lfo2.depth": 0.35,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.2, "fx.dist.tone": 5200.0, "fx.dist.mix": 0.24,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.62, "fx.delay.tone": 3800.0, "fx.delay.mix": 0.44,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.48, "fx.reverb.mix": 0.36,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.72,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.pitch_semis", "depth": 0.34, "enabled": true },
+        { "source": "lfo1", "destination": "osc2.pitch_semis", "depth": 0.34, "enabled": true },
+        { "source": "lfo2", "destination": "lfo1.rate", "depth": 0.45, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.rate", "depth": 0.55, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Arctic Blizzard & Ocean Surf",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Self-generating windstorm and crashing ocean surf sculpted purely from multi-colored noise, resonant dual-filter howling and random-walk LFOs.",
+        "tags": ["FX", "Wind", "Storm", "Ocean", "Noise", "Nature", "Ambient"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.50, "spatial.random_pos": 0.90,
+        "osc1.level": 0.0,
+        "osc2.level": 0.0,
+        "noise.color": -0.25, "noise.rate": 18000.0, "noise.resonance": 0.76, "noise.drive": 2.1, "noise.level": 0.88,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.morph": 0.42, "filter1.cutoff": 680.0, "filter1.resonance": 0.68, "filter1.drive": 1.65, "filter1.key_track": 0.25,
+        "env1.attack": 1.20, "env1.hold": 0.80, "env1.decay": 2.40, "env1.sustain": 0.86, "env1.release": 2.60,
+        "plfo1.category": 3.0, "plfo1.rate": 0.16, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
+        "lfo1.category": 3.0, "lfo1.rate": 0.21, "lfo1.depth": 1.0,
+        "lfo2.shape": 0.0, "lfo2.rate": 0.11, "lfo2.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.24, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.44,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.48,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "filter1.cutoff", "depth": 0.44, "enabled": true },
+        { "source": "plfo1", "destination": "noise.pan", "depth": 0.68, "enabled": true },
+        { "source": "lfo1", "destination": "noise.color", "depth": 0.36, "enabled": true },
+        { "source": "lfo2", "destination": "filter1.resonance", "depth": 0.24, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.46, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.resonance", "depth": 0.22, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Circuit-Bent Granular Glitch",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Experimental IDM glitch generator combining Stepped & FormantSync oscillators, Ring Mod, sample-and-hold pitch jumps and DualPoly34 delay.",
+        "tags": ["FX", "Glitch", "IDM", "Experimental", "CircuitBent", "S&H", "Digital"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.48, "spatial.random_pos": 0.85,
+        "osc1.shape": 9.0, "osc1.shape_param": 0.35, "osc1.fold": 1.85, "osc1.level": 0.68,
+        "osc2.shape": 12.0, "osc2.shape_param": 0.42, "osc2.pitch_semis": 19.0, "osc2.level": 0.56,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.48, "osc_mod.warp_mode": 1.0, "osc_mod.warp_depth": 0.24,
+        "noise.color": 0.65, "noise.rate": 4200.0, "noise.density": 0.28, "noise.resonance": 0.64, "noise.level": 0.32,
+        "filter1.type": 4.0, "filter1.cutoff": 640.0, "filter1.resonance": 0.66, "filter1.drive": 1.95, "filter1.key_track": 0.40,
+        "env1.attack": 0.004, "env1.decay": 0.65, "env1.sustain": 0.78, "env1.release": 0.42,
+        "plfo1.category": 1.0, "plfo1.rate_mode": 2.0, "plfo1.division": 7.0, "plfo1.depth": 1.0, "plfo1.bipolar": 1.0,
+        "plfo2.category": 1.0, "plfo2.rate": 14.0, "plfo2.depth": 1.0, "plfo2.bipolar": 1.0,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.6, "fx.dist.tone": 7200.0, "fx.dist.mix": 0.32,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.68, "fx.reverb.mix": 0.26,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "osc1.shape_param", "depth": 0.58, "enabled": true },
+        { "source": "plfo1", "destination": "filter1.cutoff", "depth": 0.48, "enabled": true },
+        { "source": "plfo2", "destination": "osc2.pitch_semis", "depth": 0.62, "enabled": true },
+        { "source": "plfo2", "destination": "noise.rate", "depth": 0.54, "enabled": true },
+        { "source": "plfo2", "destination": "osc1.pan", "depth": 0.75, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc_mod.amp_mix", "depth": 0.45, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Geiger Counter & Vinyl Crackle",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Organic low-density granular noise generator producing vintage vinyl dust crackles, campfire sparks or radioactive Geiger clicks.",
+        "tags": ["FX", "Vinyl", "Crackle", "Geiger", "Foley", "Granular", "Lo-Fi"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.44, "spatial.random_pos": 0.88,
+        "osc1.level": 0.0,
+        "osc2.level": 0.0,
+        "noise.color": 0.35, "noise.rate": 8500.0, "noise.density": 0.06, "noise.resonance": 0.62, "noise.drive": 2.2, "noise.level": 0.86,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.morph": 0.62, "filter1.cutoff": 2200.0, "filter1.resonance": 0.38, "filter1.drive": 1.45, "filter1.key_track": 0.15,
+        "env1.attack": 0.08, "env1.decay": 0.80, "env1.sustain": 0.88, "env1.release": 0.45,
+        "plfo1.category": 4.0, "plfo1.rate": 0.45, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
+        "lfo1.category": 3.0, "lfo1.rate": 0.32, "lfo1.depth": 1.0,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.54, "fx.reverb.damping": 0.52, "fx.reverb.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -15.0, "fx.comp.ratio": 2.6, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.55,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "noise.density", "depth": 0.14, "enabled": true },
+        { "source": "plfo1", "destination": "noise.pan", "depth": 0.72, "enabled": true },
+        { "source": "lfo1", "destination": "noise.rate", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "noise.density", "depth": 0.38, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Waterphone Horror Tension",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Eerie bowed-metal horror cue combining dissonant Ring-Modulated partials, Comb resonator screech, pitch glide and cavernous Shimmer reverb.",
+        "tags": ["FX", "Horror", "Waterphone", "Tension", "Cinematic", "Comb", "RingMod"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.50, "spatial.random_pos": 0.88,
+        "osc1.shape": 6.0, "osc1.fold": 1.75, "osc1.pitch_semis": 12.0, "osc1.level": 0.68,
+        "osc2.shape": 8.0, "osc2.shape_param": 0.36, "osc2.pitch_semis": 18.0, "osc2.pitch_cents": 34.0, "osc2.level": 0.64,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.68,
+        "noise.color": 0.45, "noise.rate": 16000.0, "noise.resonance": 0.72, "noise.level": 0.08,
+        "filter1.type": 4.0, "filter1.cutoff": 520.0, "filter1.resonance": 0.78, "filter1.drive": 1.85, "filter1.key_track": 0.85,
+        "env1.attack": 0.42, "env1.hold": 0.65, "env1.decay": 2.40, "env1.sustain": 0.82, "env1.release": 2.60,
+        "env2.delay": 0.35, "env2.attack": 1.25, "env2.decay": 2.20, "env2.sustain": 0.65, "env2.release": 2.10,
+        "plfo1.category": 3.0, "plfo1.rate": 0.42, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.54, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.38,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.96, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.52,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.70
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc2.pitch_cents", "depth": 0.58, "enabled": true },
+        { "source": "env2", "destination": "osc1.fold", "depth": 0.36, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.24, "enabled": true },
+        { "source": "plfo1", "destination": "filter1.cutoff", "depth": 0.18, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc2.pitch_semis", "depth": 0.28, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.resonance", "depth": 0.20, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "UFO Tractor Beam & Alien Choir",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Hovering flying-saucer theremin & alien vocal choir driven by dual LFO pitch wobble, per-voice Formant sweep and Golden Ratio echo.",
+        "tags": ["FX", "UFO", "Alien", "Theremin", "Sci-Fi", "Formant", "Choir"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.50, "spatial.random_pos": 0.85,
+        "osc1.shape": 0.0, "osc1.bend": 0.16, "osc1.level": 0.74,
+        "osc2.shape": 12.0, "osc2.shape_param": 0.44, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 8.0, "osc2.level": 0.48,
+        "sub.shape": 0.0, "sub.octave_down": 1.0, "sub.level": 0.46,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.08,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 980.0, "filter1.resonance": 0.38, "filter1.key_track": 0.70,
+        "formant.enabled": 1.0, "formant.x": 0.46, "formant.y": 0.56, "formant.resonance": 0.56, "formant.mix": 0.48, "formant.spread": 0.48,
+        "env1.attack": 0.35, "env1.decay": 1.20, "env1.sustain": 0.88, "env1.release": 1.45,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.8, "lfo1.depth": 1.0,
+        "lfo2.shape": 0.0, "lfo2.rate": 0.24, "lfo2.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.50, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.46,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.32, "enabled": true },
+        { "source": "lfo1", "destination": "osc2.pitch_cents", "depth": 0.32, "enabled": true },
+        { "source": "lfo2", "destination": "formant.x", "depth": 0.44, "enabled": true },
+        { "source": "lfo2", "destination": "lfo1.rate", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.pitch_semis", "depth": 0.48, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc_mod.fm_depth", "depth": 0.28, "enabled": true }
+      ]
+    }
+  ]
+}

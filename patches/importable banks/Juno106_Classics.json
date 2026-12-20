@@ -4,12 +4,12 @@
   "bank": "Juno-106",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Juno Chorus I Classic Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Signature Roland Juno-106 DCO Saw + PWM + Sub-oscillator with lush BBD Chorus I and Poly Aftertouch.",
+        "notes": "Signature Roland Juno-106 DCO Saw + PWM + Sub-oscillator with lush BBD Chorus I, Opto glue and Poly Aftertouch.",
         "tags": ["Juno-106", "Roland", "Pad", "Chorus", "Classic"],
         "favorite": true
       },
@@ -24,7 +24,8 @@
         "env2.attack": 0.32, "env2.decay": 1.15, "env2.sustain": 0.45, "env2.release": 0.85,
         "lfo1.shape": 0.0, "lfo1.rate": 0.85, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.52, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.48,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.45, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.45, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -35,18 +36,19 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Juno Chorus II String Machine",
         "author": "Shield Factory",
         "category": "Strings",
-        "notes": "Shimmering 80s analog strings driven by 4-voice Ensemble Chorus II and slow DCO PWM.",
+        "notes": "Shimmering 80s analog strings driven by 4-voice Ensemble Chorus II, subtle 2-voice unison spread and slow DCO PWM.",
         "tags": ["Juno-106", "Strings", "Ensemble", "80s"],
         "favorite": true
       },
       "parameters": {
         "engine.voice_mode": 0.0,
         "osc1.shape": 2.0, "osc1.edge_slew": 0.14, "osc1.level": 0.66,
+        "osc1.unison_voices": 2.0, "osc1.unison_detune": 0.10, "osc1.unison_spread": 0.75,
         "osc2.shape": 3.0, "osc2.skew": 0.38, "osc2.edge_slew": 0.14, "osc2.pitch_cents": 3.0, "osc2.level": 0.62,
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.36,
         "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1450.0, "filter1.resonance": 0.18,
@@ -55,7 +57,7 @@
         "env2.attack": 0.45, "env2.decay": 1.25, "env2.sustain": 0.58, "env2.release": 1.10,
         "lfo1.shape": 0.0, "lfo1.rate": 1.15, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.78, "fx.chorus.depth": 0.64, "fx.chorus.mix": 0.55,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -65,12 +67,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Juno 80s Sub Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Tight, rock-solid DCO bass with square sub-oscillator and velocity-sensitive 24dB filter punch.",
+        "notes": "Tight, rock-solid DCO bass with square sub-oscillator, Console compression and velocity-sensitive 24dB filter punch.",
         "tags": ["Juno-106", "Bass", "Sub", "Punchy"],
         "favorite": true
       },
@@ -84,6 +86,7 @@
         "env1.attack": 0.003, "env1.decay": 0.36, "env1.sustain": 0.68, "env1.release": 0.15,
         "env2.attack": 0.003, "env2.decay": 0.22, "env2.sustain": 0.08, "env2.release": 0.14,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.45, "fx.chorus.depth": 0.25, "fx.chorus.mix": 0.18,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.72,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -93,12 +96,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Juno PWM Brass Swell",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "Warm polyphonic Juno brass with LFO pulse-width animation and aftertouch filter swell.",
+        "notes": "Warm polyphonic Juno brass with LFO pulse-width animation, Opto compression and aftertouch filter swell.",
         "tags": ["Juno-106", "Brass", "PWM", "Warm"],
         "favorite": false
       },
@@ -114,7 +117,8 @@
         "lfo1.shape": 0.0, "lfo1.rate": 1.35, "lfo1.depth": 1.0,
         "lfo2.shape": 0.0, "lfo2.rate": 5.1, "lfo2.fade_in": 0.35,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.38,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.68, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.68, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.6, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -125,12 +129,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Juno Dream Pluck",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Nostalgic polyphonic Juno-106 arp/pluck with BBD Chorus and stereo dotted-eighth delay.",
+        "notes": "Nostalgic polyphonic Juno-106 arp/pluck with Dimension Chorus and stereo dotted-eighth delay.",
         "tags": ["Juno-106", "Pluck", "Arp", "Chorus"],
         "favorite": false
       },
@@ -143,9 +147,9 @@
         "filter1.drive": 1.15, "filter1.key_track": 0.65, "filter1.env_amount": 0.48,
         "env1.attack": 0.003, "env1.decay": 0.46, "env1.sustain": 0.14, "env1.release": 0.38,
         "env2.attack": 0.003, "env2.decay": 0.28, "env2.sustain": 0.06, "env2.release": 0.26,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.56, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.44,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.56, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.44,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.70, "fx.reverb.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.70, "fx.reverb.mix": 0.28,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -155,12 +159,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Alpha Juno Hoover",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Classic Alpha Juno / Juno-106 rave hoover with stacked unison pitch-envelope sweep and dense ensemble.",
+        "notes": "Classic Alpha Juno / Juno-106 rave hoover with stacked unison pitch-envelope sweep, VCA Glue compression and dense ensemble.",
         "tags": ["Juno-106", "Hoover", "Rave", "Unison"],
         "favorite": true
       },
@@ -178,7 +182,8 @@
         "env3.attack": 0.004, "env3.decay": 0.42, "env3.sustain": 0.0, "env3.release": 0.25,
         "lfo1.shape": 0.0, "lfo1.rate": 2.4, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.85, "fx.chorus.depth": 0.68, "fx.chorus.mix": 0.52,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.72, "fx.reverb.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.70,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [

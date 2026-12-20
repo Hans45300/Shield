@@ -4,12 +4,12 @@
   "bank": "Prophet-5",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Prophet Poly-Mod Sweep",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Classic Prophet-5 Poly-Mod pad with OSC 2 modulating OSC 1 phase/warp and per-note Poly Aftertouch expression.",
+        "notes": "Classic Prophet-5 Poly-Mod pad with OSC 2 modulating OSC 1 phase/warp, Opto glue and per-note Poly Aftertouch expression.",
         "tags": ["Prophet-5", "Poly-Mod", "Pad", "Expressive"],
         "favorite": true
       },
@@ -27,7 +27,8 @@
         "env3.attack": 0.18, "env3.decay": 0.95, "env3.sustain": 0.15, "env3.release": 0.80,
         "lfo1.shape": 0.0, "lfo1.rate": 4.9, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.36,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.45, "fx.reverb.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.45, "fx.reverb.mix": 0.34,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -39,12 +40,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Rev2 Brass Fanfare",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "Bold Prophet-5 Rev2 polyphonic brass with velocity-sensitive filter bite and aftertouch swell.",
+        "notes": "Bold Prophet-5 Rev2 polyphonic brass with Opto compression, velocity-sensitive filter bite and aftertouch swell.",
         "tags": ["Prophet-5", "Brass", "Poly", "Classic"],
         "favorite": true
       },
@@ -59,7 +60,8 @@
         "lfo1.shape": 0.0, "lfo1.rate": 1.4, "lfo1.depth": 1.0,
         "lfo2.shape": 0.0, "lfo2.rate": 5.3, "lfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.30, "fx.chorus.mix": 0.24,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.66, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.66, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -69,14 +71,13 @@
         { "source": "mod_wheel", "destination": "osc1.pitch_cents", "depth": 0.20, "enabled": true }
       ]
     },
-
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Prophet Sync Solo",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Screaming Prophet-5 hard-sync lead with envelope pitch sweep and aftertouch harmonic push.",
+        "notes": "Screaming Prophet-5 hard-sync lead with envelope pitch sweep, VCA Glue compression and aftertouch harmonic push.",
         "tags": ["Prophet-5", "Lead", "Hard Sync", "Solo"],
         "favorite": true
       },
@@ -93,7 +94,8 @@
         "env3.attack": 0.006, "env3.decay": 0.34, "env3.sustain": 0.14, "env3.release": 0.20,
         "lfo1.shape": 0.0, "lfo1.rate": 5.5, "lfo1.fade_in": 0.25,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.58, "fx.reverb.mix": 0.22,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.58, "fx.reverb.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.2, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -105,12 +107,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Prophet Clav & Keys",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "Funky narrow-pulse clavinet/electric keys highly responsive to playing velocity.",
+        "notes": "Funky narrow-pulse clavinet/electric keys with Dimension chorus, Console compression and high velocity response.",
         "tags": ["Prophet-5", "Keys", "Clav", "Velocity"],
         "favorite": false
       },
@@ -122,8 +124,9 @@
         "filter1.drive": 1.25, "filter1.key_track": 0.65, "filter1.env_amount": 0.46,
         "env1.attack": 0.003, "env1.decay": 0.48, "env1.sustain": 0.18, "env1.release": 0.22,
         "env2.attack": 0.002, "env2.decay": 0.24, "env2.sustain": 0.05, "env2.release": 0.18,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.85, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.30,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.85, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.30,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.28, "fx.delay.mix": 0.20,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.2, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.70,
         "fx.limiter.enabled": 1.0, "master.gain": 0.75
       },
       "modulations": [
@@ -132,14 +135,13 @@
         { "source": "mod_wheel", "destination": "osc1.skew", "depth": 0.28, "enabled": true }
       ]
     },
-
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Prophet Unison Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Thick monophonic Prophet-5 unison bass with punchy 24dB filter and Mod Wheel growl.",
+        "notes": "Thick monophonic Prophet-5 unison bass with punchy 36dB filter, Console compression and Mod Wheel growl.",
         "tags": ["Prophet-5", "Bass", "Unison", "Mono"],
         "favorite": false
       },
@@ -149,10 +151,11 @@
         "osc1.unison_voices": 2.0, "osc1.unison_detune": 0.16, "osc1.unison_spread": 0.45, "osc1.level": 0.72,
         "osc2.shape": 3.0, "osc2.skew": 0.38, "osc2.edge_slew": 0.10, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.62,
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.55,
-        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 155.0, "filter1.resonance": 0.36,
+        "filter1.type": 0.0, "filter1.slope": 3.0, "filter1.cutoff": 155.0, "filter1.resonance": 0.36,
         "filter1.drive": 1.35, "filter1.key_track": 0.50, "filter1.env_amount": 0.54,
         "env1.attack": 0.004, "env1.decay": 0.38, "env1.sustain": 0.70, "env1.release": 0.16,
         "env2.attack": 0.004, "env2.decay": 0.24, "env2.sustain": 0.08, "env2.release": 0.14,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -162,12 +165,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Prophet X-Mod Glass Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Shimmering Poly-Mod bell-pad hybrid with individual Poly Aftertouch note blooms.",
+        "notes": "Shimmering Poly-Mod bell-pad hybrid with Shimmer reverb and individual Poly Aftertouch note blooms.",
         "tags": ["Prophet-5", "Pad", "XMod", "PolyAT"],
         "favorite": true
       },
@@ -184,7 +187,7 @@
         "env3.attack": 0.004, "env3.decay": 0.32, "env3.sustain": 0.0, "env3.release": 0.25,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.45, "fx.chorus.mix": 0.38,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.24,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [

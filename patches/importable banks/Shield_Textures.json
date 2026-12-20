@@ -9,7 +9,7 @@
         "name": "Solar Wind Glass Drift",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Evolving crystalline windscape with staggered DAHDSR harmonic swells, filtered air breath and slow PolyLFO organic drift.",
+        "notes": "Evolving crystalline windscape with staggered DAHDSR harmonic swells, Shimmer reverb, filtered air breath and slow PolyLFO organic drift.",
         "tags": ["Texture", "Ambient", "Evolving", "DAHDSR", "Glass", "Aftertouch", "Organic"],
         "favorite": true
       },
@@ -29,8 +29,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.18, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.27, "plfo2.depth": 1.0, "plfo2.trigger_mode": 0.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.46,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -50,15 +50,13 @@
         { "source": "mod_wheel", "destination": "filter1.morph", "depth": 0.32, "enabled": true }
       ]
     },
-
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Subterranean Bioluminescence",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Deep organic cavern drone combining warm Triangle sub-harmonics, delayed DAHDSR wavefold blooms and random-walk LFO movement.",
+        "notes": "Deep organic cavern drone combining warm Triangle sub-harmonics, Opto glue, delayed DAHDSR wavefold blooms and random-walk LFO movement.",
         "tags": ["Texture", "Drone", "Organic", "DAHDSR", "Deep", "Wavefold", "Aftertouch"],
         "favorite": true
       },
@@ -78,7 +76,8 @@
         "lfo1.category": 3.0, "lfo1.rate": 0.14, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.24, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.42,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 3800.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.50,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.50,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.6, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -98,15 +97,13 @@
         { "source": "note", "destination": "osc2.phase_stretch", "depth": 0.16, "enabled": true }
       ]
     },
-
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Tape Loops & Dusty Organ Mist",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Nostalgic tape-loop texture blending warm Sine/Trapezoid fifths, organic pitch wow/flutter, vinyl-like noise grains and DAHDSR swells.",
+        "notes": "Nostalgic tape-loop texture blending warm Sine/Trapezoid fifths, organic pitch wow/flutter, vinyl-like noise grains, Opto glue and DAHDSR swells.",
         "tags": ["Texture", "LoFi", "Tape", "Organic", "DAHDSR", "Nostalgic", "Aftertouch"],
         "favorite": true
       },
@@ -125,7 +122,8 @@
         "lfo1.shape": 0.0, "lfo1.rate": 0.31, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.36, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.40,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 3400.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.48, "fx.reverb.mix": 0.44,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.035, "fx.reverb.damping": 0.48, "fx.reverb.mix": 0.44,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.6, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -144,15 +142,13 @@
         { "source": "note", "destination": "osc2.shape_param", "depth": 0.14, "enabled": true }
       ]
     },
-
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Aeolian Comb Strings & Breath",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Wind-harp resonant string texture exciting a Comb filter with slow DAHDSR bowed harmonics, air breath and poly-aftertouch shimmer.",
+        "notes": "Wind-harp resonant string texture exciting a Comb filter with slow DAHDSR bowed harmonics, Golden Ratio delay and poly-aftertouch shimmer.",
         "tags": ["Texture", "Strings", "Comb", "Organic", "DAHDSR", "Cinematic", "Aftertouch"],
         "favorite": true
       },
@@ -171,8 +167,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.24, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.38, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.32, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.42,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.50,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.50,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -192,15 +188,13 @@
         { "source": "note", "destination": "filter1.resonance", "depth": 0.12, "enabled": true }
       ]
     },
-
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Glacial Formant Aurora",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Ethereal northern-lights vocal texture evolving through FormantSync phase stretch, SVF morphing and staggered DAHDSR swells.",
+        "notes": "Ethereal northern-lights vocal texture evolving through FormantSync phase stretch, per-voice Formant filtering, Shimmer reverb and staggered DAHDSR swells.",
         "tags": ["Texture", "Formant", "Ambient", "Organic", "DAHDSR", "Aurora", "Aftertouch"],
         "favorite": true
       },
@@ -212,6 +206,7 @@
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.46,
         "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.03,
         "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 620.0, "filter1.resonance": 0.36, "filter1.morph": 0.22, "filter1.key_track": 0.70, "filter1.env_amount": 0.28,
+        "formant.enabled": 1.0, "formant.x": 0.46, "formant.y": 0.54, "formant.resonance": 0.45, "formant.mix": 0.36, "formant.spread": 0.45,
         "env1.attack": 0.60, "env1.hold": 0.45, "env1.decay": 1.95, "env1.sustain": 0.86, "env1.release": 2.35,
         "env2.delay": 0.20, "env2.attack": 1.15, "env2.hold": 0.65, "env2.decay": 2.00, "env2.sustain": 0.50, "env2.release": 1.95,
         "env3.delay": 0.95, "env3.attack": 1.75, "env3.hold": 0.80, "env3.decay": 2.50, "env3.sustain": 0.56, "env3.release": 2.15,
@@ -219,8 +214,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.16, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.29, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.46,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5000.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5000.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -229,6 +224,7 @@
         { "source": "env3", "destination": "osc2.level", "depth": 0.42, "enabled": true },
         { "source": "env4", "destination": "osc_mod.fm_depth", "depth": 0.20, "enabled": true },
         { "source": "plfo1", "destination": "osc1.shape_param", "depth": 0.36, "enabled": true },
+        { "source": "plfo1", "destination": "formant.x", "depth": 0.28, "enabled": true },
         { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.08, "enabled": true },
         { "source": "plfo2", "destination": "osc2.bend", "depth": 0.28, "enabled": true },
         { "source": "plfo2", "destination": "filter1.morph", "depth": 0.22, "enabled": true },
@@ -240,15 +236,13 @@
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true }
       ]
     },
-
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Rainforest Granular Mist",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Organic bio-acoustic texture pairing low-density granular noise droplets, warm Triangle/HalfSine drone and staggered DAHDSR swells.",
+        "notes": "Organic bio-acoustic texture pairing low-density granular noise droplets, warm Triangle/HalfSine drone, DualPoly34 delay and staggered DAHDSR swells.",
         "tags": ["Texture", "Granular", "Organic", "Nature", "DAHDSR", "Noise", "Aftertouch"],
         "favorite": true
       },
@@ -267,8 +261,8 @@
         "plfo1.category": 4.0, "plfo1.rate": 0.28, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "lfo1.category": 3.0, "lfo1.rate": 0.35, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.30, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.42,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.50,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.50,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -294,7 +288,7 @@
         "name": "Crystalline Ice Cavern Drone",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Frozen harmonic drone blending OctaveSine & Sine partials, delayed DAHDSR FM shimmer, icy noise breath and slow PolyLFO drift.",
+        "notes": "Frozen harmonic drone blending OctaveSine & Sine partials, delayed DAHDSR FM shimmer, Shimmer reverb and slow PolyLFO drift.",
         "tags": ["Texture", "Drone", "Ice", "Ambient", "DAHDSR", "Organic", "Aftertouch"],
         "favorite": true
       },
@@ -314,8 +308,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.17, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.26, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.26, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.46,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -335,14 +329,13 @@
         { "source": "mod_wheel", "destination": "filter1.morph", "depth": 0.30, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Magnetic Tape Choir Swell",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Mellotron-inspired tape vocal choir using FormantSync & Trapezoid waves, staggered DAHDSR swells and organic tape pitch drift.",
+        "notes": "Mellotron-inspired tape vocal choir using FormantSync & Trapezoid waves, per-voice Formant filtering, Opto glue and staggered DAHDSR swells.",
         "tags": ["Texture", "Choir", "Mellotron", "Tape", "DAHDSR", "Organic", "Aftertouch"],
         "favorite": true
       },
@@ -354,6 +347,7 @@
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.46,
         "noise.color": -0.25, "noise.rate": 5600.0, "noise.density": 0.48, "noise.resonance": 0.52, "noise.level": 0.03,
         "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 720.0, "filter1.resonance": 0.32, "filter1.drive": 1.45, "filter1.key_track": 0.68, "filter1.env_amount": 0.26,
+        "formant.enabled": 1.0, "formant.x": 0.48, "formant.y": 0.50, "formant.resonance": 0.44, "formant.mix": 0.36, "formant.spread": 0.42,
         "env1.attack": 0.55, "env1.hold": 0.40, "env1.decay": 1.85, "env1.sustain": 0.84, "env1.release": 2.15,
         "env2.delay": 0.25, "env2.attack": 1.10, "env2.hold": 0.60, "env2.decay": 1.95, "env2.sustain": 0.48, "env2.release": 1.85,
         "env3.delay": 0.85, "env3.attack": 1.60, "env3.hold": 0.80, "env3.decay": 2.35, "env3.sustain": 0.54, "env3.release": 2.05,
@@ -362,7 +356,8 @@
         "lfo1.shape": 0.0, "lfo1.rate": 0.24, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.32, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.42,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 3800.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.46,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.46,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -372,7 +367,7 @@
         { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.14, "enabled": true },
         { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.16, "enabled": true },
         { "source": "lfo1", "destination": "osc2.shape_param", "depth": 0.28, "enabled": true },
-        { "source": "lfo1", "destination": "filter1.cutoff", "depth": 0.16, "enabled": true },
+        { "source": "lfo1", "destination": "formant.x", "depth": 0.24, "enabled": true },
         { "source": "velocity", "destination": "env1.attack", "depth": -0.20, "enabled": true },
         { "source": "velocity", "destination": "filter1.cutoff", "depth": 0.24, "enabled": true },
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
@@ -382,14 +377,13 @@
         { "source": "note", "destination": "osc1.shape_param", "depth": 0.14, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Tidal Kelp Resonant Pad",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Underwater swaying pad combining PulseTriangle & Triangle phase stretch, Ladder filter waves and slow DAHDSR tidal swells.",
+        "notes": "Underwater swaying pad combining PulseTriangle & Triangle phase stretch, Ladder filter waves, Shimmer reverb and slow DAHDSR tidal swells.",
         "tags": ["Texture", "Pad", "Aquatic", "Organic", "DAHDSR", "Ladder", "Aftertouch"],
         "favorite": true
       },
@@ -408,8 +402,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.19, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.28, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.26, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 4400.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.50,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 4400.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -429,14 +423,13 @@
         { "source": "note", "destination": "osc1.shape_param", "depth": 0.14, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Rusting Iron Foundry Drone",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Dark industrial cinematic drone blending HalfSine wavefolding, ring-modulated fifths, metallic noise and slow DAHDSR tension swells.",
+        "notes": "Dark industrial cinematic drone blending HalfSine wavefolding, ring-modulated fifths, Steiner-Parker growl, Console compression and slow DAHDSR tension swells.",
         "tags": ["Texture", "Drone", "Dark", "Industrial", "DAHDSR", "RingMod", "Aftertouch"],
         "favorite": true
       },
@@ -457,7 +450,8 @@
         "lfo1.category": 3.0, "lfo1.rate": 0.16, "lfo1.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 1.9, "fx.dist.tone": 4600.0, "fx.dist.mix": 0.22,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 3800.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.50,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.50,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -477,14 +471,13 @@
         { "source": "note", "destination": "osc2.shape_param", "depth": 0.14, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Desert Mirage Harmonic Shimmer",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Warm sun-baked shimmer pad combining SawTriangle & OctaveSine partials, SVF morph waves and delayed DAHDSR heat haze.",
+        "notes": "Warm sun-baked shimmer pad combining SawTriangle & OctaveSine partials, Shimmer reverb, SVF morph waves and delayed DAHDSR heat haze.",
         "tags": ["Texture", "Warm", "Ambient", "Shimmer", "DAHDSR", "Organic", "Aftertouch"],
         "favorite": true
       },
@@ -503,8 +496,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.22, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.33, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.30, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.44,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5000.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.48,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5000.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.46,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -524,14 +517,13 @@
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Clockwork Crystal Resonator",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Delicate kinetic texture pairing stepped harmonic droplets, Comb filter resonance, delayed DAHDSR swells and poly-aftertouch bloom.",
+        "notes": "Delicate kinetic texture pairing stepped harmonic droplets, Comb filter resonance, Golden Ratio delay and delayed DAHDSR swells.",
         "tags": ["Texture", "Kinetic", "Stepped", "Comb", "DAHDSR", "Organic", "Aftertouch"],
         "favorite": true
       },
@@ -549,9 +541,9 @@
         "env4.delay": 0.40, "env4.attack": 1.15, "env4.hold": 0.55, "env4.decay": 1.95, "env4.sustain": 0.38, "env4.release": 1.75,
         "plfo1.category": 2.0, "plfo1.rate_mode": 2.0, "plfo1.division": 6.0, "plfo1.depth": 1.0, "plfo1.output_slew": 180.0,
         "lfo1.category": 3.0, "lfo1.rate": 0.24, "lfo1.depth": 1.0,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.34, "fx.chorus.depth": 0.46, "fx.chorus.mix": 0.38,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 6000.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.34, "fx.chorus.depth": 0.46, "fx.chorus.mix": 0.38,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 6000.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -571,14 +563,13 @@
         { "source": "note", "destination": "noise.rate", "depth": 0.20, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Bowed Glass & Porcelain Harmonics",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Delicate friction-bowed glass texture pairing Sine & OctaveSine partials, delayed DAHDSR overtone swells and Comb resonance.",
+        "notes": "Delicate friction-bowed glass texture pairing Sine & OctaveSine partials, Shimmer reverb, delayed DAHDSR overtone swells and Comb resonance.",
         "tags": ["Texture", "Glass", "Bowed", "Organic", "DAHDSR", "Comb", "Aftertouch"],
         "favorite": true
       },
@@ -598,8 +589,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.20, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.31, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.44,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 6000.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 6000.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -619,14 +610,13 @@
         { "source": "note", "destination": "filter1.resonance", "depth": 0.12, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Volcanic Magma Sub Rumble",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Seismic low-end cinematic drone combining -2 octave Triangle sub, wavefolded HalfSine crust and slow DAHDSR tectonic swells.",
+        "notes": "Seismic low-end cinematic drone combining -2 octave Triangle sub, wavefolded HalfSine crust, Console compression and slow DAHDSR tectonic swells.",
         "tags": ["Texture", "Drone", "Dark", "Sub", "DAHDSR", "Cinematic", "Aftertouch"],
         "favorite": true
       },
@@ -646,7 +636,8 @@
         "lfo1.category": 3.0, "lfo1.rate": 0.13, "lfo1.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.0, "fx.dist.tone": 3800.0, "fx.dist.mix": 0.24,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 3200.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.50,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.50,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 3.2, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.68,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -673,7 +664,7 @@
         "name": "Celestial Bamboo Flute Mist",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Breathy organic wind ensemble blending hollow Sine/Triangle pipes, resonant pink air breath and staggered DAHDSR swells.",
+        "notes": "Breathy organic wind ensemble blending hollow Sine/Triangle pipes, resonant pink air breath, Golden Ratio delay and staggered DAHDSR swells.",
         "tags": ["Texture", "Flute", "Wind", "Organic", "DAHDSR", "Ambient", "Aftertouch"],
         "favorite": true
       },
@@ -692,8 +683,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.26, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 4.7, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.30, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.42,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.50,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.50,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -713,14 +704,13 @@
         { "source": "note", "destination": "noise.resonance", "depth": 0.12, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Harmonic Loom Silk Pad",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Silky woven harmonic texture intertwining PulseTriangle & SawTriangle phase stretch with multi-stage DAHDSR swells.",
+        "notes": "Silky woven harmonic texture intertwining PulseTriangle & SawTriangle phase stretch, Shimmer reverb and multi-stage DAHDSR swells.",
         "tags": ["Texture", "Silk", "Pad", "Organic", "DAHDSR", "PhaseStretch", "Aftertouch"],
         "favorite": true
       },
@@ -739,8 +729,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.20, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.31, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.50,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -760,14 +750,13 @@
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Sonar Abyssal Echo Drift",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Deep ocean sonar ping dissolving into a warm Sine/HalfSine sub-drone with delayed DAHDSR harmonic echoes.",
+        "notes": "Deep ocean sonar ping dissolving into a warm Sine/HalfSine sub-drone with Golden Ratio delay, Shimmer reverb and delayed DAHDSR harmonic echoes.",
         "tags": ["Texture", "Sonar", "Ocean", "Ambient", "DAHDSR", "Organic", "Aftertouch"],
         "favorite": true
       },
@@ -787,8 +776,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.19, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "lfo1.category": 3.0, "lfo1.rate": 0.15, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.26, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.42,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.52, "fx.delay.tone": 4400.0, "fx.delay.mix": 0.38,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.52, "fx.delay.tone": 4400.0, "fx.delay.mix": 0.38,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -808,14 +797,13 @@
         { "source": "note", "destination": "osc2.bend", "depth": 0.14, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Saffron Dusk Harmonium Drone",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Warm acoustic reed-organ drone blending SawTriangle & Trapezoid fifths, bellows air noise and slow DAHDSR harmonic swells.",
+        "notes": "Warm acoustic reed-organ drone blending SawTriangle & Trapezoid fifths, Opto glue, bellows air noise and slow DAHDSR harmonic swells.",
         "tags": ["Texture", "Harmonium", "Reed", "Organic", "DAHDSR", "Warm", "Aftertouch"],
         "favorite": true
       },
@@ -835,7 +823,8 @@
         "lfo1.shape": 0.0, "lfo1.rate": 0.28, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.32, "fx.chorus.depth": 0.46, "fx.chorus.mix": 0.38,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.44, "fx.delay.tone": 4200.0, "fx.delay.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.46,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.90, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.46,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -855,14 +844,13 @@
         { "source": "note", "destination": "osc1.shape_param", "depth": 0.14, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Nebula Ionized Dust Cloud",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Cosmic granular cloud blending high-rate violet noise sparkle, Sine/OctaveSine partials and staggered DAHDSR swells.",
+        "notes": "Cosmic granular cloud blending high-rate violet noise sparkle, Sine/OctaveSine partials, Shimmer reverb and staggered DAHDSR swells.",
         "tags": ["Texture", "Cosmic", "Granular", "Ambient", "DAHDSR", "Space", "Aftertouch"],
         "favorite": true
       },
@@ -881,8 +869,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.20, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "lfo1.category": 4.0, "lfo1.rate": 0.28, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.50, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.36,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.50, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -902,14 +890,13 @@
         { "source": "mod_wheel", "destination": "filter1.morph", "depth": 0.30, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Cello Ensemble Resin Swell",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Rich bowed low-string chamber texture combining SawTriangle & Triangle unison, bow-hair noise and delayed DAHDSR swells.",
+        "notes": "Rich bowed low-string chamber texture combining SawTriangle & Triangle unison, Opto glue, Plate reverb and delayed DAHDSR swells.",
         "tags": ["Texture", "Strings", "Cello", "Organic", "DAHDSR", "Cinematic", "Aftertouch"],
         "favorite": true
       },
@@ -929,7 +916,8 @@
         "plfo2.shape": 0.0, "plfo2.rate": 4.8, "plfo2.depth": 0.08,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.30, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.40,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.44, "fx.delay.tone": 4400.0, "fx.delay.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.48,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.6, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -949,14 +937,13 @@
         { "source": "note", "destination": "osc1.shape_param", "depth": 0.14, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Oxidized Brass & Foghorn Drone",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Haunting maritime brass drone combining Sharkfin & SawTriangle wavefolding, Steiner-Parker growl and delayed DAHDSR swells.",
+        "notes": "Haunting maritime brass drone combining Sharkfin & SawTriangle wavefolding, Steiner-Parker growl, Console compression and delayed DAHDSR swells.",
         "tags": ["Texture", "Brass", "Dark", "Drone", "DAHDSR", "Cinematic", "Aftertouch"],
         "favorite": true
       },
@@ -976,7 +963,8 @@
         "lfo1.category": 3.0, "lfo1.rate": 0.14, "lfo1.depth": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 1.8, "fx.dist.tone": 4400.0, "fx.dist.mix": 0.22,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 3600.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.50,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.50,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -996,14 +984,13 @@
         { "source": "note", "destination": "osc1.shape_param", "depth": 0.14, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Lotus Temple Singing Bowls",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Meditative Tibetan singing bowl resonance combining Sine & HalfSine inharmonic partials, Comb filter bloom and staggered DAHDSR swells.",
+        "notes": "Meditative Tibetan singing bowl resonance combining Sine & HalfSine inharmonic partials, Comb filter bloom, Shimmer reverb and staggered DAHDSR swells.",
         "tags": ["Texture", "Bells", "Meditative", "Organic", "DAHDSR", "Comb", "Aftertouch"],
         "favorite": true
       },
@@ -1022,8 +1009,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.18, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.34, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.26, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.42,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -1043,14 +1030,13 @@
         { "source": "note", "destination": "filter1.resonance", "depth": 0.12, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Biomorphic Coral Pulse",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Living organic pulse texture combining PulseTriangle phase stretch, slewed random LFO ripples and staggered DAHDSR swells.",
+        "notes": "Living organic pulse texture combining PulseTriangle phase stretch, slewed random LFO ripples, DualPoly34 delay and staggered DAHDSR swells.",
         "tags": ["Texture", "Organic", "Pulse", "Ambient", "DAHDSR", "Evolving", "Aftertouch"],
         "favorite": true
       },
@@ -1069,8 +1055,8 @@
         "plfo1.category": 2.0, "plfo1.rate_mode": 2.0, "plfo1.division": 5.0, "plfo1.depth": 1.0, "plfo1.output_slew": 220.0,
         "lfo1.category": 3.0, "lfo1.rate": 0.22, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.30, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.44,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.50,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.50,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -1090,14 +1076,13 @@
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Tundra Horizon Wind Chimes",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Open arctic wind texture pairing sparse granular chimes, FormantSync harmonic mist and staggered DAHDSR swells.",
+        "notes": "Open arctic wind texture pairing sparse granular chimes, FormantSync harmonic mist, Shimmer reverb and staggered DAHDSR swells.",
         "tags": ["Texture", "Wind", "Chimes", "Ambient", "DAHDSR", "Organic", "Aftertouch"],
         "favorite": true
       },
@@ -1116,8 +1101,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.20, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "lfo1.category": 4.0, "lfo1.rate": 0.26, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -1144,7 +1129,7 @@
         "name": "Monolith Obsidian Choir Drone",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Monumental dark choir drone fusing FormantSync & -2 octave Sub, slow Ladder resonance bloom and staggered DAHDSR swells.",
+        "notes": "Monumental dark choir drone fusing FormantSync, per-voice Formant filtering, -2 octave Sub, Console compression and staggered DAHDSR swells.",
         "tags": ["Texture", "Drone", "Dark", "Choir", "DAHDSR", "Cinematic", "Aftertouch"],
         "favorite": true
       },
@@ -1156,6 +1141,7 @@
         "sub.shape": 0.0, "sub.octave_down": 1.0, "sub.level": 0.62,
         "noise.color": -0.70, "noise.resonance": 0.60, "noise.drive": 2.0, "noise.level": 0.05,
         "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 320.0, "filter1.resonance": 0.36, "filter1.drive": 2.15, "filter1.key_track": 0.60, "filter1.env_amount": 0.30,
+        "formant.enabled": 1.0, "formant.x": 0.44, "formant.y": 0.48, "formant.resonance": 0.46, "formant.mix": 0.36, "formant.spread": 0.44,
         "env1.attack": 0.68, "env1.hold": 0.55, "env1.decay": 2.25, "env1.sustain": 0.88, "env1.release": 2.50,
         "env2.delay": 0.35, "env2.attack": 1.30, "env2.hold": 0.75, "env2.decay": 2.20, "env2.sustain": 0.48, "env2.release": 2.05,
         "env3.delay": 1.15, "env3.attack": 1.85, "env3.hold": 0.90, "env3.decay": 2.60, "env3.sustain": 0.54, "env3.release": 2.25,
@@ -1164,7 +1150,8 @@
         "lfo1.category": 3.0, "lfo1.rate": 0.13, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.24, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.44,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 3400.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.96, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.52,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.96, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.52,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -1172,6 +1159,7 @@
         { "source": "env3", "destination": "osc2.level", "depth": 0.42, "enabled": true },
         { "source": "env4", "destination": "noise.level", "depth": 0.24, "enabled": true },
         { "source": "plfo1", "destination": "osc1.phase_stretch", "depth": 0.26, "enabled": true },
+        { "source": "plfo1", "destination": "formant.x", "depth": 0.24, "enabled": true },
         { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.10, "enabled": true },
         { "source": "lfo1", "destination": "filter1.cutoff", "depth": 0.18, "enabled": true },
         { "source": "lfo1", "destination": "osc2.bend", "depth": 0.24, "enabled": true },
@@ -1190,7 +1178,7 @@
         "name": "Dewdrop Marimba & Mist Pad",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Organic woodland texture pairing a soft Sine/HalfSine mallet transient with a delayed DAHDSR string-mist pad.",
+        "notes": "Organic woodland texture pairing a soft Sine/HalfSine mallet transient with Golden Ratio delay, Shimmer reverb and a delayed DAHDSR string-mist pad.",
         "tags": ["Texture", "Organic", "Mallet", "Ambient", "DAHDSR", "Woodland", "Aftertouch"],
         "favorite": true
       },
@@ -1210,8 +1198,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.22, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "lfo1.category": 3.0, "lfo1.rate": 0.28, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.30, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.42,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.50,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.94, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -1231,14 +1219,13 @@
         { "source": "note", "destination": "noise.rate", "depth": 0.20, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Stardust Pulsar Choir",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Luminous celestial choir blending PulseTriangle & OctaveSine partials, slow phase stretch waves and staggered DAHDSR swells.",
+        "notes": "Luminous celestial choir blending PulseTriangle & OctaveSine partials, per-voice Formant filtering, Shimmer reverb and staggered DAHDSR swells.",
         "tags": ["Texture", "Celestial", "Choir", "Ambient", "DAHDSR", "Organic", "Aftertouch"],
         "favorite": true
       },
@@ -1250,6 +1237,7 @@
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.48,
         "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.03,
         "filter1.type": 0.0, "filter1.slope": 0.0, "filter1.cutoff": 660.0, "filter1.resonance": 0.32, "filter1.morph": 0.18, "filter1.key_track": 0.72, "filter1.env_amount": 0.28,
+        "formant.enabled": 1.0, "formant.x": 0.48, "formant.y": 0.54, "formant.resonance": 0.44, "formant.mix": 0.36, "formant.spread": 0.44,
         "env1.attack": 0.58, "env1.hold": 0.45, "env1.decay": 2.00, "env1.sustain": 0.86, "env1.release": 2.35,
         "env2.delay": 0.25, "env2.attack": 1.15, "env2.hold": 0.65, "env2.decay": 2.00, "env2.sustain": 0.48, "env2.release": 1.90,
         "env3.delay": 0.90, "env3.attack": 1.70, "env3.hold": 0.85, "env3.decay": 2.45, "env3.sustain": 0.54, "env3.release": 2.15,
@@ -1257,8 +1245,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.19, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.31, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.46,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.52,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.32, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -1267,6 +1255,7 @@
         { "source": "env3", "destination": "osc1.phase_stretch", "depth": 0.30, "enabled": true },
         { "source": "env4", "destination": "osc_mod.fm_depth", "depth": 0.18, "enabled": true },
         { "source": "plfo1", "destination": "osc1.shape_param", "depth": 0.34, "enabled": true },
+        { "source": "plfo1", "destination": "formant.x", "depth": 0.26, "enabled": true },
         { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.09, "enabled": true },
         { "source": "plfo2", "destination": "osc2.shape_param", "depth": 0.32, "enabled": true },
         { "source": "plfo2", "destination": "filter1.morph", "depth": 0.22, "enabled": true },
@@ -1284,7 +1273,7 @@
         "name": "Rustling Autumn Leaves & Reed",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Pastoral organic texture combining sparse rustling noise grains, Trapezoid/Triangle woodwind drone and delayed DAHDSR swells.",
+        "notes": "Pastoral organic texture combining sparse rustling noise grains, Trapezoid/Triangle woodwind drone, DualPoly34 delay and delayed DAHDSR swells.",
         "tags": ["Texture", "Organic", "Pastoral", "Woodwind", "DAHDSR", "Noise", "Aftertouch"],
         "favorite": true
       },
@@ -1303,8 +1292,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.24, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "lfo1.category": 4.0, "lfo1.rate": 0.30, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.32, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.40,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.48,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 3.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.92, "fx.reverb.pre_delay": 0.04, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.48,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -1331,7 +1320,7 @@
         "name": "Cathedral Pipe & Spectral Halo",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Sacred acoustic pipe-organ texture combining warm Sub foundation, staggered DAHDSR fifth/octave stops and gentle air chiff.",
+        "notes": "Sacred acoustic pipe-organ texture combining warm Sub foundation, Opto glue, Shimmer reverb, staggered DAHDSR fifth/octave stops and gentle air chiff.",
         "tags": ["Texture", "Organ", "Cathedral", "Sacred", "DAHDSR", "Organic", "Aftertouch"],
         "favorite": true
       },
@@ -1350,8 +1339,9 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.22, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "lfo1.shape": 0.0, "lfo1.rate": 0.26, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.50, "fx.chorus.mix": 0.42,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.32,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.96, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.54,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.96, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.50,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.6, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -1371,14 +1361,13 @@
         { "source": "note", "destination": "osc2.shape_param", "depth": 0.14, "enabled": true }
       ]
     },
-
     {
       "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Elysian Horizon Living Organism",
         "author": "Shield Factory",
         "category": "Texture",
-        "notes": "Flagship evolving soundscape uniting 4 staggered DAHDSR envelopes, dual PolyLFOs, FormantSync/PulseTriangle morphing and 15 modulations.",
+        "notes": "Flagship evolving soundscape uniting 4 staggered DAHDSR envelopes, dual PolyLFOs, per-voice Formant filtering, Shimmer reverb and 16 modulations.",
         "tags": ["Texture", "Flagship", "Evolving", "Organic", "DAHDSR", "Cinematic", "Aftertouch"],
         "favorite": true
       },
@@ -1391,6 +1380,7 @@
         "osc_mod.source": 0.0, "osc_mod.warp_mode": 1.0, "osc_mod.warp_depth": 0.14,
         "noise.color": 0.20, "noise.resonance": 0.68, "noise.drive": 1.6, "noise.level": 0.03,
         "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.cutoff": 620.0, "filter1.resonance": 0.34, "filter1.morph": 0.18, "filter1.key_track": 0.72, "filter1.env_amount": 0.28,
+        "formant.enabled": 1.0, "formant.x": 0.48, "formant.y": 0.52, "formant.resonance": 0.44, "formant.mix": 0.34, "formant.spread": 0.45,
         "env1.attack": 0.62, "env1.hold": 0.50, "env1.decay": 2.10, "env1.sustain": 0.86, "env1.release": 2.45,
         "env2.delay": 0.25, "env2.attack": 1.15, "env2.hold": 0.65, "env2.decay": 2.05, "env2.sustain": 0.48, "env2.release": 1.95,
         "env3.delay": 0.95, "env3.attack": 1.75, "env3.hold": 0.85, "env3.decay": 2.50, "env3.sustain": 0.54, "env3.release": 2.20,
@@ -1398,8 +1388,8 @@
         "plfo1.category": 3.0, "plfo1.rate": 0.18, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
         "plfo2.shape": 0.0, "plfo2.rate": 0.29, "plfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.28, "fx.chorus.depth": 0.56, "fx.chorus.mix": 0.46,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.34,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.96, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.54,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.96, "fx.reverb.pre_delay": 0.05, "fx.reverb.damping": 0.34, "fx.reverb.mix": 0.50,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -1409,6 +1399,7 @@
         { "source": "env4", "destination": "osc_mod.warp_depth", "depth": 0.28, "enabled": true },
         { "source": "env4", "destination": "noise.level", "depth": 0.20, "enabled": true },
         { "source": "plfo1", "destination": "osc1.shape_param", "depth": 0.34, "enabled": true },
+        { "source": "plfo1", "destination": "formant.x", "depth": 0.26, "enabled": true },
         { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.09, "enabled": true },
         { "source": "plfo2", "destination": "osc2.shape_param", "depth": 0.32, "enabled": true },
         { "source": "plfo2", "destination": "filter1.morph", "depth": 0.22, "enabled": true },
@@ -1420,5 +1411,5 @@
         { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true }
       ]
     }
-]
+  ]
 }

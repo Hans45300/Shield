@@ -4,12 +4,12 @@
   "bank": "PPG Wave",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "PPG 2.2 Upper Choir",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Signature PPG Wave 2.2 digital vocal choir filtered through a warm 24dB analog Ladder filter.",
+        "notes": "Signature PPG Wave 2.2 digital vocal choir filtered through per-voice stereo Formant and warm 24dB analog Ladder filter.",
         "tags": ["PPG Wave", "Choir", "Digital", "Hybrid", "80s"],
         "favorite": true
       },
@@ -21,26 +21,28 @@
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.38,
         "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 1450.0, "filter1.resonance": 0.24,
         "filter1.drive": 1.15, "filter1.key_track": 0.60, "filter1.env_amount": 0.28,
+        "formant.enabled": 1.0, "formant.x": 0.48, "formant.y": 0.52, "formant.resonance": 0.45, "formant.mix": 0.36, "formant.spread": 0.42,
         "env1.attack": 0.38, "env1.decay": 1.25, "env1.sustain": 0.86, "env1.release": 1.35,
         "env2.attack": 0.50, "env2.decay": 1.45, "env2.sustain": 0.50, "env2.release": 1.25,
         "lfo1.shape": 0.0, "lfo1.rate": 0.26, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.46,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.40, "fx.reverb.width": 0.96, "fx.reverb.mix": 0.40,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.84, "fx.reverb.damping": 0.40, "fx.reverb.width": 0.96, "fx.reverb.mix": 0.38,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
         { "source": "lfo1", "destination": "osc1.shape_param", "depth": 0.35, "enabled": true },
+        { "source": "lfo1", "destination": "formant.x", "depth": 0.25, "enabled": true },
         { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
         { "source": "mod_wheel", "destination": "osc1.shape_param", "depth": 0.42, "enabled": true }
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "PPG Wavetable Sweep Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Evolving harmonic table scan driven by envelope and dual LFOs into a creamy 24dB filter.",
+        "notes": "Evolving harmonic table scan driven by envelope and dual LFOs into a creamy 24dB filter with Golden Ratio delay.",
         "tags": ["PPG Wave", "Wavetable", "Sweep", "Pad"],
         "favorite": true
       },
@@ -56,9 +58,9 @@
         "env2.attack": 0.45, "env2.decay": 1.40, "env2.sustain": 0.46, "env2.release": 1.15,
         "env3.attack": 0.28, "env3.decay": 1.35, "env3.sustain": 0.35, "env3.release": 1.00,
         "lfo1.shape": 1.0, "lfo1.rate": 0.22, "lfo1.depth": 1.0,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.38,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.44, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.38,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.36,
         "fx.limiter.enabled": 1.0, "master.gain": 0.70
       },
       "modulations": [
@@ -69,12 +71,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "PPG 8-Bit Glass Bells",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Crystalline 8-bit PPG bell texture blending Stepped quantized harmonics with OctaveSine and warm 24dB filter.",
+        "notes": "Crystalline 8-bit PPG bell texture blending Stepped quantized harmonics with OctaveSine, Shimmer reverb and warm 24dB filter.",
         "tags": ["PPG Wave", "Bell", "8-Bit", "Glass", "Stepped"],
         "favorite": true
       },
@@ -82,16 +84,16 @@
         "engine.voice_mode": 0.0,
         "spatial.width": 1.25, "spatial.random_pos": 0.55,
         "osc1.shape": 11.0, "osc1.shape_param": 0.45, "osc1.level": 0.72,
-        "osc2.shape": 8.0, "osc2.shape_param": 0.35, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.36,
+        "osc2.shape": 9.0, "osc2.shape_param": 0.35, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.level": 0.36,
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.34,
         "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 2200.0, "filter1.resonance": 0.22,
         "filter1.drive": 1.12, "filter1.key_track": 0.65, "filter1.env_amount": 0.32,
         "env1.attack": 0.003, "env1.decay": 1.30, "env1.sustain": 0.0, "env1.release": 0.95,
         "env2.attack": 0.002, "env2.decay": 0.55, "env2.sustain": 0.08, "env2.release": 0.50,
         "env3.attack": 0.001, "env3.decay": 0.24, "env3.sustain": 0.0, "env3.release": 0.18,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.55, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.32,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.35, "fx.reverb.mix": 0.36,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.55, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.32,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.80, "fx.reverb.damping": 0.35, "fx.reverb.mix": 0.34,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -101,12 +103,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Palm Digital Slap Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Snappy 80s PPG hybrid bass combining transient formant wave sweep with deep analog sub-end.",
+        "notes": "Snappy 80s PPG hybrid bass combining transient formant wave sweep with Console compression and deep analog sub-end.",
         "tags": ["PPG Wave", "Bass", "Hybrid", "Punchy", "80s"],
         "favorite": false
       },
@@ -120,6 +122,7 @@
         "env1.attack": 0.003, "env1.decay": 0.38, "env1.sustain": 0.68, "env1.release": 0.16,
         "env2.attack": 0.003, "env2.decay": 0.24, "env2.sustain": 0.08, "env2.release": 0.14,
         "env3.attack": 0.002, "env3.decay": 0.16, "env3.sustain": 0.0, "env3.release": 0.10,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -129,12 +132,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "PPG Tangerine Sequence Pluck",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Berlin-school PPG Wave 2.2 sequence pluck with crisp harmonic scan and dotted-eighth stereo delay.",
+        "notes": "Berlin-school PPG Wave 2.2 sequence pluck with crisp harmonic scan and DualPoly34 stereo delay.",
         "tags": ["PPG Wave", "Pluck", "Sequence", "Berlin"],
         "favorite": false
       },
@@ -150,8 +153,8 @@
         "env2.attack": 0.002, "env2.decay": 0.26, "env2.sustain": 0.06, "env2.release": 0.24,
         "env3.attack": 0.002, "env3.decay": 0.22, "env3.sustain": 0.0, "env3.release": 0.18,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.52, "fx.chorus.depth": 0.38, "fx.chorus.mix": 0.30,
-        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.28,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -161,12 +164,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "PPG Hybrid Brass & Strings",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "80s Trevor Horn-style PPG hybrid ensemble combining bright digital attack with warm 24dB Ladder body.",
+        "notes": "80s Trevor Horn-style PPG hybrid ensemble combining bright digital attack, Opto glue and warm 24dB Ladder body.",
         "tags": ["PPG Wave", "Brass", "Strings", "80s", "Hybrid"],
         "favorite": true
       },
@@ -182,7 +185,8 @@
         "env2.attack": 0.090, "env2.decay": 0.85, "env2.sustain": 0.46, "env2.release": 0.60,
         "env3.attack": 0.015, "env3.decay": 0.32, "env3.sustain": 0.15, "env3.release": 0.28,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.42,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.34,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [

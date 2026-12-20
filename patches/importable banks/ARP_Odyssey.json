@@ -4,24 +4,25 @@
   "bank": "ARP Odyssey",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Odyssey Chameleon Funk Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Herbie Hancock-inspired ARP Odyssey funky dual-VCO bass with snappy 24dB filter and velocity bite.",
-        "tags": ["ARP Odyssey", "Bass", "Funk", "Chameleon", "24dB"],
+        "notes": "Herbie Hancock-inspired ARP Odyssey funky dual-VCO bass with snappy 36dB filter, Console compression and velocity bite.",
+        "tags": ["ARP Odyssey", "Bass", "Funk", "Chameleon", "36dB"],
         "favorite": true
       },
       "parameters": {
         "engine.voice_mode": 2.0,
         "osc1.shape": 3.0, "osc1.skew": 0.44, "osc1.edge_slew": 0.08, "osc1.pitch_semis": -12.0, "osc1.level": 0.78,
         "osc2.shape": 2.0, "osc2.edge_slew": 0.08, "osc2.pitch_semis": 0.0, "osc2.pitch_cents": 5.0, "osc2.level": 0.56,
-        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.42,
-        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 175.0, "filter1.resonance": 0.44,
-        "filter1.drive": 1.25, "filter1.key_track": 0.52, "filter1.env_amount": 0.52,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.44,
+        "filter1.type": 0.0, "filter1.slope": 3.0, "filter1.cutoff": 175.0, "filter1.resonance": 0.44,
+        "filter1.drive": 1.30, "filter1.key_track": 0.52, "filter1.env_amount": 0.52,
         "env1.attack": 0.003, "env1.decay": 0.36, "env1.sustain": 0.68, "env1.release": 0.15,
         "env2.attack": 0.004, "env2.decay": 0.23, "env2.sustain": 0.08, "env2.release": 0.14,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -31,12 +32,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Odyssey Vienna Sync Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Iconic 80s new-wave ARP Odyssey Hard-Sync solo lead with pitch envelope sweep and Tape echo.",
+        "notes": "Iconic 80s new-wave ARP Odyssey Hard-Sync solo lead with pitch envelope sweep, Tape echo and VCA Glue compression.",
         "tags": ["ARP Odyssey", "Lead", "Hard Sync", "Vienna", "80s"],
         "favorite": true
       },
@@ -53,7 +54,8 @@
         "env3.attack": 0.006, "env3.decay": 0.36, "env3.sustain": 0.14, "env3.release": 0.24,
         "lfo1.shape": 0.0, "lfo1.rate": 5.4, "lfo1.fade_in": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -64,12 +66,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Odyssey Ring Mod Electric Clav",
         "author": "Shield Factory",
         "category": "Keys",
-        "notes": "Percussive ARP Odyssey Ring Modulator clavinet/bell keys with velocity-controlled harmonic bite.",
+        "notes": "Percussive ARP Odyssey Ring Modulator clavinet/bell keys with velocity-controlled harmonic bite and Dimension chorus.",
         "tags": ["ARP Odyssey", "Ring Mod", "Keys", "Clav", "Velocity"],
         "favorite": true
       },
@@ -85,7 +87,7 @@
         "env1.attack": 0.003, "env1.decay": 0.62, "env1.sustain": 0.18, "env1.release": 0.34,
         "env2.attack": 0.002, "env2.decay": 0.28, "env2.sustain": 0.08, "env2.release": 0.24,
         "env3.attack": 0.002, "env3.decay": 0.22, "env3.sustain": 0.06, "env3.release": 0.18,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.55, "fx.chorus.depth": 0.32, "fx.chorus.mix": 0.26,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.55, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.26,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.mix": 0.24,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
@@ -97,12 +99,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Odyssey 12dB Rev1 Brass",
         "author": "Shield Factory",
         "category": "Brass",
-        "notes": "Open, warm 12dB ARP Odyssey Mk I polyphonic brass with slow PWM and aftertouch swell.",
+        "notes": "Open, warm 12dB ARP Odyssey Mk I polyphonic brass with slow PWM, Opto compression and aftertouch swell.",
         "tags": ["ARP Odyssey", "Brass", "12dB", "Warm"],
         "favorite": false
       },
@@ -118,7 +120,8 @@
         "env2.attack": 0.075, "env2.decay": 0.68, "env2.sustain": 0.44, "env2.release": 0.40,
         "lfo1.shape": 0.0, "lfo1.rate": 1.15, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -129,12 +132,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Odyssey S&H Mixer Sequence",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Classic ARP Odyssey Sample & Hold Mixer modulation stepping filter cutoff and pulse width.",
+        "notes": "Classic ARP Odyssey Sample & Hold Mixer modulation stepping filter cutoff, pulse width and resonant noise.",
         "tags": ["ARP Odyssey", "S&H", "Sequence", "Modular"],
         "favorite": false
       },
@@ -144,6 +147,7 @@
         "osc1.shape": 2.0, "osc1.edge_slew": 0.10, "osc1.level": 0.72,
         "osc2.shape": 3.0, "osc2.skew": 0.40, "osc2.edge_slew": 0.10, "osc2.pitch_semis": 12.0, "osc2.level": 0.56,
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "noise.color": 0.10, "noise.rate": 1800.0, "noise.density": 0.35, "noise.resonance": 0.45, "noise.drive": 1.6, "noise.level": 0.16,
         "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 580.0, "filter1.resonance": 0.42,
         "filter1.drive": 1.18, "filter1.key_track": 0.60, "filter1.env_amount": 0.24,
         "env1.attack": 0.010, "env1.decay": 0.62, "env1.sustain": 0.78, "env1.release": 0.50,
@@ -159,12 +163,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Odyssey Fifths Duophonic Solo",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Singing 70s fusion/prog solo lead with VCO2 tuned a fifth above VCO1 and PPC pitch attack.",
+        "notes": "Singing 70s fusion/prog solo lead with VCO2 tuned a fifth above VCO1, PPC pitch attack and VCA Glue compression.",
         "tags": ["ARP Odyssey", "Lead", "Fifths", "Fusion"],
         "favorite": false
       },
@@ -181,6 +185,7 @@
         "lfo1.shape": 0.0, "lfo1.rate": 5.3, "lfo1.fade_in": 0.30,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.26,
         "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.70, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.60,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [

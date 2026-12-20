@@ -4,12 +4,12 @@
   "bank": "Korg MS-20",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MS-20 Da Funk Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Gritty monophonic Korg MS-20 bass using the Steiner-Parker 12dB filter to keep massive low-end at high resonance.",
+        "notes": "Gritty monophonic Korg MS-20 bass using the Steiner-Parker filter with Console compression to keep massive low-end at high resonance.",
         "tags": ["MS-20", "Korg", "Bass", "Steiner-Parker", "French Touch"],
         "favorite": true
       },
@@ -18,11 +18,12 @@
         "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.pitch_semis": -12.0, "osc1.level": 0.80,
         "osc2.shape": 3.0, "osc2.skew": 0.30, "osc2.edge_slew": 0.08, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 6.0, "osc2.level": 0.68,
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.42,
-        "filter1.type": 4.0, "filter1.morph": 0.0, "filter1.cutoff": 195.0, "filter1.resonance": 0.68,
+        "filter1.type": 5.0, "filter1.morph": 0.0, "filter1.cutoff": 195.0, "filter1.resonance": 0.68,
         "filter1.drive": 1.65, "filter1.key_track": 0.50, "filter1.env_amount": 0.56,
         "env1.attack": 0.003, "env1.decay": 0.38, "env1.sustain": 0.68, "env1.release": 0.14,
         "env2.attack": 0.003, "env2.decay": 0.24, "env2.sustain": 0.10, "env2.release": 0.12,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.6, "fx.dist.tone": 6200.0, "fx.dist.mix": 0.34,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "fx.limiter.threshold": -2.5, "fx.limiter.ceiling": -0.3,
         "master.gain": 0.74
       },
@@ -33,12 +34,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MS-20 Screaming Korg35 Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Aggressive MS-20 solo lead combining Hard Sync, Phase Mod, and biting Steiner-Parker saturation.",
+        "notes": "Aggressive MS-20 solo lead combining Hard Sync, Phase Mod, Console compression and biting Steiner-Parker saturation.",
         "tags": ["MS-20", "Lead", "Sync", "Aggressive"],
         "favorite": true
       },
@@ -48,14 +49,15 @@
         "osc2.shape": 3.0, "osc2.skew": 0.36, "osc2.edge_slew": 0.06, "osc2.pitch_semis": 0.0, "osc2.level": 0.64,
         "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.38,
         "osc_mod.source": 0.0, "osc_mod.sync_mode": 1.0, "osc_mod.fm_mode": 0.0, "osc_mod.fm_depth": 0.14,
-        "filter1.type": 4.0, "filter1.morph": 0.08, "filter1.cutoff": 1450.0, "filter1.resonance": 0.62,
+        "filter1.type": 5.0, "filter1.morph": 0.08, "filter1.cutoff": 1450.0, "filter1.resonance": 0.62,
         "filter1.drive": 1.75, "filter1.key_track": 0.70, "filter1.env_amount": 0.32,
         "env1.attack": 0.008, "env1.decay": 0.36, "env1.sustain": 0.85, "env1.release": 0.26,
         "env2.attack": 0.018, "env2.decay": 0.42, "env2.sustain": 0.38, "env2.release": 0.24,
         "env3.attack": 0.005, "env3.decay": 0.30, "env3.sustain": 0.12, "env3.release": 0.20,
         "lfo1.shape": 0.0, "lfo1.rate": 5.4, "lfo1.fade_in": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.62, "fx.reverb.mix": 0.24,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.62, "fx.reverb.mix": 0.24,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.72,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -66,12 +68,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MS-20 Ring Mod Industrial",
         "author": "Shield Factory",
         "category": "Pluck",
-        "notes": "Metallic MS-20 patch-bay Ring Modulator clang with envelope decay and Tape echo.",
+        "notes": "Metallic MS-20 patch-bay Ring Modulator clang with Steiner-Parker bite, envelope decay and Tape echo.",
         "tags": ["MS-20", "Ring Mod", "Industrial", "Metallic"],
         "favorite": true
       },
@@ -81,13 +83,13 @@
         "osc2.shape": 1.0, "osc2.pitch_semis": 19.0, "osc2.pitch_cents": 14.0, "osc2.level": 0.38,
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.34,
         "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.28,
-        "filter1.type": 4.0, "filter1.morph": 0.14, "filter1.cutoff": 1150.0, "filter1.resonance": 0.56,
+        "filter1.type": 5.0, "filter1.morph": 0.14, "filter1.cutoff": 1150.0, "filter1.resonance": 0.56,
         "filter1.drive": 1.45, "filter1.key_track": 0.55, "filter1.env_amount": 0.38,
         "env1.attack": 0.003, "env1.decay": 0.78, "env1.sustain": 0.20, "env1.release": 0.55,
         "env2.attack": 0.002, "env2.decay": 0.34, "env2.sustain": 0.08, "env2.release": 0.30,
         "env3.attack": 0.002, "env3.decay": 0.26, "env3.sustain": 0.10, "env3.release": 0.22,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.68, "fx.reverb.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.68, "fx.reverb.mix": 0.28,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -98,12 +100,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MS-20 Noise-FM Growl Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Inspired by patching MS-20 Pink Noise into VCO frequency modulation for dirty analog growl.",
+        "notes": "Inspired by patching MS-20 Pink Noise into VCO frequency modulation with resonant driven noise and Console compression.",
         "tags": ["MS-20", "Bass", "Dirty", "Modulation"],
         "favorite": false
       },
@@ -112,13 +114,14 @@
         "osc1.shape": 2.0, "osc1.fold": 1.40, "osc1.pitch_semis": -12.0, "osc1.level": 0.78,
         "osc2.shape": 3.0, "osc2.skew": 0.34, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 8.0, "osc2.level": 0.60,
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.50,
-        "noise.color": -0.40, "noise.rate": 4200.0, "noise.level": 0.22,
-        "filter1.type": 4.0, "filter1.morph": 0.0, "filter1.cutoff": 230.0, "filter1.resonance": 0.64,
+        "noise.color": -0.45, "noise.rate": 4200.0, "noise.resonance": 0.45, "noise.drive": 2.2, "noise.level": 0.22,
+        "filter1.type": 5.0, "filter1.morph": 0.0, "filter1.cutoff": 230.0, "filter1.resonance": 0.64,
         "filter1.drive": 1.70, "filter1.key_track": 0.48, "filter1.env_amount": 0.50,
         "env1.attack": 0.004, "env1.decay": 0.44, "env1.sustain": 0.74, "env1.release": 0.18,
         "env2.attack": 0.006, "env2.decay": 0.32, "env2.sustain": 0.14, "env2.release": 0.16,
         "lfo1.category": 3.0, "lfo1.rate": 28.0, "lfo1.depth": 1.0, "lfo1.bipolar": 1.0,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 2.2, "fx.dist.tone": 5800.0, "fx.dist.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -129,12 +132,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MS-20 High-Pass Resonant Pad",
         "author": "Shield Factory",
         "category": "Pad",
-        "notes": "Classic MS-20 resonant High-Pass / Band-Pass sweep with warm low-end harmonic boost.",
+        "notes": "Classic MS-20 resonant High-Pass / Band-Pass sweep on the Steiner-Parker filter with warm low-end harmonic boost.",
         "tags": ["MS-20", "Pad", "High-Pass", "Steiner-Parker"],
         "favorite": false
       },
@@ -144,13 +147,13 @@
         "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_cents": -6.0, "osc1.level": 0.70,
         "osc2.shape": 3.0, "osc2.skew": 0.40, "osc2.edge_slew": 0.12, "osc2.pitch_cents": 6.0, "osc2.level": 0.66,
         "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
-        "filter1.type": 4.0, "filter1.morph": 0.68, "filter1.cutoff": 420.0, "filter1.resonance": 0.58,
+        "filter1.type": 5.0, "filter1.morph": 0.68, "filter1.cutoff": 420.0, "filter1.resonance": 0.58,
         "filter1.drive": 1.30, "filter1.key_track": 0.60, "filter1.env_amount": 0.26,
         "env1.attack": 0.32, "env1.decay": 1.10, "env1.sustain": 0.85, "env1.release": 1.15,
         "env2.attack": 0.45, "env2.decay": 1.35, "env2.sustain": 0.42, "env2.release": 1.10,
         "lfo1.shape": 0.0, "lfo1.rate": 0.24, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.40,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.36,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.36,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -160,12 +163,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "MS-20 Electro Tom & Zap",
         "author": "Shield Factory",
         "category": "Percussion",
-        "notes": "Punchy analog synth percussion / Kraftwerk tom with fast pitch sweep and resonant Korg35 ping.",
+        "notes": "Punchy analog synth percussion / Kraftwerk tom with fast pitch sweep, driven noise burst, Console punch and Steiner-Parker ping.",
         "tags": ["MS-20", "Percussion", "Tom", "Electro"],
         "favorite": false
       },
@@ -173,14 +176,15 @@
         "engine.voice_mode": 0.0,
         "osc1.shape": 1.0, "osc1.pitch_semis": -12.0, "osc1.level": 0.82,
         "osc2.shape": 0.0, "osc2.pitch_semis": 0.0, "osc2.level": 0.40,
-        "noise.color": 0.15, "noise.level": 0.45,
-        "filter1.type": 4.0, "filter1.morph": 0.0, "filter1.cutoff": 240.0, "filter1.resonance": 0.72,
+        "noise.color": 0.15, "noise.resonance": 0.50, "noise.drive": 2.4, "noise.level": 0.45,
+        "filter1.type": 5.0, "filter1.morph": 0.0, "filter1.cutoff": 240.0, "filter1.resonance": 0.72,
         "filter1.drive": 1.50, "filter1.key_track": 0.50, "filter1.env_amount": 0.62,
         "env1.attack": 0.001, "env1.decay": 0.26, "env1.sustain": 0.0, "env1.release": 0.16,
         "env2.attack": 0.001, "env2.decay": 0.13, "env2.sustain": 0.0, "env2.release": 0.10,
         "env3.attack": 0.001, "env3.decay": 0.065, "env3.sustain": 0.0, "env3.release": 0.04,
         "env4.attack": 0.001, "env4.decay": 0.022, "env4.sustain": 0.0, "env4.release": 0.02,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.62, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.62, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.78
       },
       "modulations": [

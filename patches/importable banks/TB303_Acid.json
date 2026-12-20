@@ -4,12 +4,12 @@
   "bank": "TB-303 Acid",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "303 Classic Silver Saw",
         "author": "Shield Factory",
         "category": "Acid",
-        "notes": "Authentic Roland TB-303 sawtooth bassline using the Diode Ladder filter and velocity-driven Accent.",
+        "notes": "Authentic Roland TB-303 sawtooth bassline using the Diode Ladder filter, Console compression and velocity-driven Accent.",
         "tags": ["TB-303", "Acid", "Diode", "Bass", "Legato"],
         "favorite": true
       },
@@ -23,6 +23,7 @@
         "env1.attack": 0.002, "env1.decay": 0.34, "env1.sustain": 0.55, "env1.release": 0.09,
         "env2.attack": 0.002, "env2.decay": 0.21, "env2.sustain": 0.0, "env2.release": 0.08,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.34, "fx.delay.mix": 0.20,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "fx.limiter.threshold": -2.5, "fx.limiter.ceiling": -0.3,
         "master.gain": 0.76
       },
@@ -34,12 +35,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "303 Acid Square Squelch",
         "author": "Shield Factory",
         "category": "Acid",
-        "notes": "Hollow, rubbery TB-303 asymmetric square wave with liquid Diode filter resonance.",
+        "notes": "Hollow, rubbery TB-303 asymmetric square wave with liquid Diode filter resonance and Console bus compression.",
         "tags": ["TB-303", "Acid", "Square", "Diode"],
         "favorite": true
       },
@@ -53,7 +54,8 @@
         "env1.attack": 0.002, "env1.decay": 0.32, "env1.sustain": 0.50, "env1.release": 0.08,
         "env2.attack": 0.002, "env2.decay": 0.19, "env2.sustain": 0.0, "env2.release": 0.08,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.24,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.52, "fx.reverb.mix": 0.18,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.52, "fx.reverb.mix": 0.18,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -63,12 +65,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Hardfloor Screaming Acid",
         "author": "Shield Factory",
         "category": "Acid",
-        "notes": "Overdriven 90s rave acid lead/bass pushing the Diode filter into warm Tube distortion.",
+        "notes": "Overdriven 90s rave acid lead/bass pushing the Diode filter into warm Tube distortion and Console compression.",
         "tags": ["TB-303", "Acid", "Distorted", "Rave"],
         "favorite": true
       },
@@ -83,6 +85,7 @@
         "env2.attack": 0.002, "env2.decay": 0.24, "env2.sustain": 0.05, "env2.release": 0.10,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 0.0, "fx.dist.drive": 4.2, "fx.dist.tone": 6800.0, "fx.dist.mix": 0.55,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.24,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
         "fx.limiter.enabled": 1.0, "fx.limiter.threshold": -3.0, "fx.limiter.ceiling": -0.2,
         "master.gain": 0.74
       },
@@ -93,12 +96,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Phuture Acid House 1987",
         "author": "Shield Factory",
         "category": "Acid",
-        "notes": "Deep, hypnotic Chicago Acid House bassline with short decay and tape echo.",
+        "notes": "Deep, hypnotic Chicago Acid House bassline with short decay, Console compression and tape echo.",
         "tags": ["TB-303", "Acid", "Chicago", "House"],
         "favorite": false
       },
@@ -111,7 +114,8 @@
         "env1.attack": 0.002, "env1.decay": 0.28, "env1.sustain": 0.40, "env1.release": 0.08,
         "env2.attack": 0.002, "env2.decay": 0.17, "env2.sustain": 0.0, "env2.release": 0.07,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.32, "fx.delay.mix": 0.22,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.58, "fx.reverb.damping": 0.50, "fx.reverb.mix": 0.20,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.58, "fx.reverb.damping": 0.50, "fx.reverb.mix": 0.20,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
         "fx.limiter.enabled": 1.0, "master.gain": 0.78
       },
       "modulations": [
@@ -120,12 +124,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "303 Steiner Brute Acid",
         "author": "Shield Factory",
         "category": "Acid",
-        "notes": "Modern heavy acid line using the Steiner-Parker filter to preserve sub-bass at extreme resonance.",
+        "notes": "Modern heavy acid line using the Steiner-Parker filter and Console compression to preserve sub-bass at extreme resonance.",
         "tags": ["TB-303", "Acid", "Steiner-Parker", "Heavy"],
         "favorite": true
       },
@@ -133,11 +137,12 @@
         "engine.voice_mode": 2.0,
         "osc1.shape": 2.0, "osc1.fold": 1.45, "osc1.edge_slew": 0.08, "osc1.pitch_semis": -12.0, "osc1.level": 0.84,
         "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.42,
-        "filter1.type": 4.0, "filter1.morph": 0.0, "filter1.cutoff": 145.0, "filter1.resonance": 0.82,
+        "filter1.type": 5.0, "filter1.morph": 0.0, "filter1.cutoff": 145.0, "filter1.resonance": 0.82,
         "filter1.drive": 1.85, "filter1.key_track": 0.48, "filter1.env_amount": 0.60,
         "env1.attack": 0.002, "env1.decay": 0.35, "env1.sustain": 0.60, "env1.release": 0.09,
         "env2.attack": 0.002, "env2.decay": 0.20, "env2.sustain": 0.0, "env2.release": 0.08,
         "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 1.8, "fx.dist.tone": 7500.0, "fx.dist.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -147,12 +152,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "Sub-Aquatic 303 Bubble",
         "author": "Shield Factory",
         "category": "Acid",
-        "notes": "Liquid, bubbling Diode acid line modulated by tempo-synced LFO and Poly Aftertouch.",
+        "notes": "Liquid, bubbling Diode acid line modulated by tempo-synced LFO, Dimension chorus and Poly Aftertouch.",
         "tags": ["TB-303", "Acid", "Liquid", "LFO"],
         "favorite": false
       },
@@ -164,9 +169,9 @@
         "env1.attack": 0.003, "env1.decay": 0.42, "env1.sustain": 0.62, "env1.release": 0.14,
         "env2.attack": 0.004, "env2.decay": 0.22, "env2.sustain": 0.05, "env2.release": 0.12,
         "lfo1.shape": 0.0, "lfo1.rate_mode": 2.0, "lfo1.division": 7.0, "lfo1.depth": 1.0,
-        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.65, "fx.chorus.depth": 0.35, "fx.chorus.mix": 0.28,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 4.0, "fx.chorus.rate": 0.65, "fx.chorus.depth": 0.35, "fx.chorus.mix": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.mix": 0.30,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.68, "fx.reverb.mix": 0.24,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.68, "fx.reverb.mix": 0.24,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [

@@ -4,12 +4,12 @@
   "bank": "Roland SH-101",
   "presets": [
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "SH-101 Classic Rubber Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Phase-locked Saw + Square -1 oct Sub through a punchy 24dB filter with velocity snap.",
+        "notes": "Phase-locked Saw + Square -1 oct Sub through a punchy 24dB filter with Console compression and velocity snap.",
         "tags": ["SH-101", "Roland", "Bass", "Mono", "Classic"],
         "favorite": true
       },
@@ -22,6 +22,7 @@
         "filter1.drive": 1.22, "filter1.key_track": 0.50, "filter1.env_amount": 0.46,
         "env1.attack": 0.003, "env1.decay": 0.34, "env1.sustain": 0.65, "env1.release": 0.14,
         "env2.attack": 0.003, "env2.decay": 0.21, "env2.sustain": 0.06, "env2.release": 0.12,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -31,12 +32,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "SH-101 PWM Sub-2Oct Bass",
         "author": "Shield Factory",
         "category": "Bass",
-        "notes": "Deep electro SH-101 bass pairing LFO pulse-width modulation with a -2 octave sub-oscillator.",
+        "notes": "Deep electro SH-101 bass pairing LFO pulse-width modulation, Console compression and a -2 octave sub-oscillator.",
         "tags": ["SH-101", "Bass", "PWM", "Electro", "Sub"],
         "favorite": true
       },
@@ -51,6 +52,7 @@
         "env2.attack": 0.006, "env2.decay": 0.26, "env2.sustain": 0.12, "env2.release": 0.16,
         "lfo1.shape": 0.0, "lfo1.rate": 0.95, "lfo1.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.45, "fx.chorus.depth": 0.26, "fx.chorus.mix": 0.20,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.5, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.72,
         "fx.limiter.enabled": 1.0, "master.gain": 0.76
       },
       "modulations": [
@@ -60,7 +62,7 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "SH-101 Boards Tape Lead",
         "author": "Shield Factory",
@@ -83,7 +85,7 @@
         "lfo2.category": 3.0, "lfo2.rate": 2.6, "lfo2.depth": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.36, "fx.chorus.mix": 0.32,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.48, "fx.reverb.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.48, "fx.reverb.mix": 0.32,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
@@ -94,7 +96,7 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "SH-101 Snappy Sequence Pluck",
         "author": "Shield Factory",
@@ -114,7 +116,7 @@
         "env1.attack": 0.002, "env1.decay": 0.32, "env1.sustain": 0.08, "env1.release": 0.22,
         "env2.attack": 0.002, "env2.decay": 0.19, "env2.sustain": 0.0, "env2.release": 0.16,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.26,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.64, "fx.reverb.mix": 0.24,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.64, "fx.reverb.mix": 0.24,
         "fx.limiter.enabled": 1.0, "master.gain": 0.75
       },
       "modulations": [
@@ -123,12 +125,12 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "SH-101 Unison Synth Lead",
         "author": "Shield Factory",
         "category": "Lead",
-        "notes": "Rich monophonic SH-101 lead with tight 2-voice unison, delayed vibrato, and expressive aftertouch.",
+        "notes": "Rich monophonic SH-101 lead with tight 2-voice unison, VCA Glue compression, delayed vibrato, and expressive aftertouch.",
         "tags": ["SH-101", "Lead", "Unison", "Mono"],
         "favorite": false
       },
@@ -145,7 +147,8 @@
         "lfo1.shape": 0.0, "lfo1.rate": 5.2, "lfo1.fade_in": 0.30,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.30, "fx.chorus.mix": 0.24,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.mix": 0.24,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.66, "fx.reverb.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.66, "fx.reverb.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
         "fx.limiter.enabled": 1.0, "master.gain": 0.74
       },
       "modulations": [
@@ -155,7 +158,7 @@
       ]
     },
     {
-      "header": { "version": "1.0.0", "build": "shield", "schema_version": 1 },
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
       "meta": {
         "name": "SH-101 Random S&H Mod",
         "author": "Shield Factory",
@@ -175,7 +178,7 @@
         "lfo1.category": 1.0, "lfo1.rate_mode": 2.0, "lfo1.division": 7.0, "lfo1.depth": 1.0, "lfo1.bipolar": 1.0,
         "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.28,
         "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.40, "fx.delay.mix": 0.28,
-        "fx.reverb.enabled": 1.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.30,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.30,
         "fx.limiter.enabled": 1.0, "master.gain": 0.72
       },
       "modulations": [
