@@ -93,6 +93,34 @@ TEST_CASE("Shape Engine - All 11 BaseShapes stay within [-1, 1] and match SIMD",
     }
 }
 
+TEST_CASE("Shape Engine - Sharkfin BLAMP scales with dt and corrects both slope corners", "[dsp][shapes][sharkfin]") {
+    constexpr Sample dt = 0.008f;
+    constexpr Sample halfDt = dt * 0.5f;
+    constexpr std::array<Sample, 3> skews{ 0.05f, 0.5f, 0.99f };
+
+    for (const Sample skew : skews) {
+        const Sample rawPeak = BaseShapes::evalSharkfin(skew, skew, dt, false);
+        const Sample correctedPeak = BaseShapes::evalSharkfin(skew, skew, dt, true);
+        const Sample correctedPeakHalfDt = BaseShapes::evalSharkfin(skew, skew, halfDt, true);
+        const Sample rawWrap = BaseShapes::evalSharkfin(0.0f, skew, dt, false);
+        const Sample correctedWrap = BaseShapes::evalSharkfin(0.0f, skew, dt, true);
+        const Sample correctedWrapHalfDt = BaseShapes::evalSharkfin(0.0f, skew, halfDt, true);
+
+        REQUIRE(std::isfinite(correctedPeak));
+        REQUIRE(std::isfinite(correctedWrap));
+        REQUIRE(correctedPeak < rawPeak);
+        REQUIRE(correctedWrap > rawWrap);
+
+        // Correction BLAMP exacte au coin : -(dS / 2) * dt * polyBlamp(0), avec polyBlamp(0) = -1/3
+        const Sample expectedPeakDelta = -dt / (3.0f * (1.0f - skew));
+        const Sample expectedWrapDelta = dt / 3.0f * (2.0f / skew + 1.0f / (1.0f - skew));
+        REQUIRE((correctedPeak - rawPeak) == Approx(expectedPeakDelta).margin(1e-4f));
+        REQUIRE((correctedWrap - rawWrap) == Approx(expectedWrapDelta).margin(1e-4f));
+        REQUIRE((correctedPeak - rawPeak) == Approx(2.0f * (correctedPeakHalfDt - rawPeak)).margin(1e-5f));
+        REQUIRE((correctedWrap - rawWrap) == Approx(2.0f * (correctedWrapHalfDt - rawWrap)).margin(1e-5f));
+    }
+}
+
 TEST_CASE("Shape Engine - Stepped maps normalized parameter to 2 through 32 levels", "[dsp][shapes][stepped]") {
     constexpr std::size_t numPoints = 256;
     auto countLevels = [](Sample normalizedParam) {

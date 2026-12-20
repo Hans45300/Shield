@@ -109,7 +109,15 @@ public:
         T out = math::select(phase < k, riseVal, fallVal);
 
         if (bandLimited) {
-            out -= polyBlamp(math::wrapPhase(phase - k + one), dt) * (two / (one - k));
+            // polyBlamp est l'intégrale (signée -) du résidu polyBlep, normalisé pour un saut de 2 :
+            // une cassure de pente de dS (par unité de phase) se corrige par -0.5 * dS * dt * polyBlamp.
+            // Sommet (phase = k)     : dS = -2 / (1 - k)
+            // Rebouclage (phase = 0) : dS = 4 / k + 2 / (1 - k)
+            const T halfPeakSlopeChange = one / (one - k);
+            const T halfWrapSlopeChange = two / k + halfPeakSlopeChange;
+
+            out += polyBlamp(math::wrapPhase(phase - k + one), dt) * dt * halfPeakSlopeChange;
+            out -= polyBlamp(phase, dt) * dt * halfWrapSlopeChange;
         }
         return out;
     }

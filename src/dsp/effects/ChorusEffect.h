@@ -33,6 +33,7 @@ class ChorusEffect {
 public:
     static constexpr std::size_t kBufferSize = 4096;
     static constexpr std::size_t kPhaserStages = 6;
+    static constexpr Sample kEnsembleRateRatio = 1.37f;
 
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
@@ -51,6 +52,7 @@ public:
         apStateR_.fill(0.0f);
         writePos_ = 0;
         phase_ = 0.0f;
+        ensemblePhase_ = 0.0f;
         fbL_ = fbR_ = phaserFbL_ = phaserFbR_ = 0.0f;
         hadWetSignal_ = false;
         mixSmoother_.reset(0.0f);
@@ -135,8 +137,8 @@ public:
                 const Sample tapR = readHermite(bufR_, writePos_, (baseDelayMs + lfo2 * modSpanMs) * 0.001f * sampleRate_);
 
                 if (activeMode_ == ChorusMode::Ensemble4Voice) {
-                    const Sample lfo3 = 0.5f + 0.5f * std::sin(6.2831853f * (phase_ * 1.37f + 0.25f));
-                    const Sample lfo4 = 0.5f + 0.5f * std::cos(6.2831853f * (phase_ * 1.37f + 0.75f));
+                    const Sample lfo3 = 0.5f + 0.5f * std::sin(6.2831853f * (ensemblePhase_ + 0.25f));
+                    const Sample lfo4 = 0.5f + 0.5f * std::cos(6.2831853f * (ensemblePhase_ + 0.75f));
                     wetL = 0.5f * (tapL + readHermite(bufL_, writePos_, (baseDelayMs * 1.35f + lfo3 * modSpanMs) * 0.001f * sampleRate_));
                     wetR = 0.5f * (tapR + readHermite(bufR_, writePos_, (baseDelayMs * 1.35f + lfo4 * modSpanMs) * 0.001f * sampleRate_));
                 } else if (activeMode_ == ChorusMode::Dimension) {
@@ -160,6 +162,11 @@ public:
             writePos_ = (writePos_ + 1) % kBufferSize;
             phase_ += phaseInc;
             if (phase_ >= 1.0f) phase_ -= 1.0f;
+            // Les voix 3/4 de l'Ensemble tournent à 1.37x : elles exigent leur propre accumulateur.
+            // Dériver leur phase de phase_ * 1.37 la rendait discontinue au rebouclage de phase_
+            // (saut instantané du temps de retard de plusieurs ms => clic une fois par cycle).
+            ensemblePhase_ += phaseInc * kEnsembleRateRatio;
+            if (ensemblePhase_ >= 1.0f) ensemblePhase_ -= 1.0f;
         }
 
         if (activeMode_ != pendingMode_ && modeFade_.getCurrent() <= 1e-4f) {
@@ -192,7 +199,7 @@ private:
     std::array<Sample, kBufferSize> bufL_{}, bufR_{};
     std::array<Sample, kPhaserStages> apStateL_{}, apStateR_{};
     std::size_t writePos_{ 0 };
-    Sample phase_{ 0.0f }, fbL_{ 0.0f }, fbR_{ 0.0f }, phaserFbL_{ 0.0f }, phaserFbR_{ 0.0f };
+    Sample phase_{ 0.0f }, ensemblePhase_{ 0.0f }, fbL_{ 0.0f }, fbR_{ 0.0f }, phaserFbL_{ 0.0f }, phaserFbR_{ 0.0f };
     ParameterSmoother mixSmoother_{}, feedbackSmoother_{}, delaySmoother_{}, spanSmoother_{}, modeFade_{};
     ChorusMode activeMode_{ ChorusMode::Classic2Voice };
     ChorusMode pendingMode_{ ChorusMode::Classic2Voice };
