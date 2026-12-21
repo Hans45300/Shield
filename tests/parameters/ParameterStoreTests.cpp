@@ -55,6 +55,52 @@ TEST_CASE("Parameters - Clamping and normalized [0, 1] conversion", "[parameters
     REQUIRE(store.getBaseValue(ParamId::Osc1Pan) == Approx(1.0f));
 }
 
+TEST_CASE("Parameters - Pitch bend ranges default to zero and clamp independently", "[parameters][pitchbend]") {
+    ParameterStore store;
+    for (const auto id : { ParamId::Osc1PitchBendRange, ParamId::Osc2PitchBendRange }) {
+        REQUIRE(store.getBaseValue(id) == Approx(0.0f));
+        REQUIRE(store.getMeta(id).minValue == Approx(-24.0f));
+        REQUIRE(store.getMeta(id).maxValue == Approx(24.0f));
+        store.setBaseValue(id, -30.0f);
+        REQUIRE(store.getBaseValue(id) == Approx(-24.0f));
+        store.setBaseValue(id, 30.0f);
+        REQUIRE(store.getBaseValue(id) == Approx(24.0f));
+    }
+    store.setBaseValue(ParamId::Osc1PitchBendRange, -12.0f);
+    REQUIRE(store.getBaseValue(ParamId::Osc2PitchBendRange) == Approx(24.0f));
+}
+
+TEST_CASE("Parameters - Oscillator feedback controls have signed ranges and zero defaults", "[parameters][feedback]") {
+    ParameterStore store;
+    constexpr std::array amountIds = {
+        ParamId::Osc1FeedbackAmount, ParamId::Osc2FeedbackAmount, ParamId::SubFeedbackAmount
+    };
+    constexpr std::array transposeIds = {
+        ParamId::Osc1FeedbackTranspose, ParamId::Osc2FeedbackTranspose, ParamId::SubFeedbackTranspose
+    };
+    constexpr std::array tuneIds = {
+        ParamId::Osc1FeedbackTune, ParamId::Osc2FeedbackTune, ParamId::SubFeedbackTune
+    };
+
+    for (const auto id : amountIds) {
+        REQUIRE(store.getBaseValue(id) == Approx(0.0f));
+        REQUIRE(store.getMeta(id).minValue == Approx(-1.0f));
+        REQUIRE(store.getMeta(id).maxValue == Approx(1.0f));
+        store.setBaseValue(id, 1.5f);
+        REQUIRE(store.getBaseValue(id) == Approx(1.0f));
+    }
+    for (const auto id : transposeIds) {
+        REQUIRE(store.getBaseValue(id) == Approx(0.0f));
+        REQUIRE(store.getMeta(id).minValue == Approx(-24.0f));
+        REQUIRE(store.getMeta(id).maxValue == Approx(24.0f));
+    }
+    for (const auto id : tuneIds) {
+        REQUIRE(store.getBaseValue(id) == Approx(0.0f));
+        REQUIRE(store.getMeta(id).minValue == Approx(-100.0f));
+        REQUIRE(store.getMeta(id).maxValue == Approx(100.0f));
+    }
+}
+
 TEST_CASE("Parameters - Normalized mappings preserve logarithmic curves", "[parameters][mapping]") {
     ParameterStore store;
 

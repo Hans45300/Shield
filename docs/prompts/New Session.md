@@ -26,4 +26,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 
 ---
 
-**Objectif de cette session :** [Décris ici la fonctionnalité ou le module sur lequel tu souhaites travailler aujourd'hui]
+**Objectif de cette session :** refonte de l'UI

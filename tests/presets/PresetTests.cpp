@@ -16,6 +16,17 @@ TEST_CASE("Presets - Round-trip serialization preserves metadata and parameters"
     sourceStore.setBaseValue(ParamId::Osc1Fold, 4.75f);
     sourceStore.setBaseValue(ParamId::Filter1Cutoff, 1250.0f);
     sourceStore.setBaseValue(ParamId::SpatialWidth, 1.4f);
+    sourceStore.setBaseValue(ParamId::Osc1PitchBendRange, 12.0f);
+    sourceStore.setBaseValue(ParamId::Osc2PitchBendRange, -24.0f);
+    sourceStore.setBaseValue(ParamId::Osc1FeedbackAmount, 0.45f);
+    sourceStore.setBaseValue(ParamId::Osc1FeedbackTranspose, 7.0f);
+    sourceStore.setBaseValue(ParamId::Osc1FeedbackTune, -12.5f);
+    sourceStore.setBaseValue(ParamId::Osc2FeedbackAmount, -0.3f);
+    sourceStore.setBaseValue(ParamId::Osc2FeedbackTranspose, -5.0f);
+    sourceStore.setBaseValue(ParamId::Osc2FeedbackTune, 23.0f);
+    sourceStore.setBaseValue(ParamId::SubFeedbackAmount, 0.8f);
+    sourceStore.setBaseValue(ParamId::SubFeedbackTranspose, 12.0f);
+    sourceStore.setBaseValue(ParamId::SubFeedbackTune, 4.0f);
 
     PresetDocument sourceDoc{};
     sourceDoc.meta.name = "Metallic Bass";
@@ -40,6 +51,17 @@ TEST_CASE("Presets - Round-trip serialization preserves metadata and parameters"
     REQUIRE(targetStore.getBaseValue(ParamId::Osc1Fold) == Approx(4.75f));
     REQUIRE(targetStore.getBaseValue(ParamId::Filter1Cutoff) == Approx(1250.0f));
     REQUIRE(targetStore.getBaseValue(ParamId::SpatialWidth) == Approx(1.4f));
+    REQUIRE(targetStore.getBaseValue(ParamId::Osc1PitchBendRange) == Approx(12.0f));
+    REQUIRE(targetStore.getBaseValue(ParamId::Osc2PitchBendRange) == Approx(-24.0f));
+    REQUIRE(targetStore.getBaseValue(ParamId::Osc1FeedbackAmount) == Approx(0.45f));
+    REQUIRE(targetStore.getBaseValue(ParamId::Osc1FeedbackTranspose) == Approx(7.0f));
+    REQUIRE(targetStore.getBaseValue(ParamId::Osc1FeedbackTune) == Approx(-12.5f));
+    REQUIRE(targetStore.getBaseValue(ParamId::Osc2FeedbackAmount) == Approx(-0.3f));
+    REQUIRE(targetStore.getBaseValue(ParamId::Osc2FeedbackTranspose) == Approx(-5.0f));
+    REQUIRE(targetStore.getBaseValue(ParamId::Osc2FeedbackTune) == Approx(23.0f));
+    REQUIRE(targetStore.getBaseValue(ParamId::SubFeedbackAmount) == Approx(0.8f));
+    REQUIRE(targetStore.getBaseValue(ParamId::SubFeedbackTranspose) == Approx(12.0f));
+    REQUIRE(targetStore.getBaseValue(ParamId::SubFeedbackTune) == Approx(4.0f));
 }
 
 TEST_CASE("Presets - Preserves unknown parameters across load and re-save", "[presets]") {
@@ -65,6 +87,8 @@ TEST_CASE("Presets - Preserves unknown parameters across load and re-save", "[pr
 
     REQUIRE(loadedOpt.has_value());
     REQUIRE(store.getBaseValue(ParamId::Osc1Bend) == Approx(-0.45f));
+    REQUIRE(store.getBaseValue(ParamId::Osc1PitchBendRange) == Approx(0.0f));
+    REQUIRE(store.getBaseValue(ParamId::Osc2PitchBendRange) == Approx(0.0f));
     REQUIRE(loadedOpt->unknownParameters.size() == 1);
     REQUIRE(loadedOpt->unknownParameters[0].key == "future_module.secret_param");
     REQUIRE(loadedOpt->unknownParameters[0].value == Approx(0.77f));
@@ -115,4 +139,3 @@ TEST_CASE("Presets - Round-trip serialization preserves Formant parameters and m
     REQUIRE(targetMod.getSlot(0).destination == ParamId::FormantX);
     REQUIRE(targetMod.getSlot(0).depth == Approx(0.45f));
 }
-

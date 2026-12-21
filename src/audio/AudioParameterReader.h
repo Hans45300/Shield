@@ -137,6 +137,20 @@ public:
         vp.subInput.pitchCents = static_cast<Sample>(0.0);
         vp.subInput.pitchModSemis = nullptr;
 
+        const auto readFeedback = [&](ParamId amountId, ParamId transposeId, ParamId tuneId) noexcept {
+            return dsp::OscillatorFeedbackParams{
+                matrix.getBlockValue(amountId, store.getBaseValue(amountId)),
+                matrix.getBlockValue(transposeId, store.getBaseValue(transposeId)),
+                matrix.getBlockValue(tuneId, store.getBaseValue(tuneId))
+            };
+        };
+        vp.oscillatorFeedback[0] = readFeedback(
+            ParamId::Osc1FeedbackAmount, ParamId::Osc1FeedbackTranspose, ParamId::Osc1FeedbackTune);
+        vp.oscillatorFeedback[1] = readFeedback(
+            ParamId::Osc2FeedbackAmount, ParamId::Osc2FeedbackTranspose, ParamId::Osc2FeedbackTune);
+        vp.oscillatorFeedback[2] = readFeedback(
+            ParamId::SubFeedbackAmount, ParamId::SubFeedbackTranspose, ParamId::SubFeedbackTune);
+
         vp.oscMod.source    = (matrix.getBlockValue(ParamId::OscModSource, store.getBaseValue(ParamId::OscModSource)) >= 0.5f)
             ? dsp::OscModSource::Sub : dsp::OscModSource::Osc2;
         vp.oscMod.fmMode    = static_cast<dsp::OscModFmMode>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(ParamId::OscModFmMode, store.getBaseValue(ParamId::OscModFmMode))), 0, 2));
@@ -227,7 +241,7 @@ public:
         fx.compressor.ratio       = val(ParamId::FxCompRatio);
         fx.compressor.makeupDb    = val(ParamId::FxCompMakeup);
         fx.compressor.mix         = val(ParamId::FxCompMix);
-        
+
         fx.limiter.enabled     = (val(ParamId::FxLimiterEnabled) >= 0.5f);
         fx.limiter.mode        = static_cast<dsp::LimiterMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxLimiterMode)), 0, 2));
         fx.limiter.thresholdDb = val(ParamId::FxLimiterThreshold);

@@ -40,7 +40,7 @@ public:
     virtual void parameterGestureEnded(ParamId id) = 0;
 };
 
-// Métadonnées statiques immuables d'un paramètre
+// Immutable static metadata for a parameter
 struct ParameterMeta {
     ParamId id{};
     std::string_view stableKey{};
@@ -50,12 +50,12 @@ struct ParameterMeta {
     Sample defaultValue{ static_cast<Sample>(0.0) };
     DisplayMode displayMode{ DisplayMode::Linear };
     ParameterCurve curve{ ParameterCurve::Linear };
-    bool isAudioRate{ false }; // Règle "Audio Rate Aware" : identification explicite
+    bool isAudioRate{ false }; // Explicit audio-rate parameter marker
 };
 
 using ParameterValueSnapshot = std::array<Sample, kNumParameters>;
 
-// Stockage centralisé, lock-free et cache-friendly de tous les paramètres de Shield.
+// Centralized, lock-free, and cache-friendly storage for all Shield parameters.
 class ParameterStore {
 public:
     static_assert(std::atomic<Sample>::is_always_lock_free);
@@ -85,7 +85,7 @@ public:
         resetToDefaults();
     }
 
-    // --- Lecture / Écriture Lock-Free (UI, DAW, Audio, Modulation) ---
+    // --- Lock-Free Reads/Writes (UI, DAW, Audio, Modulation) ---
 
     Sample getBaseValue(ParamId id) const noexcept {
         const auto idx = static_cast<std::size_t>(id);
@@ -149,7 +149,7 @@ public:
         endParameterGesture(id);
     }
 
-    // Lecture / Écriture normalisée [0.0, 1.0] (indispensable pour les DAW VST3/AU)
+    // Normalized read/write in [0.0, 1.0] for DAW VST3/AU integration
     Sample getNormalizedValue(ParamId id) const noexcept {
         const auto idx = static_cast<std::size_t>(id);
         const auto& m = meta_[idx];
@@ -183,7 +183,7 @@ public:
         }
     }
 
-    // --- Accès aux métadonnées ---
+    // --- Metadata Access ---
 
     const ParameterMeta& getMeta(ParamId id) const noexcept {
         return meta_[static_cast<std::size_t>(id)];
@@ -197,7 +197,7 @@ public:
     std::uint32_t revision() const noexcept { return revision_.load(std::memory_order_acquire); }
     ReadScope pinReadBank() const noexcept { return ReadScope(*this); }
 
-    // Recherche par clé stable (utilisé uniquement lors du chargement de presets, jamais en audio)
+    // Stable-key lookup (used only while loading presets, never on the audio thread)
     std::optional<ParamId> findByStableKey(std::string_view key) const noexcept {
         for (const auto& m : meta_) {
             if (m.stableKey == key) {
@@ -299,12 +299,13 @@ private:
     void initMetadata() noexcept {
         registerParam(ParamId::UiTheme, "UI Theme", 0.0f, 1.0f, 0.0f, DisplayMode::Choice, false);
 
-        // Oscillateur 1 (les 6 paramètres audio-rate sont explicitement marqués true)
+        // Oscillator 1 (the six explicit audio-rate parameters are marked true)
         registerParam(ParamId::Osc1Shape,        "Osc 1 Shape",         0.0f, 12.0f,    2.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Osc1ShapeParam,   "Osc 1 Shape Param",   0.0f, 1.0f,     0.5f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc1EdgeSlew,     "Osc 1 Edge Slew",     0.0f, 1.0f,     0.1f,   DisplayMode::Percentage,  false);
-        registerParam(ParamId::Osc1PitchSemis,   "Osc 1 Pitch",       -48.0f, 48.0f,    0.0f,   DisplayMode::Semitones,   true);
-        registerParam(ParamId::Osc1PitchCents,   "Osc 1 Fine",       -100.0f, 100.0f,   0.0f,   DisplayMode::Cents,       true);
+        registerParam(ParamId::Osc1PitchSemis,   "Osc 1 Source Pitch",       -48.0f, 48.0f,    0.0f,   DisplayMode::Semitones,   true);
+        registerParam(ParamId::Osc1PitchCents,   "Osc 1 Source Fine Tune",  -100.0f, 100.0f,   0.0f,   DisplayMode::Cents,       true);
+        registerParam(ParamId::Osc1PitchBendRange, "Osc 1 Pitch Bend Range", -24.0f, 24.0f, 0.0f, DisplayMode::Semitones, false);
         registerParam(ParamId::Osc1PhaseOffset,  "Osc 1 Phase",         0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
         registerParam(ParamId::Osc1PhaseStretch, "Osc 1 Stretch",       0.1f, 8.0f,     1.0f,   DisplayMode::Linear,      true);
         registerParam(ParamId::Osc1Bend,         "Osc 1 Bend",         -0.98f, 0.98f,   0.0f,   DisplayMode::Percentage,  true);
@@ -319,12 +320,13 @@ private:
         registerParam(ParamId::Osc1UnisonHarmonize, "Osc 1 Unison Harmonize",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc1UnisonSpread, "Osc 1 Unison Spread", 0.0f, 1.0f, 0.85f, DisplayMode::Percentage, false);
 
-        // Oscillateur 2
+        // Oscillator 2
         registerParam(ParamId::Osc2Shape,           "Osc 2 Shape",            0.0f, 12.0f,    1.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::Osc2ShapeParam,      "Osc 2 Shape Param",      0.0f, 1.0f,     0.5f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc2EdgeSlew,        "Osc 2 Edge Slew",        0.0f, 1.0f,     0.1f,   DisplayMode::Percentage,  false);
-        registerParam(ParamId::Osc2PitchSemis,      "Osc 2 Pitch",          -48.0f, 48.0f,    0.0f,   DisplayMode::Semitones,   true);
-        registerParam(ParamId::Osc2PitchCents,      "Osc 2 Fine",          -100.0f, 100.0f,   0.0f,   DisplayMode::Cents,       true);
+        registerParam(ParamId::Osc2PitchSemis,      "Osc 2 Source Pitch",          -48.0f, 48.0f,    0.0f,   DisplayMode::Semitones,   true);
+        registerParam(ParamId::Osc2PitchCents,      "Osc 2 Source Fine Tune",     -100.0f, 100.0f,   0.0f,   DisplayMode::Cents,       true);
+        registerParam(ParamId::Osc2PitchBendRange, "Osc 2 Pitch Bend Range", -24.0f, 24.0f, 0.0f, DisplayMode::Semitones, false);
         registerParam(ParamId::Osc2PhaseOffset,     "Osc 2 Phase",            0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
         registerParam(ParamId::Osc2PhaseStretch,    "Osc 2 Stretch",          0.1f, 8.0f,     1.0f,   DisplayMode::Linear,      true);
         registerParam(ParamId::Osc2Bend,            "Osc 2 Bend",            -0.98f, 0.98f,   0.0f,   DisplayMode::Percentage,  true);
@@ -375,9 +377,9 @@ private:
         registerParam(ParamId::NoiseDrive,         "Noise Drive",          1.0f,  10.0f,  1.0f,   DisplayMode::Linear,      false);
         registerParam(ParamId::NoiseLevel,         "Noise Level",          0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::NoisePan,           "Noise Pan",           -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
-        
-        // Filtre 1 (Cutoff marqué audio-rate)
-        registerParam(ParamId::Filter1Type,      "Filter 1 Type",       0.0f, 5.0f,     0.0f,   DisplayMode::Choice,      false); // 5 choix : SVF Morph, SVF Notch, Ladder 24dB, Diode Acid, Comb, Steiner-Parker
+
+        // Filter 1 (Cutoff marked audio-rate)
+        registerParam(ParamId::Filter1Type,      "Filter 1 Type",       0.0f, 5.0f,     0.0f,   DisplayMode::Choice,      false); // 5 choices: SVF Morph, SVF Notch, Ladder 24dB, Diode Acid, Comb, Steiner-Parker
         registerParam(ParamId::Filter1Cutoff,    "Filter 1 Cutoff",    20.0f, 20000.0f, 20000.0f, DisplayMode::FrequencyHz, true);
         registerParam(ParamId::Filter1Resonance, "Filter 1 Resonance",  0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Filter1Drive,     "Filter 1 Drive",      1.0f, 10.0f,    1.0f,   DisplayMode::Linear,      false);
@@ -386,7 +388,7 @@ private:
         registerParam(ParamId::Filter1KeyTrack,  "Filter 1 Key Track",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
         registerParam(ParamId::Filter1EnvAmount, "Filter 1 Env Amount",-1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
 
-        // Filtre Formant
+        // Formant Filter
         registerParam(ParamId::FormantEnabled,   "Formant On",          0.0f,  1.0f, 0.0f, DisplayMode::Toggle,     false);
         registerParam(ParamId::FormantX,         "Formant X",           0.0f,  1.0f, 0.5f, DisplayMode::Percentage, false);
         registerParam(ParamId::FormantY,         "Formant Y",           0.0f,  1.0f, 0.5f, DisplayMode::Percentage, false);
@@ -395,15 +397,15 @@ private:
         registerParam(ParamId::FormantMix,       "Formant Mix",         0.0f,  1.0f, 1.0f, DisplayMode::Percentage, false);
         registerParam(ParamId::FormantSpread,    "Formant Spread",      0.0f,  1.0f, 0.0f, DisplayMode::Percentage, false);
 
-        // Enveloppe 1
-        // Enveloppe 1 (AMP - 5 étages AHDSR)
+        // Envelope 1
+        // Envelope 1 (AMP - 5 stages AHDSR)
         registerParam(ParamId::Env1Attack,  "Env 1 Attack",  0.001f, 10.0f, 0.01f, DisplayMode::TimeSec,     false);
         registerParam(ParamId::Env1Hold,    "Env 1 Hold",    0.0f,   5.0f,  0.0f,  DisplayMode::TimeSec,     false);
         registerParam(ParamId::Env1Decay,   "Env 1 Decay",   0.001f, 10.0f, 0.3f,  DisplayMode::TimeSec,     false);
         registerParam(ParamId::Env1Sustain, "Env 1 Sustain", 0.0f,   1.0f,  0.8f,  DisplayMode::Percentage, false);
         registerParam(ParamId::Env1Release, "Env 1 Release", 0.001f, 15.0f, 0.25f, DisplayMode::TimeSec,     false);
 
-        // Enveloppes 2..6 (FILTER & MOD 1..4 - 6 étages DAHDSR)
+        // Envelopes 2..6 (FILTER & MOD 1..4 - 6 stages DAHDSR)
         static constexpr std::array<std::string_view, 5> kEnvNames = {
             "Env 2", "Env 3", "Env 4", "Env 5", "Env 6"
         };
@@ -502,7 +504,7 @@ private:
         registerParam(ParamId::SpatialRandomPos, "Voice Spread",        0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::MasterGain,       "Master Gain",         0.0f, 1.5f,     0.8f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::MasterBpm,        "Master Tempo",       40.0f, 300.0f, 120.0f,   DisplayMode::Linear,      false);
-        // Arpégiateur
+        // Arpeggiator
         registerParam(ParamId::ArpEnabled,       "Arp On",              0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::ArpLatch,         "Arp Latch",           0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::ArpPattern,       "Arp Pattern",         0.0f,   8.0f,   0.0f,   DisplayMode::Choice,      false);
@@ -559,6 +561,16 @@ private:
         registerParam(ParamId::FxLimiterThreshold, "Limiter Threshold", -24.0f,   0.0f,  -2.0f,   DisplayMode::Decibels,    false);
         registerParam(ParamId::FxLimiterCeiling,   "Limiter Ceiling",   -12.0f,   0.0f,  -0.3f,   DisplayMode::Decibels,    false);
         registerParam(ParamId::FxLimiterRelease,   "Limiter Release",     0.01f,  0.50f,  0.08f,  DisplayMode::TimeSec,     false);
+
+        registerParam(ParamId::Osc1FeedbackAmount,    "Osc 1 Feedback Amount", -1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Osc1FeedbackTranspose, "Osc 1 Feedback Pitch", -24.0f, 24.0f, 0.0f, DisplayMode::Semitones, false);
+        registerParam(ParamId::Osc1FeedbackTune,      "Osc 1 Feedback Fine Tune", -100.0f, 100.0f, 0.0f, DisplayMode::Cents, false);
+        registerParam(ParamId::Osc2FeedbackAmount,    "Osc 2 Feedback Amount", -1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Osc2FeedbackTranspose, "Osc 2 Feedback Pitch", -24.0f, 24.0f, 0.0f, DisplayMode::Semitones, false);
+        registerParam(ParamId::Osc2FeedbackTune,      "Osc 2 Feedback Fine Tune", -100.0f, 100.0f, 0.0f, DisplayMode::Cents, false);
+        registerParam(ParamId::SubFeedbackAmount,     "Sub Feedback Amount", -1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::SubFeedbackTranspose,  "Sub Feedback Pitch", -24.0f, 24.0f, 0.0f, DisplayMode::Semitones, false);
+        registerParam(ParamId::SubFeedbackTune,       "Sub Feedback Fine Tune", -100.0f, 100.0f, 0.0f, DisplayMode::Cents, false);
 
     }
 

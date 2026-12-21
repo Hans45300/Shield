@@ -3,9 +3,11 @@
 
 #include "audio/AudioEngine.h"
 #include "common/Simd.h"
+#include "midi/MidiProcessor.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <memory>
@@ -14,6 +16,115 @@ using namespace shield;
 using namespace shield::audio;
 using namespace shield::params;
 using Catch::Approx;
+
+TEST_CASE("MidiProcessor - Manual MPE state and RPN configuration stay synchronized", "[midi][mpe]") {
+    ParameterStore store;
+    midi::MidiCcMap midiMap;
+    midi::MidiProcessor midiProcessor;
+    auto engine = std::make_unique<AudioEngine>();
+    engine->prepare(48000.0f);
+
+    REQUIRE_FALSE(midiProcessor.isMpeEnabled());
+    midiProcessor.setMpeEnabled(true);
+    REQUIRE(midiProcessor.isMpeEnabled());
+    midiProcessor.setMpeEnabled(false);
+    REQUIRE_FALSE(midiProcessor.isMpeEnabled());
+
+    const auto sendController = [&](int controller, int value) {
+        midiProcessor.processMessage(juce::MidiMessage::controllerEvent(1, controller, value),
+                                     midiMap, store, *engine);
+    };
+    sendController(101, 0);
+    sendController(100, 6);
+    sendController(6, 15);
+    REQUIRE(midiProcessor.isMpeEnabled());
+
+    midiProcessor.setMpeEnabled(false);
+    REQUIRE_FALSE(midiProcessor.isMpeEnabled());
+    sendController(6, 15);
+    REQUIRE(midiProcessor.isMpeEnabled());
+    sendController(6, 0);
+    REQUIRE_FALSE(midiProcessor.isMpeEnabled());
+
+    midiProcessor.setMpeEnabled(true);
+    midiProcessor.processMessage(juce::MidiMessage::allSoundOff(1), midiMap, store, *engine);
+    REQUIRE_FALSE(midiProcessor.isMpeEnabled());
+}
+
+TEST_CASE("AudioEngine - Standard pitch bend is independent per oscillator", "[audio][engine][pitchbend]") {
+    constexpr std::size_t blockSize = 256;
+    const auto countCrossings = [](int audibleOscillator, Sample range1, Sample range2,
+                                   Sample wheel, bool standardEnabled, Sample perNoteBend = 0.0f,
+                                   bool modulateRange = false, bool modulatePitch = false) {
+        ParameterStore store;
+        store.setBaseValue(ParamId::Osc1Shape, static_cast<Sample>(dsp::BaseShapeType::Sine));
+        store.setBaseValue(ParamId::Osc2Shape, static_cast<Sample>(dsp::BaseShapeType::Sine));
+        store.setBaseValue(ParamId::SubShape, static_cast<Sample>(dsp::BaseShapeType::Sine));
+        store.setBaseValue(ParamId::Osc1Level, audibleOscillator == 1 ? 0.8f : 0.0f);
+        store.setBaseValue(ParamId::Osc2Level, audibleOscillator == 2 ? 0.8f : 0.0f);
+        store.setBaseValue(ParamId::SubLevel, audibleOscillator == 3 ? 0.8f : 0.0f);
+        store.setBaseValue(ParamId::NoiseLevel, 0.0f);
+        store.setBaseValue(ParamId::Osc1PitchBendRange, range1);
+        store.setBaseValue(ParamId::Osc2PitchBendRange, range2);
+        store.setBaseValue(ParamId::Env1Attack, 0.001f);
+        store.setBaseValue(ParamId::Env1Decay, 0.01f);
+        store.setBaseValue(ParamId::Env1Sustain, 1.0f);
+        store.setBaseValue(ParamId::Filter1Cutoff, 20000.0f);
+
+        auto engine = std::make_unique<AudioEngine>();
+        engine->prepare(48000.0f);
+        midi::MidiProcessor midiProcessor;
+        midi::MidiCcMap midiMap;
+        midiProcessor.setMpeEnabled(!standardEnabled);
+        const int wheelValue = std::clamp(static_cast<int>(std::lround(8192.0f + wheel * 8192.0f)), 0, 16383);
+        midiProcessor.processMessage(juce::MidiMessage::pitchWheel(1, wheelValue), midiMap, store, *engine);
+        const int noteChannel = standardEnabled ? 1 : 2;
+        midiProcessor.processMessage(juce::MidiMessage::noteOn(noteChannel, 69, 1.0f), midiMap, store, *engine);
+        if (!standardEnabled && perNoteBend != 0.0f) {
+            const int perNoteWheel = std::clamp(static_cast<int>(std::lround(8192.0f + perNoteBend * (8192.0f / 48.0f))), 0, 16383);
+            midiProcessor.processMessage(juce::MidiMessage::pitchWheel(2, perNoteWheel), midiMap, store, *engine);
+        }
+        mod::ModulationRoutingTable routes;
+        if (modulateRange) routes.setSlot(0, { mod::ModSource::Velocity, ParamId::Osc1PitchBendRange, 0.25f, true });
+        if (modulatePitch) routes.setSlot(1, { mod::ModSource::Velocity, ParamId::Osc1PitchSemis, 0.125f, true });
+        SnapshotChannel snapshots;
+        alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
+        alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
+        int crossings = 0;
+        Sample previous = 0.0f;
+        for (int block = 0; block < 24; ++block) {
+            engine->processBlock(store, routes, mod::TransportInfo{}, snapshots,
+                                 outL.data(), outR.data(), blockSize, !midiProcessor.isMpeEnabled());
+            if (block >= 8) {
+                for (const Sample sample : outL) {
+                    if (previous < 0.0f && sample >= 0.0f) ++crossings;
+                    previous = sample;
+                }
+            }
+        }
+        return crossings;
+    };
+
+    const int osc1Base = countCrossings(1, 0.0f, 0.0f, 1.0f, true);
+    const int osc2Base = countCrossings(2, 0.0f, 0.0f, 1.0f, true);
+    REQUIRE(osc1Base >= 36);
+    REQUIRE(osc1Base <= 39);
+    REQUIRE(osc2Base >= 36);
+    REQUIRE(osc2Base <= 39);
+    REQUIRE(countCrossings(1, 12.0f, 0.0f, 1.0f, true) >= 73);
+    REQUIRE(countCrossings(2, 0.0f, 12.0f, 1.0f, true) >= 73);
+    REQUIRE(countCrossings(1, -12.0f, 0.0f, 1.0f, true) <= 20);
+    REQUIRE(countCrossings(1, 12.0f, 0.0f, -1.0f, true) <= 20);
+    REQUIRE(countCrossings(1, 24.0f, 0.0f, 0.0f, true) == osc1Base);
+    REQUIRE(countCrossings(1, 0.0f, 24.0f, 1.0f, true) == osc1Base);
+    REQUIRE(countCrossings(2, 24.0f, 0.0f, 1.0f, true) == osc2Base);
+    REQUIRE(countCrossings(1, 24.0f, 0.0f, 1.0f, false) == osc1Base);
+    REQUIRE(countCrossings(1, 24.0f, 0.0f, 1.0f, false, 12.0f) >= 73);
+    REQUIRE(countCrossings(1, 0.0f, 0.0f, 1.0f, true, 0.0f, true) >= 73);
+    REQUIRE(countCrossings(1, 12.0f, 0.0f, 1.0f, true, 0.0f, false, true) >= 147);
+    REQUIRE(countCrossings(3, 24.0f, -24.0f, 1.0f, true) ==
+            countCrossings(3, 0.0f, 0.0f, 1.0f, true));
+}
 
 TEST_CASE("AudioEngine - Polyphony, voice stealing, and automatic release cleanup", "[audio][engine]") {
     constexpr Sample sampleRate = 48000.0f;

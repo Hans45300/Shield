@@ -4,8 +4,10 @@
 #include "common/Simd.h"
 #include "dsp/oscillators/Oscillator.h"
 #include "dsp/voices/OscillatorModBank.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <memory>
 
 using namespace shield;
@@ -104,6 +106,7 @@ TEST_CASE("OscillatorModBank - Source pan changes are slewed per sample", "[dsp]
     OscillatorBlockInput sub{};
     sub.level = 0.0f;
     OscModParams modulation{};
+    const std::array<OscillatorFeedbackParams, 3> feedback{};
 
     alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
     alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
@@ -112,14 +115,14 @@ TEST_CASE("OscillatorModBank - Source pan changes are slewed per sample", "[dsp]
                  triangle, 0.0f, osc1, 0.0f,
                  triangle, 0.0f, osc2, 0.0f,
                  triangle, 0.0f, sub, 0.0f,
-                 modulation, outL.data(), outR.data(), blockSize);
+                 modulation, feedback, outL.data(), outR.data(), blockSize);
     REQUIRE(outL[0] == Approx(outR[0]).margin(1e-5f));
 
     bank->render(0.0f,
                  triangle, 0.0f, osc1, 1.0f,
                  triangle, 0.0f, osc2, 0.0f,
                  triangle, 0.0f, sub, 0.0f,
-                 modulation, outL.data(), outR.data(), blockSize);
+                 modulation, feedback, outL.data(), outR.data(), blockSize);
 
     REQUIRE(std::abs(outL[0]) > 0.9f);
     REQUIRE(std::abs(outR[0]) > 0.9f);
@@ -132,15 +135,85 @@ TEST_CASE("OscillatorModBank - Source pan changes are slewed per sample", "[dsp]
                  triangle, 0.0f, osc1, 0.0f,
                  triangle, 0.0f, osc2, 0.0f,
                  triangle, 0.0f, sub, 0.0f,
-                 modulation, outL.data(), outR.data(), blockSize);
+                 modulation, feedback, outL.data(), outR.data(), blockSize);
 
     osc2.level = 0.0f;
     bank->render(0.0f,
                  triangle, 0.0f, osc1, 0.0f,
                  triangle, 0.0f, osc2, 0.0f,
                  triangle, 0.0f, sub, 0.0f,
-                 modulation, outL.data(), outR.data(), blockSize);
+                 modulation, feedback, outL.data(), outR.data(), blockSize);
 
     REQUIRE(std::abs(outL.front()) > 1.8f);
     REQUIRE(std::abs(outL.back()) < std::abs(outL.front()));
+}
+
+TEST_CASE("OscillatorModBank - Feedback paths are independent and note-tuned", "[dsp][oscillators][feedback]") {
+    constexpr std::size_t blockSize = 256;
+    constexpr std::size_t totalSamples = blockSize * 16;
+
+    const auto renderSource = [](std::size_t activeSource,
+                                 std::size_t feedbackSource,
+                                 OscillatorFeedbackParams feedbackParams) {
+        auto bank = std::make_unique<OscillatorModBank>();
+        bank->prepare(48000.0f);
+
+        BaseShapeParams shape{};
+        shape.type = BaseShapeType::Sine;
+        shape.bandLimited = false;
+
+        OscillatorBlockInput osc1{};
+        osc1.level = activeSource == 0 ? 1.0f : 0.0f;
+        OscillatorBlockInput osc2{};
+        osc2.level = activeSource == 1 ? 1.0f : 0.0f;
+        OscillatorBlockInput sub{};
+        sub.level = activeSource == 2 ? 1.0f : 0.0f;
+        OscModParams modulation{};
+        std::array<OscillatorFeedbackParams, 3> feedback{};
+        feedback[feedbackSource] = feedbackParams;
+
+        alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
+        alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
+        std::array<Sample, totalSamples> captured{};
+        for (std::size_t block = 0; block < totalSamples / blockSize; ++block) {
+            bank->render(60.0f,
+                         shape, 0.0f, osc1, 0.0f,
+                         shape, 0.0f, osc2, 0.0f,
+                         shape, 0.0f, sub, 0.0f,
+                         modulation, feedback, outL.data(), outR.data(), blockSize);
+            std::copy(outL.begin(), outL.end(), captured.begin() + static_cast<std::ptrdiff_t>(block * blockSize));
+        }
+        return captured;
+    };
+
+    const auto rms = [](const auto& samples) {
+        Sample sum = 0.0f;
+        for (std::size_t i = samples.size() / 2; i < samples.size(); ++i)
+            sum += samples[i] * samples[i];
+        return std::sqrt(sum / static_cast<Sample>(samples.size() / 2));
+    };
+    const auto difference = [](const auto& lhs, const auto& rhs) {
+        Sample sum = 0.0f;
+        for (std::size_t i = lhs.size() / 2; i < lhs.size(); ++i) {
+            const Sample delta = lhs[i] - rhs[i];
+            sum += delta * delta;
+        }
+        return std::sqrt(sum / static_cast<Sample>(lhs.size() / 2));
+    };
+
+    const OscillatorFeedbackParams off{};
+    const OscillatorFeedbackParams amount{ 0.55f, 0.0f, 0.0f };
+    for (std::size_t source = 0; source < 3; ++source) {
+        const auto dry = renderSource(source, source, off);
+        const auto wet = renderSource(source, source, amount);
+        const auto unrelatedFeedback = renderSource(source, (source + 1) % 3, amount);
+        REQUIRE(rms(wet) > rms(dry) * 1.05f);
+        REQUIRE(difference(dry, unrelatedFeedback) == Approx(0.0f).margin(1e-6f));
+    }
+
+    const auto baseDelay = renderSource(0, 0, amount);
+    const auto transposedDelay = renderSource(0, 0, { 0.55f, 7.0f, 0.0f });
+    const auto tunedDelay = renderSource(0, 0, { 0.55f, 0.0f, 35.0f });
+    REQUIRE(difference(baseDelay, transposedDelay) > 0.01f);
+    REQUIRE(difference(baseDelay, tunedDelay) > 0.001f);
 }

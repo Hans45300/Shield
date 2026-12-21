@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dsp/shapes/ShapeEngine.h"
+#include "modulation/ModulationTypes.h"
 #include "modulation/StochasticShapes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
@@ -8,6 +9,7 @@
 #include "UI/bindings/ModuleBindings.h"
 #include "UI/components/ShapeParamIds.h"
 #include "UI/theme/ShieldThemeColors.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <functional>
@@ -88,8 +90,8 @@ public:
         g.strokePath(baseStroke, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
         // 2. Courbe modulée en direct (ambre avec remplissage dégradé distinct)
+        std::array<Sample, 256> modPreview{};
         if (hasModulatedParams_) {
-            std::array<Sample, 256> modPreview{};
             evaluatePreviewCurve(true, modPreview);
 
             juce::Path modStroke, modFill;
@@ -102,6 +104,25 @@ public:
 
             g.setColour(c.modAmber);
             g.strokePath(modStroke, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        }
+
+        if (ids_.categoryId.has_value() && ids_.lfoIndex < mod::kNumMonoLfos &&
+            std::isfinite(livePhase_) && livePhase_ >= 0.0f) {
+            const auto& preview = hasModulatedParams_ ? modPreview : basePreview;
+            const int category = static_cast<int>(store_.getBaseValue(*ids_.categoryId));
+            const float position = (category > 0 && category <= 4)
+                ? 1.0f : juce::jlimit(0.0f, 1.0f, livePhase_);
+            const float samplePosition = position * static_cast<float>(preview.size() - 1);
+            const auto first = static_cast<std::size_t>(samplePosition);
+            const auto second = std::min(first + 1, preview.size() - 1);
+            const float fraction = samplePosition - static_cast<float>(first);
+            const float value = preview[first] + (preview[second] - preview[first]) * fraction;
+            if (std::isfinite(value)) {
+                const float x = plot.getX() + position * plot.getWidth();
+                const float y = juce::jlimit(plot.getY(), plot.getBottom(), midY - value * halfH);
+                g.setColour(c.textPrimary);
+                g.fillEllipse(x - 2.5f, y - 2.5f, 5.0f, 5.0f);
+            }
         }
     }
 

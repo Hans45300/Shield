@@ -33,6 +33,7 @@ struct VoiceBlockParams {
     Sample subPan{ static_cast<Sample>(0.0) };
 
     OscModParams oscMod{};
+    std::array<OscillatorFeedbackParams, 3> oscillatorFeedback{};
     NoiseBlockParams noise{};
 
     FilterType filterType{ FilterType::SvfMorph };
@@ -152,7 +153,8 @@ public:
                         params.oscShape,  params.oscEdgeSlew,  oscInput,  params.pan,
                         params.osc2Shape, params.osc2EdgeSlew, osc2Input, params.osc2Pan,
                         params.subShape,  params.subEdgeSlew,  params.subInput,  params.subPan,
-                        params.oscMod, voiceBufL_.data(), voiceBufR_.data(), numSamples);
+                        params.oscMod, params.oscillatorFeedback,
+                        voiceBufL_.data(), voiceBufR_.data(), numSamples);
 
         // 2. Bruit
         if (params.noise.level > static_cast<Sample>(1e-5)) {

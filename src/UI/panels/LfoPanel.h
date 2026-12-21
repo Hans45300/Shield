@@ -52,12 +52,17 @@ public:
         helpers::setupKnob(*this, store_, slewSlider_,       slewIcon_,       binding_.shape.edgeSlew,     { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, phaseSlider_,      phaseIcon_,      binding_.shape.phaseOffset,  { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, stretchSlider_,    stretchIcon_,    binding_.shape.phaseStretch, { .onChanged = repaintShape });
+        foldSlider_.setSliderStyle(juce::Slider::LinearVertical);
+        foldOffsetSlider_.setSliderStyle(juce::Slider::LinearVertical);
+        phaseSlider_.setSliderStyle(juce::Slider::LinearHorizontal);
         helpers::setupKnob(*this, store_, skewSlider_,       skewIcon_,       binding_.shape.skew,         { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, rectifySlider_,    rectifyIcon_,    binding_.shape.rectify,      { .onChanged = repaintShape });
 
         // Timing & Amplitude
         helpers::setupKnob(*this, store_, rateHzSlider_,     rateIcon_,       binding_.rate,               { .isLog = true,   .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, periodSecSlider_,  rateIcon_,       binding_.periodSec,          { .isLog = true,   .onChanged = repaintShape });
+        rateHzSlider_.setSliderStyle(juce::Slider::LinearHorizontal);
+        periodSecSlider_.setSliderStyle(juce::Slider::LinearHorizontal);
         helpers::setupKnob(*this, store_, fadeInSlider_,     fadeIcon_,       binding_.fadeIn,             { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, outSlewSlider_,    outSlewIcon_,    binding_.outputSlew,         { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, depthSlider_,      depthIcon_,      binding_.depth,              { .onChanged = repaintShape });
@@ -241,19 +246,20 @@ public:
         auto area = getLocalBounds().reduced(pad);
 
         // --- PARTIE DROITE (~35 % de largeur) : Badge + Synchro & Timing ---
-        const int rightW = juce::jmax(96, static_cast<int>(area.getWidth() * 0.35f));
+        const int rightW = juce::jmax(70, static_cast<int>(area.getWidth() * 0.35f));
         auto rightArea = area.removeFromRight(rightW);
         area.removeFromRight(pad);
 
-        const int headerH = juce::jmax(15, getHeight() / 10);
+        const int headerH = juce::jmax(11, getHeight() / 10);
         auto headerRow = rightArea.removeFromTop(headerH);
-        dragBadge_.setBounds(headerRow.removeFromLeft(juce::roundToInt(static_cast<float>(headerH) * 2.6f)).reduced(0, 1));
+        auto badgeArea = headerRow.removeFromLeft(juce::jmin(88, juce::roundToInt(static_cast<float>(headerH) * 2.6f))).reduced(0, 1);
+        dragBadge_.setBounds(badgeArea.withSizeKeepingCentre(badgeArea.getWidth(), juce::jmin(24, badgeArea.getHeight())));
         headerRow.removeFromLeft(pad);
         triggerBar_.setBounds(headerRow);
 
         rightArea.removeFromTop(pad);
 
-        const int flagsH = juce::jmax(14, getHeight() / 11);
+        const int flagsH = juce::jmax(10, getHeight() / 11);
         auto flagsRow = rightArea.removeFromTop(flagsH);
         const int flagW = (flagsRow.getWidth() - pad) / 2;
         bipolarBtn_.setBounds(flagsRow.removeFromLeft(flagW));
@@ -261,71 +267,60 @@ public:
 
         rightArea.removeFromTop(pad);
 
-        const int modeH = juce::jmax(14, getHeight() / 11);
+        const int modeH = juce::jmax(10, getHeight() / 11);
         rateModeBar_.setBounds(rightArea.removeFromTop(modeH));
 
         const bool isTempo = (rateModeBar_.getSelectedIndex() == 2);
+        rightArea.removeFromTop(pad);
+        const int rateControlH = juce::jmax(10, getHeight() / 11);
         if (isTempo) {
+            modifierBar_.setBounds(rightArea.removeFromTop(rateControlH));
             rightArea.removeFromTop(pad);
-            const int tempoH = juce::jmax(14, getHeight() / 11);
-            modifierBar_.setBounds(rightArea.removeFromTop(tempoH));
-            rightArea.removeFromTop(pad);
-            divisionBox_.setBounds(rightArea.removeFromTop(tempoH));
+            divisionBox_.setBounds(rightArea.removeFromTop(rateControlH));
+        } else {
+            const auto rateBounds = rightArea.removeFromTop(rateControlH);
+            rateHzSlider_.setBounds(rateBounds);
+            periodSecSlider_.setBounds(rateBounds);
         }
 
         rightArea.removeFromTop(pad);
 
-        const int timingH = juce::jmax(26, static_cast<int>(getHeight() * 0.25f));
+        const int timingH = juce::jmax(16, static_cast<int>(getHeight() * 0.20f));
         auto timingRow = rightArea.removeFromBottom(timingH);
-        const int numTimingCols = isTempo ? 3 : 4;
-        const int kW = timingRow.getWidth() / numTimingCols;
+        const int kW = timingRow.getWidth() / 3;
 
         auto placeTimingKnob = [](juce::Rectangle<int> cell, juce::Slider& s, SilkscreenIcon& icon) {
             icon.setBounds(cell.removeFromTop(juce::jmax(8, cell.getHeight() / 4)));
-            const int sz = helpers::knobDiameter(s);
+            const int sz = juce::jmin(helpers::knobDiameter(s), cell.getWidth(), cell.getHeight());
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
-
-        if (!isTempo) {
-            auto rateCell = timingRow.removeFromLeft(kW);
-            placeTimingKnob(rateCell, rateHzSlider_, rateIcon_);
-            periodSecSlider_.setBounds(rateHzSlider_.getBounds());
-        }
 
         placeTimingKnob(timingRow.removeFromLeft(kW), fadeInSlider_,  fadeIcon_);
         placeTimingKnob(timingRow.removeFromLeft(kW), outSlewSlider_, outSlewIcon_);
         placeTimingKnob(timingRow,                    depthSlider_,   depthIcon_);
 
-        // --- PARTIE GAUCHE (~65 % de largeur) : Forme d'onde & 9 modificateurs ---
         const int knobsH = juce::jmax(26, static_cast<int>(area.getHeight() * 0.25f));
         auto knobsArea = area.removeFromBottom(knobsH);
-        const int colW = knobsArea.getWidth() / 9;
+        const int colW = knobsArea.getWidth() / 6;
 
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW);
             icon.setBounds(cell.removeFromTop(juce::jmax(8, cell.getHeight() / 3)));
-            const int sz = helpers::knobDiameter(s);
+            const int sz = juce::jmin(helpers::knobDiameter(s), cell.getWidth(), cell.getHeight());
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
         placeKnobCol(bendSlider_,       bendIcon_);
-        placeKnobCol(foldSlider_,       foldIcon_);
-        placeKnobCol(foldOffsetSlider_, foldOffsetIcon_);
         placeKnobCol(shapeParamSlider_, shapeParamIcon_);
         placeKnobCol(slewSlider_,       slewIcon_);
-        placeKnobCol(phaseSlider_,      phaseIcon_);
         placeKnobCol(stretchSlider_,    stretchIcon_);
         placeKnobCol(skewSlider_,       skewIcon_);
         placeKnobCol(rectifySlider_,    rectifyIcon_);
 
         area.removeFromBottom(pad);
 
-        const int selectorW = juce::jlimit(64, 140, static_cast<int>(area.getWidth() * 0.28f));
-        shapeSelector_.setBounds(area.removeFromRight(selectorW));
-        area.removeFromRight(pad);
-        const int viewW = juce::jmin(area.getWidth(), juce::roundToInt(static_cast<float>(area.getHeight()) * 1.6f));
-        const int viewH = juce::jmin(area.getHeight(), juce::roundToInt(static_cast<float>(viewW) / 1.6f));
-        shapeView_.setBounds(area.withSizeKeepingCentre(viewW, viewH));
+        helpers::layoutShapeView(area, shapeView_, shapeSelector_, foldSlider_, foldIcon_,
+                     foldOffsetSlider_, foldOffsetIcon_, phaseSlider_, phaseIcon_, pad);
         shapeView_.repaint();
     }
 
@@ -335,7 +330,7 @@ public:
         const int mode = rateModeBar_.getSelectedIndex();
         rateHzSlider_.setVisible(mode == 0);
         periodSecSlider_.setVisible(mode == 1);
-        rateIcon_.setVisible(mode == 0 || mode == 1);
+        rateIcon_.setVisible(false);
 
         const bool isTempo = (mode == 2);
         divisionBox_.setVisible(isTempo);
@@ -429,7 +424,28 @@ public:
     juce::ComboBox divisionBox_;
     IconChoiceBar modifierBar_;
 
-    juce::Slider rateHzSlider_, periodSecSlider_, fadeInSlider_, outSlewSlider_, depthSlider_;
+    class RateSlider : public juce::Slider {
+    public:
+        void mouseDown(const juce::MouseEvent& event) override {
+            popupClick_ = event.mods.isPopupMenu();
+            if (!popupClick_) juce::Slider::mouseDown(event);
+        }
+
+        void mouseDrag(const juce::MouseEvent& event) override {
+            if (!popupClick_) juce::Slider::mouseDrag(event);
+        }
+
+        void mouseUp(const juce::MouseEvent& event) override {
+            if (!popupClick_) juce::Slider::mouseUp(event);
+            popupClick_ = false;
+        }
+
+    private:
+        bool popupClick_{ false };
+    };
+
+    RateSlider rateHzSlider_, periodSecSlider_;
+    juce::Slider fadeInSlider_, outSlewSlider_, depthSlider_;
     SilkscreenIcon rateIcon_{ KnobIconType::Phase };
     SilkscreenIcon fadeIcon_{ KnobIconType::Slew };
     SilkscreenIcon outSlewIcon_{ KnobIconType::Bend };

@@ -424,7 +424,8 @@ public:
 
         const int headerH = juce::jmax(16, getHeight() / 10);
         auto headerArea = area.removeFromTop(headerH);
-        dragBadge_.setBounds(headerArea.removeFromLeft(juce::roundToInt(static_cast<float>(headerH) * 2.8f)).reduced(0, 1));
+        auto badgeArea = headerArea.removeFromLeft(juce::jmin(88, juce::roundToInt(static_cast<float>(headerH) * 2.8f))).reduced(0, 1);
+        dragBadge_.setBounds(badgeArea.withSizeKeepingCentre(badgeArea.getWidth(), juce::jmin(24, badgeArea.getHeight())));
         area.removeFromTop(pad);
 
         const int numKnobs = binding_.delay.has_value() ? 6 : 5;

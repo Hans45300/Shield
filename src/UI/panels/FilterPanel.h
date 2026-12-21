@@ -201,7 +201,7 @@ public:
         addAndMakeVisible(typeBar_);
 
         const auto& morphMeta = store_.getMeta(params::ParamId::Filter1Morph);
-        morphSlider_.setSliderStyle(juce::Slider::LinearHorizontal);
+        morphSlider_.setSliderStyle(juce::Slider::LinearVertical);
         morphSlider_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
         morphSlider_.setRange(morphMeta.minValue, morphMeta.maxValue, 0.001);
         morphSlider_.setDoubleClickReturnValue(true, morphMeta.defaultValue);
@@ -338,17 +338,13 @@ public:
         slopeBar_.setBounds(header);
         area.removeFromTop(pad);
 
-        const int morphH = juce::jmax(14, static_cast<int>(area.getHeight() * 0.10f));
-        morphSlider_.setBounds(area.removeFromTop(morphH));
-        area.removeFromTop(pad);
-
-        const int knobsH = juce::jmax(34, static_cast<int>(area.getHeight() * 0.28f));
+        const int knobsH = juce::jmax(22, static_cast<int>(area.getHeight() * 0.28f));
         auto knobsArea = area.removeFromBottom(knobsH);
         const int colW = knobsArea.getWidth() / 5;
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW).reduced(1, 0);
             icon.setBounds(cell.removeFromTop(juce::jmax(10, cell.getHeight() / 4)));
-            const int sz = helpers::knobDiameter(s);
+            const int sz = juce::jmin(helpers::knobDiameter(s), cell.getWidth(), cell.getHeight());
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
         placeKnobCol(cutoffSlider_, cutoffIcon_); placeKnobCol(resonanceSlider_, resonanceIcon_);
@@ -356,7 +352,9 @@ public:
         placeKnobCol(keyTrackSlider_, keyTrackIcon_);
 
         area.removeFromBottom(pad);
-        responseView_.setBounds(area);
+        morphSlider_.setBounds(area.removeFromRight(juce::jlimit(8, 14, area.getWidth() / 12)));
+        area.removeFromRight(pad);
+        responseView_.setBounds(helpers::fitAspectRatio(area, 4.5f));
     }
 
 private:

@@ -6,6 +6,10 @@
 
 namespace shield::ui {
 
+namespace {
+constexpr int kTopBarHeight = 48;
+}
+
 ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor& processor)
     : AudioProcessorEditor(&processor),
       processor_(processor),
@@ -51,14 +55,19 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
     midiMenuButton_.onClick = [this] { openGlobalMidiMenu(); };
     addAndMakeVisible(midiMenuButton_);
+    mpeButton_.setClickingTogglesState(true);
+    mpeButton_.onClick = [this] {
+        processor_.setMpeEnabled(mpeButton_.getToggleState());
+    };
+    addAndMakeVisible(mpeButton_);
 
     setResizable(true, true);
-    setResizeLimits(960, 540, 2720, 1440);
+    setResizeLimits(1440, 780, 2720, 1440);
     if (auto* editorConstrainer = getConstrainer()) {
         editorConstrainer->setFixedAspectRatio(1440.0 / 780.0);
     }
     setLookAndFeel(&lookAndFeel_);
-    setSize(1440, 780);
+    setSize(1800, 975);
 
     auto refreshAllModStates = [this] {
         const auto& table = processor_.modulationTable();
@@ -79,13 +88,14 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         const bool isLight = (themeSelector_.getSelectedIndex() == 1);
         theme::ThemeState::setMode(isLight ? theme::ThemeMode::Light : theme::ThemeMode::Dark);
         lookAndFeel_.applyThemeColours();
+        mpeButton_.setColour(juce::TextButton::textColourOnId, theme::current().accentCyan);
         sendLookAndFeelChange();
         repaint();
     };
     addAndMakeVisible(themeSelector_);
     modDragOverlay_.onRoutingChanged = refreshAllModStates;
     modDragOverlay_.onParameterValueChanged = [this] { syncControlsFromStore(); };
-    
+
     auto updatePresetBarUI = [this] {
         const auto* entry = processor_.presetManager().currentEntry();
         const juce::String bank = entry ? juce::String(entry->bank) : juce::String("User");
@@ -276,6 +286,11 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     addAndMakeVisible(midiKeyboard_);
 
     modulationSourcesPanel_.registerTooltips(tooltipOverlay_);
+    tooltipOverlay_.registerControl(mpeButton_, ControlHelpInfo{
+        .title = "MPE",
+        .valueProvider = [this] { return mpeButton_.getToggleState() ? "On" : "Off"; },
+        .actionsHint = "Click: Toggle MPE"
+    });
 
     syncControlsFromStore();
     refreshAllModStates();
@@ -297,13 +312,15 @@ void ShieldAudioProcessorEditor::parentHierarchyChanged() {
             juce::DocumentWindow::minimiseButton | juce::DocumentWindow::maximiseButton | juce::DocumentWindow::closeButton, false);
         if (auto* winConstrainer = docWindow->getConstrainer()) winConstrainer->setFixedAspectRatio(1600.0 / 860.0);
     }
+    resized();
+    repaint();
 }
 
 void ShieldAudioProcessorEditor::paint(juce::Graphics& g) {
     const auto& c = theme::current();
     g.fillAll(c.windowBg);
 
-    const int topH = juce::jmax(36, getHeight() / 16);
+    constexpr int topH = kTopBarHeight;
     auto topBar = getLocalBounds().removeFromTop(topH);
     g.setColour(c.panelBg);
     g.fillRect(topBar);
@@ -336,12 +353,14 @@ void ShieldAudioProcessorEditor::resized() {
     const float uiScale = static_cast<float>(getWidth()) / 1080.0f;
     auto sx = [uiScale](int basePx) { return juce::roundToInt(static_cast<float>(basePx) * uiScale); };
 
-    const int topH = juce::jmax(36, getHeight() / 16);
+    constexpr int topH = kTopBarHeight;
     auto topBar = area.removeFromTop(topH).reduced(sx(12), juce::jmax(4, topH / 7));
 
     themeSelector_.setBounds(topBar.removeFromRight(sx(58)));
     topBar.removeFromRight(sx(6));
     midiMenuButton_.setBounds(topBar.removeFromRight(sx(48)));
+    topBar.removeFromRight(sx(6));
+    mpeButton_.setBounds(topBar.removeFromRight(sx(48)));
     topBar.removeFromRight(sx(10));
     voiceCounterLabel_.setFont(juce::FontOptions(juce::jlimit(11.0f, 24.0f, static_cast<float>(topH) * 0.34f), juce::Font::bold));
     voiceCounterLabel_.setBounds(topBar.removeFromRight(sx(115)));
@@ -353,6 +372,16 @@ void ShieldAudioProcessorEditor::resized() {
         topBar.removeFromRight(sx(8));
     }
 
+    const float logoFont = juce::jlimit(14.0f, 32.0f, static_cast<float>(topH) * 0.46f);
+    const auto brandFont = juce::Font(juce::FontOptions(logoFont, juce::Font::bold));
+    const int logoWidth = logoImage_.isValid()
+        ? juce::roundToInt(static_cast<float>(topH) * 0.62f)
+            + juce::roundToInt(static_cast<float>(topH) * 0.18f)
+        : 0;
+    const int brandRight = juce::roundToInt(static_cast<float>(topH) * 0.28f) + logoWidth
+        + static_cast<int>(std::ceil(juce::GlyphArrangement::getStringWidth(brandFont, "SHIELD")))
+        + juce::roundToInt(static_cast<float>(topH) * 0.22f);
+    topBar.removeFromLeft(juce::jmax(0, brandRight - topBar.getX()));
     presetBar_.setBounds(topBar);
 
     const int gap = juce::jmax(3, juce::roundToInt(2.5f * uiScale));
@@ -442,6 +471,7 @@ void ShieldAudioProcessorEditor::timerCallback() {
         modDragOverlay_.repaint();
     }
     auto& snapChan = processor_.snapshotChannel();
+    mpeButton_.setToggleState(processor_.isMpeEnabled(), juce::dontSendNotification);
     snapChan.consume();
     const auto& snap = snapChan.readBuffer();
     modDragOverlay_.updateModulationLimits(snap.modulation);
@@ -471,6 +501,8 @@ void ShieldAudioProcessorEditor::timerCallback() {
 }
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {
+    mpeButton_.setColour(juce::TextButton::textColourOnId, theme::current().accentCyan);
+    mpeButton_.setToggleState(processor_.isMpeEnabled(), juce::dontSendNotification);
     helpers::syncPanels(panelList());
     for (auto& lp : lfoPanels_) lp->syncFromStore();
     for (auto& ep : envPanels_) ep->syncFromStore();
@@ -523,7 +555,7 @@ void ShieldAudioProcessorEditor::openGlobalMidiMenu() {
             }
         });
 }
- 
+
 void ShieldAudioProcessorEditor::openMasterBpmMenu() {
     juce::PopupMenu menu;
     menu.addItem(1, "Enter Exact BPM...");

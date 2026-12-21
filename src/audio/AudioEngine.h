@@ -43,6 +43,12 @@ public:
         modMatrix_.prepare(kMaxBlockSize);
         fxRack_.prepare(sampleRate_);
         masterGainSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
+        for (auto& voiceSmoothers : pitchBendSmoothers_) {
+            for (auto& smoother : voiceSmoothers) {
+                smoother.prepare(sampleRate_, static_cast<Sample>(5.0));
+                smoother.reset(static_cast<Sample>(0.0));
+            }
+        }
         masterGainInitialized_ = false;
         allocator_.reset();
         arpeggiator_.prepare(sampleRate_);
@@ -58,6 +64,8 @@ public:
         notePerNotePitchSemis_.fill(0.0f);
         fxRack_.reset();
         masterGainSmoother_.reset(static_cast<Sample>(1.0));
+        for (auto& voiceSmoothers : pitchBendSmoothers_)
+            for (auto& smoother : voiceSmoothers) smoother.reset(static_cast<Sample>(0.0));
         masterGainInitialized_ = false;
         allocator_.reset();
         arpeggiator_.reset();
@@ -136,7 +144,8 @@ public:
                       params::SnapshotChannel& snapshotChannel,
                       Sample* alignedOutL,
                       Sample* alignedOutR,
-                      std::size_t numSamples) noexcept {
+                      std::size_t numSamples,
+                      bool standardPitchBendEnabled = true) noexcept {
         if (numSamples == 0) return;
 
         const auto readScope = store.pinReadBank();
@@ -151,6 +160,10 @@ public:
 
         clearAlignedBuffer(alignedOutL, numSamples);
         clearAlignedBuffer(alignedOutR, numSamples);
+
+        const std::array<params::ParamId, 2> pitchBendRangeIds = {
+            params::ParamId::Osc1PitchBendRange, params::ParamId::Osc2PitchBendRange
+        };
 
         std::array<const Sample*, mod::kNumEnvelopes> envPtrs{};
         std::array<mod::DahdsrParams, mod::kNumEnvelopes> envParams{};
@@ -215,8 +228,30 @@ public:
                 modTable, store,
                 makeSources(vNote, allocator_.velocity(v)),
                 numSamples, routingToken);
-            const auto voiceParams = AudioParameterReader::buildVoiceBlockParams(
+            auto voiceParams = AudioParameterReader::buildVoiceBlockParams(
                 store, modMatrix_, envBuffers_[0].data(), envBuffers_[1].data(), numSamples, filterCutoffScratch_.data());
+            const auto applyPitchBend = [&](dsp::OscillatorBlockInput& input, std::size_t osc) noexcept {
+                auto& smoother = pitchBendSmoothers_[v][osc];
+                if (!standardPitchBendEnabled) {
+                    smoother.reset(static_cast<Sample>(0.0));
+                    return;
+                }
+                const Sample range = modMatrix_.getBlockValue(pitchBendRangeIds[osc], store.getBaseValue(pitchBendRangeIds[osc]));
+                const Sample target = std::isfinite(range) && std::isfinite(pitchWheel_)
+                    ? math::clamp(range, static_cast<Sample>(-24.0), static_cast<Sample>(24.0)) * pitchWheel_
+                    : static_cast<Sample>(0.0);
+                smoother.setTarget(target);
+                if (!smoother.isSmoothing() && target == static_cast<Sample>(0.0)) return;
+                auto& scratch = pitchBendScratch_[osc];
+                for (std::size_t sample = 0; sample < numSamples; ++sample) {
+                    const Sample pitch = input.pitchModSemis != nullptr ? input.pitchModSemis[sample] : input.pitchSemis;
+                    scratch[sample] = pitch + smoother.next();
+                }
+                input.pitchSemis = static_cast<Sample>(0.0);
+                input.pitchModSemis = scratch.data();
+            };
+            applyPitchBend(voiceParams.oscInput, 0);
+            applyPitchBend(voiceParams.osc2Input, 1);
             voices_[v].renderAndAccumulate(voiceParams, alignedOutL, alignedOutR, numSamples);
 
             if (!envs_[v][0].isActive()) {
@@ -379,6 +414,7 @@ private:
     alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, mod::kNumEnvelopes> envBuffers_{};
     alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, mod::kTotalLfos> lfoBuffers_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> filterCutoffScratch_{};
+    alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, 2> pitchBendScratch_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
@@ -394,6 +430,7 @@ private:
     std::array<std::array<mod::AdvancedLfoParams, mod::kNumPolyLfos>, kMaxPolyphony> polyLfoTriggerParams_{};
     mod::ModulationMatrix modMatrix_{};
     dsp::ParameterSmoother masterGainSmoother_{};
+    std::array<std::array<dsp::ParameterSmoother, 2>, kMaxPolyphony> pitchBendSmoothers_{};
     bool masterGainInitialized_{ false };
 
     dsp::MasterEffectsRack fxRack_{};

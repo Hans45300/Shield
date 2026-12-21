@@ -20,6 +20,58 @@ inline int knobDiameter(juce::Slider& slider, bool large = false) {
     return large ? diameter * 3 / 2 : diameter;
 }
 
+inline void layoutFeedbackKnobRow(
+    juce::Rectangle<int> area,
+    const std::array<std::pair<juce::Slider*, SilkscreenIcon*>, 3>& controls) {
+    const int cellWidth = area.getWidth() / static_cast<int>(controls.size());
+    for (const auto& [slider, icon] : controls) {
+        auto cell = area.removeFromLeft(cellWidth).reduced(1, 0);
+        const int iconWidth = juce::jmin(10, cell.getWidth() / 4);
+        auto iconArea = cell.removeFromLeft(iconWidth);
+        icon->setBounds(iconArea.withSizeKeepingCentre(iconWidth, juce::jmin(14, area.getHeight())));
+        const int knobSize = juce::jmin(knobDiameter(*slider), cell.getWidth(), area.getHeight());
+        slider->setBounds(cell.withSizeKeepingCentre(knobSize, knobSize));
+    }
+}
+
+inline juce::Rectangle<int> fitAspectRatio(juce::Rectangle<int> area, float ratio) {
+    const int width = juce::jmin(area.getWidth(), juce::roundToInt(static_cast<float>(area.getHeight()) * ratio));
+    const int height = juce::jmin(area.getHeight(), juce::roundToInt(static_cast<float>(width) / ratio));
+    return area.withSizeKeepingCentre(width, height);
+}
+
+inline void layoutShapeView(juce::Rectangle<int> area, juce::Component& view,
+                            juce::Component& selector, juce::Slider& fold,
+                            juce::Component& foldIcon, juce::Slider& foldOffset,
+                            juce::Component& foldOffsetIcon, juce::Slider& phase,
+                            juce::Component& phaseIcon, int gap) {
+    const int selectorWidth = juce::jlimit(0, area.getWidth() / 3,
+                                           juce::jlimit(24, 90, area.getWidth() / 4));
+    selector.setBounds(area.removeFromRight(selectorWidth));
+    area.removeFromRight(gap);
+
+    const int trackWidth = juce::jlimit(6, 14, area.getWidth() / 10);
+    const int phaseHeight = juce::jlimit(8, 14, area.getHeight() / 6);
+    const int availableWidth = juce::jmax(0, area.getWidth() - 2 * trackWidth);
+    const int availableHeight = juce::jmax(0, area.getHeight() - phaseHeight);
+    const int viewWidth = juce::jmin(availableWidth, juce::roundToInt(static_cast<float>(availableHeight) * 1.6f));
+    const int viewHeight = juce::jmin(availableHeight, juce::roundToInt(static_cast<float>(viewWidth) / 1.6f));
+    auto content = area.withSizeKeepingCentre(viewWidth + 2 * trackWidth, viewHeight + phaseHeight);
+    auto phaseRow = content.removeFromBottom(phaseHeight);
+    phaseRow.removeFromLeft(trackWidth);
+    phaseRow.removeFromRight(trackWidth);
+    phaseIcon.setBounds(phaseRow.removeFromLeft(juce::jmin(phaseHeight, phaseRow.getWidth())));
+    phase.setBounds(phaseRow);
+
+    auto leftTrack = content.removeFromLeft(trackWidth);
+    auto rightTrack = content.removeFromRight(trackWidth);
+    foldIcon.setBounds(leftTrack.removeFromTop(juce::jmin(trackWidth, leftTrack.getHeight())));
+    foldOffsetIcon.setBounds(rightTrack.removeFromTop(juce::jmin(trackWidth, rightTrack.getHeight())));
+    fold.setBounds(leftTrack);
+    foldOffset.setBounds(rightTrack);
+    view.setBounds(content);
+}
+
 inline void syncSliderFromStore(const params::ParameterStore& store,
                                 juce::Slider& slider,
                                 params::ParamId id) {

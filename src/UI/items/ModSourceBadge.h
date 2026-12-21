@@ -36,10 +36,10 @@ public:
 
         // Poignée de glissement (6 points) proportionnelle à la hauteur
         g.setColour(hasActiveRoutes_ ? c.modAmber : c.textMuted);
-        const float dotR   = juce::jlimit(1.4f, 3.2f, h * 0.08f);
+        const float dotR   = juce::jlimit(1.0f, 2.4f, h * 0.08f);
         const float stepX  = dotR * 1.8f;
         const float stepY  = dotR * 1.8f;
-        const float gx     = bounds.getX() + h * 0.22f;
+        const float gx     = bounds.getX() + juce::jlimit(3.0f, 6.0f, h * 0.16f);
         const float cy     = bounds.getCentreY();
 
         for (int row = -1; row <= 1; ++row) {
@@ -51,11 +51,17 @@ public:
         }
 
         // Texte proportionnel à la hauteur de la pastille
-        const float leftPad = gx + stepX + h * 0.16f;
-        const float fontSize = juce::jlimit(9.5f, 22.0f, h * 0.46f);
+        const float leftPad = gx - bounds.getX() + stepX + 3.0f;
+        const auto textBounds = bounds.withTrimmedLeft(leftPad).reduced(2.0f, 0.0f);
+        const float fontSize = juce::jlimit(1.0f, 14.0f, h * 0.70f);
+        auto font = juce::Font(juce::FontOptions(fontSize, juce::Font::bold));
+        const float textWidth = juce::GlyphArrangement::getStringWidth(font, label_);
+        if (textWidth > textBounds.getWidth() * 0.9f && textWidth > 0.0f) {
+            font.setHeight(fontSize * juce::jmax(0.01f, textBounds.getWidth() * 0.9f / textWidth));
+        }
         g.setColour(hasActiveRoutes_ ? c.modAmber : c.textPrimary);
-        g.setFont(juce::FontOptions(fontSize, juce::Font::bold));
-        g.drawText(label_, bounds.withTrimmedLeft(leftPad).reduced(2.0f, 0.0f), juce::Justification::centred);
+        g.setFont(font);
+        g.drawText(label_, textBounds, juce::Justification::centred);
     }
 
     void mouseDown(const juce::MouseEvent& e) override {

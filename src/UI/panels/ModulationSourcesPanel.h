@@ -85,17 +85,23 @@ public:
         voiceModeSelector_.setBounds(area.removeFromBottom(voiceModeH));
         area.removeFromBottom(pad);
 
-        const int cellW = area.getWidth() / 3;
         const int cellH = area.getHeight() / 2;
+        auto placeBadge = [](ModSourceBadge& badge, juce::Rectangle<int> cell) {
+            cell.reduce(1, 1);
+            badge.setBounds(cell.withSizeKeepingCentre(juce::jmin(88, cell.getWidth()),
+                                                       juce::jmin(30, cell.getHeight())));
+        };
 
         auto topRow = area.removeFromTop(cellH);
-        velBadge_.setBounds(topRow.removeFromLeft(cellW).reduced(1));
-        modWheelBadge_.setBounds(topRow.removeFromLeft(cellW).reduced(1));
-        pitchWheelBadge_.setBounds(topRow.reduced(1));
+        const int topCellW = topRow.getWidth() / 3;
+        placeBadge(velBadge_, topRow.removeFromLeft(topCellW));
+        placeBadge(modWheelBadge_, topRow.removeFromLeft(topCellW));
+        placeBadge(pitchWheelBadge_, topRow);
 
-        chanAtBadge_.setBounds(area.removeFromLeft(cellW).reduced(1));
-        polyAtBadge_.setBounds(area.removeFromLeft(cellW).reduced(1));
-        noteBadge_.setBounds(area.reduced(1));
+        const int rowWidth = area.getWidth();
+        placeBadge(chanAtBadge_, area.removeFromLeft(rowWidth / 4));
+        placeBadge(polyAtBadge_, area.removeFromLeft(rowWidth * 45 / 100));
+        placeBadge(noteBadge_, area);
     }
 
 private:

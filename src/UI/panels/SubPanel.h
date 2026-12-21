@@ -41,20 +41,29 @@ public:
         helpers::setupKnob(*this, store_, slewSlider_,       slewIcon_,       binding_.shape.edgeSlew,     { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, phaseSlider_,      phaseIcon_,      binding_.shape.phaseOffset,  { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, stretchSlider_,    stretchIcon_,    binding_.shape.phaseStretch, { .onChanged = repaintShape });
+        foldSlider_.setSliderStyle(juce::Slider::LinearVertical);
+        foldOffsetSlider_.setSliderStyle(juce::Slider::LinearVertical);
+        phaseSlider_.setSliderStyle(juce::Slider::LinearHorizontal);
         helpers::setupKnob(*this, store_, skewSlider_,       skewIcon_,       binding_.shape.skew,         { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, rectifySlider_,    rectifyIcon_,    binding_.shape.rectify,      { .onChanged = repaintShape });
 
-        // Option -2 Octaves (par défaut Off = -1 octave, On = -2 octaves)
+        // -2 Octaves option (Off = -1 octave, On = -2 octaves)
         octaveDownBtn_.onToggleChanged = [this](bool state) {
             store_.commitBaseValueFromUi(binding_.octaveDown, state ? 1.0f : 0.0f);
         };
         addAndMakeVisible(octaveDownBtn_);
 
-        // Groupe Unison (Voices + Detune + Harmonize)
+        // Unison group (Voices + Detune + Harmonize)
         helpers::setupKnob(*this, store_, unisonVoicesSlider_, unisonVoicesIcon_, binding_.unisonVoices,    { .interval = 1.0 });
         helpers::setupKnob(*this, store_, unisonDetuneSlider_, unisonDetuneIcon_, binding_.unisonDetune,    { .interval = 0.001 });
         helpers::setupKnob(*this, store_, unisonHarmSlider_,   unisonHarmIcon_,   binding_.unisonHarmonize, { .interval = 0.001 });
         helpers::setupKnob(*this, store_, unisonSpreadSlider_, unisonSpreadIcon_, binding_.unisonSpread,    { .interval = 0.001 });
+        helpers::setupKnob(*this, store_, feedbackAmountSlider_, feedbackAmountIcon_, binding_.feedbackAmount,
+                   { .bipolar = true, .interval = 0.001 });
+        helpers::setupKnob(*this, store_, feedbackTransposeSlider_, feedbackTransposeIcon_, binding_.feedbackTranspose,
+                   { .bipolar = true, .interval = 1.0 });
+        helpers::setupKnob(*this, store_, feedbackTuneSlider_, feedbackTuneIcon_, binding_.feedbackTune,
+                   { .bipolar = true, .interval = 0.5 });
 
         syncFromStore();
     }
@@ -84,6 +93,9 @@ public:
         helpers::syncSliderFromStore(store_, unisonDetuneSlider_, binding_.unisonDetune);
         helpers::syncSliderFromStore(store_, unisonHarmSlider_,   binding_.unisonHarmonize);
         helpers::syncSliderFromStore(store_, unisonSpreadSlider_, binding_.unisonSpread);
+        helpers::syncSliderFromStore(store_, feedbackAmountSlider_, binding_.feedbackAmount);
+        helpers::syncSliderFromStore(store_, feedbackTransposeSlider_, binding_.feedbackTranspose);
+        helpers::syncSliderFromStore(store_, feedbackTuneSlider_, binding_.feedbackTune);
     }
 
     void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
@@ -109,6 +121,9 @@ public:
         helpers::updateSliderModArc(store_, unisonDetuneSlider_, binding_.unisonDetune,       modValues);
         helpers::updateSliderModArc(store_, unisonHarmSlider_,   binding_.unisonHarmonize,    modValues);
         helpers::updateSliderModArc(store_, unisonSpreadSlider_, binding_.unisonSpread, modValues);
+        helpers::updateSliderModArc(store_, feedbackAmountSlider_, binding_.feedbackAmount, modValues);
+        helpers::updateSliderModArc(store_, feedbackTransposeSlider_, binding_.feedbackTranspose, modValues);
+        helpers::updateSliderModArc(store_, feedbackTuneSlider_, binding_.feedbackTune, modValues);
     }
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
@@ -151,6 +166,9 @@ public:
         helpers::registerSliderTooltip(store_, overlay, unisonDetuneSlider_, binding_.unisonDetune,       fmt, "Drag: Unison Stereo Detune | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, unisonHarmSlider_,   binding_.unisonHarmonize,    fmt, "Drag: Unison Harmonic Spread | Double-click: 0%");
         helpers::registerSliderTooltip(store_, overlay, unisonSpreadSlider_, binding_.unisonSpread, fmt, "Drag: Unison Stereo Spread (0% Mono .. 100% Wide) | Double-click: 85%");
+        helpers::registerSliderTooltip(store_, overlay, feedbackAmountSlider_, binding_.feedbackAmount, fmt, "Drag: Sub Feedback Amount (-100% .. +100%) | Double-click: 0%");
+        helpers::registerSliderTooltip(store_, overlay, feedbackTransposeSlider_, binding_.feedbackTranspose, fmt, "Drag: Sub Feedback Pitch (Semitones) | Double-click: 0 st");
+        helpers::registerSliderTooltip(store_, overlay, feedbackTuneSlider_, binding_.feedbackTune, fmt, "Drag: Sub Feedback Fine Tune (Cents) | Double-click: 0 ct");
     }
 
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
@@ -169,6 +187,9 @@ public:
         dragOverlay.registerTarget(unisonDetuneSlider_, binding_.unisonDetune);
         dragOverlay.registerTarget(unisonHarmSlider_,   binding_.unisonHarmonize);
         dragOverlay.registerTarget(unisonSpreadSlider_, binding_.unisonSpread);
+        dragOverlay.registerTarget(feedbackAmountSlider_, binding_.feedbackAmount);
+        dragOverlay.registerTarget(feedbackTransposeSlider_, binding_.feedbackTranspose);
+        dragOverlay.registerTarget(feedbackTuneSlider_, binding_.feedbackTune);
     }
 
     void lookAndFeelChanged() override { repaint(); }
@@ -203,22 +224,29 @@ public:
     void resized() override {
         const int pad = juce::jmax(4, getHeight() / 36);
         auto area = getLocalBounds().reduced(pad);
-        area.removeFromTop(juce::jmax(16, getHeight() / 12));
+        const int titleH = juce::jmax(16, getHeight() / 12);
+        auto titleRow = area.removeFromTop(titleH).reduced(1, 0);
+        auto feedbackArea = titleRow.removeFromRight(juce::jmin(150, titleRow.getWidth() / 2));
+        helpers::layoutFeedbackKnobRow(feedbackArea, {{
+            { &feedbackAmountSlider_, &feedbackAmountIcon_ },
+            { &feedbackTransposeSlider_, &feedbackTransposeIcon_ },
+            { &feedbackTuneSlider_, &feedbackTuneIcon_ }
+        }});
 
-        const int rightW = juce::jmax(112, static_cast<int>(area.getWidth() * 0.30f));
+        const int rightW = juce::jmax(68, static_cast<int>(area.getWidth() * 0.30f));
         auto rightArea = area.removeFromRight(rightW);
         area.removeFromRight(pad * 2);
 
-        // Haut droite : bouton -OCT (-1 / -2 octaves)
+        // Upper right: -OCT button (-1 / -2 octaves)
         const int octH = juce::jmax(22, rightArea.getHeight() / 4);
         octaveDownBtn_.setBounds(rightArea.removeFromTop(octH));
         rightArea.removeFromTop(pad);
 
-        // Bas droite : groupe UNISON
+        // Lower right: UNISON group
         unisonGroupBounds_ = rightArea;
         auto placeGroupCell = [](juce::Rectangle<int> cell, juce::Slider& s, SilkscreenIcon& icon) {
             icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 4)));
-            const int sz = helpers::knobDiameter(s);
+            const int sz = juce::jmin(helpers::knobDiameter(s), cell.getWidth(), cell.getHeight());
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
         auto unisonInner = unisonGroupBounds_.withTrimmedTop(juce::jmax(13, unisonGroupBounds_.getHeight() / 6)).reduced(2, 2);
@@ -228,35 +256,27 @@ public:
         placeGroupCell(unisonInner.removeFromLeft(uniColW), unisonHarmSlider_,   unisonHarmIcon_);
         placeGroupCell(unisonInner,                         unisonSpreadSlider_, unisonSpreadIcon_);
 
-        // Bas gauche : 9 mini-knobs
         const int knobsH = juce::jmax(34, static_cast<int>(area.getHeight() * 0.22f));
         auto knobsArea = area.removeFromBottom(knobsH);
-        const int colW = knobsArea.getWidth() / 9;
+        const int colW = knobsArea.getWidth() / 6;
 
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW);
             icon.setBounds(cell.removeFromTop(juce::jmax(11, cell.getHeight() / 3)));
-            const int sz = helpers::knobDiameter(s);
+            const int sz = juce::jmin(helpers::knobDiameter(s), cell.getWidth(), cell.getHeight());
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
 
         placeKnobCol(bendSlider_,       bendIcon_);
-        placeKnobCol(foldSlider_,       foldIcon_);
-        placeKnobCol(foldOffsetSlider_, foldOffsetIcon_);
         placeKnobCol(shapeParamSlider_, shapeParamIcon_);
         placeKnobCol(slewSlider_,       slewIcon_);
-        placeKnobCol(phaseSlider_,      phaseIcon_);
         placeKnobCol(stretchSlider_,    stretchIcon_);
         placeKnobCol(skewSlider_,       skewIcon_);
         placeKnobCol(rectifySlider_,    rectifyIcon_);
 
         area.removeFromBottom(pad);
-        const int selectorW = juce::jlimit(64, 140, static_cast<int>(area.getWidth() * 0.19f));
-        shapeSelector_.setBounds(area.removeFromRight(selectorW));
-        area.removeFromRight(pad);
-        const int viewW = juce::jmin(area.getWidth(), juce::roundToInt(static_cast<float>(area.getHeight()) * 1.6f));
-        const int viewH = juce::jmin(area.getHeight(), juce::roundToInt(static_cast<float>(viewW) / 1.6f));
-        shapeView_.setBounds(area.withSizeKeepingCentre(viewW, viewH));
+        helpers::layoutShapeView(area, shapeView_, shapeSelector_, foldSlider_, foldIcon_,
+                     foldOffsetSlider_, foldOffsetIcon_, phaseSlider_, phaseIcon_, pad);
     }
 
 private:
@@ -269,7 +289,8 @@ private:
     juce::Slider bendSlider_, foldSlider_, foldOffsetSlider_, shapeParamSlider_, slewSlider_;
     juce::Slider phaseSlider_, stretchSlider_, skewSlider_, rectifySlider_;
     juce::Slider unisonVoicesSlider_, unisonDetuneSlider_, unisonHarmSlider_, unisonSpreadSlider_;
- 
+    juce::Slider feedbackAmountSlider_, feedbackTransposeSlider_, feedbackTuneSlider_;
+
     IconToggleButton octaveDownBtn_{ KnobIconType::Transpose };
 
     SilkscreenIcon bendIcon_{ KnobIconType::Bend };
@@ -285,6 +306,9 @@ private:
     SilkscreenIcon unisonDetuneIcon_{ KnobIconType::UnisonDetune };
     SilkscreenIcon unisonHarmIcon_{ KnobIconType::UnisonHarmonize };
     SilkscreenIcon unisonSpreadIcon_{ KnobIconType::Width };
+    SilkscreenIcon feedbackAmountIcon_{ KnobIconType::Level };
+    SilkscreenIcon feedbackTransposeIcon_{ KnobIconType::Transpose };
+    SilkscreenIcon feedbackTuneIcon_{ KnobIconType::Tune };
     juce::Rectangle<int> unisonGroupBounds_;
 };
 } // namespace shield::ui

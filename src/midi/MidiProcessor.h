@@ -4,6 +4,7 @@
 #include "midi/MidiCcMap.h"
 #include "parameters/ParameterStore.h"
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <juce_audio_basics/juce_audio_basics.h>
 
@@ -17,12 +18,13 @@ public:
         channelLastNote_.fill(-1);
         rpnMsb_.fill(0x7F);
         rpnLsb_.fill(0x7F);
-        mpeEnabled_ = false;
+        setMpeEnabled(false);
         engine.reset();
     }
 
-    void setMpeEnabled(bool enabled) noexcept { mpeEnabled_ = enabled; }
-    bool isMpeEnabled() const noexcept { return mpeEnabled_; }
+    static_assert(std::atomic<bool>::is_always_lock_free);
+    void setMpeEnabled(bool enabled) noexcept { mpeEnabled_.store(enabled, std::memory_order_relaxed); }
+    bool isMpeEnabled() const noexcept { return mpeEnabled_.load(std::memory_order_relaxed); }
 
     void processMessage(const juce::MidiMessage& msg,
                         MidiCcMap& ccMap,
@@ -70,7 +72,7 @@ public:
                 if (cc == 101) { rpnMsb_[cIdx] = static_cast<std::uint8_t>(val); return; }
                 if (cc == 100) { rpnLsb_[cIdx] = static_cast<std::uint8_t>(val); return; }
                 if (cc == 6 && rpnMsb_[cIdx] == 0 && rpnLsb_[cIdx] == 6) {
-                    mpeEnabled_ = (val > 0);
+                    setMpeEnabled(val > 0);
                     return;
                 }
             }
@@ -86,7 +88,7 @@ public:
                 engine.setModWheel(norm);
             } else if (cc == 64) {
                 handleSustainPedal(val >= 64, store, engine);
-            } else if (mpeEnabled_ && ch >= 2 && cc == 74) {
+            } else if (isMpeEnabled() && ch >= 2 && cc == 74) {
                 const int note = channelLastNote_[static_cast<std::size_t>(ch - 1)];
                 if (note >= 0) engine.setPolyAftertouch(note, norm);
             }
@@ -95,7 +97,7 @@ public:
 
         if (msg.isPitchWheel()) {
             const float bipolar = (static_cast<float>(msg.getPitchWheelValue()) - 8192.0f) / 8192.0f;
-            if (mpeEnabled_ && ch >= 2 && ch <= 16) {
+            if (isMpeEnabled() && ch >= 2 && ch <= 16) {
                 const int note = channelLastNote_[static_cast<std::size_t>(ch - 1)];
                 if (note >= 0) engine.setPerNotePitchBend(note, bipolar * 48.0f);
             } else {
@@ -106,7 +108,7 @@ public:
 
         if (msg.isChannelPressure()) {
             const float norm = static_cast<float>(msg.getChannelPressureValue()) / 127.0f;
-            if (mpeEnabled_ && ch >= 2 && ch <= 16) {
+            if (isMpeEnabled() && ch >= 2 && ch <= 16) {
                 const int note = channelLastNote_[static_cast<std::size_t>(ch - 1)];
                 if (note >= 0) engine.setPolyAftertouch(note, norm);
             } else {
@@ -147,7 +149,7 @@ private:
     }
 
     bool sustainDown_{ false };
-    bool mpeEnabled_{ false };
+    std::atomic<bool> mpeEnabled_{ false };
     std::array<bool, 128> sustainedNotes_{};
     std::array<int, 16> channelLastNote_{ -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
     std::array<std::uint8_t, 16> rpnMsb_{};

@@ -29,6 +29,7 @@ enum class ParamId : std::uint16_t {
     Osc1UnisonDetune,
     Osc1UnisonHarmonize,
     Osc1UnisonSpread,
+    Osc1PitchBendRange,
 
     // --- Oscillateur 2 ---
     Osc2Shape,
@@ -49,6 +50,7 @@ enum class ParamId : std::uint16_t {
     Osc2UnisonDetune,
     Osc2UnisonHarmonize,
     Osc2UnisonSpread,
+    Osc2PitchBendRange,
 
     // --- Sub Oscillator (chaîne Shape complète, -1 / -2 octaves, sans Pitch/Tune) ---
     SubShape,
@@ -106,7 +108,7 @@ enum class ParamId : std::uint16_t {
     FormantResonance,
     FormantMix,
     FormantSpread,
-    
+
     // --- Enveloppe 1 : AMP (5 étages AHDSR) ---
     Env1Attack,
     Env1Hold,
@@ -207,6 +209,10 @@ enum class ParamId : std::uint16_t {
     FxCompEnabled, FxCompMode, FxCompThreshold, FxCompRatio, FxCompMakeup, FxCompMix,
     FxLimiterEnabled, FxLimiterMode, FxLimiterThreshold, FxLimiterCeiling, FxLimiterRelease,
 
+    Osc1FeedbackAmount, Osc1FeedbackTranspose, Osc1FeedbackTune,
+    Osc2FeedbackAmount, Osc2FeedbackTranspose, Osc2FeedbackTune,
+    SubFeedbackAmount, SubFeedbackTranspose, SubFeedbackTune,
+
     Count
 };
 
@@ -292,6 +298,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Osc1EdgeSlew:     return "osc1.edge_slew";
         case ParamId::Osc1PitchSemis:   return "osc1.pitch_semis";
         case ParamId::Osc1PitchCents:   return "osc1.pitch_cents";
+        case ParamId::Osc1PitchBendRange: return "osc1.pitch_bend_range";
         case ParamId::Osc1PhaseOffset:  return "osc1.phase_offset";
         case ParamId::Osc1PhaseStretch: return "osc1.phase_stretch";
         case ParamId::Osc1Bend:         return "osc1.bend";
@@ -311,6 +318,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Osc2EdgeSlew:        return "osc2.edge_slew";
         case ParamId::Osc2PitchSemis:      return "osc2.pitch_semis";
         case ParamId::Osc2PitchCents:      return "osc2.pitch_cents";
+        case ParamId::Osc2PitchBendRange:  return "osc2.pitch_bend_range";
         case ParamId::Osc2PhaseOffset:     return "osc2.phase_offset";
         case ParamId::Osc2PhaseStretch:    return "osc2.phase_stretch";
         case ParamId::Osc2Bend:            return "osc2.bend";
@@ -466,6 +474,16 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::FxLimiterThreshold: return "fx.limiter.threshold";
         case ParamId::FxLimiterCeiling:   return "fx.limiter.ceiling";
         case ParamId::FxLimiterRelease:   return "fx.limiter.release";
+
+        case ParamId::Osc1FeedbackAmount:    return "osc1.feedback_amount";
+        case ParamId::Osc1FeedbackTranspose: return "osc1.feedback_transpose";
+        case ParamId::Osc1FeedbackTune:      return "osc1.feedback_tune";
+        case ParamId::Osc2FeedbackAmount:    return "osc2.feedback_amount";
+        case ParamId::Osc2FeedbackTranspose: return "osc2.feedback_transpose";
+        case ParamId::Osc2FeedbackTune:      return "osc2.feedback_tune";
+        case ParamId::SubFeedbackAmount:     return "sub.feedback_amount";
+        case ParamId::SubFeedbackTranspose:  return "sub.feedback_transpose";
+        case ParamId::SubFeedbackTune:       return "sub.feedback_tune";
 
         default:                        return "unknown";
     }

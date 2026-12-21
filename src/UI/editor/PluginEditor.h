@@ -47,7 +47,7 @@ private:
     void timerCallback() override;
     void syncControlsFromStore();
     void openGlobalMidiMenu();
-    
+
     juce::Image logoImage_;
     app::ShieldAudioProcessor& processor_;
     ShieldLookAndFeel lookAndFeel_;
@@ -87,7 +87,7 @@ private:
     juce::Slider masterBpmSlider_;
     std::unique_ptr<juce::MouseListener> bpmMenuListener_;
     void openMasterBpmMenu();
-    
+
     std::array<std::unique_ptr<LfoPanel>, 8> lfoPanels_;
 
     MidiKeyboard midiKeyboard_;
@@ -101,6 +101,7 @@ private:
 
     std::optional<params::ParamId> wasLearningParam_;
     juce::TextButton midiMenuButton_{ "MIDI" };
+    juce::TextButton mpeButton_{ "MPE" };
 
     std::array<std::unique_ptr<fx_detail::FxTitleDragListener>, 5> fxDragListeners_;
     juce::Rectangle<int> fxRowBounds_;

@@ -66,12 +66,11 @@ public:
             const bool isHovered   = (i == hoveredIndex_);
             const bool isModTarget = (isBarModulated && i == modulatedIndex_ && !isSelected);
 
-            g.setColour(isSelected ? c.controlHover
-                                   : (isHovered ? c.subPanelBg : c.plotBg));
+            g.setColour(isHovered ? c.subPanelBg : c.plotBg);
             g.fillRect(cell);
 
-            if (isSelected || isHovered) {
-                g.setColour(isSelected ? c.accentCyan : c.borderMid);
+            if (isHovered && !isSelected) {
+                g.setColour(c.borderMid);
                 g.drawRect(cell.reduced(0.5f), 1.0f);
             }
 

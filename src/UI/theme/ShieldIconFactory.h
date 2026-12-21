@@ -18,6 +18,7 @@ enum class KnobIconType {
     Rectify,
     Transpose,
     Tune,
+    PitchBend,
     UnisonVoices,
     UnisonDetune,
     UnisonHarmonize,
@@ -109,6 +110,14 @@ struct ShieldIconFactory {
                 p.startNewSubPath(0.8f, 0.3f); p.lineTo(0.8f, 0.7f);
                 break;
 
+            case KnobIconType::PitchBend:
+                p.startNewSubPath(0.25f, 0.25f); p.lineTo(0.0f, 0.5f); p.lineTo(0.25f, 0.75f);
+                p.startNewSubPath(0.0f, 0.5f);   p.lineTo(1.0f, 0.5f);
+                p.startNewSubPath(0.75f, 0.25f); p.lineTo(1.0f, 0.5f); p.lineTo(0.75f, 0.75f);
+                p.applyTransform(juce::AffineTransform::rotation(-juce::MathConstants<float>::halfPi,
+                                                                  0.5f, 0.5f));
+                break;
+
             case KnobIconType::UnisonVoices:
                 p.startNewSubPath(0.0f, 0.8f);  p.quadraticTo(0.35f, 0.05f, 0.7f, 0.8f);
                 p.startNewSubPath(0.15f, 0.8f); p.quadraticTo(0.5f, 0.05f, 0.85f, 0.8f);
@@ -151,10 +160,10 @@ struct ShieldIconFactory {
                 break;
 
             case KnobIconType::ThemeDark:
-                // Croissant de lune net (deux arcs Bézier jointifs)
-                p.startNewSubPath(0.22f, 0.12f);
-                p.cubicTo(1.10f, 0.12f, 1.10f, 0.88f, 0.22f, 0.88f);
-                p.cubicTo(0.60f, 0.73f, 0.60f, 0.27f, 0.22f, 0.12f);
+                p.startNewSubPath(0.32f, 0.12f);
+                p.cubicTo(0.5299f, 0.12f, 0.70f, 0.2901f, 0.70f, 0.50f);
+                p.cubicTo(0.70f, 0.7099f, 0.5299f, 0.88f, 0.32f, 0.88f);
+                p.cubicTo(0.56f, 0.72f, 0.56f, 0.28f, 0.32f, 0.12f);
                 p.closeSubPath();
                 break;
 

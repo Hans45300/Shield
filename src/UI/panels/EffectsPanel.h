@@ -29,7 +29,23 @@ inline void drawPanelFrame(juce::Graphics& g, juce::Rectangle<int> bounds, const
     const float titleFont = juce::jlimit(9.5f, 15.0f, static_cast<float>(bounds.getHeight()) * 0.095f);
     g.setColour(enabled ? c.accentCyan : c.textMuted);
     g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
-    g.drawText(title, 26, 3, 95, juce::jmax(15, bounds.getHeight() / 6), juce::Justification::centredLeft);
+    g.drawText(title, 32, 3, 89, juce::jmax(15, bounds.getHeight() / 6), juce::Justification::centredLeft);
+}
+
+inline void drawGainReductionMeter(juce::Graphics& g, juce::Rectangle<int> bounds, float gainReductionDb) {
+    const auto& c = theme::current();
+    const auto meter = juce::Rectangle<float>(8.0f,
+                                               static_cast<float>(bounds.getHeight() - 7),
+                                               static_cast<float>(juce::jmax(0, bounds.getWidth() - 16)),
+                                               3.0f);
+    g.setColour(c.trackBg);
+    g.fillRoundedRectangle(meter, 1.5f);
+    const float grNorm = juce::jlimit(0.0f, 1.0f, gainReductionDb / 18.0f);
+    if (grNorm > 0.005f) {
+        g.setColour(c.modAmber);
+        const float barW = meter.getWidth() * grNorm;
+        g.fillRoundedRectangle(meter.getRight() - barW, meter.getY(), barW, meter.getHeight(), 1.5f);
+    }
 }
 
 struct FxTitleDragCallbacks {
@@ -68,7 +84,7 @@ public:
 private:
     bool isInTitleZone(juce::Point<int> pt) const noexcept {
         const int headerH = juce::jmax(16, owner_.getHeight() / 6);
-        return pt.y >= 0 && pt.y <= headerH + 2 && pt.x >= 24 && pt.x <= juce::jmin(115, owner_.getWidth() - 62);
+        return pt.y >= 0 && pt.y <= headerH + 2 && pt.x >= 30 && pt.x <= juce::jmin(115, owner_.getWidth() - 62);
     }
     juce::Component& owner_;
     FxTitleDragCallbacks cb_;
@@ -77,7 +93,8 @@ private:
 
 inline void layoutHeaderAndKnobs(juce::Rectangle<int> localBounds, IconToggleButton& powerBtn,
                                  juce::Component* modeComp, int modeWidth,
-                                 std::initializer_list<std::pair<juce::Slider*, SilkscreenIcon*>> knobs) {
+                                 std::initializer_list<std::pair<juce::Slider*, SilkscreenIcon*>> knobs,
+                                 int bottomReservedHeight = 0) {
     const int pad = juce::jmax(3, localBounds.getHeight() / 28);
     auto area = localBounds.reduced(pad);
     const int headerH = juce::jmax(16, localBounds.getHeight() / 6);
@@ -87,6 +104,7 @@ inline void layoutHeaderAndKnobs(juce::Rectangle<int> localBounds, IconToggleBut
         modeComp->setBounds(header.removeFromRight(juce::jmin(header.getWidth() - 45, modeWidth)));
     }
     area.removeFromTop(pad);
+    if (bottomReservedHeight > 0) area.removeFromBottom(bottomReservedHeight);
 
     const int n = static_cast<int>(knobs.size());
     if (n == 0) return;
@@ -477,22 +495,12 @@ public:
     }
     void paint(juce::Graphics& g) override {
         fx_detail::drawPanelFrame(g, getLocalBounds(), "COMP", powerBtn_.getToggleState());
-        const auto& c = theme::current();
-        const int headerH = juce::jmax(16, getHeight() / 6);
-        const auto meter = juce::Rectangle<float>(8.0f, static_cast<float>(headerH + 3), static_cast<float>(getWidth() - 16), 3.0f);
-        g.setColour(c.trackBg);
-        g.fillRoundedRectangle(meter, 1.5f);
-        const float grNorm = juce::jlimit(0.0f, 1.0f, grDb_ / 18.0f);
-        if (grNorm > 0.005f) {
-            g.setColour(c.modAmber);
-            const float barW = meter.getWidth() * grNorm;
-            g.fillRoundedRectangle(meter.getRight() - barW, meter.getY(), barW, meter.getHeight(), 1.5f);
-        }
+        fx_detail::drawGainReductionMeter(g, getLocalBounds(), grDb_);
     }
     void resized() override {
         fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 56,
             { { &threshSlider_, &threshIcon_ }, { &ratioSlider_, &ratioIcon_ },
-              { &makeupSlider_, &makeupIcon_ }, { &mixSlider_, &mixIcon_ } });
+              { &makeupSlider_, &makeupIcon_ }, { &mixSlider_, &mixIcon_ } }, 10);
     }
 private:
     static std::vector<IconChoiceItem> buildModes() {
@@ -555,21 +563,11 @@ public:
     }
     void paint(juce::Graphics& g) override {
         fx_detail::drawPanelFrame(g, getLocalBounds(), "LIMITER", powerBtn_.getToggleState());
-        const auto& c = theme::current();
-        const int headerH = juce::jmax(16, getHeight() / 6);
-        const auto meter = juce::Rectangle<float>(8.0f, static_cast<float>(headerH + 3), static_cast<float>(getWidth() - 16), 3.0f);
-        g.setColour(c.trackBg);
-        g.fillRoundedRectangle(meter, 1.5f);
-        const float grNorm = juce::jlimit(0.0f, 1.0f, grDb_ / 18.0f);
-        if (grNorm > 0.005f) {
-            g.setColour(c.modAmber);
-            const float barW = meter.getWidth() * grNorm;
-            g.fillRoundedRectangle(meter.getRight() - barW, meter.getY(), barW, meter.getHeight(), 1.5f);
-        }
+        fx_detail::drawGainReductionMeter(g, getLocalBounds(), grDb_);
     }
     void resized() override {
         fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 58,
-            { { &threshSlider_, &threshIcon_ }, { &ceilSlider_, &ceilIcon_ }, { &relSlider_, &relIcon_ } });
+            { { &threshSlider_, &threshIcon_ }, { &ceilSlider_, &ceilIcon_ }, { &relSlider_, &relIcon_ } }, 10);
     }
 private:
     static std::vector<IconChoiceItem> buildModes() {

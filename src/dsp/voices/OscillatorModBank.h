@@ -18,6 +18,12 @@ enum class OscModWarpMode : std::uint8_t { BendMod = 0, FoldMod = 1 };
 enum class OscModAmpMode : std::uint8_t { RingMod = 0, AmpMod = 1 };
 enum class OscModSyncMode : std::uint8_t { Off = 0, HardSync = 1, SoftSync = 2 };
 
+struct OscillatorFeedbackParams {
+    Sample feedbackAmount{ static_cast<Sample>(0.0) };
+    Sample feedbackPitchSemitones{ static_cast<Sample>(0.0) };
+    Sample feedbackFineTuneCents{ static_cast<Sample>(0.0) };
+};
+
 struct OscModParams {
     OscModSource source{ OscModSource::Osc2 };
     OscModFmMode fmMode{ OscModFmMode::PhaseMod };
@@ -35,6 +41,7 @@ struct OscModParams {
 class OscillatorModBank {
 public:
     static constexpr std::size_t kMax2xBlockSize = kMaxBlockSize * 2;
+    static constexpr std::size_t kMaxFeedbackDelaySamples = 8192;
 
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
@@ -59,6 +66,7 @@ public:
         osc2GainR_.initialized = false;
         subGainL_.initialized = false;
         subGainR_.initialized = false;
+        for (auto& feedback : feedbackLoops_) feedback.reset();
     }
 
     void render(Sample midiNote,
@@ -66,6 +74,7 @@ public:
                 const BaseShapeParams& osc2Shape, Sample osc2Slew, const OscillatorBlockInput& osc2InBase, Sample osc2Pan,
                 const BaseShapeParams& subShape,  Sample subSlew,  const OscillatorBlockInput& subInBase,  Sample subPan,
                 const OscModParams& mod,
+                const std::array<OscillatorFeedbackParams, 3>& feedback,
                 Sample* alignedOutL, Sample* alignedOutR,
                 std::size_t numSamples) noexcept {
         const bool hasFm   = std::abs(mod.fmDepth) > 1e-5f;
@@ -75,6 +84,20 @@ public:
         const bool use2x   = hasFm || hasWarp || hasAmp || hasSync;
 
         const Sample activeRate = use2x ? (sampleRate_ * 2.0f) : sampleRate_;
+        const Sample maxDelay = static_cast<Sample>(kMaxFeedbackDelaySamples) * (activeRate / sampleRate_) - 2.0f;
+        std::array<Sample, 3> feedbackDelaySamples{};
+        for (std::size_t i = 0; i < feedback.size(); ++i) {
+            const auto& params = feedback[i];
+            const Sample transpose = std::isfinite(params.feedbackPitchSemitones)
+                ? math::clamp(params.feedbackPitchSemitones, -24.0f, 24.0f) : 0.0f;
+            const Sample tune = std::isfinite(params.feedbackFineTuneCents)
+                ? math::clamp(params.feedbackFineTuneCents, -100.0f, 100.0f) * 0.01f : 0.0f;
+            const Sample note = math::clamp(midiNote + transpose + tune, -126.0f, 126.0f);
+            const Sample frequency = midiNoteToFrequency(note);
+            const Sample delay = (std::isfinite(frequency) && frequency > 0.0f)
+                ? activeRate / frequency : maxDelay;
+            feedbackDelaySamples[i] = math::clamp(delay, 2.0f, maxDelay);
+        }
         osc1_.setSampleRate(activeRate);
         osc2_.setSampleRate(activeRate);
         subOsc_.setSampleRate(activeRate);
@@ -87,7 +110,7 @@ public:
             renderAtRate(sampleRate_, in1, osc1Shape, osc1Slew, osc1Pan,
                          in2, osc2Shape, osc2Slew, osc2Pan,
                          inSub, subShape, subSlew, subPan,
-                         mod, alignedOutL, alignedOutR, numSamples);
+                         mod, feedback, feedbackDelaySamples, alignedOutL, alignedOutR, numSamples);
             return;
         }
 
@@ -99,7 +122,7 @@ public:
         renderAtRate(activeRate, in1, osc1Shape, osc1Slew, osc1Pan,
                      in2, osc2Shape, osc2Slew, osc2Pan,
                      inSub, subShape, subSlew, subPan,
-                     mod, osOutL_.data(), osOutR_.data(), n2x);
+                 mod, feedback, feedbackDelaySamples, osOutL_.data(), osOutR_.data(), n2x);
 
         decimatorL_.processBlock(osOutL_.data(), alignedOutL, numSamples);
         decimatorR_.processBlock(osOutR_.data(), alignedOutR, numSamples);
@@ -136,7 +159,10 @@ private:
                       OscillatorBlockInput& in1, const BaseShapeParams& osc1Shape, Sample osc1Slew, Sample osc1Pan,
                       OscillatorBlockInput& in2, const BaseShapeParams& osc2Shape, Sample osc2Slew, Sample osc2Pan,
                       OscillatorBlockInput& inSub, const BaseShapeParams& subShape, Sample subSlew, Sample subPan,
-                      const OscModParams& mod, Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
+                      const OscModParams& mod,
+                      const std::array<OscillatorFeedbackParams, 3>& feedback,
+                      const std::array<Sample, 3>& feedbackDelaySamples,
+                      Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
         const Sample targetLevel1 = math::clamp(in1.level, 0.0f, 1.0f);
         const Sample targetLevel2 = math::clamp(in2.level, 0.0f, 1.0f);
         const Sample targetSubLevel = math::clamp(inSub.level, 0.0f, 1.0f);
@@ -150,7 +176,8 @@ private:
             renderSampleCoupled(rate, osc1Shape, osc1Slew, in1, osc1Pan,
                                 osc2Shape, osc2Slew, in2, osc2Pan,
                                 subShape, subSlew, inSub, subPan,
-                                mod, targetLevel1, targetLevel2, targetSubLevel,
+                                mod, feedback, feedbackDelaySamples,
+                                targetLevel1, targetLevel2, targetSubLevel,
                                 outL, outR, numSamples);
             return;
         }
@@ -187,6 +214,7 @@ private:
         if (hasAmp) { applyAmpOrRingMod(outL, outR, modL, modR, mod, numSamples); }
 
         mixSmoothedSources(rate,
+                           feedback, feedbackDelaySamples,
                            targetLevel1, osc1Pan,
                            targetLevel2, osc2Pan,
                            targetSubLevel, subPan,
@@ -200,6 +228,8 @@ private:
                              const BaseShapeParams& osc2Shape, Sample osc2Slew, OscillatorBlockInput& in2, Sample osc2Pan,
                              const BaseShapeParams& subShape,  Sample subSlew,  OscillatorBlockInput& inSub, Sample subPan,
                              const OscModParams& mod,
+                             const std::array<OscillatorFeedbackParams, 3>& feedback,
+                             const std::array<Sample, 3>& feedbackDelaySamples,
                              Sample targetLevel1, Sample targetLevel2, Sample targetSubLevel,
                              Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
         if (needsSource(targetSubLevel, subGainL_, subGainR_)
@@ -258,17 +288,19 @@ private:
             if (mod.ampMix > 1e-5f) {
                 const Sample mL = (mod.source == OscModSource::Sub) ? subBufL_[i] : s2L;
                 const Sample mR = (mod.source == OscModSource::Sub) ? subBufR_[i] : s2R;
-                const Sample ringL = (mod.ampMode == OscModAmpMode::RingMod) ? (s1L * mL) : (s1L * (0.5f + 0.5f * mL));
-                const Sample ringR = (mod.ampMode == OscModAmpMode::RingMod) ? (s1R * mR) : (s1R * (0.5f + 0.5f * mR));
+                const Sample ringL = (mod.ampMode == OscModAmpMode::RingMod)
+                    ? (s1L * mL) : (s1L * (0.5f + 0.5f * mL));
+                const Sample ringR = (mod.ampMode == OscModAmpMode::RingMod)
+                    ? (s1R * mR) : (s1R * (0.5f + 0.5f * mR));
                 s1L += mod.ampMix * (ringL - s1L);
                 s1R += mod.ampMix * (ringR - s1R);
             }
-
             outL[i] = s1L;
             outR[i] = s1R;
         }
 
         mixSmoothedSources(rate,
+                           feedback, feedbackDelaySamples,
                            targetLevel1, osc1Pan,
                            targetLevel2, osc2Pan,
                            targetSubLevel, subPan,
@@ -279,6 +311,8 @@ private:
     }
     void mixSmoothedSources(
         Sample rate,
+        const std::array<OscillatorFeedbackParams, 3>& feedback,
+        const std::array<Sample, 3>& feedbackDelaySamples,
         Sample targetLevel1, Sample targetPan1,
         Sample targetLevel2, Sample targetPan2,
         Sample targetSubLevel, Sample targetSubPan,
@@ -290,6 +324,8 @@ private:
             static_cast<Sample>(1.0) -
             std::exp(static_cast<Sample>(-1.0) /
                      (rate * static_cast<Sample>(0.005)));
+        const Sample feedbackSmoothing = static_cast<Sample>(1.0) -
+            std::exp(static_cast<Sample>(-1.0) / (rate * static_cast<Sample>(0.005)));
 
         Sample target1L = 0.0f, target1R = 0.0f;
         Sample target2L = 0.0f, target2R = 0.0f;
@@ -314,16 +350,77 @@ private:
             advanceGain(subGainL_, targetSubL, coefficient);
             advanceGain(subGainR_, targetSubR, coefficient);
 
-            const Sample osc1L = outL[i];
-            const Sample osc1R = outR[i];
-            outL[i] = osc1L * osc1GainL_.current
-                    + osc2L[i] * osc2GainL_.current
-                    + subL[i] * subGainL_.current;
-            outR[i] = osc1R * osc1GainR_.current
-                    + osc2R[i] * osc2GainR_.current
-                    + subR[i] * subGainR_.current;
+            const auto source1 = feedbackLoops_[0].process(
+                outL[i] * osc1GainL_.current, outR[i] * osc1GainR_.current,
+                feedback[0].feedbackAmount, feedbackDelaySamples[0], feedbackSmoothing);
+            const auto source2 = feedbackLoops_[1].process(
+                osc2L[i] * osc2GainL_.current, osc2R[i] * osc2GainR_.current,
+                feedback[1].feedbackAmount, feedbackDelaySamples[1], feedbackSmoothing);
+            const auto sourceSub = feedbackLoops_[2].process(
+                subL[i] * subGainL_.current, subR[i] * subGainR_.current,
+                feedback[2].feedbackAmount, feedbackDelaySamples[2], feedbackSmoothing);
+            outL[i] = source1[0] + source2[0] + sourceSub[0];
+            outR[i] = source1[1] + source2[1] + sourceSub[1];
         }
     }
+
+    struct FeedbackLoop {
+        static constexpr std::size_t kBufferSize = kMaxFeedbackDelaySamples * 2;
+
+        void reset() noexcept {
+            writePos = 0;
+            validSamples = 0;
+            initialized = false;
+        }
+
+        std::array<Sample, 2> process(Sample inputL, Sample inputR, Sample targetAmount,
+                                     Sample targetDelay,
+                                     Sample smoothing = 0.0f) noexcept {
+            targetAmount = std::isfinite(targetAmount)
+                ? math::clamp(targetAmount, -1.0f, 1.0f) : 0.0f;
+            targetDelay = std::isfinite(targetDelay)
+                ? math::clamp(targetDelay, 2.0f, static_cast<Sample>(kBufferSize - 2)) : 2.0f;
+            if (!initialized) {
+                amount = targetAmount;
+                delaySamples = targetDelay;
+                initialized = true;
+            } else {
+                amount += smoothing * (targetAmount - amount);
+                delaySamples += smoothing * (targetDelay - delaySamples);
+            }
+
+            const auto integerDelay = static_cast<std::size_t>(delaySamples);
+            const Sample fraction = delaySamples - static_cast<Sample>(integerDelay);
+            const std::size_t index0 = (writePos + kBufferSize - integerDelay) % kBufferSize;
+            const std::size_t index1 = (index0 + kBufferSize - 1) % kBufferSize;
+            const Sample sampleL0 = (integerDelay <= validSamples) ? left[index0] : 0.0f;
+            const Sample sampleL1 = (integerDelay + 1 <= validSamples) ? left[index1] : 0.0f;
+            const Sample sampleR0 = (integerDelay <= validSamples) ? right[index0] : 0.0f;
+            const Sample sampleR1 = (integerDelay + 1 <= validSamples) ? right[index1] : 0.0f;
+            const Sample delayedL = sampleL0 + fraction * (sampleL1 - sampleL0);
+            const Sample delayedR = sampleR0 + fraction * (sampleR1 - sampleR0);
+            const Sample outputL = bounded(inputL + delayedL * amount);
+            const Sample outputR = bounded(inputR + delayedR * amount);
+            left[writePos] = outputL;
+            right[writePos] = outputR;
+            writePos = (writePos + 1) % kBufferSize;
+            validSamples = std::min(validSamples + 1, kBufferSize);
+            return { outputL, outputR };
+        }
+
+    private:
+        static Sample bounded(Sample value) noexcept {
+            return std::isfinite(value) ? std::clamp(value, -8.0f, 8.0f) : 0.0f;
+        }
+
+        std::array<Sample, kBufferSize> left{};
+        std::array<Sample, kBufferSize> right{};
+        std::size_t writePos{ 0 };
+        std::size_t validSamples{ 0 };
+        Sample amount{ 0.0f };
+        Sample delaySamples{ 2.0f };
+        bool initialized{ false };
+    };
 
     struct SmoothedGain {
         Sample current{ 0.0f };
@@ -447,6 +544,7 @@ private:
     SmoothedGain osc1GainL_{}, osc1GainR_{};
     SmoothedGain osc2GainL_{}, osc2GainR_{};
     SmoothedGain subGainL_{}, subGainR_{};
+    std::array<FeedbackLoop, 3> feedbackLoops_{};
 };
 
 } // namespace shield::dsp

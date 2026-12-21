@@ -113,6 +113,10 @@ struct OscillatorBinding {
     params::ParamId unisonSpread;
     params::ParamId level;
     params::ParamId pan;
+    params::ParamId pitchBendRange;
+    params::ParamId feedbackAmount;
+    params::ParamId feedbackTranspose;
+    params::ParamId feedbackTune;
 
     static constexpr OscillatorBinding forOsc1() noexcept {
         return {
@@ -126,7 +130,11 @@ struct OscillatorBinding {
             params::ParamId::Osc1UnisonHarmonize,
             params::ParamId::Osc1UnisonSpread,
             params::ParamId::Osc1Level,
-            params::ParamId::Osc1Pan
+            params::ParamId::Osc1Pan,
+            params::ParamId::Osc1PitchBendRange,
+            params::ParamId::Osc1FeedbackAmount,
+            params::ParamId::Osc1FeedbackTranspose,
+            params::ParamId::Osc1FeedbackTune
         };
     }
 
@@ -142,7 +150,11 @@ struct OscillatorBinding {
             params::ParamId::Osc2UnisonHarmonize,
             params::ParamId::Osc2UnisonSpread,
             params::ParamId::Osc2Level,
-            params::ParamId::Osc2Pan
+            params::ParamId::Osc2Pan,
+            params::ParamId::Osc2PitchBendRange,
+            params::ParamId::Osc2FeedbackAmount,
+            params::ParamId::Osc2FeedbackTranspose,
+            params::ParamId::Osc2FeedbackTune
         };
     }
 };
@@ -158,6 +170,9 @@ struct SubBinding {
     params::ParamId unisonSpread;
     params::ParamId level;
     params::ParamId pan;
+    params::ParamId feedbackAmount;
+    params::ParamId feedbackTranspose;
+    params::ParamId feedbackTune;
 
     static constexpr SubBinding forSub() noexcept {
         return {
@@ -170,7 +185,10 @@ struct SubBinding {
             params::ParamId::SubUnisonHarmonize,
             params::ParamId::SubUnisonSpread,
             params::ParamId::SubLevel,
-            params::ParamId::SubPan
+            params::ParamId::SubPan,
+            params::ParamId::SubFeedbackAmount,
+            params::ParamId::SubFeedbackTranspose,
+            params::ParamId::SubFeedbackTune
         };
     }
 };

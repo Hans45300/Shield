@@ -271,15 +271,15 @@ public:
         area.removeFromRight(pad);
 
         // 3. Écran de l'oscilloscope à gauche
-        scopeBounds_ = area;
+        scopeBounds_ = helpers::fitAspectRatio(area, 1.5f);
         scopeScreen_.setBounds(scopeBounds_);
 
-        const int cellH = juce::jmax(34, rightCol.getHeight() / 3);
+        const int cellH = rightCol.getHeight() / 3;
         auto placeControl = [&](juce::Slider& slider, SilkscreenIcon& icon) {
             auto cell = rightCol.removeFromTop(cellH);
             const int iconH = juce::jmax(10, cell.getHeight() / 4);
             icon.setBounds(cell.removeFromTop(iconH));
-            const int knobSz = helpers::knobDiameter(slider);
+            const int knobSz = juce::jmin(helpers::knobDiameter(slider), cell.getWidth(), cell.getHeight());
             slider.setBounds(cell.withSizeKeepingCentre(knobSz, knobSz));
         };
         placeControl(widthSlider_, widthIcon_);
@@ -367,4 +367,3 @@ void computeSpectrumBands() noexcept {
 };
 
 } // namespace shield::ui
-

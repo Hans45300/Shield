@@ -106,7 +106,7 @@ public:
         g.drawRoundedRectangle(b, 8.0f, 1.0f);
 
         const int pad = juce::jmax(3, getHeight() / 42);
-        const int headerH = juce::jmax(18, getHeight() / 10);
+        const int headerH = juce::jmax(14, getHeight() / 10);
         g.setColour(enabled ? c.accentCyan : c.textMuted);
         g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
         g.drawText("FORMANT", pad + headerH + 4, pad, 84, headerH, juce::Justification::centredLeft);
@@ -116,18 +116,18 @@ public:
         const int pad = juce::jmax(3, getHeight() / 42);
         auto area = getLocalBounds().reduced(pad);
 
-        const int headerH = juce::jmax(18, getHeight() / 10);
+        const int headerH = juce::jmax(14, getHeight() / 10);
         auto header = area.removeFromTop(headerH);
         powerBtn_.setBounds(header.removeFromLeft(headerH).reduced(1));
         area.removeFromTop(pad);
 
-        const int knobsH = juce::jmax(34, static_cast<int>(area.getHeight() * 0.28f));
+        const int knobsH = juce::jmax(22, static_cast<int>(area.getHeight() * 0.28f));
         auto knobsArea = area.removeFromBottom(knobsH);
         const int colW = knobsArea.getWidth() / 4;
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW).reduced(1, 0);
             icon.setBounds(cell.removeFromTop(juce::jmax(10, cell.getHeight() / 4)));
-            const int sz = helpers::knobDiameter(s);
+            const int sz = juce::jmin(helpers::knobDiameter(s), cell.getWidth(), cell.getHeight());
             s.setBounds(cell.withSizeKeepingCentre(sz, sz));
         };
         placeKnobCol(shiftSlider_,  shiftIcon_);
@@ -138,13 +138,14 @@ public:
 
         const int trackThick = juce::jmax(6, static_cast<int>(area.getWidth() * 0.04f));
         auto bottomTrackRow = area.removeFromBottom(trackThick);
-        bottomTrackRow.removeFromLeft(trackThick + pad);
-        xSlider_.setBounds(bottomTrackRow);
         area.removeFromBottom(pad);
 
-        ySlider_.setBounds(area.removeFromLeft(trackThick));
+        auto leftTrack = area.removeFromLeft(trackThick);
         area.removeFromLeft(pad);
-        xyPad_.setBounds(area);
+        const auto plot = helpers::fitAspectRatio(area, 3.1f);
+        xyPad_.setBounds(plot);
+        xSlider_.setBounds(plot.getX(), bottomTrackRow.getY(), plot.getWidth(), bottomTrackRow.getHeight());
+        ySlider_.setBounds(leftTrack.getX(), plot.getY(), leftTrack.getWidth(), plot.getHeight());
     }
 
 private:
