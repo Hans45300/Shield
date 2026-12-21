@@ -1,0 +1,380 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Shield Industrial Forge",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Reactor Core Feedback Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Monophonic industrial bass with negative-polarity feedback on OSC 1 & Sub, asymmetric split-interval Pitch Bend (+12/-24 st), Steiner-Parker drive and Console compression.",
+        "tags": ["Industrial", "Bass", "Feedback", "Steiner-Parker", "Aggressive", "Mono"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.fold": 1.45, "osc1.edge_slew": 0.08, "osc1.pitch_semis": -12.0, "osc1.pitch_bend_range": 12.0,
+        "osc1.feedback_amount": -0.62, "osc1.feedback_transpose": 7.0, "osc1.feedback_tune": -14.0, "osc1.level": 0.80,
+        "osc2.shape": 8.0, "osc2.shape_param": 0.36, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 8.0, "osc2.pitch_bend_range": -24.0,
+        "osc2.feedback_amount": 0.44, "osc2.feedback_transpose": -12.0, "osc2.feedback_tune": 11.0, "osc2.level": 0.54,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.feedback_amount": -0.48, "sub.feedback_transpose": 12.0, "sub.feedback_tune": 0.0, "sub.level": 0.64,
+        "filter1.type": 5.0, "filter1.morph": 0.14, "filter1.cutoff": 190.0, "filter1.resonance": 0.52, "filter1.drive": 2.65, "filter1.key_track": 0.48, "filter1.env_amount": 0.56,
+        "env1.attack": 0.002, "env1.decay": 0.38, "env1.sustain": 0.72, "env1.release": 0.14,
+        "env2.attack": 0.003, "env2.decay": 0.22, "env2.sustain": 0.08, "env2.release": 0.14,
+        "env3.attack": 0.002, "env3.decay": 0.16, "env3.sustain": 0.0, "env3.release": 0.12,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 3.2, "fx.dist.tone": 5800.0, "fx.dist.mix": 0.36,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 4.2, "fx.comp.makeup": 1.6, "fx.comp.mix": 0.82,
+        "fx.limiter.enabled": 1.0, "fx.limiter.threshold": -2.5, "fx.limiter.ceiling": -0.2,
+        "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.feedback_amount", "depth": -0.32, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "osc1.fold", "depth": 0.24, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.44, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc2.feedback_amount", "depth": 0.38, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Scrapyard Hydraulic Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Screaming industrial solo lead pairing fifth-transposed OSC 1 feedback, Hard Sync, contrary-motion Pitch Bend (+7/-12 st) and Diode filter bite.",
+        "tags": ["Industrial", "Lead", "Feedback", "Sync", "ContraryBend", "Metal"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.06, "osc1.pitch_semis": 7.0, "osc1.pitch_bend_range": 7.0,
+        "osc1.feedback_amount": 0.72, "osc1.feedback_transpose": 12.0, "osc1.feedback_tune": 18.0, "osc1.level": 0.78,
+        "osc2.shape": 6.0, "osc2.fold": 1.60, "osc2.pitch_semis": 0.0, "osc2.pitch_bend_range": -12.0,
+        "osc2.feedback_amount": -0.58, "osc2.feedback_transpose": 7.0, "osc2.feedback_tune": -15.0, "osc2.level": 0.64,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.feedback_amount": 0.35, "sub.feedback_transpose": 0.0, "sub.level": 0.46,
+        "osc_mod.source": 0.0, "osc_mod.sync_mode": 1.0, "osc_mod.fm_mode": 2.0, "osc_mod.fm_depth": 0.08,
+        "filter1.type": 3.0, "filter1.cutoff": 1180.0, "filter1.resonance": 0.54, "filter1.drive": 2.55, "filter1.key_track": 0.72, "filter1.env_amount": 0.38,
+        "env1.attack": 0.006, "env1.decay": 0.42, "env1.sustain": 0.86, "env1.release": 0.24,
+        "env2.attack": 0.014, "env2.decay": 0.38, "env2.sustain": 0.34, "env2.release": 0.22,
+        "env3.attack": 0.004, "env3.decay": 0.22, "env3.sustain": 0.12, "env3.release": 0.16,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.8, "lfo1.fade_in": 0.22,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.8, "fx.dist.tone": 6400.0, "fx.dist.mix": 0.30,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.tone": 4800.0, "fx.delay.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.30, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc1.feedback_amount", "depth": 0.26, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.22, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc_mod.fm_depth", "depth": 0.34, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Blast Furnace Piston Kick",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Industrial hardcore/techno piston kick combining heavy negative feedback on OSC 1 & Sub, octave-split Pitch Bend (+24/+12 st) and Console distortion.",
+        "tags": ["Industrial", "Percussion", "Kick", "Hardcore", "Feedback", "Distorted"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 1.0, "osc1.fold": 1.65, "osc1.pitch_semis": -24.0, "osc1.pitch_bend_range": 24.0,
+        "osc1.feedback_amount": -0.78, "osc1.feedback_transpose": 12.0, "osc1.feedback_tune": -18.0, "osc1.level": 0.90,
+        "osc2.shape": 8.0, "osc2.shape_param": 0.34, "osc2.pitch_semis": -12.0, "osc2.pitch_bend_range": 12.0,
+        "osc2.feedback_amount": 0.64, "osc2.feedback_transpose": 19.0, "osc2.feedback_tune": 22.0, "osc2.level": 0.52,
+        "sub.shape": 0.0, "sub.octave_down": 1.0, "sub.feedback_amount": -0.55, "sub.feedback_transpose": 12.0, "sub.level": 0.68,
+        "noise.color": 0.35, "noise.rate": 16000.0, "noise.level": 0.0,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.38, "filter1.drive": 3.2, "filter1.key_track": 0.15, "filter1.env_amount": 0.58,
+        "env1.attack": 0.001, "env1.decay": 0.56, "env1.sustain": 0.0, "env1.release": 0.22,
+        "env2.attack": 0.001, "env2.decay": 0.14, "env2.sustain": 0.0, "env2.release": 0.10,
+        "env3.attack": 0.001, "env3.decay": 0.055, "env3.sustain": 0.0, "env3.release": 0.04,
+        "env4.attack": 0.001, "env4.decay": 0.018, "env4.sustain": 0.0, "env4.release": 0.01,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 3.8, "fx.dist.tone": 4400.0, "fx.dist.mix": 0.42,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -11.0, "fx.comp.ratio": 4.5, "fx.comp.makeup": 1.8, "fx.comp.mix": 0.85,
+        "fx.limiter.enabled": 1.0, "fx.limiter.threshold": -2.0, "fx.limiter.ceiling": -0.2,
+        "master.gain": 0.80
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.82, "enabled": true },
+        { "source": "env3", "destination": "osc2.pitch_semis", "depth": 0.82, "enabled": true },
+        { "source": "env3", "destination": "osc1.feedback_amount", "depth": -0.20, "enabled": true },
+        { "source": "env4", "destination": "noise.level", "depth": 0.58, "enabled": true },
+        { "source": "velocity", "destination": "filter1.drive", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "env1.decay", "depth": 0.48, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Detuned Grinder Comb Anvil",
+        "author": "Shield Factory",
+        "category": "Percussion",
+        "notes": "Metallic clangorous anvil strike using dissonant +19/+13 semitone self-feedback loops feeding a key-tracked Comb resonator and Plate tail.",
+        "tags": ["Industrial", "Percussion", "Anvil", "Metal", "Feedback", "Comb"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.44, "spatial.random_pos": 0.72,
+        "osc1.shape": 6.0, "osc1.fold": 1.95, "osc1.pitch_semis": 0.0, "osc1.pitch_bend_range": 12.0,
+        "osc1.feedback_amount": 0.84, "osc1.feedback_transpose": 19.0, "osc1.feedback_tune": 31.0, "osc1.level": 0.72,
+        "osc2.shape": 9.0, "osc2.shape_param": 0.34, "osc2.pitch_semis": 7.0, "osc2.pitch_cents": 24.0, "osc2.pitch_bend_range": -7.0,
+        "osc2.feedback_amount": -0.76, "osc2.feedback_transpose": 13.0, "osc2.feedback_tune": -27.0, "osc2.level": 0.66,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.feedback_amount": 0.52, "sub.feedback_transpose": 7.0, "sub.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.42,
+        "filter1.type": 4.0, "filter1.cutoff": 261.63, "filter1.resonance": 0.74, "filter1.drive": 2.15, "filter1.key_track": 1.0,
+        "env1.attack": 0.001, "env1.decay": 1.15, "env1.sustain": 0.0, "env1.release": 0.65,
+        "env3.attack": 0.001, "env3.decay": 0.085, "env3.sustain": 0.0, "env3.release": 0.06,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.6, "fx.dist.tone": 7200.0, "fx.dist.mix": 0.30,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 4.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.82, "fx.reverb.pre_delay": 0.025, "fx.reverb.damping": 0.36, "fx.reverb.mix": 0.36,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.75
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.feedback_amount", "depth": 0.15, "enabled": true },
+        { "source": "env3", "destination": "osc2.feedback_amount", "depth": -0.20, "enabled": true },
+        { "source": "velocity", "destination": "osc1.fold", "depth": 0.32, "enabled": true },
+        { "source": "velocity", "destination": "filter1.resonance", "depth": 0.16, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.feedback_tune", "depth": 0.45, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Cyberpunk EBM Sequence Pluck",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Relentless EBM/darksynth sequence pluck with envelope-driven OSC 1 & 2 feedback bite, split Pitch Bend (+12/-12 st), Diode drive and DualPoly34 delay.",
+        "tags": ["Industrial", "EBM", "Pluck", "Sequence", "Cyberpunk", "Feedback"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.32, "spatial.random_pos": 0.55,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.pitch_semis": -12.0, "osc1.pitch_bend_range": 12.0,
+        "osc1.feedback_amount": 0.42, "osc1.feedback_transpose": 12.0, "osc1.feedback_tune": 8.0, "osc1.level": 0.78,
+        "osc2.shape": 3.0, "osc2.skew": 0.32, "osc2.edge_slew": 0.08, "osc2.pitch_semis": 0.0, "osc2.pitch_cents": 6.0, "osc2.pitch_bend_range": -12.0,
+        "osc2.feedback_amount": -0.38, "osc2.feedback_transpose": 7.0, "osc2.feedback_tune": -9.0, "osc2.level": 0.64,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.feedback_amount": 0.34, "sub.feedback_transpose": 0.0, "sub.level": 0.52,
+        "filter1.type": 3.0, "filter1.cutoff": 260.0, "filter1.resonance": 0.46, "filter1.drive": 2.15, "filter1.key_track": 0.62, "filter1.env_amount": 0.54,
+        "env1.attack": 0.002, "env1.decay": 0.34, "env1.sustain": 0.12, "env1.release": 0.22,
+        "env2.attack": 0.002, "env2.decay": 0.20, "env2.sustain": 0.04, "env2.release": 0.16,
+        "env3.attack": 0.001, "env3.decay": 0.14, "env3.sustain": 0.0, "env3.release": 0.10,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.4, "fx.dist.tone": 6200.0, "fx.dist.mix": 0.26,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.66, "fx.reverb.mix": 0.22,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.76,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.75
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.feedback_amount", "depth": 0.44, "enabled": true },
+        { "source": "env3", "destination": "osc2.feedback_amount", "depth": -0.38, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.36, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.feedback_amount", "depth": 0.30, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Corroded Turbine Sub Drone",
+        "author": "Shield Factory",
+        "category": "Texture",
+        "notes": "Dark subterranean industrial drone driven by cross-polarized self-feedback loops, differential Pitch Bend (+5/-24 st), -2 octave Sub feedback and slow DAHDSR swells.",
+        "tags": ["Industrial", "Drone", "Texture", "Dark", "Feedback", "Sub", "Cinematic"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.50, "spatial.random_pos": 0.86,
+        "osc1.shape": 6.0, "osc1.fold": 1.75, "osc1.bend": -0.14, "osc1.pitch_semis": -12.0, "osc1.pitch_bend_range": 5.0,
+        "osc1.feedback_amount": -0.68, "osc1.feedback_transpose": 7.0, "osc1.feedback_tune": -16.0, "osc1.level": 0.76,
+        "osc2.shape": 8.0, "osc2.shape_param": 0.42, "osc2.pitch_semis": 0.0, "osc2.pitch_cents": 9.0, "osc2.pitch_bend_range": -24.0,
+        "osc2.feedback_amount": 0.72, "osc2.feedback_transpose": 19.0, "osc2.feedback_tune": 21.0, "osc2.level": 0.38,
+        "sub.shape": 1.0, "sub.octave_down": 1.0, "sub.feedback_amount": -0.58, "sub.feedback_transpose": 12.0, "sub.feedback_tune": 5.0, "sub.level": 0.66,
+        "noise.color": -0.70, "noise.rate": 2800.0, "noise.density": 0.36, "noise.resonance": 0.62, "noise.drive": 2.2, "noise.level": 0.06,
+        "filter1.type": 2.0, "filter1.slope": 3.0, "filter1.cutoff": 280.0, "filter1.resonance": 0.42, "filter1.drive": 2.45, "filter1.key_track": 0.56, "filter1.env_amount": 0.34,
+        "env1.attack": 0.65, "env1.hold": 0.55, "env1.decay": 2.20, "env1.sustain": 0.88, "env1.release": 2.45,
+        "env2.delay": 0.30, "env2.attack": 1.25, "env2.hold": 0.75, "env2.decay": 2.25, "env2.sustain": 0.48, "env2.release": 2.05,
+        "env3.delay": 1.05, "env3.attack": 1.80, "env3.hold": 0.90, "env3.decay": 2.60, "env3.sustain": 0.56, "env3.release": 2.25,
+        "plfo1.category": 4.0, "plfo1.rate": 0.18, "plfo1.depth": 1.0, "plfo1.trigger_mode": 0.0,
+        "lfo1.category": 3.0, "lfo1.rate": 0.14, "lfo1.depth": 1.0,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.4, "fx.dist.tone": 4200.0, "fx.dist.mix": 0.28,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 2.0, "fx.delay.feedback": 0.48, "fx.delay.tone": 3400.0, "fx.delay.mix": 0.34,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.95, "fx.reverb.pre_delay": 0.045, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.50,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.2, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.70,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc2.feedback_amount", "depth": 0.24, "enabled": true },
+        { "source": "env3", "destination": "osc2.level", "depth": 0.36, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.feedback_tune", "depth": 0.38, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.feedback_tune", "depth": -0.42, "enabled": true },
+        { "source": "lfo1", "destination": "filter1.cutoff", "depth": 0.20, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.feedback_amount", "depth": -0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.resonance", "depth": 0.26, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Dystopian Warning Siren Brass",
+        "author": "Shield Factory",
+        "category": "Brass",
+        "notes": "Menacing industrial poly-brass combining detuned feedback saws, contrary Pitch Bend (+7/-5 st) for instant horror-cluster bends, and Console compression.",
+        "tags": ["Industrial", "Brass", "Dystopian", "Feedback", "ContraryBend", "Cinematic"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.44, "spatial.random_pos": 0.78,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.10, "osc1.pitch_cents": -9.0, "osc1.pitch_bend_range": 7.0,
+        "osc1.feedback_amount": 0.56, "osc1.feedback_transpose": 12.0, "osc1.feedback_tune": 14.0, "osc1.level": 0.76,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.10, "osc2.pitch_cents": 9.0, "osc2.pitch_bend_range": -5.0,
+        "osc2.feedback_amount": -0.52, "osc2.feedback_transpose": 7.0, "osc2.feedback_tune": -16.0, "osc2.level": 0.74,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.feedback_amount": 0.38, "sub.feedback_transpose": 0.0, "sub.level": 0.44,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 420.0, "filter1.resonance": 0.38, "filter1.drive": 2.15, "filter1.key_track": 0.65, "filter1.env_amount": 0.48,
+        "env1.attack": 0.065, "env1.decay": 0.85, "env1.sustain": 0.86, "env1.release": 0.75,
+        "env2.attack": 0.14, "env2.decay": 0.95, "env2.sustain": 0.46, "env2.release": 0.65,
+        "plfo1.shape": 0.0, "plfo1.rate": 4.8, "plfo1.depth": 0.12, "plfo1.fade_in": 0.35,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 1.0, "fx.dist.drive": 2.2, "fx.dist.tone": 5600.0, "fx.dist.mix": 0.24,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.42, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.88, "fx.reverb.pre_delay": 0.032, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.42,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.4, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.72,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.42, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.feedback_amount", "depth": 0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "plfo1.depth", "depth": 0.65, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.pitch_cents", "depth": 0.20, "enabled": true },
+        { "source": "plfo1", "destination": "osc2.pitch_cents", "depth": 0.20, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.resonance", "depth": 0.24, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "High-Voltage Arc Plasma Synth",
+        "author": "Shield Factory",
+        "category": "Synth",
+        "notes": "Crackling electric-arc poly synth using extreme feedback, Ring Mod, low-density granular noise sparks and dual-range Pitch Bend (+19/+12 st).",
+        "tags": ["Industrial", "Synth", "Electric", "Plasma", "Feedback", "Granular"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.42, "spatial.random_pos": 0.72,
+        "osc1.shape": 8.0, "osc1.shape_param": 0.34, "osc1.fold": 1.75, "osc1.pitch_bend_range": 19.0,
+        "osc1.feedback_amount": 0.82, "osc1.feedback_transpose": 19.0, "osc1.feedback_tune": 24.0, "osc1.level": 0.74,
+        "osc2.shape": 3.0, "osc2.skew": 0.28, "osc2.pitch_semis": 12.0, "osc2.pitch_bend_range": 12.0,
+        "osc2.feedback_amount": -0.68, "osc2.feedback_transpose": 12.0, "osc2.feedback_tune": -19.0, "osc2.level": 0.62,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.feedback_amount": 0.45, "sub.feedback_transpose": 7.0, "sub.level": 0.44,
+        "osc_mod.source": 0.0, "osc_mod.amp_mode": 0.0, "osc_mod.amp_mix": 0.28,
+        "noise.color": 0.75, "noise.rate": 6400.0, "noise.density": 0.14, "noise.resonance": 0.64, "noise.drive": 2.4, "noise.level": 0.22,
+        "filter1.type": 5.0, "filter1.morph": 0.24, "filter1.cutoff": 880.0, "filter1.resonance": 0.48, "filter1.drive": 2.25, "filter1.key_track": 0.70, "filter1.env_amount": 0.42,
+        "env1.attack": 0.004, "env1.decay": 0.68, "env1.sustain": 0.76, "env1.release": 0.42,
+        "env2.attack": 0.008, "env2.decay": 0.45, "env2.sustain": 0.28, "env2.release": 0.34,
+        "plfo1.category": 1.0, "plfo1.rate": 9.5, "plfo1.depth": 1.0, "plfo1.bipolar": 1.0,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 2.8, "fx.dist.tone": 7400.0, "fx.dist.mix": 0.32,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.42, "fx.delay.tone": 6400.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.74, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.74,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.73
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "osc1.feedback_tune", "depth": 0.46, "enabled": true },
+        { "source": "plfo1", "destination": "noise.density", "depth": 0.28, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc_mod.amp_mix", "depth": 0.34, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true }
+      ]
+    },
+
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Broken Radio Formant Voice",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Distorted industrial transmission voice combining FormantSync self-feedback, contrary Pitch Bend (+12/-19 st), per-voice Formant filter and S&H radio static.",
+        "tags": ["Industrial", "FX", "Voice", "Radio", "Formant", "Feedback", "Glitch"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.38, "spatial.random_pos": 0.68,
+        "osc1.shape": 12.0, "osc1.shape_param": 0.38, "osc1.pitch_bend_range": 12.0,
+        "osc1.feedback_amount": 0.68, "osc1.feedback_transpose": 12.0, "osc1.feedback_tune": 16.0, "osc1.level": 0.76,
+        "osc2.shape": 9.0, "osc2.shape_param": 0.32, "osc2.pitch_semis": -12.0, "osc2.pitch_bend_range": -19.0,
+        "osc2.feedback_amount": -0.62, "osc2.feedback_transpose": 7.0, "osc2.feedback_tune": -14.0, "osc2.level": 0.56,
+        "noise.color": 0.25, "noise.rate": 4800.0, "noise.density": 0.26, "noise.resonance": 0.62, "noise.drive": 2.4, "noise.level": 0.24,
+        "filter1.type": 0.0, "filter1.slope": 1.0, "filter1.morph": 0.48, "filter1.cutoff": 1450.0, "filter1.resonance": 0.44, "filter1.drive": 2.25, "filter1.key_track": 0.60,
+        "formant.enabled": 1.0, "formant.x": 0.44, "formant.y": 0.52, "formant.resonance": 0.64, "formant.mix": 0.68, "formant.spread": 0.44,
+        "env1.attack": 0.012, "env1.decay": 0.85, "env1.sustain": 0.84, "env1.release": 0.48,
+        "plfo1.category": 1.0, "plfo1.rate": 7.5, "plfo1.depth": 1.0, "plfo1.bipolar": 1.0,
+        "lfo1.category": 3.0, "lfo1.rate": 2.4, "lfo1.depth": 1.0,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 3.0, "fx.dist.tone": 4600.0, "fx.dist.mix": 0.38,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.44, "fx.delay.tone": 3800.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.72, "fx.reverb.damping": 0.46, "fx.reverb.mix": 0.28,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -12.0, "fx.comp.ratio": 4.0, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.80,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "plfo1", "destination": "formant.x", "depth": 0.54, "enabled": true },
+        { "source": "plfo1", "destination": "osc1.shape_param", "depth": 0.42, "enabled": true },
+        { "source": "lfo1", "destination": "noise.density", "depth": 0.36, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "formant.y", "depth": 0.48, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.feedback_amount", "depth": 0.32, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Steel Mill Conveyor Rhythm FX",
+        "author": "Shield Factory",
+        "category": "FX",
+        "notes": "Tempo-synced mechanical factory loop driven by dual rhythmic S&H/Wave LFOs, tuned self-feedback clangs, differential Pitch Bend (+24/-12 st) and Console glue.",
+        "tags": ["Industrial", "FX", "Rhythm", "Mechanical", "Feedback", "TempoSync", "Factory"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.48, "spatial.random_pos": 0.82,
+        "osc1.shape": 8.0, "osc1.shape_param": 0.32, "osc1.fold": 1.85, "osc1.pitch_semis": -12.0, "osc1.pitch_bend_range": 24.0,
+        "osc1.feedback_amount": 0.76, "osc1.feedback_transpose": 19.0, "osc1.feedback_tune": 26.0, "osc1.level": 0.74,
+        "osc2.shape": 3.0, "osc2.skew": 0.28, "osc2.pitch_semis": 0.0, "osc2.pitch_bend_range": -12.0,
+        "osc2.feedback_amount": -0.72, "osc2.feedback_transpose": 13.0, "osc2.feedback_tune": -22.0, "osc2.level": 0.64,
+        "sub.shape": 3.0, "sub.octave_down": 1.0, "sub.feedback_amount": 0.54, "sub.feedback_transpose": 12.0, "sub.level": 0.58,
+        "noise.color": 0.45, "noise.rate": 12000.0, "noise.density": 0.32, "noise.resonance": 0.66, "noise.drive": 2.4, "noise.level": 0.36,
+        "filter1.type": 5.0, "filter1.morph": 0.28, "filter1.cutoff": 620.0, "filter1.resonance": 0.58, "filter1.drive": 2.55, "filter1.key_track": 0.45,
+        "env1.attack": 0.008, "env1.decay": 0.85, "env1.sustain": 0.88, "env1.release": 0.42,
+        "lfo1.category": 0.0, "lfo1.shape": 8.0, "lfo1.rate_mode": 2.0, "lfo1.division": 7.0, "lfo1.depth": 1.0, "lfo1.bipolar": 0.0,
+        "lfo2.category": 1.0, "lfo2.rate_mode": 2.0, "lfo2.division": 6.0, "lfo2.depth": 1.0, "lfo2.bipolar": 1.0,
+        "fx.dist.enabled": 1.0, "fx.dist.mode": 2.0, "fx.dist.drive": 3.4, "fx.dist.tone": 6400.0, "fx.dist.mix": 0.38,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 3.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.46, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.30,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -11.0, "fx.comp.ratio": 4.2, "fx.comp.makeup": 1.6, "fx.comp.mix": 0.82,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "filter1.cutoff", "depth": 0.52, "enabled": true },
+        { "source": "lfo1", "destination": "noise.level", "depth": 0.44, "enabled": true },
+        { "source": "lfo2", "destination": "osc1.feedback_transpose", "depth": 0.48, "enabled": true },
+        { "source": "lfo2", "destination": "osc2.feedback_amount", "depth": 0.36, "enabled": true },
+        { "source": "lfo2", "destination": "osc1.pan", "depth": 0.55, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.morph", "depth": 0.45, "enabled": true }
+      ]
+    }
+  ]
+}
