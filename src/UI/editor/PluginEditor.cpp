@@ -359,8 +359,10 @@ void ShieldAudioProcessorEditor::resized() {
     themeSelector_.setBounds(topBar.removeFromRight(sx(58)));
     topBar.removeFromRight(sx(6));
     midiMenuButton_.setBounds(topBar.removeFromRight(sx(48)));
-    topBar.removeFromRight(sx(6));
-    mpeButton_.setBounds(topBar.removeFromRight(sx(48)));
+    if (mpeButton_.isVisible()) {
+        topBar.removeFromRight(sx(6));
+        mpeButton_.setBounds(topBar.removeFromRight(sx(48)));
+    }
     topBar.removeFromRight(sx(10));
     voiceCounterLabel_.setFont(juce::FontOptions(juce::jlimit(11.0f, 24.0f, static_cast<float>(topH) * 0.34f), juce::Font::bold));
     voiceCounterLabel_.setBounds(topBar.removeFromRight(sx(115)));
@@ -471,7 +473,7 @@ void ShieldAudioProcessorEditor::timerCallback() {
         modDragOverlay_.repaint();
     }
     auto& snapChan = processor_.snapshotChannel();
-    mpeButton_.setToggleState(processor_.isMpeEnabled(), juce::dontSendNotification);
+    syncMpeButton();
     snapChan.consume();
     const auto& snap = snapChan.readBuffer();
     modDragOverlay_.updateModulationLimits(snap.modulation);
@@ -500,9 +502,19 @@ void ShieldAudioProcessorEditor::timerCallback() {
     wasLearningParam_ = currentLearn;
 }
 
-void ShieldAudioProcessorEditor::syncControlsFromStore() {
-    mpeButton_.setColour(juce::TextButton::textColourOnId, theme::current().accentCyan);
+void ShieldAudioProcessorEditor::syncMpeButton() {
+    const bool showMpe = processor_.isMpeAvailable();
+    if (!showMpe && processor_.isMpeEnabled()) processor_.setMpeEnabled(false);
+    if (mpeButton_.isVisible() != showMpe) {
+        mpeButton_.setVisible(showMpe);
+        resized();
+    }
     mpeButton_.setToggleState(processor_.isMpeEnabled(), juce::dontSendNotification);
+}
+
+void ShieldAudioProcessorEditor::syncControlsFromStore() {
+    syncMpeButton();
+    mpeButton_.setColour(juce::TextButton::textColourOnId, theme::current().accentCyan);
     helpers::syncPanels(panelList());
     for (auto& lp : lfoPanels_) lp->syncFromStore();
     for (auto& ep : envPanels_) ep->syncFromStore();

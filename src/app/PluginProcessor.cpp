@@ -137,7 +137,7 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         while (currentSample < eventPos) {
             const std::size_t chunk = std::min<std::size_t>(kMaxBlockSize, static_cast<std::size_t>(eventPos - currentSample));
             audioEngine_.processBlock(parameterStore_, modRoutingTable_, transportAtSample(currentSample), snapshotChannel_,
-                                      alignedOutL_.data(), alignedOutR_.data(), chunk, !midiProcessor_.isMpeEnabled());
+                                      alignedOutL_.data(), alignedOutR_.data(), chunk, !midiProcessor_.syncMpeMode(parameterStore_));
             std::memcpy(dawOutL + currentSample, alignedOutL_.data(), chunk * sizeof(float));
             std::memcpy(dawOutR + currentSample, alignedOutR_.data(), chunk * sizeof(float));
             currentSample += static_cast<int>(chunk);
@@ -149,7 +149,7 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     while (currentSample < totalSamples) {
         const std::size_t chunk = std::min<std::size_t>(kMaxBlockSize, static_cast<std::size_t>(totalSamples - currentSample));
         audioEngine_.processBlock(parameterStore_, modRoutingTable_, transportAtSample(currentSample), snapshotChannel_,
-                                  alignedOutL_.data(), alignedOutR_.data(), chunk, !midiProcessor_.isMpeEnabled());
+                                  alignedOutL_.data(), alignedOutR_.data(), chunk, !midiProcessor_.syncMpeMode(parameterStore_));
         std::memcpy(dawOutL + currentSample, alignedOutL_.data(), chunk * sizeof(float));
         std::memcpy(dawOutR + currentSample, alignedOutR_.data(), chunk * sizeof(float));
         currentSample += static_cast<int>(chunk);

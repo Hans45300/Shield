@@ -305,7 +305,7 @@ private:
         registerParam(ParamId::Osc1EdgeSlew,     "Osc 1 Edge Slew",     0.0f, 1.0f,     0.1f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc1PitchSemis,   "Osc 1 Source Pitch",       -48.0f, 48.0f,    0.0f,   DisplayMode::Semitones,   true);
         registerParam(ParamId::Osc1PitchCents,   "Osc 1 Source Fine Tune",  -100.0f, 100.0f,   0.0f,   DisplayMode::Cents,       true);
-        registerParam(ParamId::Osc1PitchBendRange, "Osc 1 Pitch Bend Range", -24.0f, 24.0f, 0.0f, DisplayMode::Semitones, false);
+        registerParam(ParamId::Osc1PitchBendRange, "Osc 1 Pitch Bend Range", -24.0f, 24.0f, 2.0f, DisplayMode::Semitones, false);
         registerParam(ParamId::Osc1PhaseOffset,  "Osc 1 Phase",         0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
         registerParam(ParamId::Osc1PhaseStretch, "Osc 1 Stretch",       0.1f, 8.0f,     1.0f,   DisplayMode::Linear,      true);
         registerParam(ParamId::Osc1Bend,         "Osc 1 Bend",         -0.98f, 0.98f,   0.0f,   DisplayMode::Percentage,  true);
@@ -326,7 +326,7 @@ private:
         registerParam(ParamId::Osc2EdgeSlew,        "Osc 2 Edge Slew",        0.0f, 1.0f,     0.1f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc2PitchSemis,      "Osc 2 Source Pitch",          -48.0f, 48.0f,    0.0f,   DisplayMode::Semitones,   true);
         registerParam(ParamId::Osc2PitchCents,      "Osc 2 Source Fine Tune",     -100.0f, 100.0f,   0.0f,   DisplayMode::Cents,       true);
-        registerParam(ParamId::Osc2PitchBendRange, "Osc 2 Pitch Bend Range", -24.0f, 24.0f, 0.0f, DisplayMode::Semitones, false);
+        registerParam(ParamId::Osc2PitchBendRange, "Osc 2 Pitch Bend Range", -24.0f, 24.0f, 2.0f, DisplayMode::Semitones, false);
         registerParam(ParamId::Osc2PhaseOffset,     "Osc 2 Phase",            0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
         registerParam(ParamId::Osc2PhaseStretch,    "Osc 2 Stretch",          0.1f, 8.0f,     1.0f,   DisplayMode::Linear,      true);
         registerParam(ParamId::Osc2Bend,            "Osc 2 Bend",            -0.98f, 0.98f,   0.0f,   DisplayMode::Percentage,  true);

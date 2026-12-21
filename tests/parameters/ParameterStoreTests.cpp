@@ -55,10 +55,10 @@ TEST_CASE("Parameters - Clamping and normalized [0, 1] conversion", "[parameters
     REQUIRE(store.getBaseValue(ParamId::Osc1Pan) == Approx(1.0f));
 }
 
-TEST_CASE("Parameters - Pitch bend ranges default to zero and clamp independently", "[parameters][pitchbend]") {
+TEST_CASE("Parameters - Pitch bend ranges default to two semitones and clamp independently", "[parameters][pitchbend]") {
     ParameterStore store;
     for (const auto id : { ParamId::Osc1PitchBendRange, ParamId::Osc2PitchBendRange }) {
-        REQUIRE(store.getBaseValue(id) == Approx(0.0f));
+        REQUIRE(store.getBaseValue(id) == Approx(2.0f));
         REQUIRE(store.getMeta(id).minValue == Approx(-24.0f));
         REQUIRE(store.getMeta(id).maxValue == Approx(24.0f));
         store.setBaseValue(id, -30.0f);

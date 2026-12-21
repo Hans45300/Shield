@@ -87,8 +87,8 @@ TEST_CASE("Presets - Preserves unknown parameters across load and re-save", "[pr
 
     REQUIRE(loadedOpt.has_value());
     REQUIRE(store.getBaseValue(ParamId::Osc1Bend) == Approx(-0.45f));
-    REQUIRE(store.getBaseValue(ParamId::Osc1PitchBendRange) == Approx(0.0f));
-    REQUIRE(store.getBaseValue(ParamId::Osc2PitchBendRange) == Approx(0.0f));
+    REQUIRE(store.getBaseValue(ParamId::Osc1PitchBendRange) == Approx(2.0f));
+    REQUIRE(store.getBaseValue(ParamId::Osc2PitchBendRange) == Approx(2.0f));
     REQUIRE(loadedOpt->unknownParameters.size() == 1);
     REQUIRE(loadedOpt->unknownParameters[0].key == "future_module.secret_param");
     REQUIRE(loadedOpt->unknownParameters[0].value == Approx(0.77f));

@@ -51,6 +51,87 @@ TEST_CASE("MidiProcessor - Manual MPE state and RPN configuration stay synchroni
     REQUIRE_FALSE(midiProcessor.isMpeEnabled());
 }
 
+TEST_CASE("MidiProcessor - MPE is available only in direct poly mode", "[midi][mpe]") {
+    ParameterStore store;
+    midi::MidiCcMap midiMap;
+    midi::MidiProcessor midiProcessor;
+    auto engine = std::make_unique<AudioEngine>();
+    engine->prepare(48000.0f);
+
+    const auto sendController = [&](int controller, int value) {
+        midiProcessor.processMessage(juce::MidiMessage::controllerEvent(1, controller, value),
+                                     midiMap, store, *engine);
+    };
+    sendController(101, 0);
+    sendController(100, 6);
+    sendController(6, 15);
+    REQUIRE(midiProcessor.isMpeEnabled());
+
+    SECTION("Mono") { store.setBaseValue(ParamId::VoiceMode, static_cast<Sample>(VoiceMode::Mono)); }
+    SECTION("Legato") { store.setBaseValue(ParamId::VoiceMode, static_cast<Sample>(VoiceMode::Legato)); }
+    SECTION("Arpeggiator in poly") { store.setBaseValue(ParamId::ArpEnabled, 1.0f); }
+
+    REQUIRE_FALSE(midiProcessor.isMpeAvailable(store));
+    REQUIRE_FALSE(midiProcessor.syncMpeMode(store));
+    REQUIRE_FALSE(midiProcessor.isMpeEnabled());
+    sendController(6, 15);
+    REQUIRE_FALSE(midiProcessor.isMpeEnabled());
+
+    store.setBaseValue(ParamId::VoiceMode, static_cast<Sample>(VoiceMode::Poly));
+    store.setBaseValue(ParamId::ArpEnabled, 0.0f);
+    REQUIRE(midiProcessor.isMpeAvailable(store));
+    REQUIRE_FALSE(midiProcessor.syncMpeMode(store));
+    sendController(6, 15);
+    REQUIRE(midiProcessor.isMpeEnabled());
+}
+
+TEST_CASE("MidiProcessor - CC74 bypasses MIDI mappings only while MPE is enabled", "[midi][mpe]") {
+    ParameterStore store;
+    midi::MidiCcMap midiMap;
+    midi::MidiProcessor midiProcessor;
+    auto engine = std::make_unique<AudioEngine>();
+    engine->prepare(48000.0f);
+
+    midiMap.assign(1, 74, ParamId::Osc1Level);
+    midiMap.assign(2, 74, ParamId::Osc2Level);
+    const auto sendSlide = [&](int channel, int value) {
+        midiProcessor.processMessage(juce::MidiMessage::controllerEvent(channel, 74, value),
+                                     midiMap, store, *engine);
+    };
+
+    sendSlide(1, 127);
+    sendSlide(2, 127);
+    REQUIRE(store.getNormalizedValue(ParamId::Osc1Level) == Approx(1.0f));
+    REQUIRE(store.getNormalizedValue(ParamId::Osc2Level) == Approx(1.0f));
+
+    midiProcessor.setMpeEnabled(true);
+    sendSlide(1, 0);
+    sendSlide(2, 0);
+    REQUIRE(store.getNormalizedValue(ParamId::Osc1Level) == Approx(1.0f));
+    REQUIRE(store.getNormalizedValue(ParamId::Osc2Level) == Approx(1.0f));
+
+    midiProcessor.setMpeEnabled(false);
+    sendSlide(1, 0);
+    sendSlide(2, 0);
+    REQUIRE(store.getNormalizedValue(ParamId::Osc1Level) == Approx(0.0f));
+    REQUIRE(store.getNormalizedValue(ParamId::Osc2Level) == Approx(0.0f));
+
+    midiMap.startLearn(ParamId::SubLevel);
+    midiProcessor.setMpeEnabled(true);
+    sendSlide(2, 127);
+    REQUIRE(midiMap.learningParam() == ParamId::SubLevel);
+    REQUIRE_FALSE(midiMap.findBindingForParam(ParamId::SubLevel).has_value());
+
+    midiProcessor.setMpeEnabled(false);
+    sendSlide(2, 127);
+    REQUIRE_FALSE(midiMap.learningParam().has_value());
+    const auto binding = midiMap.findBindingForParam(ParamId::SubLevel);
+    REQUIRE(binding.has_value());
+    REQUIRE(binding->channel == 2);
+    REQUIRE(binding->ccNumber == 74);
+    REQUIRE(store.getNormalizedValue(ParamId::SubLevel) == Approx(1.0f));
+}
+
 TEST_CASE("AudioEngine - Standard pitch bend is independent per oscillator", "[audio][engine][pitchbend]") {
     constexpr std::size_t blockSize = 256;
     const auto countCrossings = [](int audibleOscillator, Sample range1, Sample range2,
@@ -124,6 +205,249 @@ TEST_CASE("AudioEngine - Standard pitch bend is independent per oscillator", "[a
     REQUIRE(countCrossings(1, 12.0f, 0.0f, 1.0f, true, 0.0f, false, true) >= 147);
     REQUIRE(countCrossings(3, 24.0f, -24.0f, 1.0f, true) ==
             countCrossings(3, 0.0f, 0.0f, 1.0f, true));
+}
+
+TEST_CASE("AudioEngine - Disabling MPE immediately clears bend on a held note", "[audio][engine][mpe][pitchbend]") {
+    constexpr std::size_t blockSize = 256;
+    ParameterStore store;
+    store.setBaseValue(ParamId::Osc1Shape, static_cast<Sample>(dsp::BaseShapeType::Sine));
+    store.setBaseValue(ParamId::Osc1Level, 0.8f);
+    store.setBaseValue(ParamId::Osc2Level, 0.0f);
+    store.setBaseValue(ParamId::SubLevel, 0.0f);
+    store.setBaseValue(ParamId::NoiseLevel, 0.0f);
+    store.setBaseValue(ParamId::Env1Attack, 0.001f);
+    store.setBaseValue(ParamId::Env1Decay, 0.01f);
+    store.setBaseValue(ParamId::Env1Sustain, 1.0f);
+    store.setBaseValue(ParamId::Filter1Cutoff, 20000.0f);
+
+    auto engine = std::make_unique<AudioEngine>();
+    engine->prepare(48000.0f);
+    midi::MidiProcessor midiProcessor;
+    midi::MidiCcMap midiMap;
+    bool useRpn = false;
+    SECTION("Manual toggle") {}
+    SECTION("RPN between rendered segments") { useRpn = true; }
+    const auto sendController = [&](int controller, int value) {
+        midiProcessor.processMessage(juce::MidiMessage::controllerEvent(1, controller, value),
+                                     midiMap, store, *engine);
+    };
+    if (useRpn) {
+        sendController(101, 0);
+        sendController(100, 6);
+    }
+    const auto setMpe = [&](bool enabled) {
+        if (useRpn) sendController(6, enabled ? 15 : 0);
+        else midiProcessor.setMpeEnabled(enabled);
+        REQUIRE(midiProcessor.isMpeEnabled() == enabled);
+    };
+    setMpe(true);
+    midiProcessor.processMessage(juce::MidiMessage::noteOn(2, 69, 1.0f), midiMap, store, *engine);
+    midiProcessor.processMessage(juce::MidiMessage::pitchWheel(2, 10240), midiMap, store, *engine);
+
+    mod::ModulationRoutingTable routes;
+    SnapshotChannel snapshots;
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
+    const auto renderAndCountCrossings = [&] {
+        engine->processBlock(store, routes, mod::TransportInfo{}, snapshots,
+                             outL.data(), outR.data(), blockSize, !midiProcessor.isMpeEnabled());
+        int crossings = 0;
+        for (std::size_t sample = 1; sample < outL.size(); ++sample) {
+            if (outL[sample - 1] < 0.0f && outL[sample] >= 0.0f) ++crossings;
+        }
+        return crossings;
+    };
+
+    for (int block = 0; block < 8; ++block) renderAndCountCrossings();
+    REQUIRE(renderAndCountCrossings() >= 4);
+
+    setMpe(false);
+    const int disabledCrossings = renderAndCountCrossings();
+    REQUIRE(disabledCrossings >= 2);
+    REQUIRE(disabledCrossings <= 3);
+
+    setMpe(true);
+    const int reenabledCrossings = renderAndCountCrossings();
+    REQUIRE(reenabledCrossings >= 2);
+    REQUIRE(reenabledCrossings <= 3);
+}
+
+TEST_CASE("AudioEngine - Direct poly MPE isolates equal notes on different channels", "[audio][engine][mpe]") {
+    constexpr Sample sampleRate = 48000.0f;
+    constexpr std::size_t blockSize = 256;
+    ParameterStore store;
+    store.setBaseValue(ParamId::VoiceMode, static_cast<Sample>(VoiceMode::Poly));
+    store.setBaseValue(ParamId::ArpEnabled, 0.0f);
+    store.setBaseValue(ParamId::Osc1Shape, static_cast<Sample>(dsp::BaseShapeType::Sine));
+    store.setBaseValue(ParamId::Osc1Level, 0.8f);
+    store.setBaseValue(ParamId::Osc2Level, 0.0f);
+    store.setBaseValue(ParamId::SubLevel, 0.0f);
+    store.setBaseValue(ParamId::NoiseLevel, 0.0f);
+    store.setBaseValue(ParamId::Env1Attack, 0.001f);
+    store.setBaseValue(ParamId::Env1Decay, 0.01f);
+    store.setBaseValue(ParamId::Env1Sustain, 1.0f);
+    store.setBaseValue(ParamId::Env1Release, 0.005f);
+    store.setBaseValue(ParamId::Filter1Cutoff, 20000.0f);
+
+    auto engine = std::make_unique<AudioEngine>();
+    engine->prepare(sampleRate);
+    midi::MidiProcessor midiProcessor;
+    midi::MidiCcMap midiMap;
+    const auto send = [&](const juce::MidiMessage& message) {
+        midiProcessor.processMessage(message, midiMap, store, *engine);
+    };
+    midiProcessor.setMpeEnabled(true);
+    send(juce::MidiMessage::noteOn(2, 69, 1.0f));
+    send(juce::MidiMessage::noteOn(3, 69, 1.0f));
+
+    mod::ModulationRoutingTable routes;
+    routes.setSlot(0, { mod::ModSource::PolyAftertouch, ParamId::Osc1PitchSemis, 0.125f, true });
+    SECTION("Pitch bend") { send(juce::MidiMessage::pitchWheel(2, 10240)); }
+    SECTION("Channel pressure") { send(juce::MidiMessage::channelPressureChange(2, 127)); }
+    SECTION("Slide") { send(juce::MidiMessage::controllerEvent(2, 74, 127)); }
+
+    SnapshotChannel snapshots;
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
+    const auto render = [&] {
+        engine->processBlock(store, routes, mod::TransportInfo{}, snapshots,
+                             outL.data(), outR.data(), blockSize, !midiProcessor.isMpeEnabled());
+    };
+    for (int block = 0; block < 8; ++block) render();
+
+    constexpr std::array<double, 2> frequencies{ 440.0, 880.0 };
+    constexpr double twoPi = 6.283185307179586;
+    std::array<double, 2> real{}, imaginary{};
+    std::size_t sampleIndex = 0;
+    for (int block = 0; block < 16; ++block) {
+        render();
+        for (const auto sample : outL) {
+            for (std::size_t tone = 0; tone < frequencies.size(); ++tone) {
+                const double phase = twoPi * frequencies[tone] * static_cast<double>(sampleIndex) / sampleRate;
+                real[tone] += sample * std::cos(phase);
+                imaginary[tone] += sample * std::sin(phase);
+            }
+            ++sampleIndex;
+        }
+    }
+    const double base = std::hypot(real[0], imaginary[0]);
+    const double octave = std::hypot(real[1], imaginary[1]);
+    REQUIRE(base > octave * 0.25);
+    REQUIRE(octave > base * 0.25);
+
+    send(juce::MidiMessage::controllerEvent(1, 64, 127));
+    send(juce::MidiMessage::noteOff(2, 69));
+    render();
+    REQUIRE(snapshots.consume());
+    REQUIRE(snapshots.readBuffer().voices.activeVoiceCount == 2);
+
+    midiProcessor.setMpeEnabled(false);
+    send(juce::MidiMessage::controllerEvent(1, 64, 0));
+    render();
+    render();
+    REQUIRE(snapshots.consume());
+    REQUIRE(snapshots.readBuffer().voices.activeVoiceCount == 1);
+
+    send(juce::MidiMessage::noteOff(3, 69));
+    render();
+    render();
+    REQUIRE(snapshots.consume());
+    REQUIRE(snapshots.readBuffer().voices.activeVoiceCount == 0);
+}
+
+TEST_CASE("AudioEngine - Direct poly MPE preserves note ownership through voice cleanup", "[audio][engine][mpe]") {
+    constexpr std::size_t blockSize = 256;
+    constexpr int testNote = 69;
+    ParameterStore store;
+    store.setBaseValue(ParamId::Osc1Shape, static_cast<Sample>(dsp::BaseShapeType::Sine));
+    store.setBaseValue(ParamId::Osc1Level, 0.8f);
+    store.setBaseValue(ParamId::Osc2Level, 0.0f);
+    store.setBaseValue(ParamId::SubLevel, 0.0f);
+    store.setBaseValue(ParamId::NoiseLevel, 0.0f);
+    store.setBaseValue(ParamId::Env1Attack, 0.001f);
+    store.setBaseValue(ParamId::Env1Sustain, 1.0f);
+    store.setBaseValue(ParamId::Env1Release, 0.005f);
+    store.setBaseValue(ParamId::Filter1Cutoff, 20000.0f);
+
+    auto engine = std::make_unique<AudioEngine>();
+    engine->prepare(48000.0f);
+    midi::MidiProcessor midiProcessor;
+    midi::MidiCcMap midiMap;
+    midiProcessor.setMpeEnabled(true);
+    const auto send = [&](const juce::MidiMessage& message) {
+        midiProcessor.processMessage(message, midiMap, store, *engine);
+    };
+
+    mod::ModulationRoutingTable routes;
+    routes.setSlot(0, { mod::ModSource::PolyAftertouch, ParamId::Osc1PitchSemis, 0.125f, true });
+    SnapshotChannel snapshots;
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outL{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> outR{};
+    const auto render = [&](int blockCount) {
+        for (int block = 0; block < blockCount; ++block) {
+            engine->processBlock(store, routes, mod::TransportInfo{}, snapshots,
+                                 outL.data(), outR.data(), blockSize, !midiProcessor.isMpeEnabled());
+        }
+        REQUIRE(snapshots.consume());
+        return snapshots.readBuffer().voices.activeVoiceCount;
+    };
+    const auto countCrossings = [&] {
+        int crossings = 0;
+        for (std::size_t sample = 1; sample < outL.size(); ++sample) {
+            if (outL[sample - 1] < 0.0f && outL[sample] >= 0.0f) ++crossings;
+        }
+        return crossings;
+    };
+
+    SECTION("A stolen note cannot change or release its replacement") {
+        send(juce::MidiMessage::noteOn(2, testNote, 1.0f));
+        send(juce::MidiMessage::pitchWheel(2, 10240));
+        send(juce::MidiMessage::channelPressureChange(2, 127));
+        for (std::size_t voice = 1; voice < kMaxPolyphony; ++voice) {
+            send(juce::MidiMessage::noteOn(3, 35 + static_cast<int>(voice), 1.0f));
+        }
+        REQUIRE(render(1) == kMaxPolyphony);
+
+        send(juce::MidiMessage::noteOn(4, testNote, 1.0f));
+        send(juce::MidiMessage::pitchWheel(2, 12288));
+        send(juce::MidiMessage::controllerEvent(2, 74, 127));
+        send(juce::MidiMessage::noteOff(2, testNote));
+        REQUIRE(render(2) == kMaxPolyphony);
+
+        for (std::size_t voice = 1; voice < kMaxPolyphony; ++voice) {
+            send(juce::MidiMessage::noteOff(3, 35 + static_cast<int>(voice)));
+        }
+        REQUIRE(render(8) == 1);
+        REQUIRE(countCrossings() >= 2);
+        REQUIRE(countCrossings() <= 3);
+
+        send(juce::MidiMessage::noteOn(2, testNote, 1.0f));
+        send(juce::MidiMessage::noteOff(4, testNote));
+        REQUIRE(render(8) == 1);
+        REQUIRE(countCrossings() >= 2);
+        REQUIRE(countCrossings() <= 3);
+        send(juce::MidiMessage::noteOff(2, testNote));
+        REQUIRE(render(2) == 0);
+    }
+
+    SECTION("All Notes Off releases both held and sustained voices") {
+        send(juce::MidiMessage::noteOn(2, testNote, 1.0f));
+        send(juce::MidiMessage::noteOn(3, testNote, 1.0f));
+        send(juce::MidiMessage::noteOn(4, testNote + 1, 1.0f));
+        send(juce::MidiMessage::controllerEvent(1, 64, 127));
+        send(juce::MidiMessage::noteOff(2, testNote));
+        send(juce::MidiMessage::noteOff(4, testNote + 1));
+        REQUIRE(render(2) == 3);
+
+        send(juce::MidiMessage::allNotesOff(1));
+        REQUIRE(render(2) == 0);
+        REQUIRE(midiProcessor.isMpeEnabled());
+
+        send(juce::MidiMessage::noteOn(2, testNote, 1.0f));
+        REQUIRE(render(1) == 1);
+        send(juce::MidiMessage::noteOff(2, testNote));
+        REQUIRE(render(2) == 0);
+    }
 }
 
 TEST_CASE("AudioEngine - Polyphony, voice stealing, and automatic release cleanup", "[audio][engine]") {

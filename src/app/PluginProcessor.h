@@ -52,7 +52,8 @@ public:
     juce::MidiKeyboardState& keyboardState() noexcept { return keyboardState_; }
     mod::ModulationRoutingTable& modulationTable() noexcept { return modRoutingTable_; }
     midi::MidiCcMap& midiCcMap() noexcept { return midiCcMap_; }
-    void setMpeEnabled(bool enabled) noexcept { midiProcessor_.setMpeEnabled(enabled); }
+    bool isMpeAvailable() const noexcept { return midi::MidiProcessor::isMpeAvailable(parameterStore_); }
+    void setMpeEnabled(bool enabled) noexcept { midiProcessor_.setMpeEnabled(enabled && isMpeAvailable()); }
     bool isMpeEnabled() const noexcept { return midiProcessor_.isMpeEnabled(); }
 
     presets::PresetManager& presetManager() noexcept { return presetManager_; }

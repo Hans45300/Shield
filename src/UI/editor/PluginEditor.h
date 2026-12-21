@@ -46,6 +46,7 @@ public:
 private:
     void timerCallback() override;
     void syncControlsFromStore();
+    void syncMpeButton();
     void openGlobalMidiMenu();
 
     juce::Image logoImage_;
