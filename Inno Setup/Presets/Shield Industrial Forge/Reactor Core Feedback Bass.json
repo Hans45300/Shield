@@ -1,0 +1,115 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Reactor Core Feedback Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Monophonic industrial bass with negative-polarity feedback on OSC 1 & Sub, asymmetric split-interval Pitch Bend (+12/-24 st), Steiner-Parker drive and Console compression.",
+    "tags": [
+      "Industrial",
+      "Bass",
+      "Feedback",
+      "Steiner-Parker",
+      "Aggressive",
+      "Mono"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 2.0,
+    "osc1.fold": 1.45,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_semis": -12.0,
+    "osc1.pitch_bend_range": 12.0,
+    "osc1.feedback_amount": -0.62,
+    "osc1.feedback_transpose": 7.0,
+    "osc1.feedback_tune": -14.0,
+    "osc1.level": 0.8,
+    "osc2.shape": 8.0,
+    "osc2.shape_param": 0.36,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 8.0,
+    "osc2.pitch_bend_range": -24.0,
+    "osc2.feedback_amount": 0.44,
+    "osc2.feedback_transpose": -12.0,
+    "osc2.feedback_tune": 11.0,
+    "osc2.level": 0.54,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.feedback_amount": -0.48,
+    "sub.feedback_transpose": 12.0,
+    "sub.feedback_tune": 0.0,
+    "sub.level": 0.64,
+    "filter1.type": 5.0,
+    "filter1.morph": 0.14,
+    "filter1.cutoff": 190.0,
+    "filter1.resonance": 0.52,
+    "filter1.drive": 2.65,
+    "filter1.key_track": 0.48,
+    "filter1.env_amount": 0.56,
+    "env1.attack": 0.002,
+    "env1.decay": 0.38,
+    "env1.sustain": 0.72,
+    "env1.release": 0.14,
+    "env2.attack": 0.003,
+    "env2.decay": 0.22,
+    "env2.sustain": 0.08,
+    "env2.release": 0.14,
+    "env3.attack": 0.002,
+    "env3.decay": 0.16,
+    "env3.sustain": 0.0,
+    "env3.release": 0.12,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 2.0,
+    "fx.dist.drive": 3.2,
+    "fx.dist.tone": 5800.0,
+    "fx.dist.mix": 0.36,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -12.0,
+    "fx.comp.ratio": 4.2,
+    "fx.comp.makeup": 1.6,
+    "fx.comp.mix": 0.82,
+    "fx.limiter.enabled": 1.0,
+    "fx.limiter.threshold": -2.5,
+    "fx.limiter.ceiling": -0.2,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.feedback_amount",
+      "depth": -0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.44,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc2.feedback_amount",
+      "depth": 0.38,
+      "enabled": true
+    }
+  ]
+}

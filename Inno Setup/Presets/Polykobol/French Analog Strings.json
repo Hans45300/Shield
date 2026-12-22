@@ -1,0 +1,88 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "French Analog Strings",
+    "author": "Shield Factory",
+    "category": "Strings",
+    "notes": "Silky 80s polyphonic string machine texture using 3-voice unison spread, Opto glue and ensemble chorus.",
+    "tags": [
+      "Polykobol",
+      "Strings",
+      "Unison",
+      "Chorus"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 4.0,
+    "osc1.shape_param": 0.82,
+    "osc1.edge_slew": 0.16,
+    "osc1.unison_voices": 3.0,
+    "osc1.unison_detune": 0.24,
+    "osc1.unison_spread": 0.9,
+    "osc1.level": 0.62,
+    "osc2.shape": 6.0,
+    "osc2.shape_param": 0.28,
+    "osc2.edge_slew": 0.16,
+    "osc2.pitch_semis": 12.0,
+    "osc2.unison_voices": 2.0,
+    "osc2.unison_detune": 0.2,
+    "osc2.unison_spread": 0.85,
+    "osc2.level": 0.46,
+    "filter1.type": 2.0,
+    "filter1.slope": 1.0,
+    "filter1.cutoff": 2600.0,
+    "filter1.resonance": 0.16,
+    "filter1.drive": 1.1,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.18,
+    "env1.attack": 0.28,
+    "env1.decay": 0.9,
+    "env1.sustain": 0.86,
+    "env1.release": 0.95,
+    "env2.attack": 0.35,
+    "env2.decay": 1.1,
+    "env2.sustain": 0.62,
+    "env2.release": 0.9,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 4.2,
+    "lfo1.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.62,
+    "fx.chorus.depth": 0.55,
+    "fx.chorus.mix": 0.48,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.74,
+    "fx.reverb.damping": 0.45,
+    "fx.reverb.mix": 0.32,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.4,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.5,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.7
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc2.shape_param",
+      "depth": 0.22,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Moog Taurus II Pedal Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Massive 80s Moog Taurus bass pedals combining two detuned Saws, -2 octave Sine sub, Console compression and resonant 36dB Ladder warmth.",
+    "tags": [
+      "Taurus",
+      "Moog",
+      "1980s",
+      "Bass",
+      "Sub",
+      "Ladder",
+      "Saw",
+      "Sine"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.16,
+    "osc1.pitch_semis": -12.0,
+    "osc1.pitch_cents": -6.0,
+    "osc1.level": 0.78,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.16,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.76,
+    "sub.shape": 0.0,
+    "sub.octave_down": 1.0,
+    "sub.level": 0.72,
+    "filter1.type": 2.0,
+    "filter1.slope": 3.0,
+    "filter1.cutoff": 135.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 2.55,
+    "filter1.key_track": 0.5,
+    "filter1.env_amount": 0.44,
+    "env1.attack": 0.012,
+    "env1.decay": 0.75,
+    "env1.sustain": 0.84,
+    "env1.release": 0.36,
+    "env2.attack": 0.016,
+    "env2.decay": 0.48,
+    "env2.sustain": 0.24,
+    "env2.release": 0.32,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 0.0,
+    "fx.dist.drive": 1.5,
+    "fx.dist.tone": 4600.0,
+    "fx.dist.mix": 0.18,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.78,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.drive",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.42,
+      "enabled": true
+    }
+  ]
+}

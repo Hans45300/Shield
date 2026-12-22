@@ -1,0 +1,98 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "MS-20 Noise-FM Growl Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Inspired by patching MS-20 Pink Noise into VCO frequency modulation with resonant driven noise and Console compression.",
+    "tags": [
+      "MS-20",
+      "Bass",
+      "Dirty",
+      "Modulation"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 2.0,
+    "osc1.fold": 1.4,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.78,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.34,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 8.0,
+    "osc2.level": 0.6,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.5,
+    "noise.color": -0.45,
+    "noise.rate": 4200.0,
+    "noise.resonance": 0.45,
+    "noise.drive": 2.2,
+    "noise.level": 0.22,
+    "filter1.type": 5.0,
+    "filter1.morph": 0.0,
+    "filter1.cutoff": 230.0,
+    "filter1.resonance": 0.64,
+    "filter1.drive": 1.7,
+    "filter1.key_track": 0.48,
+    "filter1.env_amount": 0.5,
+    "env1.attack": 0.004,
+    "env1.decay": 0.44,
+    "env1.sustain": 0.74,
+    "env1.release": 0.18,
+    "env2.attack": 0.006,
+    "env2.decay": 0.32,
+    "env2.sustain": 0.14,
+    "env2.release": 0.16,
+    "lfo1.category": 3.0,
+    "lfo1.rate": 28.0,
+    "lfo1.depth": 1.0,
+    "lfo1.bipolar": 1.0,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 0.0,
+    "fx.dist.drive": 2.2,
+    "fx.dist.tone": 5800.0,
+    "fx.dist.mix": 0.3,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.78,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc1.phase_offset",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "lfo1.depth",
+      "depth": 0.45,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.35,
+      "enabled": true
+    }
+  ]
+}

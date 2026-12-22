@@ -1,0 +1,80 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "ARP 2600 Fat Sub Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Thunderous 3-VCO ARP 2600 monophonic bass with 24dB Ladder filter, Console saturation compression and sub-octave punch.",
+    "tags": [
+      "ARP 2600",
+      "Bass",
+      "Mono",
+      "Sub"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.1,
+    "osc1.pitch_semis": -12.0,
+    "osc1.pitch_cents": -5.0,
+    "osc1.level": 0.74,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.38,
+    "osc2.edge_slew": 0.1,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.66,
+    "sub.shape": 1.0,
+    "sub.octave_down": 1.0,
+    "sub.level": 0.62,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 150.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 1.38,
+    "filter1.key_track": 0.52,
+    "filter1.env_amount": 0.56,
+    "env1.attack": 0.003,
+    "env1.decay": 0.38,
+    "env1.sustain": 0.72,
+    "env1.release": 0.16,
+    "env2.attack": 0.003,
+    "env2.decay": 0.24,
+    "env2.sustain": 0.08,
+    "env2.release": 0.14,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.5,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.24,
+      "enabled": true
+    }
+  ]
+}

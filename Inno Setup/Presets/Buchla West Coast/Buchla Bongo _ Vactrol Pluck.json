@@ -1,0 +1,99 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Buchla Bongo & Vactrol Pluck",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Classic Buchla Music Easel bongo percussion using Sine Wavefolding, zero-resonance Vactrol LPG and Plate spring-style reverb.",
+    "tags": [
+      "Buchla",
+      "West Coast",
+      "Wavefold",
+      "LPG",
+      "Pluck"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.45,
+    "osc1.shape": 0.0,
+    "osc1.fold": 1.2,
+    "osc1.fold_offset": 0.08,
+    "osc1.level": 0.78,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.level": 0.36,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.42,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 1.0,
+    "osc_mod.fm_depth": 0.04,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 420.0,
+    "filter1.resonance": 0.08,
+    "filter1.drive": 1.08,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.002,
+    "env1.hold": 0.018,
+    "env1.decay": 0.48,
+    "env1.sustain": 0.0,
+    "env1.release": 0.36,
+    "env2.attack": 0.002,
+    "env2.hold": 0.015,
+    "env2.decay": 0.34,
+    "env2.sustain": 0.0,
+    "env2.release": 0.28,
+    "env3.attack": 0.001,
+    "env3.decay": 0.22,
+    "env3.sustain": 0.0,
+    "env3.release": 0.18,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.36,
+    "fx.delay.mix": 0.26,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.damping": 0.4,
+    "fx.reverb.mix": 0.3,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.fold",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.fold_offset",
+      "depth": 0.45,
+      "enabled": true
+    }
+  ]
+}

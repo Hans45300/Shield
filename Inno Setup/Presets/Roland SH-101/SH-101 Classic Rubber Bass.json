@@ -1,0 +1,79 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "SH-101 Classic Rubber Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Phase-locked Saw + Square -1 oct Sub through a punchy 24dB filter with Console compression and velocity snap.",
+    "tags": [
+      "SH-101",
+      "Roland",
+      "Bass",
+      "Mono",
+      "Classic"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.78,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.5,
+    "osc2.edge_slew": 0.08,
+    "osc2.pitch_semis": -12.0,
+    "osc2.level": 0.42,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.64,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 160.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 1.22,
+    "filter1.key_track": 0.5,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.003,
+    "env1.decay": 0.34,
+    "env1.sustain": 0.65,
+    "env1.release": 0.14,
+    "env2.attack": 0.003,
+    "env2.decay": 0.21,
+    "env2.sustain": 0.06,
+    "env2.release": 0.12,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.6,
+    "fx.comp.makeup": 1.4,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.2,
+      "enabled": true
+    }
+  ]
+}

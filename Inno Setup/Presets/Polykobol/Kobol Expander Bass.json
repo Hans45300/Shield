@@ -1,0 +1,78 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Kobol Expander Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Dynamic wave-morphing analog bass with envelope-driven wave shape, Console compression and tight Ladder punch.",
+    "tags": [
+      "Polykobol",
+      "Bass",
+      "Morph",
+      "Punchy"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 4.0,
+    "osc1.shape_param": 0.2,
+    "osc1.edge_slew": 0.1,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.76,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.38,
+    "osc2.edge_slew": 0.1,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.62,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.55,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 175.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 1.35,
+    "filter1.key_track": 0.5,
+    "filter1.env_amount": 0.52,
+    "env1.attack": 0.004,
+    "env1.decay": 0.36,
+    "env1.sustain": 0.68,
+    "env1.release": 0.16,
+    "env2.attack": 0.005,
+    "env2.decay": 0.24,
+    "env2.sustain": 0.1,
+    "env2.release": 0.14,
+    "env3.attack": 0.003,
+    "env3.decay": 0.2,
+    "env3.sustain": 0.0,
+    "env3.release": 0.12,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.5,
+    "fx.comp.makeup": 1.2,
+    "fx.comp.mix": 0.72,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.shape_param",
+      "depth": 0.75,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.25,
+      "enabled": true
+    }
+  ]
+}

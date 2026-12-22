@@ -1,0 +1,106 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Simmons SDS-V Electronic Toms",
+    "author": "Shield Factory",
+    "category": "Percussion",
+    "notes": "80s hexagonal Simmons tom-toms combining pitched Triangle/Sine shell, white noise stick transient, Console compression and gated Plate reverb.",
+    "tags": [
+      "Percussion",
+      "Simmons",
+      "Toms",
+      "80s",
+      "Electronic",
+      "Drum"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.38,
+    "spatial.random_pos": 0.65,
+    "osc1.shape": 1.0,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.84,
+    "osc2.shape": 0.0,
+    "osc2.pitch_semis": 0.0,
+    "osc2.level": 0.48,
+    "noise.color": 0.2,
+    "noise.rate": 16000.0,
+    "noise.resonance": 0.38,
+    "noise.level": 0.0,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 380.0,
+    "filter1.resonance": 0.28,
+    "filter1.drive": 1.65,
+    "filter1.key_track": 0.85,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.001,
+    "env1.decay": 0.42,
+    "env1.sustain": 0.0,
+    "env1.release": 0.22,
+    "env2.attack": 0.001,
+    "env2.decay": 0.16,
+    "env2.sustain": 0.0,
+    "env2.release": 0.12,
+    "env3.attack": 0.001,
+    "env3.decay": 0.11,
+    "env3.sustain": 0.0,
+    "env3.release": 0.08,
+    "env4.attack": 0.001,
+    "env4.decay": 0.022,
+    "env4.sustain": 0.0,
+    "env4.release": 0.02,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.pre_delay": 0.02,
+    "fx.reverb.damping": 0.48,
+    "fx.reverb.mix": 0.3,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -12.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.76,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.78
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.56,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.pitch_semis",
+      "depth": 0.56,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "noise.level",
+      "depth": 0.68,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "env3.decay",
+      "depth": 0.14,
+      "enabled": true
+    }
+  ]
+}

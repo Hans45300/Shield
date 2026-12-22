@@ -1,0 +1,81 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "VS Digital-Analog Punch Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Tight Prophet VS hybrid bass blending a transient digital harmonic ping with Console compression and warm Saw + Sub.",
+    "tags": [
+      "Prophet VS",
+      "Bass",
+      "Hybrid",
+      "Punchy"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.74,
+    "osc2.shape": 12.0,
+    "osc2.shape_param": 0.32,
+    "osc2.pitch_semis": 0.0,
+    "osc2.level": 0.14,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.62,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 185.0,
+    "filter1.resonance": 0.36,
+    "filter1.drive": 1.25,
+    "filter1.key_track": 0.52,
+    "filter1.env_amount": 0.52,
+    "env1.attack": 0.003,
+    "env1.decay": 0.36,
+    "env1.sustain": 0.66,
+    "env1.release": 0.15,
+    "env2.attack": 0.003,
+    "env2.decay": 0.22,
+    "env2.sustain": 0.06,
+    "env2.release": 0.13,
+    "env3.attack": 0.001,
+    "env3.decay": 0.12,
+    "env3.sustain": 0.0,
+    "env3.release": 0.08,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.5,
+    "fx.comp.makeup": 1.2,
+    "fx.comp.mix": 0.72,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc2.level",
+      "depth": 0.45,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    }
+  ]
+}

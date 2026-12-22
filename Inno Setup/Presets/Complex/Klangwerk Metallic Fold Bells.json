@@ -1,0 +1,169 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Klangwerk Metallic Fold Bells",
+    "author": "Shield Factory",
+    "category": "Keys",
+    "notes": "Crystalline FM + wavefolded OctaveSine & FormantSync bells with multi-stage transient envelopes, Golden Ratio delay and Shimmer sparkle.",
+    "tags": [
+      "Keys",
+      "Bells",
+      "Wavefold",
+      "FM",
+      "Complex",
+      "OctaveSine",
+      "Aftertouch"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.42,
+    "spatial.random_pos": 0.72,
+    "osc1.shape": 11.0,
+    "osc1.shape_param": 0.38,
+    "osc1.fold": 2.2,
+    "osc1.bend": 0.16,
+    "osc1.level": 0.78,
+    "osc2.shape": 12.0,
+    "osc2.shape_param": 0.44,
+    "osc2.pitch_semis": 19.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.32,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.38,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 0.0,
+    "osc_mod.fm_depth": 0.1,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 2800.0,
+    "filter1.resonance": 0.24,
+    "filter1.key_track": 0.8,
+    "filter1.env_amount": 0.3,
+    "env1.attack": 0.002,
+    "env1.decay": 1.85,
+    "env1.sustain": 0.14,
+    "env1.release": 0.9,
+    "env2.attack": 0.001,
+    "env2.decay": 0.14,
+    "env2.sustain": 0.0,
+    "env2.release": 0.12,
+    "env3.attack": 0.002,
+    "env3.decay": 0.56,
+    "env3.sustain": 0.06,
+    "env3.release": 0.38,
+    "env4.delay": 0.08,
+    "env4.attack": 0.32,
+    "env4.decay": 0.95,
+    "env4.sustain": 0.16,
+    "env4.release": 0.65,
+    "plfo1.shape": 0.0,
+    "plfo1.rate": 5.8,
+    "plfo1.depth": 0.08,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.44,
+    "fx.chorus.depth": 0.42,
+    "fx.chorus.mix": 0.34,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 3.0,
+    "fx.delay.feedback": 0.4,
+    "fx.delay.tone": 6800.0,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 2.0,
+    "fx.reverb.size": 0.86,
+    "fx.reverb.damping": 0.36,
+    "fx.reverb.mix": 0.38,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.44,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "osc1.fold",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.shape_param",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "osc2.level",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.bend",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "plfo1.depth",
+      "depth": 0.62,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc2.shape_param",
+      "depth": 0.44,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "OB-Xa 1984 Poly Synth",
+    "author": "Shield Factory",
+    "category": "Keys",
+    "notes": "Snappy 80s synth-pop polyphonic stab with pulse-saw blend, Dimension chorus and stereo ping-pong echo.",
+    "tags": [
+      "OB-Xa",
+      "Synth-Pop",
+      "Poly",
+      "80s"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.2,
+    "spatial.random_pos": 0.55,
+    "osc1.shape": 3.0,
+    "osc1.skew": 0.36,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_cents": -6.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.08,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.68,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 420.0,
+    "filter1.resonance": 0.28,
+    "filter1.drive": 1.18,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.004,
+    "env1.decay": 0.46,
+    "env1.sustain": 0.42,
+    "env1.release": 0.28,
+    "env2.attack": 0.004,
+    "env2.decay": 0.3,
+    "env2.sustain": 0.14,
+    "env2.release": 0.24,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 5.4,
+    "lfo1.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 4.0,
+    "fx.chorus.rate": 0.65,
+    "fx.chorus.depth": 0.35,
+    "fx.chorus.mix": 0.28,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.34,
+    "fx.delay.mix": 0.24,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    }
+  ]
+}

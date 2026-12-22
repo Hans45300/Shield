@@ -1,0 +1,148 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Korg M1 Universe Choir Pad",
+    "author": "Shield Factory",
+    "category": "Pad",
+    "notes": "1988 Korg M1 iconic Universe pad layering a Sine harmonic chime attack, per-voice stereo Formant filter, Shimmer reverb and lush Saw/Square choir.",
+    "tags": [
+      "M1",
+      "Korg",
+      "1980s",
+      "Universe",
+      "Pad",
+      "Choir",
+      "Sine",
+      "Saw",
+      "Square"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.48,
+    "spatial.random_pos": 0.78,
+    "osc1.shape": 0.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.16,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.14,
+    "sub.shape": 3.0,
+    "sub.skew": 0.44,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.1,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 0.0,
+    "osc_mod.fm_depth": 0.04,
+    "noise.color": 0.3,
+    "noise.resonance": 0.52,
+    "noise.level": 0.0,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 680.0,
+    "filter1.resonance": 0.26,
+    "filter1.drive": 1.3,
+    "filter1.key_track": 0.68,
+    "filter1.env_amount": 0.32,
+    "formant.enabled": 1.0,
+    "formant.x": 0.46,
+    "formant.y": 0.54,
+    "formant.resonance": 0.44,
+    "formant.mix": 0.34,
+    "formant.spread": 0.4,
+    "env1.attack": 0.005,
+    "env1.decay": 1.5,
+    "env1.sustain": 0.82,
+    "env1.release": 1.25,
+    "env2.attack": 0.001,
+    "env2.decay": 0.2,
+    "env2.sustain": 0.0,
+    "env2.release": 0.16,
+    "env3.delay": 0.1,
+    "env3.attack": 0.62,
+    "env3.decay": 1.3,
+    "env3.sustain": 0.84,
+    "env3.release": 1.15,
+    "env4.attack": 0.004,
+    "env4.decay": 0.18,
+    "env4.sustain": 0.0,
+    "env4.release": 0.12,
+    "plfo1.shape": 0.0,
+    "plfo1.rate": 0.82,
+    "plfo1.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 2.0,
+    "fx.chorus.rate": 0.42,
+    "fx.chorus.depth": 0.5,
+    "fx.chorus.mix": 0.42,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 2.0,
+    "fx.reverb.size": 0.9,
+    "fx.reverb.pre_delay": 0.035,
+    "fx.reverb.damping": 0.38,
+    "fx.reverb.mix": 0.44,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.44,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.level",
+      "depth": 0.58,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "sub.level",
+      "depth": 0.46,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "noise.level",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "sub.skew",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "formant.x",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.4,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc2.level",
+      "depth": 0.24,
+      "enabled": true
+    }
+  ]
+}

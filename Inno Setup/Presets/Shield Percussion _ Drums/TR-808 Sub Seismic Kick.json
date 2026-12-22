@@ -1,0 +1,107 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "TR-808 Sub Seismic Kick",
+    "author": "Shield Factory",
+    "category": "Percussion",
+    "notes": "Classic analog 808 bass drum with pure Sine body, ultra-fast pitch transient, click noise burst, Ladder saturation and Console compression.",
+    "tags": [
+      "Percussion",
+      "Kick",
+      "808",
+      "Sub",
+      "Analog",
+      "Drum"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 0.0,
+    "osc1.pitch_semis": -24.0,
+    "osc1.level": 0.92,
+    "osc2.shape": 0.0,
+    "osc2.pitch_semis": -12.0,
+    "osc2.level": 0.24,
+    "sub.shape": 0.0,
+    "sub.octave_down": 1.0,
+    "sub.level": 0.55,
+    "noise.color": 0.45,
+    "noise.rate": 16000.0,
+    "noise.level": 0.0,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 140.0,
+    "filter1.resonance": 0.22,
+    "filter1.drive": 2.6,
+    "filter1.key_track": 0.15,
+    "filter1.env_amount": 0.34,
+    "env1.attack": 0.001,
+    "env1.decay": 0.85,
+    "env1.sustain": 0.0,
+    "env1.release": 0.35,
+    "env2.attack": 0.001,
+    "env2.decay": 0.095,
+    "env2.sustain": 0.0,
+    "env2.release": 0.08,
+    "env3.attack": 0.001,
+    "env3.decay": 0.036,
+    "env3.sustain": 0.0,
+    "env3.release": 0.03,
+    "env4.attack": 0.001,
+    "env4.decay": 0.012,
+    "env4.sustain": 0.0,
+    "env4.release": 0.01,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 0.0,
+    "fx.dist.drive": 2.0,
+    "fx.dist.tone": 1800.0,
+    "fx.dist.mix": 0.22,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -12.0,
+    "fx.comp.ratio": 4.0,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.8,
+    "fx.limiter.enabled": 1.0,
+    "fx.limiter.threshold": -2.5,
+    "fx.limiter.ceiling": -0.2,
+    "master.gain": 0.82
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.65,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.pitch_semis",
+      "depth": 0.65,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "noise.level",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.drive",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "env1.decay",
+      "depth": 0.45,
+      "enabled": true
+    }
+  ]
+}

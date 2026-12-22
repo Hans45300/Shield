@@ -1,0 +1,83 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Shine On Brass",
+    "author": "Shield Factory",
+    "category": "Brass",
+    "notes": "Warm polyphonic analog brass swell with Opto glue and slow Ladder filter bloom.",
+    "tags": [
+      "Minimoog",
+      "Brass",
+      "Warm",
+      "Swell"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.15,
+    "osc1.pitch_cents": -8.0,
+    "osc1.level": 0.8,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.15,
+    "osc2.pitch_cents": 8.0,
+    "osc2.level": 0.8,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.35,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 420.0,
+    "filter1.resonance": 0.26,
+    "filter1.drive": 1.6,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.48,
+    "env1.attack": 0.065,
+    "env1.decay": 0.65,
+    "env1.sustain": 0.82,
+    "env1.release": 0.45,
+    "env2.attack": 0.14,
+    "env2.decay": 0.85,
+    "env2.sustain": 0.52,
+    "env2.release": 0.42,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 4.8,
+    "lfo1.fade_in": 0.5,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.rate": 0.45,
+    "fx.chorus.depth": 0.35,
+    "fx.chorus.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.damping": 0.5,
+    "fx.reverb.mix": 0.3,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.6,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.55,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.14,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    }
+  ]
+}

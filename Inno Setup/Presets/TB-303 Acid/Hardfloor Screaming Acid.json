@@ -1,0 +1,86 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Hardfloor Screaming Acid",
+    "author": "Shield Factory",
+    "category": "Acid",
+    "notes": "Overdriven 90s rave acid lead/bass pushing the Diode filter into warm Tube distortion and Console compression.",
+    "tags": [
+      "TB-303",
+      "Acid",
+      "Distorted",
+      "Rave"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.06,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.9,
+    "osc2.level": 0.0,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.25,
+    "filter1.type": 3.0,
+    "filter1.cutoff": 220.0,
+    "filter1.resonance": 0.84,
+    "filter1.drive": 2.2,
+    "filter1.key_track": 0.55,
+    "filter1.env_amount": 0.68,
+    "env1.attack": 0.002,
+    "env1.decay": 0.38,
+    "env1.sustain": 0.65,
+    "env1.release": 0.1,
+    "env2.attack": 0.002,
+    "env2.decay": 0.24,
+    "env2.sustain": 0.05,
+    "env2.release": 0.1,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 0.0,
+    "fx.dist.drive": 4.2,
+    "fx.dist.tone": 6800.0,
+    "fx.dist.mix": 0.55,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.36,
+    "fx.delay.mix": 0.24,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -12.0,
+    "fx.comp.ratio": 4.0,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.8,
+    "fx.limiter.enabled": 1.0,
+    "fx.limiter.threshold": -3.0,
+    "fx.limiter.ceiling": -0.2,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.45,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "fx.dist.drive",
+      "depth": 0.35,
+      "enabled": true
+    }
+  ]
+}

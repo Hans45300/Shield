@@ -1,0 +1,80 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Odyssey Chameleon Funk Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Herbie Hancock-inspired ARP Odyssey funky dual-VCO bass with snappy 36dB filter, Console compression and velocity bite.",
+    "tags": [
+      "ARP Odyssey",
+      "Bass",
+      "Funk",
+      "Chameleon",
+      "36dB"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 3.0,
+    "osc1.skew": 0.44,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.78,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.08,
+    "osc2.pitch_semis": 0.0,
+    "osc2.pitch_cents": 5.0,
+    "osc2.level": 0.56,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.44,
+    "filter1.type": 0.0,
+    "filter1.slope": 3.0,
+    "filter1.cutoff": 175.0,
+    "filter1.resonance": 0.44,
+    "filter1.drive": 1.3,
+    "filter1.key_track": 0.52,
+    "filter1.env_amount": 0.52,
+    "env1.attack": 0.003,
+    "env1.decay": 0.36,
+    "env1.sustain": 0.68,
+    "env1.release": 0.15,
+    "env2.attack": 0.004,
+    "env2.decay": 0.23,
+    "env2.sustain": 0.08,
+    "env2.release": 0.14,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 3.5,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.18,
+      "enabled": true
+    }
+  ]
+}

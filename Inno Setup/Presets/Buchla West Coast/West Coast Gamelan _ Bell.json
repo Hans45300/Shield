@@ -1,0 +1,99 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "West Coast Gamelan & Bell",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Metallic, resonant West Coast bell combining Linear FM, Ring Mod, Golden Ratio delay and soft Wavefold decay.",
+    "tags": [
+      "Buchla",
+      "Bell",
+      "Gamelan",
+      "FM",
+      "Wavefold"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.55,
+    "osc1.shape": 0.0,
+    "osc1.fold": 1.25,
+    "osc1.level": 0.74,
+    "osc2.shape": 0.0,
+    "osc2.pitch_semis": 19.0,
+    "osc2.pitch_cents": 11.0,
+    "osc2.level": 0.42,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.34,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 1.0,
+    "osc_mod.fm_depth": 0.05,
+    "osc_mod.amp_mode": 0.0,
+    "osc_mod.amp_mix": 0.1,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 2600.0,
+    "filter1.resonance": 0.06,
+    "filter1.drive": 1.06,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.24,
+    "env1.attack": 0.003,
+    "env1.decay": 1.35,
+    "env1.sustain": 0.0,
+    "env1.release": 1.05,
+    "env2.attack": 0.002,
+    "env2.decay": 0.65,
+    "env2.sustain": 0.1,
+    "env2.release": 0.6,
+    "env3.attack": 0.001,
+    "env3.decay": 0.24,
+    "env3.sustain": 0.0,
+    "env3.release": 0.18,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.4,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.8,
+    "fx.reverb.damping": 0.35,
+    "fx.reverb.mix": 0.36,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.fold",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.32,
+      "enabled": true
+    }
+  ]
+}

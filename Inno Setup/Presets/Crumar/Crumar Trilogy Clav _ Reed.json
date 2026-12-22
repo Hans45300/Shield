@@ -1,0 +1,82 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Crumar Trilogy Clav & Reed",
+    "author": "Shield Factory",
+    "category": "Keys",
+    "notes": "Percussive Crumar Trilogy electro-reed keys with narrow pulse harmonic, Dimension chorus and warm Tape delay.",
+    "tags": [
+      "Crumar",
+      "Trilogy",
+      "Keys",
+      "Clav",
+      "Velocity"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.2,
+    "spatial.random_pos": 0.5,
+    "osc1.shape": 3.0,
+    "osc1.skew": 0.26,
+    "osc1.edge_slew": 0.1,
+    "osc1.level": 0.72,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.52,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 380.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 1.2,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.003,
+    "env1.decay": 0.56,
+    "env1.sustain": 0.2,
+    "env1.release": 0.32,
+    "env2.attack": 0.002,
+    "env2.decay": 0.28,
+    "env2.sustain": 0.08,
+    "env2.release": 0.24,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 4.0,
+    "fx.chorus.rate": 0.58,
+    "fx.chorus.depth": 0.34,
+    "fx.chorus.mix": 0.28,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.34,
+    "fx.delay.mix": 0.24,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.skew",
+      "depth": 0.26,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Detuned Grinder Comb Anvil",
+    "author": "Shield Factory",
+    "category": "Percussion",
+    "notes": "Metallic clangorous anvil strike using dissonant +19/+13 semitone self-feedback loops feeding a key-tracked Comb resonator and Plate tail.",
+    "tags": [
+      "Industrial",
+      "Percussion",
+      "Anvil",
+      "Metal",
+      "Feedback",
+      "Comb"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.44,
+    "spatial.random_pos": 0.72,
+    "osc1.shape": 6.0,
+    "osc1.fold": 1.95,
+    "osc1.pitch_semis": 0.0,
+    "osc1.pitch_bend_range": 12.0,
+    "osc1.feedback_amount": 0.84,
+    "osc1.feedback_transpose": 19.0,
+    "osc1.feedback_tune": 31.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 9.0,
+    "osc2.shape_param": 0.34,
+    "osc2.pitch_semis": 7.0,
+    "osc2.pitch_cents": 24.0,
+    "osc2.pitch_bend_range": -7.0,
+    "osc2.feedback_amount": -0.76,
+    "osc2.feedback_transpose": 13.0,
+    "osc2.feedback_tune": -27.0,
+    "osc2.level": 0.66,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.feedback_amount": 0.52,
+    "sub.feedback_transpose": 7.0,
+    "sub.level": 0.44,
+    "osc_mod.source": 0.0,
+    "osc_mod.amp_mode": 0.0,
+    "osc_mod.amp_mix": 0.42,
+    "filter1.type": 4.0,
+    "filter1.cutoff": 261.63,
+    "filter1.resonance": 0.74,
+    "filter1.drive": 2.15,
+    "filter1.key_track": 1.0,
+    "env1.attack": 0.001,
+    "env1.decay": 1.15,
+    "env1.sustain": 0.0,
+    "env1.release": 0.65,
+    "env3.attack": 0.001,
+    "env3.decay": 0.085,
+    "env3.sustain": 0.0,
+    "env3.release": 0.06,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 2.0,
+    "fx.dist.drive": 2.6,
+    "fx.dist.tone": 7200.0,
+    "fx.dist.mix": 0.3,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.42,
+    "fx.delay.tone": 5800.0,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.82,
+    "fx.reverb.pre_delay": 0.025,
+    "fx.reverb.damping": 0.36,
+    "fx.reverb.mix": 0.36,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -12.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.4,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.75
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.feedback_amount",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.feedback_amount",
+      "depth": -0.2,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.resonance",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.feedback_tune",
+      "depth": 0.45,
+      "enabled": true
+    }
+  ]
+}

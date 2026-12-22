@@ -1,0 +1,124 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "DX7 Electric Tine Piano",
+    "author": "Shield Factory",
+    "category": "Keys",
+    "notes": "1983 Yamaha DX7 Rhodes-style FM electric piano built purely from Sine waves with Opto compression, velocity bell bark and tremolo.",
+    "tags": [
+      "DX7",
+      "Yamaha",
+      "1980s",
+      "Keys",
+      "EPiano",
+      "FM",
+      "Sine",
+      "Aftertouch"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.34,
+    "spatial.random_pos": 0.5,
+    "osc1.shape": 0.0,
+    "osc1.level": 0.82,
+    "osc2.shape": 0.0,
+    "osc2.pitch_semis": 24.0,
+    "osc2.pitch_cents": 2.0,
+    "osc2.level": 0.14,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.36,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 0.0,
+    "osc_mod.fm_depth": 0.05,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 2600.0,
+    "filter1.resonance": 0.14,
+    "filter1.key_track": 0.75,
+    "filter1.env_amount": 0.22,
+    "env1.attack": 0.002,
+    "env1.decay": 2.2,
+    "env1.sustain": 0.16,
+    "env1.release": 0.55,
+    "env2.attack": 0.001,
+    "env2.decay": 0.09,
+    "env2.sustain": 0.0,
+    "env2.release": 0.1,
+    "env3.attack": 0.002,
+    "env3.decay": 0.65,
+    "env3.sustain": 0.06,
+    "env3.release": 0.35,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 4.2,
+    "lfo1.depth": 0.18,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.42,
+    "fx.chorus.depth": 0.44,
+    "fx.chorus.mix": 0.36,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.74,
+    "fx.reverb.damping": 0.42,
+    "fx.reverb.mix": 0.28,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.5,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.55,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.pan",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "lfo1.depth",
+      "depth": 0.55,
+      "enabled": true
+    }
+  ]
+}

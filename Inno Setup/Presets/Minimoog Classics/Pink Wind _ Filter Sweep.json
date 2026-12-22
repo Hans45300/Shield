@@ -1,0 +1,79 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Pink Wind & Filter Sweep",
+    "author": "Shield Factory",
+    "category": "FX",
+    "notes": "Classic Minimoog pink noise wind generator with resonant driven noise and self-oscillating sweep.",
+    "tags": [
+      "Minimoog",
+      "FX",
+      "Noise",
+      "Sweep"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.level": 0.0,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": -12.0,
+    "osc2.level": 0.22,
+    "noise.color": -0.5,
+    "noise.rate": 18000.0,
+    "noise.density": 1.0,
+    "noise.resonance": 0.35,
+    "noise.drive": 1.5,
+    "noise.level": 0.85,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 540.0,
+    "filter1.resonance": 0.76,
+    "filter1.drive": 1.8,
+    "filter1.env_amount": 0.25,
+    "env1.attack": 0.85,
+    "env1.decay": 1.2,
+    "env1.sustain": 0.85,
+    "env1.release": 1.6,
+    "env2.attack": 1.4,
+    "env2.decay": 2.2,
+    "env2.sustain": 0.4,
+    "env2.release": 1.8,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 0.14,
+    "lfo1.depth": 1.0,
+    "lfo2.shape": 1.0,
+    "lfo2.rate": 0.23,
+    "lfo2.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.32,
+    "fx.chorus.depth": 0.55,
+    "fx.chorus.mix": 0.45,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.84,
+    "fx.reverb.damping": 0.35,
+    "fx.reverb.mix": 0.44,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.7
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "noise.pan",
+      "depth": 0.65,
+      "enabled": true
+    }
+  ]
+}

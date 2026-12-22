@@ -1,0 +1,106 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Easel Random Pulser Texture",
+    "author": "Shield Factory",
+    "category": "FX",
+    "notes": "Generative Music Easel Source of Uncertainty patch stepping Wavefold harmonics, granular resonant noise and stereo position.",
+    "tags": [
+      "Buchla",
+      "Easel",
+      "Generative",
+      "Wavefold",
+      "Random"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.35,
+    "spatial.random_pos": 0.85,
+    "osc1.shape": 0.0,
+    "osc1.fold": 1.65,
+    "osc1.level": 0.68,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.level": 0.46,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.38,
+    "noise.color": 0.35,
+    "noise.rate": 1600.0,
+    "noise.density": 0.28,
+    "noise.resonance": 0.52,
+    "noise.drive": 1.8,
+    "noise.level": 0.16,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 1450.0,
+    "filter1.resonance": 0.08,
+    "filter1.drive": 1.06,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.24,
+    "env1.attack": 0.25,
+    "env1.decay": 1.2,
+    "env1.sustain": 0.82,
+    "env1.release": 1.25,
+    "lfo1.category": 1.0,
+    "lfo1.rate_mode": 2.0,
+    "lfo1.division": 7.0,
+    "lfo1.depth": 1.0,
+    "lfo1.bipolar": 1.0,
+    "lfo2.category": 3.0,
+    "lfo2.rate": 1.4,
+    "lfo2.depth": 1.0,
+    "lfo2.bipolar": 1.0,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.44,
+    "fx.delay.mix": 0.32,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 2.0,
+    "fx.reverb.size": 0.82,
+    "fx.reverb.damping": 0.38,
+    "fx.reverb.mix": 0.38,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc1.fold",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.pan",
+      "depth": 0.7,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "osc1.fold_offset",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "noise.density",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "lfo1.rate",
+      "depth": 0.3,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Jupiter-8 Soft Sync Solo Lead",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Singing 80s Jupiter-8 solo lead with Soft Sync, delayed vibrato, VCA Glue compression and stereo echo.",
+    "tags": [
+      "Jupiter-8",
+      "Lead",
+      "Sync",
+      "Solo",
+      "80s"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.1,
+    "osc1.pitch_semis": 7.0,
+    "osc1.level": 0.74,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.42,
+    "osc2.edge_slew": 0.1,
+    "osc2.pitch_semis": 0.0,
+    "osc2.level": 0.62,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.42,
+    "osc_mod.source": 0.0,
+    "osc_mod.sync_mode": 2.0,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 1850.0,
+    "filter1.resonance": 0.28,
+    "filter1.drive": 1.2,
+    "filter1.key_track": 0.7,
+    "filter1.env_amount": 0.24,
+    "env1.attack": 0.012,
+    "env1.decay": 0.42,
+    "env1.sustain": 0.85,
+    "env1.release": 0.32,
+    "env2.attack": 0.025,
+    "env2.decay": 0.52,
+    "env2.sustain": 0.44,
+    "env2.release": 0.28,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 5.3,
+    "lfo1.fade_in": 0.3,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.36,
+    "fx.delay.mix": 0.26,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.mix": 0.28,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.0,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.65,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "lfo1.depth",
+      "depth": 0.65,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.34,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Stepped Formant Sequence Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Groovy stepped-harmonic bass combining Stepped & FormantSync waves, per-voice Formant filter, Console bus compression and 24dB Ladder punch.",
+    "tags": [
+      "Bass",
+      "Stepped",
+      "Formant",
+      "Wavefold",
+      "Complex",
+      "Sequence",
+      "Ladder"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 9.0,
+    "osc1.shape_param": 0.44,
+    "osc1.fold": 2.6,
+    "osc1.fold_offset": 0.16,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.8,
+    "osc2.shape": 12.0,
+    "osc2.shape_param": 0.48,
+    "osc2.bend": 0.18,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.56,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.64,
+    "osc_mod.source": 0.0,
+    "osc_mod.warp_mode": 0.0,
+    "osc_mod.warp_depth": 0.24,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 185.0,
+    "filter1.resonance": 0.44,
+    "filter1.drive": 2.55,
+    "filter1.key_track": 0.56,
+    "filter1.env_amount": 0.52,
+    "formant.enabled": 1.0,
+    "formant.x": 0.42,
+    "formant.y": 0.52,
+    "formant.resonance": 0.46,
+    "formant.mix": 0.34,
+    "env1.attack": 0.002,
+    "env1.decay": 0.38,
+    "env1.sustain": 0.56,
+    "env1.release": 0.14,
+    "env2.attack": 0.003,
+    "env2.decay": 0.2,
+    "env2.sustain": 0.08,
+    "env2.release": 0.14,
+    "env3.attack": 0.01,
+    "env3.decay": 0.36,
+    "env3.sustain": 0.18,
+    "env3.release": 0.16,
+    "lfo1.category": 1.0,
+    "lfo1.rate_mode": 2.0,
+    "lfo1.division": 7.0,
+    "lfo1.depth": 1.0,
+    "lfo1.bipolar": 1.0,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 1.0,
+    "fx.dist.drive": 2.2,
+    "fx.dist.tone": 5600.0,
+    "fx.dist.mix": 0.22,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 5.0,
+    "fx.delay.feedback": 0.32,
+    "fx.delay.tone": 4800.0,
+    "fx.delay.mix": 0.18,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.78,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc1.fold",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "osc2.shape_param",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "formant.x",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.bend",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.shape_param",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.fold_offset",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.rectify",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc1.fold",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc_mod.warp_depth",
+      "depth": 0.44,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "note",
+      "destination": "osc2.shape_param",
+      "depth": 0.16,
+      "enabled": true
+    }
+  ]
+}

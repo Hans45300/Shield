@@ -1,0 +1,77 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Moog Percussive Pluck",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Woody marimba-like analog pluck using Triangle and Sharkfin waves with Golden Ratio delay.",
+    "tags": [
+      "Minimoog",
+      "Pluck",
+      "Percussive",
+      "Mallet"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 1.0,
+    "osc1.edge_slew": 0.08,
+    "osc1.level": 0.85,
+    "osc2.shape": 8.0,
+    "osc2.shape_param": 0.25,
+    "osc2.pitch_semis": 12.0,
+    "osc2.level": 0.55,
+    "noise.color": 0.2,
+    "noise.level": 0.18,
+    "filter1.type": 2.0,
+    "filter1.slope": 1.0,
+    "filter1.cutoff": 280.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 1.5,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.54,
+    "env1.attack": 0.002,
+    "env1.decay": 0.34,
+    "env1.sustain": 0.0,
+    "env1.release": 0.24,
+    "env2.attack": 0.001,
+    "env2.decay": 0.14,
+    "env2.sustain": 0.0,
+    "env2.release": 0.12,
+    "env3.attack": 0.001,
+    "env3.decay": 0.035,
+    "env3.sustain": 0.0,
+    "env3.release": 0.03,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.44,
+    "fx.delay.mix": 0.32,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.64,
+    "fx.reverb.mix": 0.26,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.78
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "noise.level",
+      "depth": 0.45,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "CS-80 Ring Mod Space Lead",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Yamaha CS-80 expressive Sine/Saw lead with poly-aftertouch ring modulation shimmer, Opto compression and pitch ribbon glide.",
+    "tags": [
+      "CS-80",
+      "Yamaha",
+      "1980s",
+      "Lead",
+      "RingMod",
+      "Aftertouch",
+      "Sine",
+      "Saw"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.38,
+    "spatial.random_pos": 0.65,
+    "osc1.shape": 0.0,
+    "osc1.level": 0.74,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.14,
+    "osc2.pitch_semis": 7.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.46,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.44,
+    "osc_mod.source": 0.0,
+    "osc_mod.amp_mode": 0.0,
+    "osc_mod.amp_mix": 0.04,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 620.0,
+    "filter1.resonance": 0.36,
+    "filter1.drive": 1.4,
+    "filter1.key_track": 0.72,
+    "filter1.env_amount": 0.36,
+    "env1.attack": 0.065,
+    "env1.decay": 0.7,
+    "env1.sustain": 0.88,
+    "env1.release": 0.75,
+    "env2.attack": 0.14,
+    "env2.decay": 0.85,
+    "env2.sustain": 0.45,
+    "env2.release": 0.65,
+    "env3.attack": 0.008,
+    "env3.decay": 0.18,
+    "env3.sustain": 0.0,
+    "env3.release": 0.12,
+    "plfo1.shape": 0.0,
+    "plfo1.rate": 5.2,
+    "plfo1.depth": 0.1,
+    "plfo1.trigger_mode": 0.0,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.42,
+    "fx.delay.tone": 4800.0,
+    "fx.delay.mix": 0.3,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.88,
+    "fx.reverb.pre_delay": 0.03,
+    "fx.reverb.damping": 0.38,
+    "fx.reverb.mix": 0.42,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 2.8,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.6,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc2.pitch_semis",
+      "depth": 0.14,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc_mod.amp_mix",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "plfo1.depth",
+      "depth": 0.72,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.24,
+      "enabled": true
+    }
+  ]
+}

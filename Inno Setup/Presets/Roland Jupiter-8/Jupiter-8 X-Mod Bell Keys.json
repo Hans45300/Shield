@@ -1,0 +1,94 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Jupiter-8 X-Mod Bell Keys",
+    "author": "Shield Factory",
+    "category": "Keys",
+    "notes": "Crystalline 80s Jupiter-8 cross-modulated electric keys with Dimension chorus and fast envelope decay.",
+    "tags": [
+      "Jupiter-8",
+      "Keys",
+      "XMod",
+      "Bell",
+      "Velocity"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.5,
+    "osc1.shape": 1.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 0.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.48,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.34,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 2.0,
+    "osc_mod.fm_depth": 0.04,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 1450.0,
+    "filter1.resonance": 0.24,
+    "filter1.drive": 1.12,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.34,
+    "env1.attack": 0.003,
+    "env1.decay": 0.95,
+    "env1.sustain": 0.14,
+    "env1.release": 0.65,
+    "env2.attack": 0.002,
+    "env2.decay": 0.36,
+    "env2.sustain": 0.08,
+    "env2.release": 0.32,
+    "env3.attack": 0.001,
+    "env3.decay": 0.2,
+    "env3.sustain": 0.0,
+    "env3.release": 0.16,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 4.0,
+    "fx.chorus.rate": 0.55,
+    "fx.chorus.depth": 0.34,
+    "fx.chorus.mix": 0.3,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.36,
+    "fx.delay.mix": 0.26,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.74,
+    "fx.reverb.mix": 0.3,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.34,
+      "enabled": true
+    }
+  ]
+}

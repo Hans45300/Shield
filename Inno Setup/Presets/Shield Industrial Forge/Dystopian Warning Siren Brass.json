@@ -1,0 +1,135 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Dystopian Warning Siren Brass",
+    "author": "Shield Factory",
+    "category": "Brass",
+    "notes": "Menacing industrial poly-brass combining detuned feedback saws, contrary Pitch Bend (+7/-5 st) for instant horror-cluster bends, and Console compression.",
+    "tags": [
+      "Industrial",
+      "Brass",
+      "Dystopian",
+      "Feedback",
+      "ContraryBend",
+      "Cinematic"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.44,
+    "spatial.random_pos": 0.78,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.1,
+    "osc1.pitch_cents": -9.0,
+    "osc1.pitch_bend_range": 7.0,
+    "osc1.feedback_amount": 0.56,
+    "osc1.feedback_transpose": 12.0,
+    "osc1.feedback_tune": 14.0,
+    "osc1.level": 0.76,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.1,
+    "osc2.pitch_cents": 9.0,
+    "osc2.pitch_bend_range": -5.0,
+    "osc2.feedback_amount": -0.52,
+    "osc2.feedback_transpose": 7.0,
+    "osc2.feedback_tune": -16.0,
+    "osc2.level": 0.74,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.feedback_amount": 0.38,
+    "sub.feedback_transpose": 0.0,
+    "sub.level": 0.44,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 420.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 2.15,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.48,
+    "env1.attack": 0.065,
+    "env1.decay": 0.85,
+    "env1.sustain": 0.86,
+    "env1.release": 0.75,
+    "env2.attack": 0.14,
+    "env2.decay": 0.95,
+    "env2.sustain": 0.46,
+    "env2.release": 0.65,
+    "plfo1.shape": 0.0,
+    "plfo1.rate": 4.8,
+    "plfo1.depth": 0.12,
+    "plfo1.fade_in": 0.35,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 1.0,
+    "fx.dist.drive": 2.2,
+    "fx.dist.tone": 5600.0,
+    "fx.dist.mix": 0.24,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.42,
+    "fx.chorus.depth": 0.44,
+    "fx.chorus.mix": 0.32,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.88,
+    "fx.reverb.pre_delay": 0.032,
+    "fx.reverb.damping": 0.42,
+    "fx.reverb.mix": 0.42,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.4,
+    "fx.comp.makeup": 1.4,
+    "fx.comp.mix": 0.72,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.feedback_amount",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "plfo1.depth",
+      "depth": 0.65,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.resonance",
+      "depth": 0.24,
+      "enabled": true
+    }
+  ]
+}

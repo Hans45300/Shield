@@ -1,0 +1,79 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Sub 808 Moog Boom",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Deep sub-bass with fast pitch envelope thump, Console saturation compression and warm Ladder drive.",
+    "tags": [
+      "Minimoog",
+      "Bass",
+      "Sub",
+      "808"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 0.0,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.9,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": -12.0,
+    "osc2.level": 0.35,
+    "sub.shape": 0.0,
+    "sub.octave_down": 1.0,
+    "sub.level": 0.7,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 260.0,
+    "filter1.resonance": 0.22,
+    "filter1.drive": 3.2,
+    "filter1.env_amount": 0.35,
+    "env1.attack": 0.002,
+    "env1.decay": 0.95,
+    "env1.sustain": 0.35,
+    "env1.release": 0.38,
+    "env2.attack": 0.002,
+    "env2.decay": 0.18,
+    "env2.sustain": 0.0,
+    "env2.release": 0.15,
+    "env3.attack": 0.001,
+    "env3.decay": 0.048,
+    "env3.sustain": 0.0,
+    "env3.release": 0.04,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 0.0,
+    "fx.dist.drive": 2.2,
+    "fx.dist.tone": 1400.0,
+    "fx.dist.mix": 0.25,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -12.0,
+    "fx.comp.ratio": 4.0,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.8,
+    "fx.limiter.enabled": 1.0,
+    "fx.limiter.threshold": -3.0,
+    "fx.limiter.ceiling": -0.2,
+    "master.gain": 0.85
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.5,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.pitch_semis",
+      "depth": 0.5,
+      "enabled": true
+    }
+  ]
+}

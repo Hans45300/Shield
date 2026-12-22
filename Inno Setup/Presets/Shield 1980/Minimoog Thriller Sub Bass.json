@@ -1,0 +1,105 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Minimoog Thriller Sub Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "80s pop/funk Minimoog bass blending Square, Saw and Sine sub through a 24dB Ladder filter with Console compression and snappy velocity bite.",
+    "tags": [
+      "Minimoog",
+      "Moog",
+      "1980s",
+      "Bass",
+      "Funk",
+      "Pop",
+      "Square",
+      "Saw",
+      "Sine"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 3.0,
+    "osc1.skew": 0.46,
+    "osc1.edge_slew": 0.12,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.78,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.64,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.66,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 145.0,
+    "filter1.resonance": 0.4,
+    "filter1.drive": 2.1,
+    "filter1.key_track": 0.52,
+    "filter1.env_amount": 0.54,
+    "env1.attack": 0.002,
+    "env1.decay": 0.36,
+    "env1.sustain": 0.64,
+    "env1.release": 0.14,
+    "env2.attack": 0.003,
+    "env2.decay": 0.2,
+    "env2.sustain": 0.06,
+    "env2.release": 0.14,
+    "env3.attack": 0.001,
+    "env3.decay": 0.04,
+    "env3.sustain": 0.0,
+    "env3.release": 0.04,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 0.0,
+    "fx.dist.drive": 1.5,
+    "fx.dist.tone": 5800.0,
+    "fx.dist.mix": 0.18,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.6,
+    "fx.comp.makeup": 1.4,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.78
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.drive",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.4,
+      "enabled": true
+    }
+  ]
+}

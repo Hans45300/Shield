@@ -1,0 +1,182 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Tape Loops & Dusty Organ Mist",
+    "author": "Shield Factory",
+    "category": "Texture",
+    "notes": "Nostalgic tape-loop texture blending warm Sine/Trapezoid fifths, organic pitch wow/flutter, vinyl-like noise grains, Opto glue and DAHDSR swells.",
+    "tags": [
+      "Texture",
+      "LoFi",
+      "Tape",
+      "Organic",
+      "DAHDSR",
+      "Nostalgic",
+      "Aftertouch"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.44,
+    "spatial.random_pos": 0.8,
+    "osc1.shape": 0.0,
+    "osc1.edge_slew": 0.22,
+    "osc1.level": 0.74,
+    "osc2.shape": 7.0,
+    "osc2.shape_param": 0.46,
+    "osc2.edge_slew": 0.2,
+    "osc2.pitch_semis": 7.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.2,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.46,
+    "noise.color": -0.35,
+    "noise.rate": 4200.0,
+    "noise.density": 0.42,
+    "noise.resonance": 0.44,
+    "noise.level": 0.04,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 880.0,
+    "filter1.resonance": 0.26,
+    "filter1.drive": 1.45,
+    "filter1.key_track": 0.66,
+    "filter1.env_amount": 0.24,
+    "env1.attack": 0.45,
+    "env1.hold": 0.35,
+    "env1.decay": 1.6,
+    "env1.sustain": 0.84,
+    "env1.release": 1.95,
+    "env2.delay": 0.2,
+    "env2.attack": 0.95,
+    "env2.hold": 0.5,
+    "env2.decay": 1.8,
+    "env2.sustain": 0.46,
+    "env2.release": 1.65,
+    "env3.delay": 0.7,
+    "env3.attack": 1.45,
+    "env3.hold": 0.7,
+    "env3.decay": 2.2,
+    "env3.sustain": 0.54,
+    "env3.release": 1.85,
+    "plfo1.category": 3.0,
+    "plfo1.rate": 0.45,
+    "plfo1.depth": 1.0,
+    "plfo1.trigger_mode": 0.0,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 0.31,
+    "lfo1.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.36,
+    "fx.chorus.depth": 0.48,
+    "fx.chorus.mix": 0.4,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 3.0,
+    "fx.delay.feedback": 0.46,
+    "fx.delay.tone": 3400.0,
+    "fx.delay.mix": 0.34,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.88,
+    "fx.reverb.pre_delay": 0.035,
+    "fx.reverb.damping": 0.48,
+    "fx.reverb.mix": 0.44,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.6,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.55,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc2.level",
+      "depth": 0.44,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.shape_param",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.14,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "filter1.cutoff",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "noise.density",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "env1.attack",
+      "depth": -0.18,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc2.level",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "noise.level",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "note",
+      "destination": "osc2.shape_param",
+      "depth": 0.14,
+      "enabled": true
+    }
+  ]
+}

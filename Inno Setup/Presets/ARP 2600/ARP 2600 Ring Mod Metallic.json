@@ -1,0 +1,93 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "ARP 2600 Ring Mod Metallic",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Classic ARP 2600 Ring Modulator patch with inharmonic VCO2 ratio, envelope mix, Plate spring-style reverb and Poly Aftertouch.",
+    "tags": [
+      "ARP 2600",
+      "Ring Mod",
+      "Metallic",
+      "Semi-Modular"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 1.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 0.0,
+    "osc2.pitch_semis": 19.0,
+    "osc2.pitch_cents": 18.0,
+    "osc2.level": 0.35,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.3,
+    "osc_mod.source": 0.0,
+    "osc_mod.amp_mode": 0.0,
+    "osc_mod.amp_mix": 0.35,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 1650.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 1.25,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.38,
+    "env1.attack": 0.004,
+    "env1.decay": 0.95,
+    "env1.sustain": 0.25,
+    "env1.release": 0.75,
+    "env2.attack": 0.003,
+    "env2.decay": 0.48,
+    "env2.sustain": 0.12,
+    "env2.release": 0.45,
+    "env3.attack": 0.002,
+    "env3.decay": 0.32,
+    "env3.sustain": 0.15,
+    "env3.release": 0.3,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.38,
+    "fx.delay.mix": 0.26,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.68,
+    "fx.reverb.damping": 0.35,
+    "fx.reverb.mix": 0.32,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc_mod.amp_mix",
+      "depth": 0.55,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.45,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc_mod.amp_mix",
+      "depth": 0.4,
+      "enabled": true
+    }
+  ]
+}

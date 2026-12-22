@@ -1,0 +1,94 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Crumar Performer Strings",
+    "author": "Shield Factory",
+    "category": "Strings",
+    "notes": "Lush 1979 Crumar Performer analog string machine with dual-octave DCOs, subtle 2-voice unison spread and deep 4-voice BBD Ensemble.",
+    "tags": [
+      "Crumar",
+      "Performer",
+      "Strings",
+      "Italian",
+      "Ensemble"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.35,
+    "spatial.random_pos": 0.72,
+    "osc1.shape": 4.0,
+    "osc1.shape_param": 0.8,
+    "osc1.edge_slew": 0.18,
+    "osc1.pitch_cents": -6.0,
+    "osc1.level": 0.66,
+    "osc1.unison_voices": 2.0,
+    "osc1.unison_detune": 0.14,
+    "osc1.unison_spread": 0.75,
+    "osc2.shape": 4.0,
+    "osc2.shape_param": 0.72,
+    "osc2.edge_slew": 0.18,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.48,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.32,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 1450.0,
+    "filter1.resonance": 0.2,
+    "filter1.drive": 1.1,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.22,
+    "env1.attack": 0.38,
+    "env1.decay": 1.15,
+    "env1.sustain": 0.88,
+    "env1.release": 1.25,
+    "env2.attack": 0.48,
+    "env2.decay": 1.35,
+    "env2.sustain": 0.54,
+    "env2.release": 1.15,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 4.8,
+    "lfo1.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.54,
+    "fx.chorus.depth": 0.58,
+    "fx.chorus.mix": 0.52,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.8,
+    "fx.reverb.damping": 0.44,
+    "fx.reverb.width": 0.95,
+    "fx.reverb.mix": 0.36,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.7
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "fx.chorus.depth",
+      "depth": 0.28,
+      "enabled": true
+    }
+  ]
+}

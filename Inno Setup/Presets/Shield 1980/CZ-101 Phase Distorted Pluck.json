@@ -1,0 +1,105 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "CZ-101 Phase Distorted Pluck",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "1984 Casio CZ-101 resonant phase-distorted Sine/Square pluck with fast envelope bend/skew animation, Dimension chorus and stereo delay.",
+    "tags": [
+      "CZ-101",
+      "Casio",
+      "1980s",
+      "Pluck",
+      "PhaseDistortion",
+      "Sine",
+      "Square"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.34,
+    "spatial.random_pos": 0.62,
+    "osc1.shape": 0.0,
+    "osc1.bend": 0.24,
+    "osc1.skew": 0.36,
+    "osc1.level": 0.8,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.44,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.48,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.42,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 640.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 1.35,
+    "filter1.key_track": 0.72,
+    "filter1.env_amount": 0.44,
+    "env1.attack": 0.002,
+    "env1.decay": 0.48,
+    "env1.sustain": 0.14,
+    "env1.release": 0.28,
+    "env2.attack": 0.002,
+    "env2.decay": 0.24,
+    "env2.sustain": 0.04,
+    "env2.release": 0.18,
+    "env3.attack": 0.001,
+    "env3.decay": 0.18,
+    "env3.sustain": 0.02,
+    "env3.release": 0.14,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 4.0,
+    "fx.chorus.rate": 0.5,
+    "fx.chorus.depth": 0.36,
+    "fx.chorus.mix": 0.28,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.38,
+    "fx.delay.tone": 6200.0,
+    "fx.delay.mix": 0.26,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.bend",
+      "depth": 0.48,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.skew",
+      "depth": -0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.bend",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    }
+  ]
+}

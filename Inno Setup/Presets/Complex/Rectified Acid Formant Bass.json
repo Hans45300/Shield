@@ -1,0 +1,177 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Rectified Acid Formant Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Hybrid acid/vocal bass driving FormantSync & Sharkfin waves with per-voice Formant filter, Diode Acid resonance and Console bus compression.",
+    "tags": [
+      "Acid",
+      "Formant",
+      "Bass",
+      "Complex",
+      "Rectify",
+      "Wavefold",
+      "Diode"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 12.0,
+    "osc1.shape_param": 0.4,
+    "osc1.fold": 2.4,
+    "osc1.rectify": 0.32,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.8,
+    "osc2.shape": 8.0,
+    "osc2.shape_param": 0.48,
+    "osc2.bend": 0.22,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.58,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.62,
+    "osc_mod.source": 0.0,
+    "osc_mod.warp_mode": 1.0,
+    "osc_mod.warp_depth": 0.22,
+    "filter1.type": 3.0,
+    "filter1.slope": 1.0,
+    "filter1.cutoff": 210.0,
+    "filter1.resonance": 0.68,
+    "filter1.drive": 2.75,
+    "filter1.key_track": 0.52,
+    "filter1.env_amount": 0.54,
+    "formant.enabled": 1.0,
+    "formant.x": 0.32,
+    "formant.y": 0.48,
+    "formant.resonance": 0.55,
+    "formant.mix": 0.38,
+    "env1.attack": 0.002,
+    "env1.decay": 0.36,
+    "env1.sustain": 0.44,
+    "env1.release": 0.12,
+    "env2.attack": 0.003,
+    "env2.decay": 0.21,
+    "env2.sustain": 0.06,
+    "env2.release": 0.12,
+    "env3.attack": 0.008,
+    "env3.decay": 0.34,
+    "env3.sustain": 0.16,
+    "env3.release": 0.16,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 2.1,
+    "lfo1.depth": 1.0,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 1.0,
+    "fx.dist.drive": 2.8,
+    "fx.dist.tone": 5400.0,
+    "fx.dist.mix": 0.26,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 5.0,
+    "fx.delay.feedback": 0.34,
+    "fx.delay.tone": 4600.0,
+    "fx.delay.mix": 0.2,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.78,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc1.shape_param",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "osc1.fold",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "formant.x",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.bend",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.phase_stretch",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.rectify",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.resonance",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc1.shape_param",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "formant.y",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.46,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc_mod.warp_depth",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "note",
+      "destination": "osc1.fold_offset",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.rectify",
+      "depth": 0.24,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "RSF Poly Brass Ensemble",
+    "author": "Shield Factory",
+    "category": "Brass",
+    "notes": "Lush polyphonic French analog brass with dynamic waveform morph, Opto compression and warm Ladder filter.",
+    "tags": [
+      "Polykobol",
+      "Brass",
+      "Poly",
+      "Warm"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 4.0,
+    "osc1.shape_param": 0.65,
+    "osc1.edge_slew": 0.12,
+    "osc1.pitch_cents": -7.0,
+    "osc1.level": 0.68,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_cents": 7.0,
+    "osc2.level": 0.68,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.34,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 480.0,
+    "filter1.resonance": 0.26,
+    "filter1.drive": 1.2,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.045,
+    "env1.decay": 0.55,
+    "env1.sustain": 0.8,
+    "env1.release": 0.42,
+    "env2.attack": 0.11,
+    "env2.decay": 0.72,
+    "env2.sustain": 0.44,
+    "env2.release": 0.38,
+    "env3.attack": 0.08,
+    "env3.decay": 0.6,
+    "env3.sustain": 0.55,
+    "env3.release": 0.35,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 0.0,
+    "fx.chorus.rate": 0.55,
+    "fx.chorus.depth": 0.32,
+    "fx.chorus.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.68,
+    "fx.reverb.damping": 0.48,
+    "fx.reverb.mix": 0.28,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.6,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.55,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.shape_param",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.24,
+      "enabled": true
+    }
+  ]
+}

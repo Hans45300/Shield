@@ -1,0 +1,73 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Bernie Funk Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Resonant 70s P-Funk Minimoog bass with snappy envelope sweep and Console bus compression.",
+    "tags": [
+      "Minimoog",
+      "Bass",
+      "Funk",
+      "Resonant"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 3.0,
+    "osc1.skew": 0.42,
+    "osc1.edge_slew": 0.12,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.85,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 9.0,
+    "osc2.level": 0.75,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.5,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 190.0,
+    "filter1.resonance": 0.64,
+    "filter1.drive": 2.8,
+    "filter1.key_track": 0.55,
+    "filter1.env_amount": 0.58,
+    "env1.attack": 0.004,
+    "env1.decay": 0.32,
+    "env1.sustain": 0.68,
+    "env1.release": 0.14,
+    "env2.attack": 0.012,
+    "env2.decay": 0.22,
+    "env2.sustain": 0.08,
+    "env2.release": 0.12,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.5,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.75
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.resonance",
+      "depth": 0.22,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "ARP 2600 Fifths Lead",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Expressive ARP 2600 solo lead tuned in fifths with envelope pitch attack, Plate reverb and Tape echo.",
+    "tags": [
+      "ARP 2600",
+      "Lead",
+      "Fifths",
+      "Solo"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.1,
+    "osc1.pitch_semis": 0.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.4,
+    "osc2.edge_slew": 0.1,
+    "osc2.pitch_semis": 7.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.6,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.42,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 1550.0,
+    "filter1.resonance": 0.3,
+    "filter1.drive": 1.25,
+    "filter1.key_track": 0.72,
+    "filter1.env_amount": 0.28,
+    "env1.attack": 0.012,
+    "env1.decay": 0.4,
+    "env1.sustain": 0.85,
+    "env1.release": 0.3,
+    "env2.attack": 0.025,
+    "env2.decay": 0.48,
+    "env2.sustain": 0.42,
+    "env2.release": 0.28,
+    "env3.attack": 0.002,
+    "env3.decay": 0.055,
+    "env3.sustain": 0.0,
+    "env3.release": 0.04,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 5.3,
+    "lfo1.fade_in": 0.3,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.36,
+    "fx.delay.mix": 0.26,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.62,
+    "fx.reverb.mix": 0.26,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.0,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.6,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "lfo1.depth",
+      "depth": 0.65,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.28,
+      "enabled": true
+    }
+  ]
+}

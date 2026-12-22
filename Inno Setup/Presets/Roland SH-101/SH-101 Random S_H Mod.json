@@ -1,0 +1,86 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "SH-101 Random S&H Mod",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Classic SH-101 LFO Random (Sample & Hold) stepped modulation on the 24dB filter cutoff.",
+    "tags": [
+      "SH-101",
+      "S&H",
+      "Random",
+      "Arp"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.1,
+    "osc1.level": 0.72,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.4,
+    "osc2.edge_slew": 0.1,
+    "osc2.level": 0.58,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.44,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 620.0,
+    "filter1.resonance": 0.44,
+    "filter1.drive": 1.18,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.24,
+    "env1.attack": 0.012,
+    "env1.decay": 0.65,
+    "env1.sustain": 0.78,
+    "env1.release": 0.55,
+    "lfo1.category": 1.0,
+    "lfo1.rate_mode": 2.0,
+    "lfo1.division": 7.0,
+    "lfo1.depth": 1.0,
+    "lfo1.bipolar": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 0.0,
+    "fx.chorus.rate": 0.48,
+    "fx.chorus.depth": 0.34,
+    "fx.chorus.mix": 0.28,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.4,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.74,
+    "fx.reverb.mix": 0.3,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "filter1.cutoff",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.35,
+      "enabled": true
+    }
+  ]
+}

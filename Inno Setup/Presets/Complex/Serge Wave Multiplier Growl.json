@@ -1,0 +1,119 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Serge Wave Multiplier Growl",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Serge modular wave-multiplier neuro bass using asymmetric fold, rectify, Acid Diode drive and Console bus compression.",
+    "tags": [
+      "Serge",
+      "Modular",
+      "Wavefold",
+      "Bass",
+      "Neuro",
+      "Complex",
+      "Rectify"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 8.0,
+    "osc1.shape_param": 0.42,
+    "osc1.bend": -0.26,
+    "osc1.fold": 3.6,
+    "osc1.fold_offset": 0.24,
+    "osc1.rectify": 0.28,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.8,
+    "osc2.shape": 11.0,
+    "osc2.shape_param": 0.55,
+    "osc2.phase_stretch": 1.45,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.56,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.64,
+    "osc_mod.source": 0.0,
+    "osc_mod.warp_mode": 0.0,
+    "osc_mod.warp_depth": 0.34,
+    "filter1.type": 3.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 190.0,
+    "filter1.resonance": 0.48,
+    "filter1.drive": 2.85,
+    "filter1.key_track": 0.54,
+    "filter1.env_amount": 0.48,
+    "env1.attack": 0.003,
+    "env1.decay": 0.48,
+    "env1.sustain": 0.78,
+    "env1.release": 0.16,
+    "env2.attack": 0.015,
+    "env2.decay": 0.34,
+    "env2.sustain": 0.22,
+    "env2.release": 0.18,
+    "env3.attack": 0.045,
+    "env3.decay": 0.52,
+    "env3.sustain": 0.36,
+    "env3.release": 0.22,
+    "lfo1.shape": 4.0,
+    "lfo1.rate": 2.4,
+    "lfo1.depth": 1.0,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 2.0,
+    "fx.dist.drive": 2.6,
+    "fx.dist.tone": 5600.0,
+    "fx.dist.mix": 0.26,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 4.0,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.8,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.fold",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.phase_stretch",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.fold_offset",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.rectify",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc1.fold",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.44,
+      "enabled": true
+    }
+  ]
+}

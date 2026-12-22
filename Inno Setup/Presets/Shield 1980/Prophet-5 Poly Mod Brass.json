@@ -1,0 +1,134 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Prophet-5 Poly Mod Brass",
+    "author": "Shield Factory",
+    "category": "Brass",
+    "notes": "80s Prophet-5 poly-mod brass using Saw & Square with Env3 cross-modulating pitch/filter, Opto compression and poly aftertouch vibrato.",
+    "tags": [
+      "Prophet-5",
+      "1980s",
+      "Brass",
+      "PolyMod",
+      "Aftertouch",
+      "Saw",
+      "Square"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.32,
+    "spatial.random_pos": 0.62,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.12,
+    "osc1.pitch_cents": -5.0,
+    "osc1.level": 0.76,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.42,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.72,
+    "sub.shape": 2.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.36,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 2.0,
+    "osc_mod.fm_depth": 0.04,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 340.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 1.45,
+    "filter1.key_track": 0.68,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.024,
+    "env1.decay": 0.68,
+    "env1.sustain": 0.82,
+    "env1.release": 0.42,
+    "env2.attack": 0.055,
+    "env2.decay": 0.74,
+    "env2.sustain": 0.38,
+    "env2.release": 0.38,
+    "env3.attack": 0.002,
+    "env3.decay": 0.085,
+    "env3.sustain": 0.0,
+    "env3.release": 0.08,
+    "plfo1.shape": 0.0,
+    "plfo1.rate": 5.4,
+    "plfo1.depth": 0.15,
+    "plfo1.trigger_mode": 0.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 0.0,
+    "fx.chorus.rate": 0.42,
+    "fx.chorus.depth": 0.32,
+    "fx.chorus.mix": 0.24,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.74,
+    "fx.reverb.damping": 0.44,
+    "fx.reverb.mix": 0.28,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.8,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.6,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "env2.attack",
+      "depth": -0.04,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "plfo1.depth",
+      "depth": 0.7,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.2,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Sequential Six-Trak Pulse Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "1984 Sequential Six-Trak punchy sequenced synth-bass pairing narrow Square PWM, Saw body, Console compression and snappy 24dB filter envelope.",
+    "tags": [
+      "Six-Trak",
+      "Sequential",
+      "1980s",
+      "Bass",
+      "Sequencer",
+      "Square",
+      "Saw"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 3.0,
+    "osc1.skew": 0.3,
+    "osc1.edge_slew": 0.1,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.8,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.1,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.62,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.54,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 160.0,
+    "filter1.resonance": 0.42,
+    "filter1.drive": 1.65,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.56,
+    "env1.attack": 0.002,
+    "env1.decay": 0.32,
+    "env1.sustain": 0.36,
+    "env1.release": 0.12,
+    "env2.attack": 0.002,
+    "env2.decay": 0.17,
+    "env2.sustain": 0.04,
+    "env2.release": 0.11,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 1.85,
+    "lfo1.depth": 1.0,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 5.0,
+    "fx.delay.feedback": 0.32,
+    "fx.delay.tone": 5000.0,
+    "fx.delay.mix": 0.2,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.6,
+    "fx.comp.makeup": 1.4,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc1.skew",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.skew",
+      "depth": -0.16,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.4,
+      "enabled": true
+    }
+  ]
+}

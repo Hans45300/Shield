@@ -1,0 +1,112 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Prophet Poly-Mod Sweep",
+    "author": "Shield Factory",
+    "category": "Pad",
+    "notes": "Classic Prophet-5 Poly-Mod pad with OSC 2 modulating OSC 1 phase/warp, Opto glue and per-note Poly Aftertouch expression.",
+    "tags": [
+      "Prophet-5",
+      "Poly-Mod",
+      "Pad",
+      "Expressive"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.12,
+    "osc1.pitch_cents": -5.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 1.0,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.55,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.28,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 0.0,
+    "osc_mod.fm_depth": 0.05,
+    "osc_mod.warp_mode": 0.0,
+    "osc_mod.warp_depth": 0.18,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 680.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 1.15,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.36,
+    "env1.attack": 0.32,
+    "env1.decay": 1.1,
+    "env1.sustain": 0.84,
+    "env1.release": 1.15,
+    "env2.attack": 0.45,
+    "env2.decay": 1.4,
+    "env2.sustain": 0.42,
+    "env2.release": 1.1,
+    "env3.attack": 0.18,
+    "env3.decay": 0.95,
+    "env3.sustain": 0.15,
+    "env3.release": 0.8,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 4.9,
+    "lfo1.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.42,
+    "fx.chorus.depth": 0.44,
+    "fx.chorus.mix": 0.36,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.76,
+    "fx.reverb.damping": 0.45,
+    "fx.reverb.mix": 0.34,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.5,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.55,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc_mod.warp_depth",
+      "depth": 0.35,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.22,
+      "enabled": true
+    }
+  ]
+}

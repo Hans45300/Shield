@@ -1,0 +1,94 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Crispy 808 Hi-Hat & Shaker",
+    "author": "Shield Factory",
+    "category": "Percussion",
+    "notes": "Metallic 6-oscillator-style hi-hat combining Ring-Modulated inharmonic squares, Ultraviolet noise, highpass SVF and velocity open-hat decay.",
+    "tags": [
+      "Percussion",
+      "HiHat",
+      "808",
+      "Metallic",
+      "RingMod",
+      "Drum"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.24,
+    "spatial.random_pos": 0.45,
+    "osc1.shape": 3.0,
+    "osc1.skew": 0.34,
+    "osc1.pitch_semis": 19.0,
+    "osc1.pitch_cents": 17.0,
+    "osc1.level": 0.32,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.62,
+    "osc2.pitch_semis": 24.0,
+    "osc2.pitch_cents": -23.0,
+    "osc2.level": 0.32,
+    "osc_mod.source": 0.0,
+    "osc_mod.amp_mode": 0.0,
+    "osc_mod.amp_mix": 0.85,
+    "noise.color": 0.82,
+    "noise.rate": 24000.0,
+    "noise.resonance": 0.48,
+    "noise.level": 0.68,
+    "filter1.type": 0.0,
+    "filter1.slope": 1.0,
+    "filter1.morph": 0.85,
+    "filter1.cutoff": 4200.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 1.35,
+    "filter1.key_track": 0.3,
+    "env1.attack": 0.001,
+    "env1.decay": 0.085,
+    "env1.sustain": 0.0,
+    "env1.release": 0.06,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.48,
+    "fx.reverb.damping": 0.38,
+    "fx.reverb.mix": 0.18,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 3.2,
+    "fx.comp.makeup": 1.2,
+    "fx.comp.mix": 0.65,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "env1.decay",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "env1.decay",
+      "depth": 0.65,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.28,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Industrial Anvil & Comb Gong",
+    "author": "Shield Factory",
+    "category": "Percussion",
+    "notes": "Metallic clang and resonant gong combining Ring-Modulated inharmonic intervals, FM strike, key-tracked Comb resonator and Shimmer reverb.",
+    "tags": [
+      "Percussion",
+      "Metallic",
+      "Gong",
+      "Industrial",
+      "Comb",
+      "RingMod"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.46,
+    "spatial.random_pos": 0.78,
+    "osc1.shape": 6.0,
+    "osc1.fold": 1.85,
+    "osc1.pitch_semis": 0.0,
+    "osc1.level": 0.68,
+    "osc2.shape": 8.0,
+    "osc2.shape_param": 0.38,
+    "osc2.pitch_semis": 13.0,
+    "osc2.pitch_cents": 27.0,
+    "osc2.level": 0.64,
+    "osc_mod.source": 0.0,
+    "osc_mod.amp_mode": 0.0,
+    "osc_mod.amp_mix": 0.62,
+    "osc_mod.fm_mode": 0.0,
+    "osc_mod.fm_depth": 0.14,
+    "noise.color": 0.45,
+    "noise.rate": 18000.0,
+    "noise.level": 0.0,
+    "filter1.type": 4.0,
+    "filter1.cutoff": 261.63,
+    "filter1.resonance": 0.72,
+    "filter1.drive": 1.85,
+    "filter1.key_track": 1.0,
+    "filter1.env_amount": 0.0,
+    "env1.attack": 0.001,
+    "env1.decay": 1.85,
+    "env1.sustain": 0.04,
+    "env1.release": 1.25,
+    "env2.attack": 0.001,
+    "env2.decay": 0.12,
+    "env2.sustain": 0.0,
+    "env2.release": 0.1,
+    "env3.attack": 0.001,
+    "env3.decay": 0.025,
+    "env3.sustain": 0.0,
+    "env3.release": 0.02,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 2.0,
+    "fx.dist.drive": 2.2,
+    "fx.dist.tone": 6800.0,
+    "fx.dist.mix": 0.26,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 3.0,
+    "fx.delay.feedback": 0.44,
+    "fx.delay.tone": 5800.0,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 2.0,
+    "fx.reverb.size": 0.88,
+    "fx.reverb.pre_delay": 0.03,
+    "fx.reverb.damping": 0.34,
+    "fx.reverb.mix": 0.38,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.5,
+    "fx.comp.makeup": 1.4,
+    "fx.comp.mix": 0.72,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.46,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "noise.level",
+      "depth": 0.52,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.resonance",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.fold",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc_mod.amp_mix",
+      "depth": 0.35,
+      "enabled": true
+    }
+  ]
+}

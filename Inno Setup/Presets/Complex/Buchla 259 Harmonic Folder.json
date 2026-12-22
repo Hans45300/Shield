@@ -1,0 +1,121 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Buchla 259 Harmonic Folder",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "West-Coast complex oscillator pluck combining Triangle/HalfSine wavefolding, phase bend, Golden Ratio delay and dual-envelope timbre decay.",
+    "tags": [
+      "Buchla",
+      "WestCoast",
+      "Wavefold",
+      "Complex",
+      "Pluck",
+      "Aftertouch"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.38,
+    "spatial.random_pos": 0.68,
+    "osc1.shape": 1.0,
+    "osc1.bend": 0.22,
+    "osc1.fold": 2.4,
+    "osc1.fold_offset": 0.14,
+    "osc1.skew": 0.42,
+    "osc1.level": 0.8,
+    "osc2.shape": 6.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 3.0,
+    "osc2.fold": 1.8,
+    "osc2.level": 0.34,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.42,
+    "osc_mod.source": 0.0,
+    "osc_mod.warp_mode": 1.0,
+    "osc_mod.warp_depth": 0.28,
+    "filter1.type": 5.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 620.0,
+    "filter1.resonance": 0.32,
+    "filter1.drive": 1.65,
+    "filter1.key_track": 0.72,
+    "filter1.env_amount": 0.44,
+    "env1.attack": 0.002,
+    "env1.decay": 0.56,
+    "env1.sustain": 0.08,
+    "env1.release": 0.34,
+    "env2.attack": 0.003,
+    "env2.decay": 0.32,
+    "env2.sustain": 0.04,
+    "env2.release": 0.24,
+    "env3.attack": 0.004,
+    "env3.decay": 0.26,
+    "env3.sustain": 0.02,
+    "env3.release": 0.2,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 3.0,
+    "fx.delay.feedback": 0.42,
+    "fx.delay.tone": 6400.0,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.78,
+    "fx.reverb.damping": 0.38,
+    "fx.reverb.mix": 0.34,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.fold",
+      "depth": 0.48,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.bend",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.fold_offset",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc_mod.warp_depth",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.fold",
+      "depth": 0.4,
+      "enabled": true
+    }
+  ]
+}

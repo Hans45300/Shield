@@ -1,0 +1,98 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Memorymoog Monumental Brass",
+    "author": "Shield Factory",
+    "category": "Brass",
+    "notes": "Epic 3-oscillator Memorymoog polyphonic brass with Opto compression, velocity bite and aftertouch 24dB bloom.",
+    "tags": [
+      "Memorymoog",
+      "Brass",
+      "Epic",
+      "Poly"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.3,
+    "spatial.random_pos": 0.65,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.12,
+    "osc1.pitch_cents": -8.0,
+    "osc1.level": 0.7,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_cents": 8.0,
+    "osc2.level": 0.7,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.4,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 440.0,
+    "filter1.resonance": 0.28,
+    "filter1.drive": 1.22,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.48,
+    "env1.attack": 0.032,
+    "env1.decay": 0.56,
+    "env1.sustain": 0.84,
+    "env1.release": 0.45,
+    "env2.attack": 0.08,
+    "env2.decay": 0.68,
+    "env2.sustain": 0.45,
+    "env2.release": 0.42,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 5.1,
+    "lfo1.fade_in": 0.35,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 0.0,
+    "fx.chorus.rate": 0.46,
+    "fx.chorus.depth": 0.34,
+    "fx.chorus.mix": 0.3,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.76,
+    "fx.reverb.damping": 0.44,
+    "fx.reverb.mix": 0.32,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.8,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.6,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    }
+  ]
+}

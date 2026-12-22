@@ -1,0 +1,105 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "DX7 Marimba Wood Mallet",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "80s Yamaha DX7 hollow wooden marimba mallet built from Sine waves, fast 2-octave harmonic strike, Golden Ratio delay and Plate reverb.",
+    "tags": [
+      "DX7",
+      "Yamaha",
+      "1980s",
+      "Pluck",
+      "Marimba",
+      "Mallet",
+      "FM",
+      "Sine"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.36,
+    "spatial.random_pos": 0.68,
+    "osc1.shape": 0.0,
+    "osc1.level": 0.82,
+    "osc2.shape": 0.0,
+    "osc2.pitch_semis": 24.0,
+    "osc2.pitch_cents": 2.0,
+    "osc2.level": 0.16,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.34,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 0.0,
+    "osc_mod.fm_depth": 0.04,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 2200.0,
+    "filter1.resonance": 0.22,
+    "filter1.key_track": 0.8,
+    "filter1.env_amount": 0.28,
+    "env1.attack": 0.001,
+    "env1.decay": 0.36,
+    "env1.sustain": 0.0,
+    "env1.release": 0.24,
+    "env2.attack": 0.001,
+    "env2.decay": 0.045,
+    "env2.sustain": 0.0,
+    "env2.release": 0.05,
+    "env3.attack": 0.001,
+    "env3.decay": 0.18,
+    "env3.sustain": 0.0,
+    "env3.release": 0.14,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 5.0,
+    "fx.delay.feedback": 0.38,
+    "fx.delay.tone": 5400.0,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.damping": 0.44,
+    "fx.reverb.mix": 0.28,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.46,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "filter1.cutoff",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "env1.decay",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.26,
+      "enabled": true
+    }
+  ]
+}

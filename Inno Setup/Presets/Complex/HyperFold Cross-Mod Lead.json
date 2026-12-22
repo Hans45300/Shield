@@ -1,0 +1,134 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "HyperFold Cross-Mod Lead",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Expressive solo lead pushing OctaveSine & Sharkfin through cross-FM, bend/fold envelopes, VCA Glue compression and polyphonic aftertouch scream.",
+    "tags": [
+      "Wavefold",
+      "Lead",
+      "Complex",
+      "CrossMod",
+      "OctaveSine",
+      "Aftertouch"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 11.0,
+    "osc1.shape_param": 0.44,
+    "osc1.bend": 0.26,
+    "osc1.fold": 2.8,
+    "osc1.fold_offset": -0.12,
+    "osc1.level": 0.78,
+    "osc2.shape": 8.0,
+    "osc2.shape_param": 0.52,
+    "osc2.phase_stretch": 1.25,
+    "osc2.pitch_semis": 7.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.62,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.44,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 2.0,
+    "osc_mod.fm_depth": 0.08,
+    "filter1.type": 5.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 1100.0,
+    "filter1.resonance": 0.42,
+    "filter1.drive": 2.25,
+    "filter1.key_track": 0.74,
+    "filter1.env_amount": 0.38,
+    "env1.attack": 0.008,
+    "env1.decay": 0.48,
+    "env1.sustain": 0.88,
+    "env1.release": 0.32,
+    "env2.attack": 0.016,
+    "env2.decay": 0.42,
+    "env2.sustain": 0.34,
+    "env2.release": 0.28,
+    "env3.attack": 0.004,
+    "env3.decay": 0.28,
+    "env3.sustain": 0.14,
+    "env3.release": 0.22,
+    "plfo1.shape": 0.0,
+    "plfo1.rate": 5.6,
+    "plfo1.depth": 0.1,
+    "plfo1.fade_in": 0.24,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 1.0,
+    "fx.dist.drive": 2.1,
+    "fx.dist.tone": 6800.0,
+    "fx.dist.mix": 0.24,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.38,
+    "fx.delay.mix": 0.26,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.76,
+    "fx.reverb.damping": 0.4,
+    "fx.reverb.mix": 0.3,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.0,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.65,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.fold",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.bend",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.fold",
+      "depth": 0.44,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "plfo1.depth",
+      "depth": 0.68,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.36,
+      "enabled": true
+    }
+  ]
+}

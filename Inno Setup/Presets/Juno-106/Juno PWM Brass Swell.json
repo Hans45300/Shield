@@ -1,0 +1,99 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Juno PWM Brass Swell",
+    "author": "Shield Factory",
+    "category": "Brass",
+    "notes": "Warm polyphonic Juno brass with LFO pulse-width animation, Opto compression and aftertouch filter swell.",
+    "tags": [
+      "Juno-106",
+      "Brass",
+      "PWM",
+      "Warm"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.12,
+    "osc1.level": 0.7,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.42,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.68,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.35,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 420.0,
+    "filter1.resonance": 0.28,
+    "filter1.drive": 1.18,
+    "filter1.key_track": 0.62,
+    "filter1.env_amount": 0.44,
+    "env1.attack": 0.045,
+    "env1.decay": 0.55,
+    "env1.sustain": 0.82,
+    "env1.release": 0.42,
+    "env2.attack": 0.105,
+    "env2.decay": 0.68,
+    "env2.sustain": 0.42,
+    "env2.release": 0.38,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 1.35,
+    "lfo1.depth": 1.0,
+    "lfo2.shape": 0.0,
+    "lfo2.rate": 5.1,
+    "lfo2.fade_in": 0.35,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 0.0,
+    "fx.chorus.rate": 0.5,
+    "fx.chorus.depth": 0.44,
+    "fx.chorus.mix": 0.38,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.68,
+    "fx.reverb.damping": 0.46,
+    "fx.reverb.mix": 0.28,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.6,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.55,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc2.skew",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.32,
+      "enabled": true
+    }
+  ]
+}

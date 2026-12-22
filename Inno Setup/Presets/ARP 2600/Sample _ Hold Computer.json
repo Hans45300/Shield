@@ -1,0 +1,99 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Sample & Hold Computer",
+    "author": "Shield Factory",
+    "category": "FX",
+    "notes": "Iconic ARP 2600 Sample & Hold stepped modulation driving VCO pitch, resonant granular noise and 24dB Ladder filter.",
+    "tags": [
+      "ARP 2600",
+      "S&H",
+      "Sci-Fi",
+      "Modular"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "osc1.shape": 3.0,
+    "osc1.skew": 0.35,
+    "osc1.level": 0.68,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.level": 0.48,
+    "noise.color": 0.25,
+    "noise.rate": 1200.0,
+    "noise.density": 0.42,
+    "noise.resonance": 0.58,
+    "noise.drive": 2.2,
+    "noise.level": 0.22,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 650.0,
+    "filter1.resonance": 0.74,
+    "filter1.drive": 1.3,
+    "filter1.key_track": 0.4,
+    "filter1.env_amount": 0.2,
+    "env1.attack": 0.015,
+    "env1.decay": 0.8,
+    "env1.sustain": 0.85,
+    "env1.release": 0.65,
+    "lfo1.category": 1.0,
+    "lfo1.rate": 7.5,
+    "lfo1.depth": 1.0,
+    "lfo1.bipolar": 1.0,
+    "lfo2.category": 1.0,
+    "lfo2.rate": 3.75,
+    "lfo2.depth": 1.0,
+    "lfo2.bipolar": 1.0,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 5.0,
+    "fx.delay.feedback": 0.44,
+    "fx.delay.mix": 0.32,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.74,
+    "fx.reverb.damping": 0.38,
+    "fx.reverb.mix": 0.34,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.7
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "filter1.cutoff",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "osc1.pan",
+      "depth": 0.75,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "noise.pan",
+      "depth": -0.65,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "lfo1.rate",
+      "depth": 0.35,
+      "enabled": true
+    }
+  ]
+}

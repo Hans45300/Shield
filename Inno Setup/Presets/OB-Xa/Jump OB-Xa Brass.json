@@ -1,0 +1,93 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Jump OB-Xa Brass",
+    "author": "Shield Factory",
+    "category": "Brass",
+    "notes": "Iconic 12dB Oberheim OB-Xa polyphonic brass with per-voice stereo spread, Console compression and punchy velocity bite.",
+    "tags": [
+      "OB-Xa",
+      "Oberheim",
+      "Brass",
+      "12dB",
+      "80s"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.65,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_cents": -8.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.08,
+    "osc2.pitch_cents": 8.0,
+    "osc2.level": 0.72,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.3,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 620.0,
+    "filter1.resonance": 0.24,
+    "filter1.drive": 1.25,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.48,
+    "env1.attack": 0.012,
+    "env1.decay": 0.45,
+    "env1.sustain": 0.84,
+    "env1.release": 0.34,
+    "env2.attack": 0.028,
+    "env2.decay": 0.52,
+    "env2.sustain": 0.46,
+    "env2.release": 0.32,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 5.2,
+    "lfo1.fade_in": 0.35,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 0.0,
+    "fx.chorus.rate": 0.55,
+    "fx.chorus.depth": 0.3,
+    "fx.chorus.mix": 0.26,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.68,
+    "fx.reverb.damping": 0.44,
+    "fx.reverb.mix": 0.28,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.2,
+    "fx.comp.makeup": 1.2,
+    "fx.comp.mix": 0.65,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.22,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "TB-303 Acid Squelch Line",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Classic Roland TB-303 liquid acid line using Sharkfin waveform, Diode Acid filter, Console compression and velocity accent.",
+    "tags": [
+      "TB-303",
+      "Roland",
+      "Acid",
+      "Bass",
+      "Diode"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 8.0,
+    "osc1.shape_param": 0.45,
+    "osc1.edge_slew": 0.06,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.84,
+    "osc2.level": 0.0,
+    "filter1.type": 3.0,
+    "filter1.slope": 1.0,
+    "filter1.cutoff": 220.0,
+    "filter1.resonance": 0.74,
+    "filter1.drive": 2.9,
+    "filter1.key_track": 0.45,
+    "filter1.env_amount": 0.56,
+    "env1.attack": 0.002,
+    "env1.decay": 0.34,
+    "env1.sustain": 0.35,
+    "env1.release": 0.1,
+    "env2.attack": 0.003,
+    "env2.decay": 0.19,
+    "env2.sustain": 0.04,
+    "env2.release": 0.11,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 1.0,
+    "fx.dist.drive": 3.4,
+    "fx.dist.tone": 5200.0,
+    "fx.dist.mix": 0.32,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 5.0,
+    "fx.delay.feedback": 0.36,
+    "fx.delay.tone": 4200.0,
+    "fx.delay.mix": 0.22,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.78,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.resonance",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.48,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Waterphone Horror Tension",
+    "author": "Shield Factory",
+    "category": "FX",
+    "notes": "Eerie bowed-metal horror cue combining dissonant Ring-Modulated partials, Comb resonator screech, pitch glide and cavernous Shimmer reverb.",
+    "tags": [
+      "FX",
+      "Horror",
+      "Waterphone",
+      "Tension",
+      "Cinematic",
+      "Comb",
+      "RingMod"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.5,
+    "spatial.random_pos": 0.88,
+    "osc1.shape": 6.0,
+    "osc1.fold": 1.75,
+    "osc1.pitch_semis": 12.0,
+    "osc1.level": 0.68,
+    "osc2.shape": 8.0,
+    "osc2.shape_param": 0.36,
+    "osc2.pitch_semis": 18.0,
+    "osc2.pitch_cents": 34.0,
+    "osc2.level": 0.64,
+    "osc_mod.source": 0.0,
+    "osc_mod.amp_mode": 0.0,
+    "osc_mod.amp_mix": 0.68,
+    "noise.color": 0.45,
+    "noise.rate": 16000.0,
+    "noise.resonance": 0.72,
+    "noise.level": 0.08,
+    "filter1.type": 4.0,
+    "filter1.cutoff": 520.0,
+    "filter1.resonance": 0.78,
+    "filter1.drive": 1.85,
+    "filter1.key_track": 0.85,
+    "env1.attack": 0.42,
+    "env1.hold": 0.65,
+    "env1.decay": 2.4,
+    "env1.sustain": 0.82,
+    "env1.release": 2.6,
+    "env2.delay": 0.35,
+    "env2.attack": 1.25,
+    "env2.decay": 2.2,
+    "env2.sustain": 0.65,
+    "env2.release": 2.1,
+    "plfo1.category": 3.0,
+    "plfo1.rate": 0.42,
+    "plfo1.depth": 1.0,
+    "plfo1.trigger_mode": 0.0,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 2.0,
+    "fx.delay.feedback": 0.54,
+    "fx.delay.tone": 5600.0,
+    "fx.delay.mix": 0.38,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 2.0,
+    "fx.reverb.size": 0.96,
+    "fx.reverb.pre_delay": 0.05,
+    "fx.reverb.damping": 0.32,
+    "fx.reverb.mix": 0.52,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.7
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.58,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "osc1.fold",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "filter1.cutoff",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc2.pitch_semis",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.resonance",
+      "depth": 0.2,
+      "enabled": true
+    }
+  ]
+}

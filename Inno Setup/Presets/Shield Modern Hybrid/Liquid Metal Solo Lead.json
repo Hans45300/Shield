@@ -1,0 +1,113 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Liquid Metal Solo Lead",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Fluid modern legato solo lead with envelope-driven Cross-Mod, Bend warp, VCA Glue compression and stereo ping-pong delay.",
+    "tags": [
+      "Hybrid",
+      "Lead",
+      "XMod",
+      "Legato",
+      "Modern"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 4.0,
+    "osc1.shape_param": 0.65,
+    "osc1.fold": 1.3,
+    "osc1.edge_slew": 0.12,
+    "osc1.level": 0.72,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.52,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.44,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 2.0,
+    "osc_mod.fm_depth": 0.06,
+    "osc_mod.warp_mode": 0.0,
+    "osc_mod.warp_depth": 0.18,
+    "filter1.type": 0.0,
+    "filter1.slope": 1.0,
+    "filter1.cutoff": 1950.0,
+    "filter1.resonance": 0.28,
+    "filter1.drive": 1.22,
+    "filter1.key_track": 0.7,
+    "filter1.env_amount": 0.26,
+    "env1.attack": 0.014,
+    "env1.decay": 0.45,
+    "env1.sustain": 0.86,
+    "env1.release": 0.35,
+    "env2.attack": 0.03,
+    "env2.decay": 0.55,
+    "env2.sustain": 0.44,
+    "env2.release": 0.32,
+    "env3.attack": 0.008,
+    "env3.decay": 0.38,
+    "env3.sustain": 0.1,
+    "env3.release": 0.25,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 5.3,
+    "lfo1.fade_in": 0.3,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.38,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.68,
+    "fx.reverb.mix": 0.28,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.0,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.65,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "lfo1.depth",
+      "depth": 0.65,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "OB-Xa Sync & Cross Brass",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Aggressive prog-rock poly lead combining Soft Sync, Phase Mod, VCA Glue compression and 12dB SVF bite.",
+    "tags": [
+      "OB-Xa",
+      "Lead",
+      "Sync",
+      "Expressive"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.15,
+    "spatial.random_pos": 0.5,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_semis": 7.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.08,
+    "osc2.pitch_semis": 0.0,
+    "osc2.level": 0.64,
+    "osc_mod.source": 0.0,
+    "osc_mod.sync_mode": 2.0,
+    "osc_mod.fm_mode": 0.0,
+    "osc_mod.fm_depth": 0.12,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 1450.0,
+    "filter1.resonance": 0.3,
+    "filter1.drive": 1.28,
+    "filter1.key_track": 0.68,
+    "filter1.env_amount": 0.34,
+    "env1.attack": 0.015,
+    "env1.decay": 0.42,
+    "env1.sustain": 0.84,
+    "env1.release": 0.32,
+    "env2.attack": 0.04,
+    "env2.decay": 0.55,
+    "env2.sustain": 0.44,
+    "env2.release": 0.3,
+    "env3.attack": 0.012,
+    "env3.decay": 0.4,
+    "env3.sustain": 0.15,
+    "env3.release": 0.25,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.35,
+    "fx.delay.mix": 0.24,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.65,
+    "fx.reverb.mix": 0.26,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.0,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.65,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.32,
+      "enabled": true
+    }
+  ]
+}

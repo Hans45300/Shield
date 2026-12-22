@@ -1,0 +1,125 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Blast Furnace Piston Kick",
+    "author": "Shield Factory",
+    "category": "Percussion",
+    "notes": "Industrial hardcore/techno piston kick combining heavy negative feedback on OSC 1 & Sub, octave-split Pitch Bend (+24/+12 st) and Console distortion.",
+    "tags": [
+      "Industrial",
+      "Percussion",
+      "Kick",
+      "Hardcore",
+      "Feedback",
+      "Distorted"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 1.0,
+    "osc1.fold": 1.65,
+    "osc1.pitch_semis": -24.0,
+    "osc1.pitch_bend_range": 24.0,
+    "osc1.feedback_amount": -0.78,
+    "osc1.feedback_transpose": 12.0,
+    "osc1.feedback_tune": -18.0,
+    "osc1.level": 0.9,
+    "osc2.shape": 8.0,
+    "osc2.shape_param": 0.34,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_bend_range": 12.0,
+    "osc2.feedback_amount": 0.64,
+    "osc2.feedback_transpose": 19.0,
+    "osc2.feedback_tune": 22.0,
+    "osc2.level": 0.52,
+    "sub.shape": 0.0,
+    "sub.octave_down": 1.0,
+    "sub.feedback_amount": -0.55,
+    "sub.feedback_transpose": 12.0,
+    "sub.level": 0.68,
+    "noise.color": 0.35,
+    "noise.rate": 16000.0,
+    "noise.level": 0.0,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 165.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 3.2,
+    "filter1.key_track": 0.15,
+    "filter1.env_amount": 0.58,
+    "env1.attack": 0.001,
+    "env1.decay": 0.56,
+    "env1.sustain": 0.0,
+    "env1.release": 0.22,
+    "env2.attack": 0.001,
+    "env2.decay": 0.14,
+    "env2.sustain": 0.0,
+    "env2.release": 0.1,
+    "env3.attack": 0.001,
+    "env3.decay": 0.055,
+    "env3.sustain": 0.0,
+    "env3.release": 0.04,
+    "env4.attack": 0.001,
+    "env4.decay": 0.018,
+    "env4.sustain": 0.0,
+    "env4.release": 0.01,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 2.0,
+    "fx.dist.drive": 3.8,
+    "fx.dist.tone": 4400.0,
+    "fx.dist.mix": 0.42,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -11.0,
+    "fx.comp.ratio": 4.5,
+    "fx.comp.makeup": 1.8,
+    "fx.comp.mix": 0.85,
+    "fx.limiter.enabled": 1.0,
+    "fx.limiter.threshold": -2.0,
+    "fx.limiter.ceiling": -0.2,
+    "master.gain": 0.8
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.82,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.pitch_semis",
+      "depth": 0.82,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.feedback_amount",
+      "depth": -0.2,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "noise.level",
+      "depth": 0.58,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.drive",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "env1.decay",
+      "depth": 0.48,
+      "enabled": true
+    }
+  ]
+}

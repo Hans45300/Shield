@@ -1,0 +1,123 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Scrapyard Hydraulic Lead",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Screaming industrial solo lead pairing fifth-transposed OSC 1 feedback, Hard Sync, contrary-motion Pitch Bend (+7/-12 st) and Diode filter bite.",
+    "tags": [
+      "Industrial",
+      "Lead",
+      "Feedback",
+      "Sync",
+      "ContraryBend",
+      "Metal"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.06,
+    "osc1.pitch_semis": 7.0,
+    "osc1.pitch_bend_range": 7.0,
+    "osc1.feedback_amount": 0.72,
+    "osc1.feedback_transpose": 12.0,
+    "osc1.feedback_tune": 18.0,
+    "osc1.level": 0.78,
+    "osc2.shape": 6.0,
+    "osc2.fold": 1.6,
+    "osc2.pitch_semis": 0.0,
+    "osc2.pitch_bend_range": -12.0,
+    "osc2.feedback_amount": -0.58,
+    "osc2.feedback_transpose": 7.0,
+    "osc2.feedback_tune": -15.0,
+    "osc2.level": 0.64,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.feedback_amount": 0.35,
+    "sub.feedback_transpose": 0.0,
+    "sub.level": 0.46,
+    "osc_mod.source": 0.0,
+    "osc_mod.sync_mode": 1.0,
+    "osc_mod.fm_mode": 2.0,
+    "osc_mod.fm_depth": 0.08,
+    "filter1.type": 3.0,
+    "filter1.cutoff": 1180.0,
+    "filter1.resonance": 0.54,
+    "filter1.drive": 2.55,
+    "filter1.key_track": 0.72,
+    "filter1.env_amount": 0.38,
+    "env1.attack": 0.006,
+    "env1.decay": 0.42,
+    "env1.sustain": 0.86,
+    "env1.release": 0.24,
+    "env2.attack": 0.014,
+    "env2.decay": 0.38,
+    "env2.sustain": 0.34,
+    "env2.release": 0.22,
+    "env3.attack": 0.004,
+    "env3.decay": 0.22,
+    "env3.sustain": 0.12,
+    "env3.release": 0.16,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 5.8,
+    "lfo1.fade_in": 0.22,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 1.0,
+    "fx.dist.drive": 2.8,
+    "fx.dist.tone": 6400.0,
+    "fx.dist.mix": 0.3,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.36,
+    "fx.delay.tone": 4800.0,
+    "fx.delay.mix": 0.26,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -12.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.4,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc1.feedback_amount",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.34,
+      "enabled": true
+    }
+  ]
+}

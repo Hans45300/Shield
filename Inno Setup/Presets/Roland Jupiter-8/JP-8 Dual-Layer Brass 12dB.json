@@ -1,0 +1,103 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "JP-8 Dual-Layer Brass 12dB",
+    "author": "Shield Factory",
+    "category": "Brass",
+    "notes": "Bright, punchy 12dB Jupiter-8 polyphonic brass with Opto compression and subtle X-Mod attack transient.",
+    "tags": [
+      "Jupiter-8",
+      "Brass",
+      "12dB",
+      "80s",
+      "Poly"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.6,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.1,
+    "osc1.pitch_cents": -6.0,
+    "osc1.level": 0.72,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.1,
+    "osc2.pitch_cents": 6.0,
+    "osc2.level": 0.7,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.32,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 2.0,
+    "osc_mod.fm_depth": 0.03,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 540.0,
+    "filter1.resonance": 0.28,
+    "filter1.drive": 1.18,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.022,
+    "env1.decay": 0.5,
+    "env1.sustain": 0.84,
+    "env1.release": 0.4,
+    "env2.attack": 0.055,
+    "env2.decay": 0.62,
+    "env2.sustain": 0.44,
+    "env2.release": 0.36,
+    "env3.attack": 0.003,
+    "env3.decay": 0.14,
+    "env3.sustain": 0.0,
+    "env3.release": 0.1,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 0.0,
+    "fx.chorus.rate": 0.5,
+    "fx.chorus.depth": 0.34,
+    "fx.chorus.mix": 0.3,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.damping": 0.44,
+    "fx.reverb.mix": 0.3,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.8,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.6,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.28,
+      "enabled": true
+    }
+  ]
+}

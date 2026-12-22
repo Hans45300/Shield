@@ -1,0 +1,97 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Buchla West Coast Fold Pluck",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Buchla Music Easel complex oscillator pluck combining wavefolding, phase bend, Golden Ratio delay and lowpass gate envelope.",
+    "tags": [
+      "Buchla",
+      "West Coast",
+      "Wavefold",
+      "Pluck",
+      "Modular"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.65,
+    "osc1.shape": 1.0,
+    "osc1.bend": 0.18,
+    "osc1.fold": 2.2,
+    "osc1.fold_offset": 0.12,
+    "osc1.level": 0.8,
+    "osc2.shape": 6.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 2.0,
+    "osc2.level": 0.28,
+    "osc_mod.source": 0.0,
+    "osc_mod.warp_mode": 1.0,
+    "osc_mod.warp_depth": 0.24,
+    "filter1.type": 5.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 680.0,
+    "filter1.resonance": 0.28,
+    "filter1.drive": 1.5,
+    "filter1.key_track": 0.7,
+    "filter1.env_amount": 0.44,
+    "env1.attack": 0.002,
+    "env1.decay": 0.48,
+    "env1.sustain": 0.0,
+    "env1.release": 0.26,
+    "env2.attack": 0.003,
+    "env2.decay": 0.32,
+    "env2.sustain": 0.0,
+    "env2.release": 0.2,
+    "env3.attack": 0.004,
+    "env3.decay": 0.26,
+    "env3.sustain": 0.0,
+    "env3.release": 0.18,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 3.0,
+    "fx.delay.feedback": 0.42,
+    "fx.delay.tone": 6400.0,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.74,
+    "fx.reverb.damping": 0.4,
+    "fx.reverb.mix": 0.3,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.fold",
+      "depth": 0.45,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.bend",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc_mod.warp_depth",
+      "depth": 0.45,
+      "enabled": true
+    }
+  ]
+}

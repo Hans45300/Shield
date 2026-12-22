@@ -1,0 +1,101 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Hybrid Glass Harpsichord",
+    "author": "Shield Factory",
+    "category": "Keys",
+    "notes": "Crystalline baroque-meets-digital harpsichord pairing Stepped harmonics, Sharkfin octave, Comb string resonance and Shimmer tail.",
+    "tags": [
+      "Keys",
+      "Harpsichord",
+      "Baroque",
+      "Comb",
+      "Glass",
+      "Shimmer"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.32,
+    "spatial.random_pos": 0.58,
+    "osc1.shape": 9.0,
+    "osc1.shape_param": 0.35,
+    "osc1.level": 0.74,
+    "osc2.shape": 8.0,
+    "osc2.shape_param": 0.25,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 3.0,
+    "osc2.level": 0.52,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.34,
+    "noise.color": 0.4,
+    "noise.rate": 16000.0,
+    "noise.level": 0.0,
+    "filter1.type": 4.0,
+    "filter1.cutoff": 261.63,
+    "filter1.resonance": 0.54,
+    "filter1.drive": 1.25,
+    "filter1.key_track": 1.0,
+    "filter1.env_amount": 0.0,
+    "env1.attack": 0.001,
+    "env1.decay": 0.85,
+    "env1.sustain": 0.06,
+    "env1.release": 0.32,
+    "env3.attack": 0.001,
+    "env3.decay": 0.018,
+    "env3.sustain": 0.0,
+    "env3.release": 0.02,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 4.0,
+    "fx.chorus.rate": 0.5,
+    "fx.chorus.depth": 0.3,
+    "fx.chorus.mix": 0.26,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.36,
+    "fx.delay.tone": 6600.0,
+    "fx.delay.mix": 0.24,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 2.0,
+    "fx.reverb.size": 0.8,
+    "fx.reverb.pre_delay": 0.024,
+    "fx.reverb.damping": 0.36,
+    "fx.reverb.mix": 0.32,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "noise.level",
+      "depth": 0.48,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.resonance",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.shape_param",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.28,
+      "enabled": true
+    }
+  ]
+}

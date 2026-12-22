@@ -1,0 +1,118 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Matrix-12 Dual-Contour Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "7-route Matrix-12 bass with multi-tier filter envelopes, Opto compression, pitch punch, and dual-LFO PWM/morph.",
+    "tags": [
+      "Matrix-12",
+      "Bass",
+      "Warm",
+      "Multi-Env"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 4.0,
+    "osc1.shape_param": 0.7,
+    "osc1.edge_slew": 0.12,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.74,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.38,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 5.0,
+    "osc2.level": 0.64,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.56,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 175.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 1.24,
+    "filter1.key_track": 0.52,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.004,
+    "env1.decay": 0.42,
+    "env1.sustain": 0.72,
+    "env1.release": 0.18,
+    "env2.attack": 0.004,
+    "env2.decay": 0.22,
+    "env2.sustain": 0.06,
+    "env2.release": 0.15,
+    "env3.attack": 0.045,
+    "env3.decay": 0.65,
+    "env3.sustain": 0.25,
+    "env3.release": 0.25,
+    "env4.attack": 0.001,
+    "env4.decay": 0.038,
+    "env4.sustain": 0.0,
+    "env4.release": 0.03,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 0.85,
+    "lfo1.depth": 1.0,
+    "lfo2.shape": 1.0,
+    "lfo2.rate": 0.35,
+    "lfo2.depth": 1.0,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.2,
+    "fx.comp.makeup": 1.2,
+    "fx.comp.mix": 0.7,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "filter1.cutoff",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc2.skew",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "osc1.shape_param",
+      "depth": -0.26,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.2,
+      "enabled": true
+    }
+  ]
+}

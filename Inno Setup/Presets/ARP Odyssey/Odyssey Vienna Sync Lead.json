@@ -1,0 +1,104 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Odyssey Vienna Sync Lead",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Iconic 80s new-wave ARP Odyssey Hard-Sync solo lead with pitch envelope sweep, Tape echo and VCA Glue compression.",
+    "tags": [
+      "ARP Odyssey",
+      "Lead",
+      "Hard Sync",
+      "Vienna",
+      "80s"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_semis": 12.0,
+    "osc1.level": 0.76,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.08,
+    "osc2.pitch_semis": 0.0,
+    "osc2.level": 0.62,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.38,
+    "osc_mod.source": 0.0,
+    "osc_mod.sync_mode": 1.0,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 2200.0,
+    "filter1.resonance": 0.3,
+    "filter1.drive": 1.22,
+    "filter1.key_track": 0.7,
+    "filter1.env_amount": 0.24,
+    "env1.attack": 0.01,
+    "env1.decay": 0.42,
+    "env1.sustain": 0.86,
+    "env1.release": 0.32,
+    "env2.attack": 0.025,
+    "env2.decay": 0.52,
+    "env2.sustain": 0.45,
+    "env2.release": 0.28,
+    "env3.attack": 0.006,
+    "env3.decay": 0.36,
+    "env3.sustain": 0.14,
+    "env3.release": 0.24,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 5.4,
+    "lfo1.fade_in": 0.28,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.38,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.damping": 0.42,
+    "fx.reverb.mix": 0.3,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.0,
+    "fx.comp.makeup": 1.0,
+    "fx.comp.mix": 0.65,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "lfo1.depth",
+      "depth": 0.65,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.22,
+      "enabled": true
+    }
+  ]
+}

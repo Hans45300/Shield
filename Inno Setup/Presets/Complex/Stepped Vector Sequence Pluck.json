@@ -1,0 +1,163 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Stepped Vector Sequence Pluck",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Rhythmic stepped-wave pluck with tempo-synced S&H PolyLFO, dynamic wavefolding, DualPoly34 delay and mod-wheel warp.",
+    "tags": [
+      "Stepped",
+      "Pluck",
+      "Complex",
+      "S&H",
+      "Sequence",
+      "Wavefold",
+      "Aftertouch"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.38,
+    "spatial.random_pos": 0.66,
+    "osc1.shape": 9.0,
+    "osc1.shape_param": 0.42,
+    "osc1.fold": 2.4,
+    "osc1.fold_offset": 0.14,
+    "osc1.level": 0.78,
+    "osc2.shape": 4.0,
+    "osc2.shape_param": 0.54,
+    "osc2.skew": 0.38,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.54,
+    "sub.shape": 3.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.44,
+    "osc_mod.source": 0.0,
+    "osc_mod.warp_mode": 0.0,
+    "osc_mod.warp_depth": 0.2,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 520.0,
+    "filter1.resonance": 0.4,
+    "filter1.drive": 1.55,
+    "filter1.key_track": 0.68,
+    "filter1.env_amount": 0.46,
+    "env1.attack": 0.002,
+    "env1.decay": 0.48,
+    "env1.sustain": 0.16,
+    "env1.release": 0.28,
+    "env2.attack": 0.002,
+    "env2.decay": 0.22,
+    "env2.sustain": 0.04,
+    "env2.release": 0.18,
+    "env3.attack": 0.003,
+    "env3.decay": 0.28,
+    "env3.sustain": 0.06,
+    "env3.release": 0.2,
+    "plfo1.category": 1.0,
+    "plfo1.rate_mode": 2.0,
+    "plfo1.division": 7.0,
+    "plfo1.depth": 1.0,
+    "plfo1.bipolar": 1.0,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 3.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.4,
+    "fx.delay.tone": 6000.0,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.76,
+    "fx.reverb.damping": 0.4,
+    "fx.reverb.mix": 0.3,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc1.fold",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.shape_param",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.skew",
+      "depth": -0.28,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "filter1.cutoff",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.fold_offset",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "env2.decay",
+      "depth": 0.1,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.rectify",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc_mod.warp_depth",
+      "depth": 0.46,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "note",
+      "destination": "osc1.shape_param",
+      "depth": 0.18,
+      "enabled": true
+    }
+  ]
+}

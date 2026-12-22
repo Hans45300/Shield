@@ -1,0 +1,96 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "MonoPoly Dual-MG Space Arp",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Cosmic Mono/Poly pluck driven by dual modulation generators (MG1 slow PWM + MG2 fast filter) and DualPoly34 delay.",
+    "tags": [
+      "Mono/Poly",
+      "Arp",
+      "Dual-LFO",
+      "Space"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.6,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.1,
+    "osc1.level": 0.72,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.4,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.56,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.4,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 360.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 1.15,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.48,
+    "env1.attack": 0.003,
+    "env1.decay": 0.52,
+    "env1.sustain": 0.16,
+    "env1.release": 0.42,
+    "env2.attack": 0.003,
+    "env2.decay": 0.28,
+    "env2.sustain": 0.08,
+    "env2.release": 0.26,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 0.55,
+    "lfo1.depth": 1.0,
+    "lfo2.shape": 1.0,
+    "lfo2.rate_mode": 2.0,
+    "lfo2.division": 7.0,
+    "lfo2.depth": 1.0,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 3.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.42,
+    "fx.delay.mix": 0.3,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.76,
+    "fx.reverb.mix": 0.3,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc2.skew",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "filter1.cutoff",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.34,
+      "enabled": true
+    }
+  ]
+}

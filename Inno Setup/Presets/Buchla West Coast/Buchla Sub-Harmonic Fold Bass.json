@@ -1,0 +1,82 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Buchla Sub-Harmonic Fold Bass",
+    "author": "Shield Factory",
+    "category": "Bass",
+    "notes": "Rubbery, woody West Coast bass sculpted by Wavefold envelope and Console compression rather than resonant filtering.",
+    "tags": [
+      "Buchla",
+      "Bass",
+      "Wavefold",
+      "Woody"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 0.0,
+    "osc1.fold": 1.35,
+    "osc1.fold_offset": 0.1,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.78,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 5.0,
+    "osc2.level": 0.45,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.62,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 380.0,
+    "filter1.resonance": 0.08,
+    "filter1.drive": 1.15,
+    "filter1.key_track": 0.5,
+    "filter1.env_amount": 0.38,
+    "env1.attack": 0.004,
+    "env1.decay": 0.44,
+    "env1.sustain": 0.72,
+    "env1.release": 0.18,
+    "env2.attack": 0.005,
+    "env2.decay": 0.28,
+    "env2.sustain": 0.14,
+    "env2.release": 0.16,
+    "env3.attack": 0.003,
+    "env3.decay": 0.22,
+    "env3.sustain": 0.05,
+    "env3.release": 0.15,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.5,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.75,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.fold",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.fold",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.fold",
+      "depth": 0.36,
+      "enabled": true
+    }
+  ]
+}

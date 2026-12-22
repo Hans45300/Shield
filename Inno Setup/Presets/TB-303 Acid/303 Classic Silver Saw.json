@@ -1,0 +1,86 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "303 Classic Silver Saw",
+    "author": "Shield Factory",
+    "category": "Acid",
+    "notes": "Authentic Roland TB-303 sawtooth bassline using the Diode Ladder filter, Console compression and velocity-driven Accent.",
+    "tags": [
+      "TB-303",
+      "Acid",
+      "Diode",
+      "Bass",
+      "Legato"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.08,
+    "osc1.pitch_semis": -12.0,
+    "osc1.level": 0.86,
+    "osc2.level": 0.0,
+    "sub.level": 0.0,
+    "filter1.type": 3.0,
+    "filter1.cutoff": 140.0,
+    "filter1.resonance": 0.74,
+    "filter1.drive": 1.45,
+    "filter1.key_track": 0.45,
+    "filter1.env_amount": 0.62,
+    "env1.attack": 0.002,
+    "env1.decay": 0.34,
+    "env1.sustain": 0.55,
+    "env1.release": 0.09,
+    "env2.attack": 0.002,
+    "env2.decay": 0.21,
+    "env2.sustain": 0.0,
+    "env2.release": 0.08,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.34,
+    "fx.delay.mix": 0.2,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 2.0,
+    "fx.comp.threshold": -13.0,
+    "fx.comp.ratio": 3.8,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.78,
+    "fx.limiter.enabled": 1.0,
+    "fx.limiter.threshold": -2.5,
+    "fx.limiter.ceiling": -0.3,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.35,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.resonance",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.18,
+      "enabled": true
+    }
+  ]
+}

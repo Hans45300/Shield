@@ -1,0 +1,109 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "909 Punchy Club Kick",
+    "author": "Shield Factory",
+    "category": "Percussion",
+    "notes": "Tight, high-impact club kick combining Triangle/Sine punch, mid-range beater snap, Console saturation and VCA Glue compression.",
+    "tags": [
+      "Percussion",
+      "Kick",
+      "909",
+      "Club",
+      "Techno",
+      "Punchy"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 1.0,
+    "osc1.shape": 1.0,
+    "osc1.bend": 0.14,
+    "osc1.pitch_semis": -24.0,
+    "osc1.level": 0.88,
+    "osc2.shape": 0.0,
+    "osc2.pitch_semis": -12.0,
+    "osc2.level": 0.46,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.5,
+    "noise.color": 0.25,
+    "noise.rate": 12000.0,
+    "noise.resonance": 0.42,
+    "noise.level": 0.0,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 180.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 2.4,
+    "filter1.key_track": 0.1,
+    "filter1.env_amount": 0.48,
+    "env1.attack": 0.001,
+    "env1.decay": 0.34,
+    "env1.sustain": 0.0,
+    "env1.release": 0.14,
+    "env2.attack": 0.001,
+    "env2.decay": 0.068,
+    "env2.sustain": 0.0,
+    "env2.release": 0.05,
+    "env3.attack": 0.001,
+    "env3.decay": 0.044,
+    "env3.sustain": 0.0,
+    "env3.release": 0.03,
+    "env4.attack": 0.001,
+    "env4.decay": 0.016,
+    "env4.sustain": 0.0,
+    "env4.release": 0.01,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 1.0,
+    "fx.dist.drive": 2.4,
+    "fx.dist.tone": 3200.0,
+    "fx.dist.mix": 0.26,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 0.0,
+    "fx.comp.threshold": -11.0,
+    "fx.comp.ratio": 4.2,
+    "fx.comp.makeup": 1.5,
+    "fx.comp.mix": 0.82,
+    "fx.limiter.enabled": 1.0,
+    "fx.limiter.threshold": -2.0,
+    "fx.limiter.ceiling": -0.2,
+    "master.gain": 0.82
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.78,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc2.pitch_semis",
+      "depth": 0.78,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "noise.level",
+      "depth": 0.55,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "fx.dist.drive",
+      "depth": 0.35,
+      "enabled": true
+    }
+  ]
+}

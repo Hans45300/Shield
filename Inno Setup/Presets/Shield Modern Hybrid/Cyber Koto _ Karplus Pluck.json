@@ -1,0 +1,104 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Cyber Koto & Karplus Pluck",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Physical-modeling plucked string exciting a key-tracked Comb resonator with transient noise burst and Golden Ratio delay.",
+    "tags": [
+      "Hybrid",
+      "Pluck",
+      "Comb",
+      "Karplus",
+      "Expressive"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.45,
+    "osc1.shape": 7.0,
+    "osc1.shape_param": 0.22,
+    "osc1.fold": 1.45,
+    "osc1.fold_offset": 0.15,
+    "osc1.level": 0.64,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 4.0,
+    "osc2.level": 0.38,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.34,
+    "noise.color": 0.35,
+    "noise.rate": 20000.0,
+    "noise.level": 0.0,
+    "filter1.type": 4.0,
+    "filter1.cutoff": 261.63,
+    "filter1.resonance": 0.68,
+    "filter1.drive": 1.15,
+    "filter1.key_track": 1.0,
+    "filter1.env_amount": 0.0,
+    "env1.attack": 0.002,
+    "env1.decay": 1.25,
+    "env1.sustain": 0.0,
+    "env1.release": 0.85,
+    "env3.attack": 0.001,
+    "env3.decay": 0.024,
+    "env3.sustain": 0.0,
+    "env3.release": 0.02,
+    "env4.attack": 0.001,
+    "env4.decay": 0.18,
+    "env4.sustain": 0.0,
+    "env4.release": 0.15,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.42,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.damping": 0.38,
+    "fx.reverb.mix": 0.32,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.74
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "noise.level",
+      "depth": 0.65,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "osc1.fold",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.resonance",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.35,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.resonance",
+      "depth": 0.24,
+      "enabled": true
+    }
+  ]
+}

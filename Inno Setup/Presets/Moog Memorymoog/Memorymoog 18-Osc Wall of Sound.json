@@ -1,0 +1,94 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Memorymoog 18-Osc Wall of Sound",
+    "author": "Shield Factory",
+    "category": "Pad",
+    "notes": "Monumental 3-VCO-per-voice Memorymoog polyphonic wall of sound with wide unison spread and 24dB warmth.",
+    "tags": [
+      "Memorymoog",
+      "Moog",
+      "Pad",
+      "Unison",
+      "Massive"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.35,
+    "spatial.random_pos": 0.75,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.14,
+    "osc1.pitch_cents": -7.0,
+    "osc1.unison_voices": 2.0,
+    "osc1.unison_detune": 0.18,
+    "osc1.unison_spread": 0.85,
+    "osc1.level": 0.62,
+    "osc2.shape": 2.0,
+    "osc2.edge_slew": 0.14,
+    "osc2.pitch_cents": 7.0,
+    "osc2.unison_voices": 2.0,
+    "osc2.unison_detune": 0.18,
+    "osc2.unison_spread": 0.85,
+    "osc2.level": 0.6,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.42,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 1250.0,
+    "filter1.resonance": 0.24,
+    "filter1.drive": 1.15,
+    "filter1.key_track": 0.6,
+    "filter1.env_amount": 0.3,
+    "env1.attack": 0.32,
+    "env1.decay": 1.25,
+    "env1.sustain": 0.86,
+    "env1.release": 1.35,
+    "env2.attack": 0.45,
+    "env2.decay": 1.45,
+    "env2.sustain": 0.48,
+    "env2.release": 1.25,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 4.8,
+    "lfo1.fade_in": 0.4,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 1.0,
+    "fx.chorus.rate": 0.44,
+    "fx.chorus.depth": 0.48,
+    "fx.chorus.mix": 0.42,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.84,
+    "fx.reverb.damping": 0.4,
+    "fx.reverb.width": 0.96,
+    "fx.reverb.mix": 0.38,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.7
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.4,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.32,
+      "enabled": true
+    }
+  ]
+}

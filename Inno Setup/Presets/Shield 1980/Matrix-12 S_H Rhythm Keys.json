@@ -1,0 +1,107 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Matrix-12 S&H Rhythm Keys",
+    "author": "Shield Factory",
+    "category": "Pluck",
+    "notes": "Oberheim Matrix-12 polyphonic Sample & Hold rhythmic keys modulating Square width and filter cutoff per voice with DualPoly34 delay.",
+    "tags": [
+      "Matrix-12",
+      "Oberheim",
+      "1980s",
+      "Pluck",
+      "S&H",
+      "Rhythm",
+      "Saw",
+      "Square"
+    ],
+    "favorite": false
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.36,
+    "spatial.random_pos": 0.64,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.12,
+    "osc1.level": 0.72,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.38,
+    "osc2.edge_slew": 0.12,
+    "osc2.pitch_semis": 12.0,
+    "osc2.pitch_cents": 5.0,
+    "osc2.level": 0.58,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.4,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 480.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 1.35,
+    "filter1.key_track": 0.64,
+    "filter1.env_amount": 0.34,
+    "env1.attack": 0.004,
+    "env1.decay": 0.56,
+    "env1.sustain": 0.42,
+    "env1.release": 0.38,
+    "env2.attack": 0.005,
+    "env2.decay": 0.3,
+    "env2.sustain": 0.12,
+    "env2.release": 0.24,
+    "plfo1.category": 1.0,
+    "plfo1.rate_mode": 2.0,
+    "plfo1.division": 7.0,
+    "plfo1.depth": 1.0,
+    "plfo1.bipolar": 1.0,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 3.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.4,
+    "fx.delay.tone": 5800.0,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.76,
+    "fx.reverb.damping": 0.42,
+    "fx.reverb.mix": 0.3,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "plfo1",
+      "destination": "filter1.cutoff",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc2.skew",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.resonance",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.36,
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Tabla & Talking Formant Drum",
+    "author": "Shield Factory",
+    "category": "Percussion",
+    "notes": "Expressive pitched hand drum combining Sine/Triangle skin resonance, pitch bend envelope and per-voice Formant vowel filter.",
+    "tags": [
+      "Percussion",
+      "Tabla",
+      "TalkingDrum",
+      "Formant",
+      "World",
+      "Expressive"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.28,
+    "spatial.random_pos": 0.55,
+    "osc1.shape": 0.0,
+    "osc1.bend": 0.16,
+    "osc1.level": 0.84,
+    "osc2.shape": 1.0,
+    "osc2.pitch_semis": 7.0,
+    "osc2.pitch_cents": 8.0,
+    "osc2.level": 0.38,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.42,
+    "osc_mod.source": 0.0,
+    "osc_mod.fm_mode": 1.0,
+    "osc_mod.fm_depth": 0.05,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 1450.0,
+    "filter1.resonance": 0.34,
+    "filter1.drive": 1.35,
+    "filter1.key_track": 0.75,
+    "filter1.env_amount": 0.36,
+    "formant.enabled": 1.0,
+    "formant.x": 0.32,
+    "formant.y": 0.45,
+    "formant.resonance": 0.58,
+    "formant.mix": 0.56,
+    "formant.spread": 0.35,
+    "env1.attack": 0.002,
+    "env1.decay": 0.48,
+    "env1.sustain": 0.0,
+    "env1.release": 0.28,
+    "env2.attack": 0.002,
+    "env2.decay": 0.22,
+    "env2.sustain": 0.0,
+    "env2.release": 0.16,
+    "env3.attack": 0.004,
+    "env3.decay": 0.14,
+    "env3.sustain": 0.0,
+    "env3.release": 0.1,
+    "env4.attack": 0.001,
+    "env4.decay": 0.045,
+    "env4.sustain": 0.0,
+    "env4.release": 0.04,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.34,
+    "fx.delay.tone": 5400.0,
+    "fx.delay.mix": 0.22,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 1.0,
+    "fx.reverb.size": 0.68,
+    "fx.reverb.damping": 0.42,
+    "fx.reverb.mix": 0.26,
+    "fx.comp.enabled": 1.0,
+    "fx.comp.mode": 1.0,
+    "fx.comp.threshold": -14.0,
+    "fx.comp.ratio": 2.8,
+    "fx.comp.makeup": 1.2,
+    "fx.comp.mix": 0.6,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.76
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "formant.x",
+      "depth": 0.48,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.36,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "formant.x",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "formant.y",
+      "depth": 0.4,
+      "enabled": true
+    }
+  ]
+}

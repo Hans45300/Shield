@@ -1,0 +1,102 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "SH-101 Boards Tape Lead",
+    "author": "Shield Factory",
+    "category": "Lead",
+    "notes": "Nostalgic warbly SH-101 lead with dual slow tape-flutter LFOs, subtle pink noise, and Tape delay.",
+    "tags": [
+      "SH-101",
+      "Lead",
+      "Lo-Fi",
+      "Tape",
+      "Warm"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 2.0,
+    "osc1.shape": 2.0,
+    "osc1.edge_slew": 0.14,
+    "osc1.level": 0.7,
+    "osc2.shape": 3.0,
+    "osc2.skew": 0.44,
+    "osc2.edge_slew": 0.14,
+    "osc2.level": 0.62,
+    "sub.shape": 1.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.42,
+    "noise.color": -0.45,
+    "noise.rate": 8500.0,
+    "noise.level": 0.14,
+    "filter1.type": 0.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 1350.0,
+    "filter1.resonance": 0.26,
+    "filter1.drive": 1.18,
+    "filter1.key_track": 0.65,
+    "filter1.env_amount": 0.22,
+    "env1.attack": 0.024,
+    "env1.decay": 0.55,
+    "env1.sustain": 0.84,
+    "env1.release": 0.45,
+    "env2.attack": 0.045,
+    "env2.decay": 0.65,
+    "env2.sustain": 0.45,
+    "env2.release": 0.4,
+    "lfo1.shape": 0.0,
+    "lfo1.rate": 0.42,
+    "lfo1.depth": 1.0,
+    "lfo2.category": 3.0,
+    "lfo2.rate": 2.6,
+    "lfo2.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 0.0,
+    "fx.chorus.rate": 0.48,
+    "fx.chorus.depth": 0.36,
+    "fx.chorus.mix": 0.32,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.38,
+    "fx.delay.mix": 0.28,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.72,
+    "fx.reverb.damping": 0.48,
+    "fx.reverb.mix": 0.32,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.72
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.14,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.24,
+      "enabled": true
+    }
+  ]
+}

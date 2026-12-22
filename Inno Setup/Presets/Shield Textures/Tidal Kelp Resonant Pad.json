@@ -1,0 +1,187 @@
+{
+  "header": {
+    "version": "1.0.0",
+    "build": "shield",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Tidal Kelp Resonant Pad",
+    "author": "Shield Factory",
+    "category": "Texture",
+    "notes": "Underwater swaying pad combining PulseTriangle & Triangle phase stretch, Ladder filter waves, Shimmer reverb and slow DAHDSR tidal swells.",
+    "tags": [
+      "Texture",
+      "Pad",
+      "Aquatic",
+      "Organic",
+      "DAHDSR",
+      "Ladder",
+      "Aftertouch"
+    ],
+    "favorite": true
+  },
+  "parameters": {
+    "engine.voice_mode": 0.0,
+    "spatial.width": 1.5,
+    "spatial.random_pos": 0.86,
+    "osc1.shape": 10.0,
+    "osc1.shape_param": 0.44,
+    "osc1.phase_stretch": 1.25,
+    "osc1.edge_slew": 0.18,
+    "osc1.level": 0.74,
+    "osc2.shape": 1.0,
+    "osc2.bend": 0.16,
+    "osc2.pitch_semis": 7.0,
+    "osc2.pitch_cents": 5.0,
+    "osc2.level": 0.22,
+    "sub.shape": 0.0,
+    "sub.octave_down": 0.0,
+    "sub.level": 0.48,
+    "osc_mod.source": 0.0,
+    "osc_mod.warp_mode": 1.0,
+    "osc_mod.warp_depth": 0.14,
+    "filter1.type": 2.0,
+    "filter1.slope": 1.0,
+    "filter1.cutoff": 460.0,
+    "filter1.resonance": 0.38,
+    "filter1.drive": 1.65,
+    "filter1.key_track": 0.66,
+    "filter1.env_amount": 0.3,
+    "env1.attack": 0.58,
+    "env1.hold": 0.45,
+    "env1.decay": 2.0,
+    "env1.sustain": 0.86,
+    "env1.release": 2.3,
+    "env2.delay": 0.3,
+    "env2.attack": 1.2,
+    "env2.hold": 0.65,
+    "env2.decay": 2.1,
+    "env2.sustain": 0.48,
+    "env2.release": 1.95,
+    "env3.delay": 1.05,
+    "env3.attack": 1.75,
+    "env3.hold": 0.85,
+    "env3.decay": 2.5,
+    "env3.sustain": 0.54,
+    "env3.release": 2.15,
+    "env4.delay": 1.5,
+    "env4.attack": 1.55,
+    "env4.hold": 0.6,
+    "env4.decay": 2.25,
+    "env4.sustain": 0.4,
+    "env4.release": 1.95,
+    "plfo1.category": 3.0,
+    "plfo1.rate": 0.19,
+    "plfo1.depth": 1.0,
+    "plfo1.trigger_mode": 0.0,
+    "plfo2.shape": 0.0,
+    "plfo2.rate": 0.28,
+    "plfo2.depth": 1.0,
+    "fx.chorus.enabled": 1.0,
+    "fx.chorus.mode": 2.0,
+    "fx.chorus.rate": 0.26,
+    "fx.chorus.depth": 0.54,
+    "fx.chorus.mix": 0.44,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 4.0,
+    "fx.delay.sync": 1.0,
+    "fx.delay.division": 2.0,
+    "fx.delay.feedback": 0.46,
+    "fx.delay.tone": 4400.0,
+    "fx.delay.mix": 0.32,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 2.0,
+    "fx.reverb.size": 0.94,
+    "fx.reverb.pre_delay": 0.045,
+    "fx.reverb.damping": 0.38,
+    "fx.reverb.mix": 0.48,
+    "fx.limiter.enabled": 1.0,
+    "master.gain": 0.7
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc2.level",
+      "depth": 0.42,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc1.phase_stretch",
+      "depth": 0.32,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "osc_mod.warp_depth",
+      "depth": 0.28,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.shape_param",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.09,
+      "enabled": true
+    },
+    {
+      "source": "plfo2",
+      "destination": "osc2.bend",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "plfo2",
+      "destination": "filter1.cutoff",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "env1.attack",
+      "depth": -0.22,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.env_amount",
+      "depth": 0.26,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "osc1.phase_stretch",
+      "depth": 0.34,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.resonance",
+      "depth": 0.24,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.shape_param",
+      "depth": 0.38,
+      "enabled": true
+    },
+    {
+      "source": "note",
+      "destination": "osc1.shape_param",
+      "depth": 0.14,
+      "enabled": true
+    }
+  ]
+}
