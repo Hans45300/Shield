@@ -38,6 +38,9 @@ public:
         const Sample satScale = 0.28f + 0.14f * std::max(0.0f, safeDrive - 1.0f);
         const Sample invSatScale = 1.0f / satScale;
         const std::size_t numStages = (slope == FilterSlope::Slope36dB) ? 6 : 4;
+        const std::size_t outputStage = (slope == FilterSlope::Slope12dB) ? 1
+                                      : (slope == FilterSlope::Slope18dB) ? 2
+                                                                         : numStages - 1;
 
         for (std::size_t i = 0; i < numSamples; ++i) {
             const Sample cut = math::clamp((cutoffModHz != nullptr) ? cutoffModHz[i] : baseCutoffHz, 20.0f, maxFreq);
@@ -71,20 +74,24 @@ public:
                 x = math::fastTanh(x * d * 0.65f) * (1.538f / std::sqrt(d));
             }
 
-            const Sample S = G3 * s_[0] + G2 * s_[1] + G * s_[2] + s_[3];
+            // TPT : chaque étage produit G * entrée + (1 - G) * état.
+            // La boucle ZDF se referme au quatrième étage, quelle que soit la pente.
+            const Sample S = (1.0f - G) * (G3 * s_[0] + G2 * s_[1] + G * s_[2] + s_[3]);
             const Sample u = (x - sampleK * S) / (1.0f + sampleK * G4);
 
             Sample v = u;
+            Sample rawOut = 0.0f;
             for (std::size_t p = 0; p < numStages; ++p) {
-                const Sample lp = v * G + s_[p];
-                const Sample nextState = lp + v * G;
+                const Sample delta = (v - s_[p]) * G;
+                const Sample lp = s_[p] + delta;
+                const Sample nextState = lp + delta;
                 s_[p] = math::fastTanh(nextState * sampleSatScale) * sampleInvSatScale;
                 v = lp;
+                if (p == outputStage) {
+                    rawOut = lp;
+                }
             }
 
-            const Sample rawOut = (slope == FilterSlope::Slope12dB) ? (s_[1] * 0.5f)
-                                : (slope == FilterSlope::Slope18dB) ? (s_[2] * 0.5f)
-                                                                   : v;
             buf[i] = rawOut * (1.0f + sampleRes * 0.30f);
         }
     }

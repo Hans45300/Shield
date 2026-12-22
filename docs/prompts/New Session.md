@@ -26,4 +26,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 
 ---
 
-**Objectif de cette session :** refonte de l'UI
+**Objectif de cette session :** Analyser pourquoi un certain nombre de presets (fichiers json sous patches/importable banks) ont des modulations trop agressives au niveau du cutoff et de la résonnance du filtre (auto-oscillation exagérée). Avant toute modification, demande mon avis. Ne fais pas de suppositions.

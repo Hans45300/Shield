@@ -275,6 +275,7 @@ if(SHIELD_BUILD_TESTS)
             shield_modulation
             shield_presets
             shield_audio
+            nlohmann_json::nlohmann_json
     )
 
     include(CTest)
