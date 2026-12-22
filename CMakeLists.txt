@@ -5,7 +5,7 @@ if(APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Architectures macOS")
 endif()
 
-project(Shield VERSION 0.1.0 LANGUAGES C CXX)
+project(Shield VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -203,7 +203,7 @@ elseif(APPLE)
 endif()
 
 juce_add_plugin(Shield
-    COMPANY_NAME "ShieldAudio"
+    COMPANY_NAME "Marc Scheffer"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE

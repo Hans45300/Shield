@@ -359,10 +359,8 @@ void ShieldAudioProcessorEditor::resized() {
     themeSelector_.setBounds(topBar.removeFromRight(sx(58)));
     topBar.removeFromRight(sx(6));
     midiMenuButton_.setBounds(topBar.removeFromRight(sx(48)));
-    if (mpeButton_.isVisible()) {
-        topBar.removeFromRight(sx(6));
-        mpeButton_.setBounds(topBar.removeFromRight(sx(48)));
-    }
+    topBar.removeFromRight(sx(6));
+    mpeButton_.setBounds(topBar.removeFromRight(sx(48)));
     topBar.removeFromRight(sx(10));
     voiceCounterLabel_.setFont(juce::FontOptions(juce::jlimit(11.0f, 24.0f, static_cast<float>(topH) * 0.34f), juce::Font::bold));
     voiceCounterLabel_.setBounds(topBar.removeFromRight(sx(115)));
@@ -505,10 +503,7 @@ void ShieldAudioProcessorEditor::timerCallback() {
 void ShieldAudioProcessorEditor::syncMpeButton() {
     const bool showMpe = processor_.isMpeAvailable();
     if (!showMpe && processor_.isMpeEnabled()) processor_.setMpeEnabled(false);
-    if (mpeButton_.isVisible() != showMpe) {
-        mpeButton_.setVisible(showMpe);
-        resized();
-    }
+    mpeButton_.setVisible(showMpe);
     mpeButton_.setToggleState(processor_.isMpeEnabled(), juce::dontSendNotification);
 }
 
