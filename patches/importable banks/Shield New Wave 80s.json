@@ -1,0 +1,330 @@
+{
+  "format": "shield_bank_bundle",
+  "version": 1,
+  "bank": "Shield New Wave 80s",
+  "presets": [
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Basildon Sequencer Pulse Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Snappy 1981-style synth-pop sequence bass combining narrow PWM pulse, sawtooth body, subtle Sub feedback and punchy 24dB filter envelope.",
+        "tags": ["New Wave", "Synth-Pop", "Bass", "Sequencer", "Depeche", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.pitch_semis": -12.0, "osc1.pitch_bend_range": 12.0,
+        "osc1.feedback_amount": 0.22, "osc1.feedback_transpose": 0.0, "osc1.level": 0.80,
+        "osc2.shape": 3.0, "osc2.skew": 0.30, "osc2.edge_slew": 0.08, "osc2.pitch_semis": -12.0, "osc2.pitch_cents": 5.0, "osc2.pitch_bend_range": 12.0, "osc2.level": 0.66,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.feedback_amount": 0.24, "sub.feedback_transpose": 12.0, "sub.level": 0.58,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 165.0, "filter1.resonance": 0.38, "filter1.drive": 1.45, "filter1.key_track": 0.55, "filter1.env_amount": 0.56,
+        "env1.attack": 0.002, "env1.decay": 0.32, "env1.sustain": 0.42, "env1.release": 0.14,
+        "env2.attack": 0.002, "env2.decay": 0.18, "env2.sustain": 0.04, "env2.release": 0.12,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 5.0, "fx.delay.feedback": 0.32, "fx.delay.tone": 5200.0, "fx.delay.mix": 0.20,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.8, "fx.comp.makeup": 1.5, "fx.comp.mix": 0.78,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "velocity", "destination": "osc2.skew", "depth": -0.16, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.40, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Hacienda Hollow Octave Bass",
+        "author": "Shield Factory",
+        "category": "Bass",
+        "notes": "Manchester coldwave/new-wave octave-jumping bass pairing hollow square waves, negative feedback bite, BBD chorus and tight Console compression.",
+        "tags": ["New Wave", "Coldwave", "Bass", "Octave", "Manchester", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 1.0,
+        "osc1.shape": 3.0, "osc1.skew": 0.46, "osc1.edge_slew": 0.10, "osc1.pitch_semis": -12.0, "osc1.pitch_bend_range": 12.0,
+        "osc1.feedback_amount": -0.32, "osc1.feedback_transpose": 12.0, "osc1.level": 0.78,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.10, "osc2.pitch_semis": 0.0, "osc2.pitch_cents": 6.0, "osc2.pitch_bend_range": 12.0, "osc2.level": 0.54,
+        "sub.shape": 1.0, "sub.octave_down": 0.0, "sub.level": 0.62,
+        "filter1.type": 2.0, "filter1.slope": 2.0, "filter1.cutoff": 190.0, "filter1.resonance": 0.34, "filter1.drive": 1.55, "filter1.key_track": 0.52, "filter1.env_amount": 0.48,
+        "env1.attack": 0.002, "env1.decay": 0.38, "env1.sustain": 0.56, "env1.release": 0.16,
+        "env2.attack": 0.003, "env2.decay": 0.22, "env2.sustain": 0.08, "env2.release": 0.14,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.58, "fx.chorus.depth": 0.34, "fx.chorus.mix": 0.24,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 2.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.6, "fx.comp.makeup": 1.4, "fx.comp.mix": 0.75,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.76
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.32, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc1.feedback_amount", "depth": -0.24, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Vienna Coldwave String Machine",
+        "author": "Shield Factory",
+        "category": "Strings",
+        "notes": "Melancholic 80s New Romantic string ensemble layering Saw-Triangle and PWM Square with 4-voice Ensemble chorus, subtle feedback warmth and Opto glue.",
+        "tags": ["New Wave", "New Romantic", "Strings", "Coldwave", "Ensemble", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.44, "spatial.random_pos": 0.74,
+        "osc1.shape": 4.0, "osc1.shape_param": 0.72, "osc1.edge_slew": 0.16, "osc1.pitch_cents": -6.0, "osc1.pitch_bend_range": 2.0,
+        "osc1.feedback_amount": 0.16, "osc1.feedback_transpose": 12.0, "osc1.level": 0.68,
+        "osc2.shape": 3.0, "osc2.skew": 0.44, "osc2.edge_slew": 0.16, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 6.0, "osc2.pitch_bend_range": 2.0, "osc2.level": 0.54,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.38,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1450.0, "filter1.resonance": 0.22, "filter1.drive": 1.18, "filter1.key_track": 0.62, "filter1.env_amount": 0.26,
+        "env1.attack": 0.28, "env1.decay": 1.10, "env1.sustain": 0.86, "env1.release": 1.25,
+        "env2.attack": 0.42, "env2.decay": 1.30, "env2.sustain": 0.48, "env2.release": 1.10,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.75, "lfo1.depth": 1.0,
+        "lfo2.shape": 0.0, "lfo2.rate": 4.9, "lfo2.fade_in": 0.35,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.52, "fx.chorus.depth": 0.54, "fx.chorus.mix": 0.48,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.82, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.36,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.5, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.55,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc2.skew", "depth": 0.32, "enabled": true },
+        { "source": "lfo2", "destination": "osc2.pitch_cents", "depth": 0.16, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "fx.chorus.depth", "depth": 0.26, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Rio Dotted-Eighth Arp Pluck",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Bright 1982 New Romantic arpeggio pluck with fast filter snap, stereo BBD chorus and signature dotted-eighth ping-pong delay.",
+        "tags": ["New Wave", "Synth-Pop", "Pluck", "Arp", "Duran", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.32, "spatial.random_pos": 0.52,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.10, "osc1.pitch_bend_range": 2.0, "osc1.level": 0.76,
+        "osc2.shape": 3.0, "osc2.skew": 0.38, "osc2.edge_slew": 0.10, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.pitch_bend_range": 2.0, "osc2.level": 0.56,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 360.0, "filter1.resonance": 0.34, "filter1.drive": 1.28, "filter1.key_track": 0.66, "filter1.env_amount": 0.52,
+        "env1.attack": 0.002, "env1.decay": 0.38, "env1.sustain": 0.12, "env1.release": 0.24,
+        "env2.attack": 0.002, "env2.decay": 0.20, "env2.sustain": 0.04, "env2.release": 0.16,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.50, "fx.chorus.depth": 0.44, "fx.chorus.mix": 0.36,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.44, "fx.delay.tone": 6200.0, "fx.delay.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.74, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.28,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.36, "enabled": true },
+        { "source": "velocity", "destination": "env2.decay", "depth": 0.10, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.36, "enabled": true },
+        { "source": "mod_wheel", "destination": "filter1.cutoff", "depth": 0.34, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Enola Gay Mono Synth Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Catchy 1980 British synth-pop hook lead with nasal narrow pulse, fifth-transposed feedback warmth, delayed vibrato and Tape echo.",
+        "tags": ["New Wave", "Synth-Pop", "Lead", "OMD", "Hook", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 3.0, "osc1.skew": 0.26, "osc1.edge_slew": 0.08, "osc1.pitch_bend_range": 2.0,
+        "osc1.feedback_amount": 0.28, "osc1.feedback_transpose": 7.0, "osc1.feedback_tune": 5.0, "osc1.level": 0.80,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.10, "osc2.pitch_cents": 6.0, "osc2.pitch_bend_range": 2.0, "osc2.level": 0.64,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.38,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1650.0, "filter1.resonance": 0.30, "filter1.drive": 1.32, "filter1.key_track": 0.72, "filter1.env_amount": 0.26,
+        "env1.attack": 0.006, "env1.decay": 0.36, "env1.sustain": 0.84, "env1.release": 0.24,
+        "env2.attack": 0.012, "env2.decay": 0.42, "env2.sustain": 0.38, "env2.release": 0.22,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.4, "lfo1.fade_in": 0.28,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 0.0, "fx.chorus.rate": 0.48, "fx.chorus.depth": 0.32, "fx.chorus.mix": 0.26,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 2.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.tone": 5400.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.68, "fx.reverb.mix": 0.26,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.0, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.65,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "lfo1", "destination": "osc2.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.depth", "depth": 0.65, "enabled": true },
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.26, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Pale Shelter Glass Bell Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "80s PPG/DX hybrid bell-pad combining OctaveSine FM chime attack, warm PWM Square bed, Ensemble chorus and Shimmer reverb.",
+        "tags": ["New Wave", "Synth-Pop", "Pad", "Bell", "Hybrid", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.44, "spatial.random_pos": 0.74,
+        "osc1.shape": 11.0, "osc1.shape_param": 0.38, "osc1.pitch_bend_range": 2.0, "osc1.level": 0.72,
+        "osc2.shape": 3.0, "osc2.skew": 0.44, "osc2.edge_slew": 0.14, "osc2.pitch_cents": 5.0, "osc2.pitch_bend_range": 2.0, "osc2.level": 0.16,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "osc_mod.source": 0.0, "osc_mod.fm_mode": 1.0, "osc_mod.fm_depth": 0.03,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 920.0, "filter1.resonance": 0.24, "filter1.drive": 1.20, "filter1.key_track": 0.66, "filter1.env_amount": 0.30,
+        "env1.attack": 0.008, "env1.decay": 1.45, "env1.sustain": 0.80, "env1.release": 1.25,
+        "env2.attack": 0.002, "env2.decay": 0.22, "env2.sustain": 0.0, "env2.release": 0.18,
+        "env3.delay": 0.08, "env3.attack": 0.48, "env3.decay": 1.25, "env3.sustain": 0.82, "env3.release": 1.15,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.82, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.48, "fx.chorus.mix": 0.42,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 5800.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 2.0, "fx.reverb.size": 0.86, "fx.reverb.pre_delay": 0.03, "fx.reverb.damping": 0.38, "fx.reverb.mix": 0.40,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "env2", "destination": "osc_mod.fm_depth", "depth": 0.38, "enabled": true },
+        { "source": "env3", "destination": "osc2.level", "depth": 0.56, "enabled": true },
+        { "source": "lfo1", "destination": "osc2.skew", "depth": 0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "osc1.shape_param", "depth": 0.36, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Fade To Grey Cold Brass",
+        "author": "Shield Factory",
+        "category": "Brass",
+        "notes": "Icy 1980 New Romantic analog poly-brass with detuned saws, octave feedback edge, 24dB filter swell, Opto compression and gated Plate reverb.",
+        "tags": ["New Wave", "New Romantic", "Brass", "Coldwave", "Visage", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.38, "spatial.random_pos": 0.68,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.12, "osc1.pitch_cents": -7.0, "osc1.pitch_bend_range": 2.0,
+        "osc1.feedback_amount": 0.34, "osc1.feedback_transpose": 12.0, "osc1.feedback_tune": 9.0, "osc1.level": 0.74,
+        "osc2.shape": 2.0, "osc2.edge_slew": 0.12, "osc2.pitch_cents": 7.0, "osc2.pitch_bend_range": 2.0, "osc2.level": 0.72,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.38,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 420.0, "filter1.resonance": 0.34, "filter1.drive": 1.38, "filter1.key_track": 0.66, "filter1.env_amount": 0.48,
+        "env1.attack": 0.028, "env1.decay": 0.62, "env1.sustain": 0.82, "env1.release": 0.44,
+        "env2.attack": 0.065, "env2.decay": 0.68, "env2.sustain": 0.40, "env2.release": 0.38,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.2, "lfo1.fade_in": 0.32,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.38, "fx.chorus.mix": 0.32,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.76, "fx.reverb.damping": 0.44, "fx.reverb.mix": 0.32,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.8, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.62,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "velocity", "destination": "filter1.env_amount", "depth": 0.34, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.depth", "depth": 0.60, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "A Forest Chorus Guitar Synth",
+        "author": "Shield Factory",
+        "category": "Pluck",
+        "notes": "Post-punk chorus-drenched plucked string/guitar synth using a key-tracked Comb resonator, narrow pulse pick attack and Flanger/Chorus shimmer.",
+        "tags": ["New Wave", "Post-Punk", "Guitar", "Comb", "Chorus", "Cure", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.38, "spatial.random_pos": 0.56,
+        "osc1.shape": 3.0, "osc1.skew": 0.24, "osc1.edge_slew": 0.08, "osc1.pitch_bend_range": 2.0, "osc1.level": 0.74,
+        "osc2.shape": 4.0, "osc2.shape_param": 0.65, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 4.0, "osc2.pitch_bend_range": 2.0, "osc2.level": 0.42,
+        "noise.color": 0.30, "noise.rate": 14000.0, "noise.level": 0.0,
+        "filter1.type": 4.0, "filter1.cutoff": 261.63, "filter1.resonance": 0.56, "filter1.drive": 1.32, "filter1.key_track": 1.0, "filter1.env_amount": 0.0,
+        "env1.attack": 0.002, "env1.decay": 0.95, "env1.sustain": 0.08, "env1.release": 0.42,
+        "env3.attack": 0.001, "env3.decay": 0.022, "env3.sustain": 0.0, "env3.release": 0.02,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 2.0, "fx.chorus.rate": 0.68, "fx.chorus.depth": 0.58, "fx.chorus.feedback": 0.24, "fx.chorus.mix": 0.48,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.38, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.28,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.78, "fx.reverb.damping": 0.42, "fx.reverb.mix": 0.34,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "noise.level", "depth": 0.48, "enabled": true },
+        { "source": "velocity", "destination": "filter1.resonance", "depth": 0.22, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "osc1.pitch_cents", "depth": 0.26, "enabled": true },
+        { "source": "mod_wheel", "destination": "fx.chorus.depth", "depth": 0.28, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Blue Monday Choir & Vox Pad",
+        "author": "Shield Factory",
+        "category": "Pad",
+        "notes": "1983 Emulator/Fairlight-style synth choir blending Formant Sync, per-voice stereo Formant filtering, breathy air noise and lush 4-voice Ensemble chorus.",
+        "tags": ["New Wave", "Choir", "Pad", "Fairlight", "Emulator", "Formant", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 0.0,
+        "spatial.width": 1.48, "spatial.random_pos": 0.78,
+        "osc1.shape": 12.0, "osc1.shape_param": 0.42, "osc1.edge_slew": 0.16, "osc1.pitch_cents": -5.0, "osc1.pitch_bend_range": 2.0, "osc1.level": 0.72,
+        "osc2.shape": 7.0, "osc2.shape_param": 0.48, "osc2.edge_slew": 0.16, "osc2.pitch_semis": 12.0, "osc2.pitch_cents": 5.0, "osc2.pitch_bend_range": 2.0, "osc2.level": 0.46,
+        "sub.shape": 0.0, "sub.octave_down": 0.0, "sub.level": 0.44,
+        "noise.color": 0.25, "noise.rate": 6400.0, "noise.resonance": 0.54, "noise.level": 0.06,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1250.0, "filter1.resonance": 0.24, "filter1.drive": 1.24, "filter1.key_track": 0.64, "filter1.env_amount": 0.28,
+        "formant.enabled": 1.0, "formant.x": 0.48, "formant.y": 0.54, "formant.resonance": 0.48, "formant.mix": 0.44, "formant.spread": 0.42,
+        "env1.attack": 0.18, "env1.decay": 0.95, "env1.sustain": 0.86, "env1.release": 1.15,
+        "env2.attack": 0.28, "env2.decay": 1.10, "env2.sustain": 0.52, "env2.release": 1.00,
+        "lfo1.shape": 0.0, "lfo1.rate": 0.34, "lfo1.depth": 1.0,
+        "fx.chorus.enabled": 1.0, "fx.chorus.mode": 1.0, "fx.chorus.rate": 0.46, "fx.chorus.depth": 0.52, "fx.chorus.mix": 0.46,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 0.0, "fx.reverb.size": 0.86, "fx.reverb.pre_delay": 0.028, "fx.reverb.damping": 0.40, "fx.reverb.mix": 0.42,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 1.0, "fx.comp.threshold": -14.0, "fx.comp.ratio": 2.6, "fx.comp.makeup": 1.0, "fx.comp.mix": 0.58,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.72
+      },
+      "modulations": [
+        { "source": "lfo1", "destination": "formant.x", "depth": 0.24, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.shape_param", "depth": 0.28, "enabled": true },
+        { "source": "poly_aftertouch", "destination": "filter1.cutoff", "depth": 0.38, "enabled": true },
+        { "source": "mod_wheel", "destination": "formant.y", "depth": 0.34, "enabled": true }
+      ]
+    },
+    {
+      "header": { "version": "1.0.0", "build": "shield", "schema_version": 2 },
+      "meta": {
+        "name": "Cars Sync New-Wave Solo Lead",
+        "author": "Shield Factory",
+        "category": "Lead",
+        "notes": "Classic Prophet/Jupiter hard-sync new-wave lead with envelope pitch sweep, subtle feedback edge, split Pitch Bend (+12/+2 st) and stereo slapback delay.",
+        "tags": ["New Wave", "Lead", "Hard Sync", "Cars", "Prophet", "80s"],
+        "favorite": true
+      },
+      "parameters": {
+        "engine.voice_mode": 2.0,
+        "osc1.shape": 2.0, "osc1.edge_slew": 0.08, "osc1.pitch_semis": 12.0, "osc1.pitch_bend_range": 12.0,
+        "osc1.feedback_amount": 0.26, "osc1.feedback_transpose": 12.0, "osc1.feedback_tune": 6.0, "osc1.level": 0.78,
+        "osc2.shape": 3.0, "osc2.skew": 0.40, "osc2.edge_slew": 0.08, "osc2.pitch_semis": 0.0, "osc2.pitch_bend_range": 2.0, "osc2.level": 0.62,
+        "sub.shape": 3.0, "sub.octave_down": 0.0, "sub.level": 0.42,
+        "osc_mod.source": 0.0, "osc_mod.sync_mode": 1.0,
+        "filter1.type": 0.0, "filter1.slope": 2.0, "filter1.cutoff": 1950.0, "filter1.resonance": 0.32, "filter1.drive": 1.38, "filter1.key_track": 0.74, "filter1.env_amount": 0.28,
+        "env1.attack": 0.006, "env1.decay": 0.38, "env1.sustain": 0.86, "env1.release": 0.26,
+        "env2.attack": 0.014, "env2.decay": 0.44, "env2.sustain": 0.40, "env2.release": 0.24,
+        "env3.attack": 0.005, "env3.decay": 0.28, "env3.sustain": 0.12, "env3.release": 0.18,
+        "lfo1.shape": 0.0, "lfo1.rate": 5.5, "lfo1.fade_in": 0.26,
+        "fx.delay.enabled": 1.0, "fx.delay.mode": 1.0, "fx.delay.sync": 1.0, "fx.delay.division": 4.0, "fx.delay.feedback": 0.36, "fx.delay.tone": 5600.0, "fx.delay.mix": 0.26,
+        "fx.reverb.enabled": 1.0, "fx.reverb.mode": 1.0, "fx.reverb.size": 0.66, "fx.reverb.mix": 0.24,
+        "fx.comp.enabled": 1.0, "fx.comp.mode": 0.0, "fx.comp.threshold": -13.0, "fx.comp.ratio": 3.2, "fx.comp.makeup": 1.2, "fx.comp.mix": 0.68,
+        "fx.limiter.enabled": 1.0, "master.gain": 0.74
+      },
+      "modulations": [
+        { "source": "env3", "destination": "osc1.pitch_semis", "depth": 0.38, "enabled": true },
+        { "source": "channel_aftertouch", "destination": "osc1.pitch_semis", "depth": 0.22, "enabled": true },
+        { "source": "lfo1", "destination": "osc1.pitch_cents", "depth": 0.18, "enabled": true },
+        { "source": "mod_wheel", "destination": "lfo1.depth", "depth": 0.65, "enabled": true }
+      ]
+    }
+  ]
+}

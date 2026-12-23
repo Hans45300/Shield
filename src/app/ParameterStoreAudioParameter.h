@@ -191,7 +191,7 @@ private:
         };
         static constexpr const char* filterTypes[] = {
             "SVF Morph", "SVF Notch", "Ladder", "Diode",
-            "Steiner-Parker", "Comb"
+            "Comb", "Steiner-Parker"
         };
         static constexpr const char* filterSlopes[] = {
             "12 dB/oct", "18 dB/oct", "24 dB/oct", "36 dB/oct"
@@ -229,6 +229,11 @@ private:
             || isLfoField(id, params::LfoField::Shape)) {
             return fromArray(shapeNames, index);
         }
+        if (id == params::ParamId::Osc1UnisonVoices
+            || id == params::ParamId::Osc2UnisonVoices
+            || id == params::ParamId::SubUnisonVoices) {
+            return juce::String(index);
+        }
         if (id == params::ParamId::Filter1Type) return fromArray(filterTypes, index);
         if (id == params::ParamId::Filter1Slope) return fromArray(filterSlopes, index);
         if (id == params::ParamId::VoiceMode) {
@@ -255,17 +260,83 @@ private:
             static constexpr const char* modes[] = { "Off", "Hard Sync", "Soft Sync" };
             return fromArray(modes, index);
         }
+        if (id == params::ParamId::ArpPattern) {
+            static constexpr const char* patterns[] = {
+                "Up", "Down", "Up-Down", "Down-Up", "Converge", "Diverge", "Random", "As Played", "Chord"
+            };
+            return fromArray(patterns, index);
+        }
+        if (id == params::ParamId::ArpDivision) {
+            static constexpr const char* arpDivs[] = {
+                "4 Bars", "2 Bars", "1/1", "1/2", "1/4", "1/8", "1/16", "1/32", "1/64"
+            };
+            return fromArray(arpDivs, index);
+        }
+        if (id == params::ParamId::ArpModifier) {
+            return fromArray(modifiers, index);
+        }
+        if (id == params::ParamId::ArpVelocityMode) {
+            static constexpr const char* velModes[] = {
+                "As Played", "Accent", "Ramp Up", "Ramp Down"
+            };
+            return fromArray(velModes, index);
+        }
         if (id == params::ParamId::FxDistMode) {
-            static constexpr const char* modes[] = { "Tube", "Hard Clip", "Wavefold", "Bitcrush" };
+            static constexpr const char* modes[] = {
+                "Tube", "Tape", "Diode", "Hard Clip", "Wavefold", "Bitcrush"
+            };
             return fromArray(modes, index);
         }
         if (id == params::ParamId::FxChorusMode) {
-            static constexpr const char* modes[] = { "2-Voice", "Ensemble 4-Voice", "Flanger" };
+            static constexpr const char* modes[] = {
+                "2-Voice", "Ensemble 4-Voice", "Flanger", "Phaser 6-Stage", "Dimension", "Vibrato"
+            };
             return fromArray(modes, index);
         }
         if (id == params::ParamId::FxDelayMode) {
-            static constexpr const char* modes[] = { "Stereo", "Ping-Pong", "Tape" };
+            static constexpr const char* modes[] = {
+                "Stereo", "Ping-Pong", "Tape", "Dual Poly 3:4", "Golden Ratio"
+            };
             return fromArray(modes, index);
+        }
+        if (id == params::ParamId::FxDelayDivision) {
+            static constexpr const char* delayDivs[] = {
+                "1/1", "1/2", "1/4.", "1/4", "1/8.", "1/8", "1/8T", "1/16", "1/32"
+            };
+            return fromArray(delayDivs, index);
+        }
+        if (id == params::ParamId::FxReverbMode) {
+            static constexpr const char* modes[] = {
+                "Hall", "Plate", "Shimmer", "Freeze"
+            };
+            return fromArray(modes, index);
+        }
+        if (id == params::ParamId::FxCompMode) {
+            static constexpr const char* modes[] = {
+                "VCA Glue", "Opto Smooth", "Console Color"
+            };
+            return fromArray(modes, index);
+        }
+        if (id == params::ParamId::FxLimiterMode) {
+            static constexpr const char* modes[] = {
+                "Transparent", "Punch", "Warm Clip"
+            };
+            return fromArray(modes, index);
+        }
+        if (id == params::ParamId::FxRoutingOrder) {
+            static constexpr const char* fxNames[] = { "Dist", "Chor", "Dly", "Rev", "Comp" };
+            constexpr int kFact[] = { 24, 6, 2, 1, 1 };
+            int pool[] = { 0, 1, 2, 3, 4 };
+            int rem = (index >= 0 && index <= 119) ? index : 0;
+            juce::String orderText;
+            for (int i = 0; i < 5; ++i) {
+                const int pick = rem / kFact[i];
+                rem %= kFact[i];
+                if (i > 0) orderText += " > ";
+                orderText += fxNames[pool[pick]];
+                for (int j = pick; j + 1 < 5 - i; ++j) pool[j] = pool[j + 1];
+            }
+            return orderText;
         }
         if (isLfoField(id, params::LfoField::Category)) return fromArray(lfoCategories, index);
         if (isLfoField(id, params::LfoField::TriggerMode)) return fromArray(lfoTriggers, index);
