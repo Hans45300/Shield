@@ -125,12 +125,13 @@ TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][
     constexpr Sample sampleRate = 48000.0f;
     constexpr std::size_t blockSize = 128;
 
-    StereoVoice voice;
-    voice.prepare(sampleRate, 0);
-    REQUIRE_FALSE(voice.isActive());
+    // ~1 Mo (buffers de feedback/oversampling) : sur la pile, dépasse la pile principale de 1 Mo sous Windows.
+    auto voice = std::make_unique<StereoVoice>();
+    voice->prepare(sampleRate, 0);
+    REQUIRE_FALSE(voice->isActive());
 
-    voice.noteOn(69.0f, 0.8f);
-    REQUIRE(voice.isActive());
+    voice->noteOn(69.0f, 0.8f);
+    REQUIRE(voice->isActive());
 
     alignas(simd::kAlignment) std::array<Sample, blockSize> mixL{};
     alignas(simd::kAlignment) std::array<Sample, blockSize> mixR{};
@@ -150,7 +151,7 @@ TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][
     params.width = 1.2f;
     params.ampEnvelopeBuffer = envBuf.data();
 
-    voice.renderAndAccumulate(params, mixL.data(), mixR.data(), blockSize);
+    voice->renderAndAccumulate(params, mixL.data(), mixR.data(), blockSize);
 
     bool hasSignalL = false;
     bool hasSignalR = false;
@@ -163,8 +164,8 @@ TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][
     REQUIRE(hasSignalL);
     REQUIRE(hasSignalR);
 
-    voice.kill();
-    REQUIRE_FALSE(voice.isActive());
+    voice->kill();
+    REQUIRE_FALSE(voice->isActive());
 }
 
 TEST_CASE("StereoVoice - Audio-rate cents buffer replaces the base cents value", "[dsp][voices][audiorate]") {
