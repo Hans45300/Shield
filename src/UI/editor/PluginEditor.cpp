@@ -9,7 +9,6 @@ namespace shield::ui {
 namespace {
 constexpr int kTopBarHeight = 48;
 }
-
 ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor& processor)
     : AudioProcessorEditor(&processor),
       processor_(processor),
@@ -19,17 +18,17 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       osc1Panel_(processor.parameterStore(), OscillatorBinding::forOsc1()),
       osc2Panel_(processor.parameterStore(), OscillatorBinding::forOsc2()),
       scopePanel_(processor.parameterStore()),
-      subPanel_(processor.parameterStore(), SubBinding::forSub()),
       oscModPanel_(processor.parameterStore()),
+      subPanel_(processor.parameterStore(), SubBinding::forSub()),
       filterPanel_(processor.parameterStore()),
       formantPanel_(processor.parameterStore()),
+      noisePanel_(processor.parameterStore(), NoiseBinding::forNoise()),
       mixerPanel_(processor_.parameterStore(), {
           { "OSC 1", params::ParamId::Osc1Level,  params::ParamId::Osc1Pan },
           { "OSC 2", params::ParamId::Osc2Level,  params::ParamId::Osc2Pan },
           { "SUB",   params::ParamId::SubLevel,   params::ParamId::SubPan },
           { "NOISE", params::ParamId::NoiseLevel, params::ParamId::NoisePan }
       }),
-      noisePanel_(processor.parameterStore(), NoiseBinding::forNoise()),
       distPanel_(processor.parameterStore()),
       chorusPanel_(processor.parameterStore()),
       delayPanel_(processor.parameterStore()),

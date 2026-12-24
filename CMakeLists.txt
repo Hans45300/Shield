@@ -78,7 +78,7 @@ add_subdirectory(external/xsimd)
 
 # moodycamel::concurrentqueue (header-only)
 add_library(concurrentqueue INTERFACE)
-target_include_directories(concurrentqueue INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/external/concurrentqueue")
+target_include_directories(concurrentqueue SYSTEM INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/external/concurrentqueue")
 
 # cpptrace : forcer en statique pour éviter les problèmes de .dll/.so/.dylib dans les DAWs
 set(CPPTRACE_GET_SYMBOLS_WITH_NOTHING OFF CACHE BOOL "" FORCE)
@@ -185,8 +185,14 @@ shield_link_module(shield_ui PUBLIC
     shield_assets
     juce::juce_gui_basics
     juce::juce_audio_utils
-    juce_audio_processors
+    juce::juce_audio_processors
 )
+target_compile_definitions(shield_ui PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    $<$<PLATFORM_ID:Linux>:JUCE_USE_XSHM=1 JUCE_USE_XRENDER=1 JUCE_USE_XCURSOR=1>
+)
+
 shield_link_module(shield_ui PRIVATE shield_dsp melatonin_blur)
 if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_CONFIGURATION_TYPES)
     shield_link_module(shield_ui PRIVATE melatonin_inspector)
