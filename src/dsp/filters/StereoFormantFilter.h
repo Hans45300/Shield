@@ -21,8 +21,8 @@ struct FormantBlockParams {
 
 class StereoFormantFilter {
 public:
-    // Registre SIMD 128-bit = exactement 4 lanes float (F1, F2, F3, F4)
-    using BandBatch = xsimd::batch<Sample, xsimd::sse2>;
+    // garantit exactement 4 lanes float sur x86_64 (SSE2) ET ARM64 (NEON)
+    using BandBatch = xsimd::make_sized_batch_t<Sample, 4>;
 
     struct VowelPreset {
         std::array<Sample, 4> freqs;
@@ -71,7 +71,8 @@ public:
         constexpr std::array<Sample, 4> kBandSpreadWeight = { 0.0f, 1.0f, 0.85f, 0.65f };
         const Sample maxSpreadSemis = spread * static_cast<Sample>(2.5);
 
-        alignas(16) std::array<Sample, 4> a1LArr{}, a2LArr{}, a3LArr{}, a1RArr{}, a2RArr{}, a3RArr{}, kArr{}, gArr{};
+        // alignement dynamique garanti compatible avec BandBatch
+        alignas(BandBatch::arch_type::alignment()) std::array<Sample, 4> a1LArr{}, a2LArr{}, a3LArr{}, a1RArr{}, a2RArr{}, a3RArr{}, kArr{}, gArr{};
         for (std::size_t b = 0; b < 4; ++b) {
             const Sample fLog = bilinear(x, y,
                 std::log2(kVowels[0].freqs[b]), std::log2(kVowels[1].freqs[b]),
