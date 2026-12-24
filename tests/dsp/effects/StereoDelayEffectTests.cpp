@@ -26,9 +26,9 @@ TEST_CASE("StereoDelayEffect - All 5 modes produce clean delayed echoes with pol
     p.toneHz = 8000.0f;
     p.mix = 1.0f;
 
-    const std::array<DelayMode, 5> modes = {
+    const std::array<DelayMode, 6> modes = {
         DelayMode::Stereo, DelayMode::PingPong, DelayMode::Tape,
-        DelayMode::DualPoly34, DelayMode::GoldenRatio
+        DelayMode::DualPoly34, DelayMode::GoldenRatio, DelayMode::Diffusion
     };
 
     for (auto mode : modes) {

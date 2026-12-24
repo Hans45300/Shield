@@ -9,7 +9,7 @@ using namespace shield;
 using namespace shield::dsp;
 using Catch::Approx;
 
-TEST_CASE("DistortionEffect - All 6 modes produce finite bounded output and harmonic enrichment", "[dsp][effects][distortion]") {
+TEST_CASE("DistortionEffect - All 8 modes produce finite bounded output and harmonic enrichment", "[dsp][effects][distortion]") {
     constexpr Sample kSr = 48000.0f;
     constexpr std::size_t kBlock = 512;
 
@@ -22,9 +22,10 @@ TEST_CASE("DistortionEffect - All 6 modes produce finite bounded output and harm
     p.toneHz = 12000.0f;
     p.mix = 1.0f;
 
-    const std::array<DistortionMode, 6> modes = {
+    const std::array<DistortionMode, 8> modes = {
         DistortionMode::Tube, DistortionMode::Tape, DistortionMode::Diode,
-        DistortionMode::HardClip, DistortionMode::Wavefold, DistortionMode::Bitcrush
+        DistortionMode::HardClip, DistortionMode::Wavefold, DistortionMode::Bitcrush,
+        DistortionMode::Fuzz, DistortionMode::Rectify
     };
 
     for (auto mode : modes) {

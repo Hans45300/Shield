@@ -13,7 +13,8 @@ namespace shield::dsp {
 enum class CompressorMode : std::uint8_t {
     VcaGlue = 0,
     OptoSmooth = 1,
-    ConsoleColor = 2
+    ConsoleColor = 2,
+    PunchFet = 3
 };
 
 struct CompressorParams {
@@ -34,6 +35,9 @@ public:
         ratioSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         makeupSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         rmsCoeff_ = 1.0f - std::exp(-1.0f / std::max(4.0f, 0.008f * sampleRate_));
+        scHpCoeffStd_ = 1.0f - std::exp(-2.0f * 3.14159265f * 90.0f / sampleRate_);
+        scHpCoeffOpto_ = 1.0f - std::exp(-2.0f * 3.14159265f * 130.0f / sampleRate_);
+        scHpCoeffFet_ = 1.0f - std::exp(-2.0f * 3.14159265f * 75.0f / sampleRate_);
         reset();
     }
 
@@ -41,6 +45,7 @@ public:
         rmsSq_ = 0.0f;
         envDb_ = 0.0f;
         slowOptoDb_ = 0.0f;
+        scHpL_ = scHpR_ = 0.0f;
         gainReductionDb_ = 0.0f;
         mixSmoother_.reset(0.0f);
         threshSmoother_.reset(-12.0f);
@@ -64,12 +69,16 @@ public:
 
         const bool isOpto = (p.mode == CompressorMode::OptoSmooth);
         const bool isConsole = (p.mode == CompressorMode::ConsoleColor);
-        const Sample attMs = isOpto ? 0.022f : (isConsole ? 0.006f : 0.010f);
-        const Sample relMs = isOpto ? 0.160f : (isConsole ? 0.065f : 0.085f);
-        const Sample attCoeff = 1.0f - std::exp(-1.0f / std::max(2.0f, attMs * sampleRate_));
-        const Sample relCoeff = 1.0f - std::exp(-1.0f / std::max(8.0f, relMs * sampleRate_));
+        const bool isFet = (p.mode == CompressorMode::PunchFet);
+
+        const Sample attSec = isFet ? 0.0015f : (isOpto ? 0.022f : (isConsole ? 0.006f : 0.010f));
+        const Sample relSec = isFet ? 0.048f : (isOpto ? 0.160f : (isConsole ? 0.065f : 0.085f));
+        const Sample scHpCoeff = isOpto ? scHpCoeffOpto_ : (isFet ? scHpCoeffFet_ : scHpCoeffStd_);
+
+        const Sample attCoeff = 1.0f - std::exp(-1.0f / std::max(2.0f, attSec * sampleRate_));
+        const Sample relCoeff = 1.0f - std::exp(-1.0f / std::max(8.0f, relSec * sampleRate_));
         const Sample optoSlowRel = 1.0f - std::exp(-1.0f / std::max(16.0f, 0.450f * sampleRate_));
-        constexpr Sample kKneeWidthDb = 4.0f;
+        const Sample kneeWidthDb = isFet ? 2.5f : 4.0f;
 
         Sample maxGrDb = 0.0f;
 
@@ -82,28 +91,31 @@ public:
             const Sample dryL = outL[i];
             const Sample dryR = outR[i];
 
-            // Détecteur stéréo lié (hybride RMS + Crête selon le mode)
-            const Sample sq = 0.5f * (dryL * dryL + dryR * dryR);
+            scHpL_ += scHpCoeff * (dryL - scHpL_);
+            scHpR_ += scHpCoeff * (dryR - scHpR_);
+            const Sample detL = dryL - scHpL_;
+            const Sample detR = dryR - scHpR_;
+
+            const Sample sq = 0.5f * (detL * detL + detR * detR);
             rmsSq_ += rmsCoeff_ * (sq - rmsSq_);
             const Sample rmsLevel = std::sqrt(std::max(1e-12f, rmsSq_));
-            const Sample peakLevel = std::max({ std::abs(dryL), std::abs(dryR), 1e-6f });
-            const Sample detLevel = isOpto ? rmsLevel : (0.65f * rmsLevel + 0.35f * peakLevel);
+            const Sample peakLevel = std::max({ std::abs(detL), std::abs(detR), 1e-6f });
+            const Sample detLevel = isOpto ? rmsLevel
+                : (isFet ? (0.35f * rmsLevel + 0.65f * peakLevel) : (0.65f * rmsLevel + 0.35f * peakLevel));
             const Sample levelDb = 20.0f * std::log10(detLevel);
 
-            // Courbe de compression à coude progressif (Soft Knee)
             const Sample overDb = levelDb - threshDb;
             Sample targetGrDb = 0.0f;
-            if (overDb > -0.5f * kKneeWidthDb) {
+            if (overDb > -0.5f * kneeWidthDb) {
                 const Sample slope = 1.0f - (1.0f / ratio);
-                if (overDb < 0.5f * kKneeWidthDb) {
-                    const Sample x = overDb + 0.5f * kKneeWidthDb;
-                    targetGrDb = slope * (x * x) / (2.0f * kKneeWidthDb);
+                if (overDb < 0.5f * kneeWidthDb) {
+                    const Sample x = overDb + 0.5f * kneeWidthDb;
+                    targetGrDb = slope * (x * x) / (2.0f * kneeWidthDb);
                 } else {
                     targetGrDb = slope * overDb;
                 }
             }
 
-            // Enveloppe de réduction de gain
             if (targetGrDb > envDb_) {
                 envDb_ += attCoeff * (targetGrDb - envDb_);
                 if (isOpto) slowOptoDb_ += (attCoeff * 0.4f) * (targetGrDb - slowOptoDb_);
@@ -123,9 +135,9 @@ public:
             Sample wetL = dryL * gainLin;
             Sample wetR = dryR * gainLin;
 
-            if (isConsole) {
-                // Saturation harmonique de console/transformateur pilotée par la compression
-                const Sample satDrive = 1.15f + std::min<Sample>(1.2f, envDb_ * 0.08f);
+            if (isConsole || isFet) {
+                const Sample baseDrive = isFet ? 1.22f : 1.15f;
+                const Sample satDrive = baseDrive + std::min<Sample>(1.2f, envDb_ * 0.08f);
                 wetL = math::fastTanh(wetL * satDrive) / math::fastTanh(satDrive);
                 wetR = math::fastTanh(wetR * satDrive) / math::fastTanh(satDrive);
             }
@@ -138,12 +150,10 @@ public:
     }
 
 private:
-    Sample sampleRate_{ 48000.0f };
-    Sample rmsCoeff_{ 0.002f };
-    Sample rmsSq_{ 0.0f };
-    Sample envDb_{ 0.0f };
-    Sample slowOptoDb_{ 0.0f };
-    Sample gainReductionDb_{ 0.0f };
+    Sample sampleRate_{ 48000.0f }, rmsCoeff_{ 0.002f };
+    Sample scHpCoeffStd_{ 0.011f }, scHpCoeffOpto_{ 0.017f }, scHpCoeffFet_{ 0.0098f };
+    Sample scHpL_{ 0.0f }, scHpR_{ 0.0f };
+    Sample rmsSq_{ 0.0f }, envDb_{ 0.0f }, slowOptoDb_{ 0.0f }, gainReductionDb_{ 0.0f };
     ParameterSmoother mixSmoother_{}, threshSmoother_{}, ratioSmoother_{}, makeupSmoother_{};
 };
 

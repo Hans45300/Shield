@@ -24,9 +24,10 @@ TEST_CASE("ChorusEffect - All 6 modes remain bounded and Dimension preserves mon
     p.feedback = 0.35f;
     p.mix = 1.0f;
 
-    const std::array<ChorusMode, 6> modes = {
+    const std::array<ChorusMode, 7> modes = {
         ChorusMode::Classic2Voice, ChorusMode::Ensemble4Voice, ChorusMode::Flanger,
-        ChorusMode::Phaser6Stage, ChorusMode::Dimension, ChorusMode::Vibrato
+        ChorusMode::Phaser6Stage, ChorusMode::Dimension, ChorusMode::Vibrato,
+        ChorusMode::BbdVintage
     };
 
     for (auto mode : modes) {

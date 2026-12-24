@@ -23,8 +23,9 @@ TEST_CASE("BusCompressorEffect - Reduces dynamic range across all 3 modes with p
     p.makeupDb = 0.0f;
     p.mix = 1.0f;
 
-    const std::array<CompressorMode, 3> modes = {
-        CompressorMode::VcaGlue, CompressorMode::OptoSmooth, CompressorMode::ConsoleColor
+    const std::array<CompressorMode, 4> modes = {
+        CompressorMode::VcaGlue, CompressorMode::OptoSmooth,
+        CompressorMode::ConsoleColor, CompressorMode::PunchFet
     };
 
     for (auto mode : modes) {

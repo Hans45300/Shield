@@ -130,7 +130,7 @@ void compareLadderTails(const ParameterStore& store, const ModulationRoutingTabl
 TEST_CASE("ARP2600 presets - Env2 envelope amounts and cutoff peaks remain measurable",
           "[presets][diagnostic][arp2600][env2]") {
     const json bundle = readJsonFile(
-        "patches/importable banks/ARP2600_Classics.json");
+        "importable banks/ARP2600_Classics.json");
     REQUIRE(bundle.is_object());
 
     for (const auto& preset : bundle.at("presets")) {
@@ -161,7 +161,7 @@ TEST_CASE("ARP2600 presets - Env2 envelope amounts and cutoff peaks remain measu
 TEST_CASE("ARP2600 presets - Sample & Hold remains the weakest direct Env2 configuration",
           "[presets][diagnostic][arp2600][env2]") {
     const json bundle = readJsonFile(
-        "patches/importable banks/ARP2600_Classics.json");
+        "importable banks/ARP2600_Classics.json");
 
     bool foundSampleAndHold = false;
     Sample strongestPositiveEnv = 0.0f;
@@ -183,7 +183,7 @@ TEST_CASE("ARP2600 presets - Sample & Hold remains the weakest direct Env2 confi
 
 TEST_CASE("LadderFilter - ARP2600 tails after muting at the actual Env2 peak",
           "[dsp][filters][presets][diagnostic][ladder][arp2600][env2]") {
-    const auto bundle = readJsonFile("patches/importable banks/ARP2600_Classics.json");
+    const auto bundle = readJsonFile("importable banks/ARP2600_Classics.json");
     REQUIRE(bundle.is_object());
     const auto& patches = bundle.at("presets");
     REQUIRE(patches.is_array());

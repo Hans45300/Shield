@@ -40,7 +40,13 @@ enum class KnobIconType {
     Level,
     Pan,
     Formant,
-    Arp
+    Arp,
+    Cathedral,
+    Bloom,
+    Fuzz,
+    BbdVintage,
+    Diffusion,
+    PunchFet
 };
 
 struct ShieldIconFactory {
@@ -278,8 +284,56 @@ struct ShieldIconFactory {
                 p.addEllipse(0.72f, 0.12f, 0.14f, 0.14f);
                 break;
 
+            case KnobIconType::Cathedral:
+                p.startNewSubPath(0.18f, 0.85f);
+                p.lineTo(0.18f, 0.45f);
+                p.quadraticTo(0.50f, 0.08f, 0.82f, 0.45f);
+                p.lineTo(0.82f, 0.85f);
+                p.startNewSubPath(0.36f, 0.85f);
+                p.lineTo(0.36f, 0.56f);
+                p.quadraticTo(0.50f, 0.34f, 0.64f, 0.56f);
+                p.lineTo(0.64f, 0.85f);
+                break;
+
+            case KnobIconType::Bloom:
+                p.startNewSubPath(0.10f, 0.82f);
+                p.cubicTo(0.45f, 0.82f, 0.60f, 0.25f, 0.88f, 0.18f);
+                p.startNewSubPath(0.10f, 0.62f);
+                p.cubicTo(0.38f, 0.62f, 0.55f, 0.38f, 0.90f, 0.36f);
+                break;
+
+            case KnobIconType::Fuzz:
+                p.startNewSubPath(0.05f, 0.80f);
+                p.lineTo(0.22f, 0.18f); p.lineTo(0.32f, 0.55f);
+                p.lineTo(0.45f, 0.15f); p.lineTo(0.58f, 0.65f);
+                p.lineTo(0.72f, 0.18f); p.lineTo(0.95f, 0.22f);
+                break;
+
+            case KnobIconType::BbdVintage:
+                p.startNewSubPath(0.08f, 0.72f);
+                p.lineTo(0.28f, 0.72f); p.lineTo(0.28f, 0.28f);
+                p.lineTo(0.50f, 0.28f); p.lineTo(0.50f, 0.65f);
+                p.lineTo(0.72f, 0.65f); p.lineTo(0.72f, 0.35f);
+                p.lineTo(0.92f, 0.35f);
+                break;
+
+         case KnobIconType::Diffusion:
+             p.startNewSubPath(0.10f, 0.50f); p.lineTo(0.32f, 0.50f);
+             p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.62f, 0.22f); p.lineTo(0.92f, 0.16f);
+             p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.65f, 0.50f); p.lineTo(0.92f, 0.50f);
+             p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.62f, 0.78f); p.lineTo(0.92f, 0.84f);
+             break;
+
+         case KnobIconType::PunchFet:
+             p.startNewSubPath(0.10f, 0.80f);
+             p.lineTo(0.26f, 0.14f);
+             p.lineTo(0.45f, 0.42f);
+             p.lineTo(0.90f, 0.42f);
+             break;
+
             }
-        return p;
+
+            return p;
     }
 };
 

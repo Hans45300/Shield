@@ -81,3 +81,40 @@ TEST_CASE("ReverbEffect - Hall, Plate, Shimmer and Freeze stability and behavior
         }
     }
 }
+
+TEST_CASE("ReverbEffect - Cathedral and Bloom modes produce distinct long and diffusive tails", "[dsp][effects][reverb]") {
+    constexpr Sample kSr = 48000.0f;
+    constexpr std::size_t kBlock = 512;
+
+    ReverbEffect rev;
+    rev.prepare(kSr);
+
+    ReverbParams p{};
+    p.enabled = true;
+    p.size = 0.8f;
+    p.preDelaySec = 0.005f;
+    p.damping = 0.3f;
+    p.width = 1.0f;
+    p.mix = 1.0f;
+
+    for (auto mode : { ReverbMode::Cathedral, ReverbMode::Bloom }) {
+        rev.reset();
+        p.mode = mode;
+
+        std::array<Sample, kBlock> bufL{}, bufR{};
+        bufL[0] = 0.8f;
+        bufR[0] = -0.8f;
+
+        for (int b = 0; b < 16; ++b) {
+            if (b > 0) { bufL.fill(0.0f); bufR.fill(0.0f); }
+            rev.processBlock(p, bufL.data(), bufR.data(), kBlock);
+            for (std::size_t i = 0; i < kBlock; ++i) {
+                REQUIRE(std::isfinite(bufL[i]));
+                REQUIRE(std::isfinite(bufR[i]));
+                REQUIRE(std::abs(bufL[i]) < 1.5f);
+            }
+        }
+        REQUIRE(computeRms(bufL.data(), kBlock) > 0.0005f);
+    }
+}
+

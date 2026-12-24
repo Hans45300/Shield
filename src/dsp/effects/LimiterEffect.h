@@ -43,9 +43,13 @@ public:
     void reset() noexcept {
         delayL_.fill(0.0f);
         delayR_.fill(0.0f);
-        peakRing_.fill(0.0f);
+        dequeIdx_.fill(0);
+        dequeVal_.fill(0.0f);
+        dequeHead_ = dequeTail_ = 0;
+        sampleCounter_ = 0;
         writePos_ = 0;
-        prevInL_ = prevInR_ = 0.0f;
+        histL_.fill(0.0f);
+        histR_.fill(0.0f);
         envelope_ = 1.0f;
         slowEnv_ = 1.0f;
         gainReductionDb_ = 0.0f;
@@ -57,6 +61,7 @@ public:
 
     Sample gainReductionDb() const noexcept { return gainReductionDb_; }
     int latencySamples() const noexcept { return static_cast<int>(lookaheadSamples_); }
+
     void processBlock(const LimiterParams& p, Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
         if (numSamples == 0) return;
 
@@ -71,7 +76,6 @@ public:
         const Sample attScale = (p.mode == LimiterMode::Punch) ? 2.2f : 0.65f;
         const Sample attCoeff = 1.0f - std::exp(-1.0f / std::max(2.0f, static_cast<Sample>(lookaheadSamples_) * attScale));
         Sample maxGrDb = 0.0f;
-
         for (std::size_t i = 0; i < numSamples; ++i) {
             const Sample threshLin = thresholdSmoother_.next();
             const Sample ceilLin = ceilingSmoother_.next();
@@ -83,25 +87,12 @@ public:
             delayL_[writePos_] = inL;
             delayR_[writePos_] = inR;
 
-            // Détection True-Peak 2x (échantillon courant + point milieu interpolé)
-            const Sample midL = 0.5f * (prevInL_ + inL);
-            const Sample midR = 0.5f * (prevInR_ + inR);
-            prevInL_ = inL;
-            prevInR_ = inR;
-            const Sample instPeak = std::max({ std::abs(inL), std::abs(inR), std::abs(midL), std::abs(midR) });
-            peakRing_[writePos_] = instPeak;
-
-            // Fenêtre de maintien max sur lookaheadSamples_ (évite le pompage sur les basses fréquences)
-            Sample heldPeak = 0.0f;
-            for (std::size_t k = 0; k < lookaheadSamples_; ++k) {
-                const std::size_t idx = (writePos_ + kMaxLookahead - k) % kMaxLookahead;
-                if (peakRing_[idx] > heldPeak) heldPeak = peakRing_[idx];
-            }
+            const Sample instPeak = std::max(truePeak4x(histL_, inL), truePeak4x(histR_, inR));
+            const Sample heldPeak = pushSlidingMax(instPeak);
 
             Sample targetGain = 1.0f;
             if (p.enabled && heldPeak > threshLin * 0.707f) {
                 if (p.mode == LimiterMode::Punch) {
-                    // Coude progressif (Soft-Knee 3 dB) avant le seuil
                     const Sample kneeStart = threshLin * 0.707f;
                     if (heldPeak < threshLin * 1.414f) {
                         const Sample over = (heldPeak - kneeStart) / (threshLin * 0.707f);
@@ -115,7 +106,6 @@ public:
                 }
             }
 
-            // Relâchement adaptatif à deux étages (rapide sur transitoires brefs, doux sur signal soutenu)
             if (targetGain < envelope_) {
                 envelope_ += attCoeff * (targetGain - envelope_);
                 slowEnv_ += (attCoeff * 0.25f) * (targetGain - slowEnv_);
@@ -134,11 +124,9 @@ public:
             Sample procR = delayR_[readPos] * finalGain;
 
             if (p.mode == LimiterMode::WarmClip) {
-                // Saturation analogique douce calée sur le plafond
                 procL = ceilLin * math::fastTanh(procL / std::max(1e-4f, ceilLin));
                 procR = ceilLin * math::fastTanh(procR / std::max(1e-4f, ceilLin));
             } else {
-                // Soft-ceiling anti-ISP au-dessus de 92% du plafond + sécurité brickwall
                 procL = softCeiling(procL, ceilLin);
                 procR = softCeiling(procR, ceilLin);
             }
@@ -156,6 +144,35 @@ public:
     }
 
 private:
+    static Sample truePeak4x(std::array<Sample, 3>& h, Sample x3) noexcept {
+        const Sample x0 = h[0], x1 = h[1], x2 = h[2];
+        h[0] = x1; h[1] = x2; h[2] = x3;
+        const Sample c0 = x1;
+        const Sample c1 = 0.5f * (x2 - x0);
+        const Sample c2 = x0 - 2.5f * x1 + 2.0f * x2 - 0.5f * x3;
+        const Sample c3 = 0.5f * (x3 - x0) + 1.5f * (x1 - x2);
+        const Sample p25 = ((c3 * 0.25f + c2) * 0.25f + c1) * 0.25f + c0;
+        const Sample p50 = ((c3 * 0.50f + c2) * 0.50f + c1) * 0.50f + c0;
+        const Sample p75 = ((c3 * 0.75f + c2) * 0.75f + c1) * 0.75f + c0;
+        return std::max({ std::abs(x2), std::abs(x3), std::abs(p25), std::abs(p50), std::abs(p75) });
+    }
+
+    Sample pushSlidingMax(Sample val) noexcept {
+        const std::uint64_t idx = sampleCounter_++;
+        while (dequeHead_ != dequeTail_) {
+            const std::size_t back = (dequeTail_ + kMaxLookahead - 1) % kMaxLookahead;
+            if (dequeVal_[back] <= val) dequeTail_ = back;
+            else break;
+        }
+        dequeIdx_[dequeTail_] = idx;
+        dequeVal_[dequeTail_] = val;
+        dequeTail_ = (dequeTail_ + 1) % kMaxLookahead;
+        while (dequeHead_ != dequeTail_ && idx >= dequeIdx_[dequeHead_] + lookaheadSamples_) {
+            dequeHead_ = (dequeHead_ + 1) % kMaxLookahead;
+        }
+        return dequeVal_[dequeHead_];
+    }
+
     static Sample softCeiling(Sample x, Sample ceilLin) noexcept {
         const Sample knee = ceilLin * 0.92f;
         const Sample ax = std::abs(x);
@@ -167,12 +184,12 @@ private:
     }
 
     Sample sampleRate_{ 48000.0f };
-    std::array<Sample, kMaxLookahead> delayL_{}, delayR_{}, peakRing_{};
-    std::size_t lookaheadSamples_{ 96 };
-    std::size_t writePos_{ 0 };
-    Sample prevInL_{ 0.0f }, prevInR_{ 0.0f };
-    Sample envelope_{ 1.0f }, slowEnv_{ 1.0f }, fastRelCoeff_{ 0.002f };
-    Sample gainReductionDb_{ 0.0f };
+    std::array<Sample, kMaxLookahead> delayL_{}, delayR_{}, dequeVal_{};
+    std::array<std::uint64_t, kMaxLookahead> dequeIdx_{};
+    std::size_t lookaheadSamples_{ 96 }, writePos_{ 0 }, dequeHead_{ 0 }, dequeTail_{ 0 };
+    std::uint64_t sampleCounter_{ 0 };
+    std::array<Sample, 3> histL_{}, histR_{};
+    Sample envelope_{ 1.0f }, slowEnv_{ 1.0f }, fastRelCoeff_{ 0.002f }, gainReductionDb_{ 0.0f };
     ParameterSmoother bypassMix_{}, thresholdSmoother_{}, ceilingSmoother_{}, releaseCoeffSmoother_{};
 };
 

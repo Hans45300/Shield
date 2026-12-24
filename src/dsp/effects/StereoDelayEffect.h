@@ -16,7 +16,8 @@ enum class DelayMode : std::uint8_t {
     PingPong = 1,
     Tape = 2,
     DualPoly34 = 3,
-    GoldenRatio = 4
+    GoldenRatio = 4,
+    Diffusion = 5
 };
 
 struct DelayParams {
@@ -34,9 +35,17 @@ struct DelayParams {
 class StereoDelayEffect {
 public:
     static constexpr std::size_t kMaxDelaySamples = 384000; // 2 s jusqu'à 192 kHz
+    static constexpr std::size_t kDiffBufLen = 1024;
 
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
+        const Sample scale = sampleRate_ / 48000.0f;
+        constexpr std::array<std::size_t, 4> kBaseDiffL = { 131, 197, 283, 389 };
+        constexpr std::array<std::size_t, 4> kBaseDiffR = { 149, 211, 307, 409 };
+        for (std::size_t s = 0; s < 4; ++s) {
+            diffLenL_[s] = std::clamp<std::size_t>(static_cast<std::size_t>(kBaseDiffL[s] * scale), 16, kDiffBufLen - 2);
+            diffLenR_[s] = std::clamp<std::size_t>(static_cast<std::size_t>(kBaseDiffR[s] * scale), 16, kDiffBufLen - 2);
+        }
         hpfCoeff_ = 1.0f - std::exp(-2.0f * 3.14159265f * 110.0f / sampleRate_);
         mixSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         feedbackSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
@@ -48,8 +57,13 @@ public:
     void reset() noexcept {
         lineL_.fill(0.0f);
         lineR_.fill(0.0f);
+        for (auto& d : diffBufL_) d.fill(0.0f);
+        for (auto& d : diffBufR_) d.fill(0.0f);
+        diffPosL_.fill(0);
+        diffPosR_.fill(0);
         writePos_ = 0;
         lpL_ = lpR_ = hpStateL_ = hpStateR_ = smoothedDelaySamples_ = 0.0f;
+        tapeHystL_ = tapeHystR_ = tapeDispL_ = tapeDispR_ = 0.0f;
         wowPhase_ = flutterPhase_ = 0.0f;
         mixSmoother_.reset(0.0f);
         feedbackSmoother_.reset(0.0f);
@@ -59,6 +73,7 @@ public:
         pendingMode_ = DelayMode::PingPong;
         hadWetSignal_ = false;
     }
+
     void processBlock(const DelayParams& p, Sample* outL, Sample* outR, std::size_t numSamples) noexcept {
         if (numSamples == 0) return;
 
@@ -91,7 +106,7 @@ public:
             Sample dL = smoothedDelaySamples_;
             Sample dR = dL;
 
-            if (activeMode_ == DelayMode::Stereo) {
+            if (activeMode_ == DelayMode::Stereo || activeMode_ == DelayMode::Diffusion) {
                 dR = std::min<Sample>(static_cast<Sample>(kMaxDelaySamples - 6), dL * 1.018f);
             } else if (activeMode_ == DelayMode::DualPoly34) {
                 dR = std::max<Sample>(4.0f, dL * 0.75f);
@@ -109,7 +124,6 @@ public:
             const Sample tapL = readHermite(lineL_, writePos_, dL);
             const Sample tapR = readHermite(lineR_, writePos_, dR);
 
-            // Filtre passe-haut anti-boue (110 Hz) + passe-bas Tone dans la boucle
             hpStateL_ += hpfCoeff_ * (tapL - hpStateL_);
             hpStateR_ += hpfCoeff_ * (tapR - hpStateR_);
             const Sample cleanL = tapL - hpStateL_;
@@ -119,28 +133,59 @@ public:
             lpL_ += lpG * (cleanL - lpL_);
             lpR_ += lpG * (cleanR - lpR_);
 
+            Sample wetL = lpL_;
+            Sample wetR = lpR_;
+
             if (activeMode_ == DelayMode::Tape) {
-                lpL_ = math::fastTanh(lpL_ * 1.25f) * 0.88f;
-                lpR_ = math::fastTanh(lpR_ * 1.25f) * 0.88f;
+                tapeHystL_ += 0.0025f * (std::abs(wetL) - tapeHystL_);
+                tapeHystR_ += 0.0025f * (std::abs(wetR) - tapeHystR_);
+                const Sample biasL = 0.06f * std::min<Sample>(1.0f, tapeHystL_);
+                const Sample biasR = 0.06f * std::min<Sample>(1.0f, tapeHystR_);
+                const Sample satL = (math::fastTanh((wetL + biasL) * 1.28f) - math::fastTanh(biasL * 1.28f)) * 0.86f;
+                const Sample satR = (math::fastTanh((wetR + biasR) * 1.28f) - math::fastTanh(biasR * 1.28f)) * 0.86f;
+                const Sample dispL = 0.35f * satL + tapeDispL_;
+                tapeDispL_ = satL - 0.35f * dispL;
+                const Sample dispR = 0.35f * satR + tapeDispR_;
+                tapeDispR_ = satR - 0.35f * dispR;
+                lpL_ = wetL = dispL;
+                lpR_ = wetR = dispR;
+            } else if (activeMode_ == DelayMode::Diffusion) {
+                constexpr Sample kDiffG = 0.56f;
+                for (std::size_t s = 0; s < 4; ++s) {
+                    const Sample bL = diffBufL_[s][diffPosL_[s]];
+                    const Sample vL = wetL + kDiffG * bL;
+                    diffBufL_[s][diffPosL_[s]] = vL;
+                    wetL = bL - kDiffG * vL;
+                    diffPosL_[s] = (diffPosL_[s] + 1) % diffLenL_[s];
+
+                    const Sample bR = diffBufR_[s][diffPosR_[s]];
+                    const Sample vR = wetR + kDiffG * bR;
+                    diffBufR_[s][diffPosR_[s]] = vR;
+                    wetR = bR - kDiffG * vR;
+                    diffPosR_[s] = (diffPosR_[s] + 1) % diffLenR_[s];
+                }
             }
 
             const Sample dryL = outL[i], dryR = outR[i];
             const Sample fb = feedbackSmoother_.next();
             if (activeMode_ == DelayMode::PingPong) {
                 const Sample monoIn = 0.5f * (dryL + dryR);
-                lineL_[writePos_] = monoIn + lpR_ * fb;
-                lineR_[writePos_] = lpL_ * fb;
+                lineL_[writePos_] = monoIn + wetR * fb;
+                lineR_[writePos_] = wetL * fb;
             } else if (activeMode_ == DelayMode::DualPoly34 || activeMode_ == DelayMode::GoldenRatio) {
-                lineL_[writePos_] = dryL + (0.78f * lpL_ + 0.22f * lpR_) * fb;
-                lineR_[writePos_] = dryR + (0.78f * lpR_ + 0.22f * lpL_) * fb;
+                lineL_[writePos_] = dryL + (0.78f * wetL + 0.22f * wetR) * fb;
+                lineR_[writePos_] = dryR + (0.78f * wetR + 0.22f * wetL) * fb;
+            } else if (activeMode_ == DelayMode::Diffusion) {
+                lineL_[writePos_] = dryL + (0.72f * wetL + 0.28f * wetR) * fb;
+                lineR_[writePos_] = dryR + (0.72f * wetR + 0.28f * wetL) * fb;
             } else {
-                lineL_[writePos_] = dryL + lpL_ * fb;
-                lineR_[writePos_] = dryR + lpR_ * fb;
+                lineL_[writePos_] = dryL + wetL * fb;
+                lineR_[writePos_] = dryR + wetR * fb;
             }
 
             const Sample mix = mixSmoother_.next() * modeFade_.next();
-            outL[i] = dryL + mix * (lpL_ - dryL);
-            outR[i] = dryR + mix * (lpR_ - dryR);
+            outL[i] = dryL + mix * (wetL - dryL);
+            outR[i] = dryR + mix * (wetR - dryR);
             writePos_ = (writePos_ + 1) % kMaxDelaySamples;
         }
 
@@ -177,8 +222,11 @@ private:
 
     Sample sampleRate_{ 48000.0f }, hpfCoeff_{ 0.014f };
     std::array<Sample, kMaxDelaySamples> lineL_{}, lineR_{};
+    std::array<std::array<Sample, kDiffBufLen>, 4> diffBufL_{}, diffBufR_{};
+    std::array<std::size_t, 4> diffLenL_{}, diffLenR_{}, diffPosL_{}, diffPosR_{};
     std::size_t writePos_{ 0 };
     Sample lpL_{ 0.0f }, lpR_{ 0.0f }, hpStateL_{ 0.0f }, hpStateR_{ 0.0f }, smoothedDelaySamples_{ 0.0f };
+    Sample tapeHystL_{ 0.0f }, tapeHystR_{ 0.0f }, tapeDispL_{ 0.0f }, tapeDispR_{ 0.0f };
     Sample wowPhase_{ 0.0f }, flutterPhase_{ 0.0f };
     ParameterSmoother mixSmoother_{}, feedbackSmoother_{}, toneCoeffSmoother_{}, modeFade_{};
     DelayMode activeMode_{ DelayMode::PingPong };
@@ -187,3 +235,4 @@ private:
 };
 
 } // namespace shield::dsp
+

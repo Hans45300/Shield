@@ -17,7 +17,8 @@ enum class ChorusMode : std::uint8_t {
     Flanger = 2,
     Phaser6Stage = 3,
     Dimension = 4,
-    Vibrato = 5
+    Vibrato = 5,
+    BbdVintage = 6
 };
 
 struct ChorusParams {
@@ -37,6 +38,8 @@ public:
 
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
+        flangerLpCoeff_ = 1.0f - std::exp(-2.0f * 3.14159265f * 6500.0f / sampleRate_);
+        bbdLpCoeff_ = 1.0f - std::exp(-2.0f * 3.14159265f * 8500.0f / sampleRate_);
         mixSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         feedbackSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         delaySmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
@@ -53,7 +56,7 @@ public:
         writePos_ = 0;
         phase_ = 0.0f;
         ensemblePhase_ = 0.0f;
-        fbL_ = fbR_ = phaserFbL_ = phaserFbR_ = 0.0f;
+        fbL_ = fbR_ = phaserFbL_ = phaserFbR_ = bbdLpL_ = bbdLpR_ = 0.0f;
         hadWetSignal_ = false;
         mixSmoother_.reset(0.0f);
         feedbackSmoother_.reset(0.0f);
@@ -75,10 +78,12 @@ public:
 
         const Sample targetBaseMs = (activeMode_ == ChorusMode::Flanger) ? 1.6f
             : (activeMode_ == ChorusMode::Vibrato) ? 4.5f
-            : (activeMode_ == ChorusMode::Dimension) ? 8.5f : 11.0f;
+            : (activeMode_ == ChorusMode::Dimension) ? 8.5f
+            : (activeMode_ == ChorusMode::BbdVintage) ? 9.5f : 11.0f;
         const Sample targetSpanMs = (activeMode_ == ChorusMode::Flanger) ? (1.4f * depth)
             : (activeMode_ == ChorusMode::Vibrato) ? (3.8f * depth)
-            : (activeMode_ == ChorusMode::Dimension) ? (3.2f * depth) : (5.5f * depth);
+            : (activeMode_ == ChorusMode::Dimension) ? (3.2f * depth)
+            : (activeMode_ == ChorusMode::BbdVintage) ? (4.2f * depth) : (5.5f * depth);
         delaySmoother_.setTarget(targetBaseMs);
         spanSmoother_.setTarget(targetSpanMs);
         modeFade_.setTarget(activeMode_ == pendingMode_ ? static_cast<Sample>(1.0) : static_cast<Sample>(0.0));
@@ -105,24 +110,29 @@ public:
             Sample wetL = dryL, wetR = dryR;
 
             if (activeMode_ == ChorusMode::Phaser6Stage) {
-                const Sample centerHz = 650.0f;
-                const Sample octSpan = 2.6f * depth;
-                const Sample freqL = std::clamp(centerHz * std::exp2(s * octSpan), 80.0f, sampleRate_ * 0.42f);
-                const Sample freqR = std::clamp(centerHz * std::exp2(-s * octSpan), 80.0f, sampleRate_ * 0.42f);
+                const Sample tri = 1.0f - 4.0f * std::abs(std::round(phase_ - 0.25f) - (phase_ - 0.25f));
+                const Sample sweep = 0.65f * tri + 0.35f * s;
+                const Sample centerHz = 620.0f;
+                const Sample octSpan = 2.8f * depth;
+                const Sample freqL = std::clamp(centerHz * std::exp2(sweep * octSpan), 75.0f, sampleRate_ * 0.42f);
+                const Sample freqR = std::clamp(centerHz * std::exp2(-sweep * octSpan), 75.0f, sampleRate_ * 0.42f);
                 const Sample gL = std::tan(3.14159265f * freqL / sampleRate_);
                 const Sample gR = std::tan(3.14159265f * freqR / sampleRate_);
-                const Sample cL = (gL - 1.0f) / (gL + 1.0f);
-                const Sample cR = (gR - 1.0f) / (gR + 1.0f);
+                const Sample kL = gL / (1.0f + gL);
+                const Sample kR = gR / (1.0f + gR);
 
                 Sample xL = dryL + phaserFbL_ * fb;
                 Sample xR = dryR + phaserFbR_ * fb;
                 for (std::size_t st = 0; st < kPhaserStages; ++st) {
-                    const Sample yL = cL * xL + apStateL_[st];
-                    apStateL_[st] = xL - cL * yL;
-                    xL = yL;
-                    const Sample yR = cR * xR + apStateR_[st];
-                    apStateR_[st] = xR - cR * yR;
-                    xR = yR;
+                    const Sample vL = (xL - apStateL_[st]) * kL;
+                    const Sample lpL = vL + apStateL_[st];
+                    apStateL_[st] = lpL + vL;
+                    xL = xL - 2.0f * lpL;
+
+                    const Sample vR = (xR - apStateR_[st]) * kR;
+                    const Sample lpR = vR + apStateR_[st];
+                    apStateR_[st] = lpR + vR;
+                    xR = xR - 2.0f * lpR;
                 }
                 phaserFbL_ = math::fastTanh(xL);
                 phaserFbR_ = math::fastTanh(xR);
@@ -147,12 +157,25 @@ public:
                     const Sample diff = 0.5f * ((tapL - tapR2) - (tapR - tapL2));
                     wetL = dryL + diff * 0.85f;
                     wetR = dryR - diff * 0.85f;
+                } else if (activeMode_ == ChorusMode::BbdVintage) {
+                    const Sample tapL2 = readHermite(bufL_, writePos_, (baseDelayMs * 1.18f + (1.0f - lfo2) * modSpanMs) * 0.001f * sampleRate_);
+                    const Sample tapR2 = readHermite(bufR_, writePos_, (baseDelayMs * 1.18f + (1.0f - lfo1) * modSpanMs) * 0.001f * sampleRate_);
+                    bbdLpL_ += bbdLpCoeff_ * (0.5f * (tapL + tapL2) - bbdLpL_);
+                    bbdLpR_ += bbdLpCoeff_ * (0.5f * (tapR + tapR2) - bbdLpR_);
+                    wetL = math::fastTanh(bbdLpL_ * 1.12f) * 0.92f;
+                    wetR = math::fastTanh(bbdLpR_ * 1.12f) * 0.92f;
                 } else {
                     wetL = tapL;
                     wetR = tapR;
                 }
-                fbL_ = math::fastTanh(wetL);
-                fbR_ = math::fastTanh(wetR);
+
+                if (activeMode_ == ChorusMode::Flanger) {
+                    fbL_ += flangerLpCoeff_ * (math::fastTanh(wetL) - fbL_);
+                    fbR_ += flangerLpCoeff_ * (math::fastTanh(wetR) - fbR_);
+                } else {
+                    fbL_ = math::fastTanh(wetL);
+                    fbR_ = math::fastTanh(wetR);
+                }
             }
 
             const Sample mix = mixSmoother_.next() * modeFade_.next();
@@ -162,9 +185,6 @@ public:
             writePos_ = (writePos_ + 1) % kBufferSize;
             phase_ += phaseInc;
             if (phase_ >= 1.0f) phase_ -= 1.0f;
-            // Les voix 3/4 de l'Ensemble tournent à 1.37x : elles exigent leur propre accumulateur.
-            // Dériver leur phase de phase_ * 1.37 la rendait discontinue au rebouclage de phase_
-            // (saut instantané du temps de retard de plusieurs ms => clic une fois par cycle).
             ensemblePhase_ += phaseInc * kEnsembleRateRatio;
             if (ensemblePhase_ >= 1.0f) ensemblePhase_ -= 1.0f;
         }
@@ -195,11 +215,12 @@ private:
         return ((c3 * t + c2) * t + c1) * t + y0;
     }
 
-    Sample sampleRate_{ 48000.0f };
+    Sample sampleRate_{ 48000.0f }, flangerLpCoeff_{ 0.57f }, bbdLpCoeff_{ 0.67f };
     std::array<Sample, kBufferSize> bufL_{}, bufR_{};
     std::array<Sample, kPhaserStages> apStateL_{}, apStateR_{};
     std::size_t writePos_{ 0 };
-    Sample phase_{ 0.0f }, ensemblePhase_{ 0.0f }, fbL_{ 0.0f }, fbR_{ 0.0f }, phaserFbL_{ 0.0f }, phaserFbR_{ 0.0f };
+    Sample phase_{ 0.0f }, ensemblePhase_{ 0.0f }, fbL_{ 0.0f }, fbR_{ 0.0f };
+    Sample phaserFbL_{ 0.0f }, phaserFbR_{ 0.0f }, bbdLpL_{ 0.0f }, bbdLpR_{ 0.0f };
     ParameterSmoother mixSmoother_{}, feedbackSmoother_{}, delaySmoother_{}, spanSmoother_{}, modeFade_{};
     ChorusMode activeMode_{ ChorusMode::Classic2Voice };
     ChorusMode pendingMode_{ ChorusMode::Classic2Voice };

@@ -196,14 +196,14 @@ public:
     }
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxDistEnabled, fmt, "Click: Toggle Distortion");
-        o.registerControl(modeBar_, { "Distortion Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Tube / Tape / Diode / Hard Clip / Wavefold / Bitcrush" });
+        o.registerControl(modeBar_, { "Distortion Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Tube / Tape / Diode / Hard Clip / Wavefold / Bitcrush / Fuzz / Rectify" });
         helpers::registerSliderTooltip(store_, o, driveSlider_, params::ParamId::FxDistDrive, fmt, "Drag: Drive Amount");
         helpers::registerSliderTooltip(store_, o, toneSlider_,  params::ParamId::FxDistTone,  fmt, "Drag: Post Low-Pass Tone");
         helpers::registerSliderTooltip(store_, o, mixSlider_,   params::ParamId::FxDistMix,   fmt, "Drag: Dry/Wet Mix");
     }
     void paint(juce::Graphics& g) override { fx_detail::drawPanelFrame(g, getLocalBounds(), "DISTORT", powerBtn_.getToggleState()); }
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 96,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 118,
             { { &driveSlider_, &driveIcon_ }, { &toneSlider_, &toneIcon_ }, { &mixSlider_, &mixIcon_ } });
     }
 private:
@@ -214,11 +214,13 @@ private:
         juce::Path hard;  hard.startNewSubPath(0.1f, 0.8f);  hard.lineTo(0.35f, 0.2f);  hard.lineTo(0.9f, 0.2f);
         juce::Path crush; crush.startNewSubPath(0.1f, 0.8f); crush.lineTo(0.35f, 0.2f); crush.lineTo(0.35f, 0.6f); crush.lineTo(0.75f, 0.6f); crush.lineTo(0.75f, 0.2f);
         return { { "Tube Saturation",  std::move(tube),  false },
-                 { "Tape Saturation",  std::move(tape),  false },
-                 { "Diode Asymmetric", std::move(diode), false },
-                 { "Hard Clip",        std::move(hard),  false },
-                 { "Wavefold",         ShieldIconFactory::createIconPath(KnobIconType::Fold), false },
-                 { "Bitcrush",         std::move(crush), false } };
+                { "Tape Saturation",  std::move(tape),  false },
+                { "Diode Asymmetric", std::move(diode), false },
+                { "Hard Clip",        std::move(hard),  false },
+                { "Wavefold",         ShieldIconFactory::createIconPath(KnobIconType::Fold),    false },
+                { "Bitcrush",         std::move(crush), false },
+                { "Fuzz",             ShieldIconFactory::createIconPath(KnobIconType::Fuzz),    false },
+                { "Rectify",          ShieldIconFactory::createIconPath(KnobIconType::Rectify), false } };
     }
 
     params::ParameterStore& store_;
@@ -265,7 +267,7 @@ public:
     }
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxChorusEnabled, fmt, "Click: Toggle Chorus");
-        o.registerControl(modeBar_, { "Chorus Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: 2-Voice / Ensemble / Flanger / Phaser / Dimension / Vibrato" });
+        o.registerControl(modeBar_, { "Chorus Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: 2-Voice / Ensemble / Flanger / Phaser / Dimension / Vibrato / BBD Vintage" });
         helpers::registerSliderTooltip(store_, o, rateSlider_,  params::ParamId::FxChorusRate,     fmt, "Drag: LFO Rate");
         helpers::registerSliderTooltip(store_, o, depthSlider_, params::ParamId::FxChorusDepth,    fmt, "Drag: Modulation Depth");
         helpers::registerSliderTooltip(store_, o, fbSlider_,    params::ParamId::FxChorusFeedback, fmt, "Drag: Feedback (+/-)");
@@ -273,17 +275,18 @@ public:
     }
     void paint(juce::Graphics& g) override { fx_detail::drawPanelFrame(g, getLocalBounds(), "CHORUS", powerBtn_.getToggleState()); }
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 96,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 108,
             { { &rateSlider_, &rateIcon_ }, { &depthSlider_, &depthIcon_ }, { &fbSlider_, &fbIcon_ }, { &mixSlider_, &mixIcon_ } });
     }
 private:
     static std::vector<IconChoiceItem> buildModes() {
-        return { { "Classic 2-Voice",  ShieldIconFactory::createIconPath(KnobIconType::UnisonDetune), true },
-                 { "Ensemble 4-Voice", ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
-                 { "Flanger",          ShieldIconFactory::createIconPath(KnobIconType::Phase),        true },
-                 { "Phaser 6-Stage",   ShieldIconFactory::createIconPath(KnobIconType::Resonance),    true },
-                 { "Dimension Widener",ShieldIconFactory::createIconPath(KnobIconType::Width),        true },
-                 { "Vibrato",          ShieldIconFactory::createIconPath(KnobIconType::Bend),         true } };
+    return { { "Classic 2-Voice",  ShieldIconFactory::createIconPath(KnobIconType::UnisonDetune), true },
+             { "Ensemble 4-Voice", ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
+             { "Flanger",          ShieldIconFactory::createIconPath(KnobIconType::Phase),        true },
+             { "Phaser 6-Stage",   ShieldIconFactory::createIconPath(KnobIconType::Resonance),    true },
+             { "Dimension Widener",ShieldIconFactory::createIconPath(KnobIconType::Width),        true },
+             { "Vibrato",          ShieldIconFactory::createIconPath(KnobIconType::Bend),         true },
+             { "BBD Vintage",      ShieldIconFactory::createIconPath(KnobIconType::BbdVintage),   true } };
     }
     params::ParameterStore& store_;
     IconToggleButton powerBtn_{ KnobIconType::UnisonDetune };
@@ -339,7 +342,7 @@ public:
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxDelayEnabled, fmt, "Click: Toggle Delay");
         helpers::registerSliderTooltip(store_, o, syncBtn_,  params::ParamId::FxDelaySync,    fmt, "Click: Toggle Free ms / DAW Tempo Sync");
-        o.registerControl(modeBar_, { "Delay Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Stereo / Ping-Pong / Tape / Dual 3:4 / Golden Ratio" });
+        o.registerControl(modeBar_, { "Delay Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Stereo / Ping-Pong / Tape / Dual 3:4 / Golden Ratio / Diffusion" });
         helpers::registerSliderTooltip(store_, o, timeSlider_, params::ParamId::FxDelayTimeMs,   fmt, "Drag: Delay Time (ms)");
         helpers::registerSliderTooltip(store_, o, divSlider_,  params::ParamId::FxDelayDivision, fmt, "Drag: Beat Division (1/1 .. 1/32)");
         helpers::registerSliderTooltip(store_, o, fbSlider_,   params::ParamId::FxDelayFeedback, fmt, "Drag: Feedback");
@@ -348,7 +351,7 @@ public:
     }
     void paint(juce::Graphics& g) override { fx_detail::drawPanelFrame(g, getLocalBounds(), "DELAY", powerBtn_.getToggleState()); }
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 86,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 100,
             { { &divSlider_, &divIcon_ }, { &fbSlider_, &fbIcon_ }, { &toneSlider_, &toneIcon_ }, { &mixSlider_, &mixIcon_ } });
         timeSlider_.setBounds(divSlider_.getBounds());
         timeIcon_.setBounds(divIcon_.getBounds());
@@ -362,11 +365,12 @@ private:
         timeSlider_.setVisible(!sync); timeIcon_.setVisible(!sync);
     }
     static std::vector<IconChoiceItem> buildModes() {
-        return { { "Stereo Delay",       ShieldIconFactory::createIconPath(KnobIconType::Width),   true },
-                 { "Ping-Pong Delay",    ShieldIconFactory::createIconPath(KnobIconType::Pan),     true },
-                 { "Tape (Wow/Flutter)", ShieldIconFactory::createIconPath(KnobIconType::Slew),    true },
-                 { "Dual 3:4 Polyrhythm",ShieldIconFactory::createIconPath(KnobIconType::Skew),    true },
-                 { "Golden Ratio Ambient",ShieldIconFactory::createIconPath(KnobIconType::Stretch),true } };
+        return { { "Stereo Delay",       ShieldIconFactory::createIconPath(KnobIconType::Width),     true },
+                { "Ping-Pong Delay",    ShieldIconFactory::createIconPath(KnobIconType::Pan),       true },
+                { "Tape (Wow/Flutter)", ShieldIconFactory::createIconPath(KnobIconType::Slew),      true },
+                { "Dual 3:4 Polyrhythm",ShieldIconFactory::createIconPath(KnobIconType::Skew),      true },
+                { "Golden Ratio Ambient",ShieldIconFactory::createIconPath(KnobIconType::Stretch),  true },
+                { "Diffusion Cloud",    ShieldIconFactory::createIconPath(KnobIconType::Diffusion), true } };
     }
     params::ParameterStore& store_;
     IconToggleButton powerBtn_{ KnobIconType::EnvDelay }, syncBtn_{ KnobIconType::Stretch };
@@ -417,7 +421,7 @@ public:
     }
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxReverbEnabled, fmt, "Click: Toggle FDN Reverb");
-        o.registerControl(modeBar_, { "Reverb Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Hall / Plate / Shimmer / Freeze" });
+        o.registerControl(modeBar_, { "Reverb Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Hall / Plate / Shimmer / Freeze / Cathedral / Bloom" });
         helpers::registerSliderTooltip(store_, o, sizeSlider_,  params::ParamId::FxReverbSize,     fmt, "Drag: Room Size / Decay");
         helpers::registerSliderTooltip(store_, o, preSlider_,   params::ParamId::FxReverbPreDelay, fmt, "Drag: Pre-Delay");
         helpers::registerSliderTooltip(store_, o, dampSlider_,  params::ParamId::FxReverbDamping,  fmt, "Drag: High-Frequency Damping");
@@ -426,16 +430,18 @@ public:
     }
     void paint(juce::Graphics& g) override { fx_detail::drawPanelFrame(g, getLocalBounds(), "REVERB", powerBtn_.getToggleState()); }
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 78,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 108,
             { { &sizeSlider_, &sizeIcon_ }, { &preSlider_, &preIcon_ }, { &dampSlider_, &dampIcon_ },
               { &widthSlider_, &widthIcon_ }, { &mixSlider_, &mixIcon_ } });
     }
 private:
     static std::vector<IconChoiceItem> buildModes() {
-        return { { "Hall",    ShieldIconFactory::createIconPath(KnobIconType::Width),        true },
-                 { "Plate",   ShieldIconFactory::createIconPath(KnobIconType::Stretch),      true },
-                 { "Shimmer", ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
-                 { "Freeze",  ShieldIconFactory::createIconPath(KnobIconType::EnvHold),      true } };
+        return { { "Hall",      ShieldIconFactory::createIconPath(KnobIconType::Width),        true },
+                 { "Plate",     ShieldIconFactory::createIconPath(KnobIconType::Stretch),      true },
+                 { "Shimmer",   ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
+                 { "Freeze",    ShieldIconFactory::createIconPath(KnobIconType::EnvHold),      true },
+                 { "Cathedral", ShieldIconFactory::createIconPath(KnobIconType::Cathedral),    true },
+                 { "Bloom",     ShieldIconFactory::createIconPath(KnobIconType::Bloom),        true } };
     }
     params::ParameterStore& store_;
     IconToggleButton powerBtn_{ KnobIconType::Width };
@@ -487,7 +493,7 @@ public:
     }
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxCompEnabled, fmt, "Click: Toggle Bus Compressor");
-        o.registerControl(modeBar_, { "Compressor Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: VCA Glue / Opto Smooth / Console Color" });
+        o.registerControl(modeBar_, { "Compressor Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: VCA Glue / Opto Smooth / Console Color / Punch FET" });
         helpers::registerSliderTooltip(store_, o, threshSlider_, params::ParamId::FxCompThreshold, fmt, "Drag: Threshold (dB)");
         helpers::registerSliderTooltip(store_, o, ratioSlider_,  params::ParamId::FxCompRatio,     fmt, "Drag: Compression Ratio");
         helpers::registerSliderTooltip(store_, o, makeupSlider_, params::ParamId::FxCompMakeup,    fmt, "Drag: Makeup Gain (dB)");
@@ -498,15 +504,16 @@ public:
         fx_detail::drawGainReductionMeter(g, getLocalBounds(), grDb_);
     }
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 56,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 74,
             { { &threshSlider_, &threshIcon_ }, { &ratioSlider_, &ratioIcon_ },
-              { &makeupSlider_, &makeupIcon_ }, { &mixSlider_, &mixIcon_ } }, 10);
+            { &makeupSlider_, &makeupIcon_ }, { &mixSlider_, &mixIcon_ } }, 10);
     }
 private:
     static std::vector<IconChoiceItem> buildModes() {
-        return { { "VCA Glue",      ShieldIconFactory::createIconPath(KnobIconType::Fold),  true },
-                 { "Opto Smooth",   ShieldIconFactory::createIconPath(KnobIconType::Slew),  true },
-                 { "Console Color", ShieldIconFactory::createIconPath(KnobIconType::Drive), true } };
+        return { { "VCA Glue",      ShieldIconFactory::createIconPath(KnobIconType::Fold),     true },
+                { "Opto Smooth",   ShieldIconFactory::createIconPath(KnobIconType::Slew),     true },
+                { "Console Color", ShieldIconFactory::createIconPath(KnobIconType::Drive),    true },
+                { "Punch FET",     ShieldIconFactory::createIconPath(KnobIconType::PunchFet), true } };
     }
     params::ParameterStore& store_;
     IconToggleButton powerBtn_{ KnobIconType::Fold };

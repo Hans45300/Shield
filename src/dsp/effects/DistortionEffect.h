@@ -4,6 +4,7 @@
 #include "common/Types.h"
 #include "dsp/core/ParameterSmoother.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -16,7 +17,9 @@ enum class DistortionMode : std::uint8_t {
     Diode = 2,
     HardClip = 3,
     Wavefold = 4,
-    Bitcrush = 5
+    Bitcrush = 5,
+    Fuzz = 6,
+    Rectify = 7
 };
 
 struct DistortionParams {
@@ -31,30 +34,34 @@ class DistortionEffect {
 public:
     void prepare(Sample sampleRate) noexcept {
         sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
+        preHpCoeff_ = 1.0f - std::exp(-2.0f * 3.14159265f * 65.0f / sampleRate_);
         mixSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         driveSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         toneCoeffSmoother_.prepare(sampleRate_, static_cast<Sample>(5.0));
         modeFade_.prepare(sampleRate_, static_cast<Sample>(5.0));
 
-        // Filtre anti-aliasing 2 pôles à 0.42 * Fs (fonctionnant à 2x Fs)
-        const Sample osRate = sampleRate_ * 2.0f;
+        // Cascade Butterworth 4 pôles (2 biquads) à 0.42 * Fs fonctionnant à 4x Fs
+        const Sample osRate = sampleRate_ * 4.0f;
         const Sample fc = sampleRate_ * 0.42f;
         const Sample k = std::tan(3.14159265f * fc / osRate);
-        const Sample norm = 1.0f / (1.0f + 1.41421356f * k + k * k);
-        aaB0_ = k * k * norm;
-        aaB1_ = 2.0f * aaB0_;
-        aaB2_ = aaB0_;
-        aaA1_ = 2.0f * (k * k - 1.0f) * norm;
-        aaA2_ = (1.0f - 1.41421356f * k + k * k) * norm;
-
+        constexpr std::array<Sample, 2> kQ = { 0.54119610f, 1.30656296f };
+        for (std::size_t s = 0; s < 2; ++s) {
+            const Sample norm = 1.0f / (1.0f + k / kQ[s] + k * k);
+            aaB0_[s] = k * k * norm;
+            aaB1_[s] = 2.0f * aaB0_[s];
+            aaB2_[s] = aaB0_[s];
+            aaA1_[s] = 2.0f * (k * k - 1.0f) * norm;
+            aaA2_[s] = (1.0f - k / kQ[s] + k * k) * norm;
+        }
         reset();
     }
 
     void reset() noexcept {
-        lpL_ = lpR_ = holdL_ = holdR_ = crushPhase_ = 0.0f;
+        lpL_ = lpR_ = preHpL_ = preHpR_ = holdL_ = holdR_ = crushPhase_ = 0.0f;
         prevInL_ = prevInR_ = 0.0f;
-        aaZ1L_ = aaZ2L_ = aaZ1R_ = aaZ2R_ = 0.0f;
-        tapeEnvL_ = tapeEnvR_ = 0.0f;
+        aaZ1L_.fill(0.0f); aaZ2L_.fill(0.0f);
+        aaZ1R_.fill(0.0f); aaZ2R_.fill(0.0f);
+        envL_ = envR_ = 0.0f;
         mixSmoother_.reset(0.0f);
         driveSmoother_.reset(2.5f);
         toneCoeffSmoother_.reset(0.65f);
@@ -98,21 +105,23 @@ public:
                 wetL = holdL_;
                 wetR = holdR_;
             } else {
-                // Sur-échantillonnage 2x (étape intermédiaire + échantillon courant) + filtre anti-aliasing
-                const Sample midL = 0.5f * (prevInL_ + dryL);
-                const Sample midR = 0.5f * (prevInR_ + dryR);
-                prevInL_ = dryL;
-                prevInR_ = dryR;
+                preHpL_ += preHpCoeff_ * (dryL - preHpL_);
+                preHpR_ += preHpCoeff_ * (dryR - preHpR_);
+                const Sample srcL = dryL - preHpL_;
+                const Sample srcR = dryR - preHpR_;
 
-                const Sample s0L = shapeSample(midL, drive, tapeEnvL_, activeMode_);
-                const Sample s1L = shapeSample(dryL, drive, tapeEnvL_, activeMode_);
-                (void)filterAntiAlias(s0L, aaZ1L_, aaZ2L_);
-                wetL = filterAntiAlias(s1L, aaZ1L_, aaZ2L_);
-
-                const Sample s0R = shapeSample(midR, drive, tapeEnvR_, activeMode_);
-                const Sample s1R = shapeSample(dryR, drive, tapeEnvR_, activeMode_);
-                (void)filterAntiAlias(s0R, aaZ1R_, aaZ2R_);
-                wetR = filterAntiAlias(s1R, aaZ1R_, aaZ2R_);
+                for (int os = 1; os <= 4; ++os) {
+                    const Sample t = static_cast<Sample>(os) * 0.25f;
+                    const Sample xL = prevInL_ + t * (srcL - prevInL_);
+                    const Sample xR = prevInR_ + t * (srcR - prevInR_);
+                    const Sample sL = shapeSample(xL, drive, envL_, activeMode_);
+                    const Sample sR = shapeSample(xR, drive, envR_, activeMode_);
+                    const Sample fL = filterAntiAlias(sL, aaZ1L_, aaZ2L_);
+                    const Sample fR = filterAntiAlias(sR, aaZ1R_, aaZ2R_);
+                    if (os == 4) { wetL = fL; wetR = fR; }
+                }
+                prevInL_ = srcL;
+                prevInR_ = srcR;
             }
 
             lpL_ += g * (wetL - lpL_);
@@ -129,18 +138,20 @@ public:
             modeFade_.reset(0.0f);
         }
         if (!p.enabled && mixSmoother_.getCurrent() <= 1e-4f) {
-            lpL_ = lpR_ = holdL_ = holdR_ = crushPhase_ = 0.0f;
-            prevInL_ = prevInR_ = aaZ1L_ = aaZ2L_ = aaZ1R_ = aaZ2R_ = tapeEnvL_ = tapeEnvR_ = 0.0f;
+            lpL_ = lpR_ = preHpL_ = preHpR_ = holdL_ = holdR_ = crushPhase_ = 0.0f;
+            prevInL_ = prevInR_ = envL_ = envR_ = 0.0f;
+            aaZ1L_.fill(0.0f); aaZ2L_.fill(0.0f);
+            aaZ1R_.fill(0.0f); aaZ2R_.fill(0.0f);
         }
     }
 
 private:
-    static Sample shapeSample(Sample x, Sample drive, Sample& tapeEnv, DistortionMode mode) noexcept {
+    static Sample shapeSample(Sample x, Sample drive, Sample& env, DistortionMode mode) noexcept {
         switch (mode) {
             case DistortionMode::Tape: {
                 const Sample pre = x * (0.75f + 0.35f * drive);
-                tapeEnv += 0.002f * (std::abs(pre) - tapeEnv);
-                const Sample bias = 0.08f * std::min<Sample>(1.0f, tapeEnv);
+                env += 0.001f * (std::abs(pre) - env);
+                const Sample bias = 0.08f * std::min<Sample>(1.0f, env);
                 return (math::fastTanh(pre + bias) - math::fastTanh(bias)) * 1.12f;
             }
             case DistortionMode::Diode: {
@@ -152,25 +163,45 @@ private:
                 return std::clamp(x * drive, -1.0f, 1.0f);
             case DistortionMode::Wavefold:
                 return math::fastTanh(std::sin(x * drive * 1.35f) * 1.2f);
+            case DistortionMode::Fuzz: {
+                const Sample pre = x * (1.2f + 0.85f * drive);
+                env += 0.0008f * (std::abs(pre) - env);
+                const Sample sag = 0.14f * std::min<Sample>(1.0f, env);
+                const Sample gated = (std::abs(pre) < 0.02f) ? 0.0f : pre;
+                const Sample asym = (gated >= 0.0f) ? math::fastTanh((gated + sag) * 1.6f)
+                                                    : math::fastTanh((gated - sag * 0.5f) * 2.2f) * 0.82f;
+                return asym * 1.05f;
+            }
+            case DistortionMode::Rectify: {
+                const Sample blend = std::clamp((drive - 1.0f) / 11.0f, 0.0f, 1.0f);
+                const Sample rect = std::abs(x) * 2.0f - std::abs(x) * 0.5f;
+                const Sample mixed = x + blend * (rect - x);
+                return math::fastTanh(mixed * (1.0f + 0.25f * drive));
+            }
             case DistortionMode::Tube:
             default:
                 return math::fastTanh(x * drive + 0.14f * x * x * drive) / (1.0f + 0.16f * std::log(drive));
         }
     }
 
-    Sample filterAntiAlias(Sample in, Sample& z1, Sample& z2) const noexcept {
-        const Sample out = aaB0_ * in + z1;
-        z1 = aaB1_ * in - aaA1_ * out + z2;
-        z2 = aaB2_ * in - aaA2_ * out;
-        return out;
+    Sample filterAntiAlias(Sample in, std::array<Sample, 2>& z1, std::array<Sample, 2>& z2) const noexcept {
+        Sample sig = in;
+        for (std::size_t s = 0; s < 2; ++s) {
+            const Sample out = aaB0_[s] * sig + z1[s];
+            z1[s] = aaB1_[s] * sig - aaA1_[s] * out + z2[s];
+            z2[s] = aaB2_[s] * sig - aaA2_[s] * out;
+            sig = out;
+        }
+        return sig;
     }
 
-    Sample sampleRate_{ 48000.0f };
-    Sample lpL_{ 0.0f }, lpR_{ 0.0f }, holdL_{ 0.0f }, holdR_{ 0.0f }, crushPhase_{ 0.0f };
+    Sample sampleRate_{ 48000.0f }, preHpCoeff_{ 0.008f };
+    Sample lpL_{ 0.0f }, lpR_{ 0.0f }, preHpL_{ 0.0f }, preHpR_{ 0.0f };
+    Sample holdL_{ 0.0f }, holdR_{ 0.0f }, crushPhase_{ 0.0f };
     Sample prevInL_{ 0.0f }, prevInR_{ 0.0f };
-    Sample aaB0_{ 1.0f }, aaB1_{ 0.0f }, aaB2_{ 0.0f }, aaA1_{ 0.0f }, aaA2_{ 0.0f };
-    Sample aaZ1L_{ 0.0f }, aaZ2L_{ 0.0f }, aaZ1R_{ 0.0f }, aaZ2R_{ 0.0f };
-    Sample tapeEnvL_{ 0.0f }, tapeEnvR_{ 0.0f };
+    std::array<Sample, 2> aaB0_{}, aaB1_{}, aaB2_{}, aaA1_{}, aaA2_{};
+    std::array<Sample, 2> aaZ1L_{}, aaZ2L_{}, aaZ1R_{}, aaZ2R_{};
+    Sample envL_{ 0.0f }, envR_{ 0.0f };
     ParameterSmoother mixSmoother_{}, driveSmoother_{}, toneCoeffSmoother_{}, modeFade_{};
     DistortionMode activeMode_{ DistortionMode::Tube };
     DistortionMode pendingMode_{ DistortionMode::Tube };
