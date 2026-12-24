@@ -1,14 +1,14 @@
-name: shield Linux Build
+name: Shield Linux Build
 
 on:
-  # 1. D�clenchement manuel depuis l'interface web de GitHub
+  # 1. Déclenchement manuel depuis l'interface web de GitHub
   workflow_dispatch:
 
-  # 2. D�clenchement automatique uniquement lors de la cr�ation d'un tag de version (ex: v1.0.0)
+  # 2. Déclenchement automatique uniquement lors de la création d'un tag de version (ex: v1.0.0)
   push:
     tags:
       - 'v*'
-    # 3. D�clenchement sur la branche principale UNIQUEMENT si le message contient [build] ou [ci]
+    # 3. Déclenchement sur la branche principale UNIQUEMENT si le message contient [build], [ci] ou [tests]
     branches:
       - main
       - master
@@ -27,8 +27,8 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       github.ref_type == 'tag' ||
       contains(github.event.head_commit.message || '', '[build]') ||
-      contains(github.event.head_commit.message, '[ci]') ||
-      contains(github.event.head_commit.message, '[tests]')
+      contains(github.event.head_commit.message || '', '[ci]') ||
+      contains(github.event.head_commit.message || '', '[tests]')
 
     steps:
       - name: Timestamp checkout start
@@ -66,29 +66,34 @@ jobs:
           trap 'status=$?; printf "[%s] Finished: Configure CMake (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
           cmake -S . -B build \
             -DCMAKE_BUILD_TYPE=Release \
-            -DSMG_BUILD_EXAMPLES=OFF \
-            -DJUCE_BUILD_EXAMPLES=OFF \
-            -DJUCE_BUILD_EXTRAS=OFF \
-            -Dshield_RUN_TESTS=${{ contains(github.event.head_commit.message || '', '[tests]') }}
+            -DSHIELD_COPY_PLUGIN=OFF \
+            -DSHIELD_BUILD_TESTS=${{ contains(github.event.head_commit.message || '', '[tests]') }}
 
       - name: Print compiler and linker versions
         run: |
           echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Print compiler and linker versions"
           trap 'status=$?; printf "[%s] Finished: Print compiler and linker versions (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
           c++ --version && ld --version
+      - name: Build and run unit tests
+        if: contains(github.event.head_commit.message || '', '[tests]')
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Build and run unit tests"
+          trap 'status=$?; printf "[%s] Finished: Build and run unit tests (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          cmake --build build --config Release --target ShieldTests --parallel $(nproc)
+          ctest --test-dir build --output-on-failure
 
       - name: Build and package VST3
         run: |
           echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Build and package VST3"
           trap 'status=$?; printf "[%s] Finished: Build and package VST3 (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
-          cmake --build build --config Release --target shieldPlugin_VST3 --parallel $(nproc)
-          VST3_BUNDLE="$(find build -type d -name "shield.vst3" -print -quit)"
+          cmake --build build --config Release --target Shield_VST3 --parallel $(nproc)
+          VST3_BUNDLE="$(find build -type d -name "Shield.vst3" -print -quit)"
           test -n "$VST3_BUNDLE"
-          test -f "$VST3_BUNDLE/Contents/x86_64-linux/shield.so"
+          test -f "$VST3_BUNDLE/Contents/x86_64-linux/Shield.so"
           rm -rf dist/VST3
           mkdir -p dist/VST3
           cp -r "$VST3_BUNDLE" dist/VST3/
-          tar -czf shield-linux-vst3.tar.gz -C dist/VST3 shield.vst3
+          tar -czf shield-linux-vst3.tar.gz -C dist/VST3 Shield.vst3
 
       - name: Timestamp VST3 upload start
         run: |
@@ -109,14 +114,14 @@ jobs:
         run: |
           echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Build and package LV2"
           trap 'status=$?; printf "[%s] Finished: Build and package LV2 (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
-          cmake --build build --config Release --target shieldPlugin_LV2 --parallel $(nproc)
-          LV2_BUNDLE="$(find build -type d -name "shield.lv2" -print -quit)"
+          cmake --build build --config Release --target Shield_LV2 --parallel $(nproc)
+          LV2_BUNDLE="$(find build -type d -name "Shield.lv2" -print -quit)"
           test -n "$LV2_BUNDLE"
-          test -f "$LV2_BUNDLE/libshield.so"
+          test -f "$LV2_BUNDLE/libShield.so"
           rm -rf dist/LV2
           mkdir -p dist/LV2
           cp -r "$LV2_BUNDLE" dist/LV2/
-          tar -czf shield-linux-lv2.tar.gz -C dist/LV2 shield.lv2
+          tar -czf shield-linux-lv2.tar.gz -C dist/LV2 Shield.lv2
 
       - name: Timestamp LV2 upload start
         run: |
@@ -137,9 +142,9 @@ jobs:
         run: |
           echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Build and package Standalone"
           trap 'status=$?; printf "[%s] Finished: Build and package Standalone (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
-          cmake --build build --config Release --target shieldStandalone --parallel $(nproc)
+          cmake --build build --config Release --target Shield_Standalone --parallel $(nproc)
           mkdir -p dist/Standalone
-          find build -type f -executable -name "shield" -exec cp {} dist/Standalone/ \;
+          find build -type f -executable -name "Shield" -exec cp {} dist/Standalone/ \;
           test -n "$(find dist/Standalone -mindepth 1 -maxdepth 1 -print -quit)"
           tar -czf shield-linux-standalone.tar.gz -C dist/Standalone .
 
@@ -178,14 +183,13 @@ jobs:
       - name: Timestamp global archive upload end
         run: |
           echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Finished: Upload global archive"
-
       - name: Build standalone, LV2 and VST3 DEB/RPM packages
         run: |
           set -euo pipefail
           echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Build standalone, LV2 and VST3 DEB/RPM packages"
           trap 'status=$?; printf "[%s] Finished: Build standalone, LV2 and VST3 DEB/RPM packages (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
 
-          PACKAGE_VERSION="$(tr -d '\r' < CMakeLists.txt | sed -n 's/^[[:space:]]*VERSION[[:space:]]\([0-9][0-9.]*\)$/\1/p' | head -n 1)"
+          PACKAGE_VERSION="$(tr -d '\r' < CMakeLists.txt | sed -n 's/^[[:space:]]*project(Shield VERSION \([0-9][0-9.]*\).*/\1/p' | head -n 1)"
           test -n "$PACKAGE_VERSION"
           PACKAGE_TEMP="$RUNNER_TEMP"
           DEB_ARCH="$(dpkg --print-architecture)"
@@ -219,13 +223,13 @@ jobs:
           Source: $package_name
           Section: sound
           Priority: optional
-          Maintainer: shield Contributors
+          Maintainer: Shield Contributors
           Standards-Version: 4.6.2
 
           Package: $package_name
           Architecture: $deb_arch
           Description: $description
-           shield $description.
+           Shield $description.
           EOF
               deb_dependencies="$(cd "$deb_metadata" && dpkg-shlibdeps -O -e"$deb_root$elf_path" | sed -n 's/^shlibs:Depends=//p')"
               test -n "$deb_dependencies"
@@ -240,10 +244,10 @@ jobs:
           Section: sound
           Priority: optional
           Architecture: $deb_arch
-          Maintainer: shield Contributors
+          Maintainer: Shield Contributors
           Description: $description
-           shield $description.
-          Homepage: https://github.com/Hans45/shield
+           Shield $description.
+          Homepage: https://github.com
           EOF
             if [[ -n "$deb_dependencies" ]]; then
               printf 'Depends: %s\n' "$deb_dependencies" >> "$deb_root/DEBIAN/control"
@@ -267,7 +271,7 @@ jobs:
           Source0: ${package_name}-payload.tar.gz
 
           %description
-          shield $description.
+          Shield $description.
 
           %prep
 
@@ -287,32 +291,31 @@ jobs:
               -exec cp {} dist/packages/ \;
             test -n "$(find dist/packages -maxdepth 1 -type f -name "${package_name}-*.rpm" -print -quit)"
           }
-
           PRESETS_ROOT="$PACKAGE_TEMP/shield-presets-root"
           mkdir -p "$PRESETS_ROOT/usr/share/shield/patches" \
             "$PRESETS_ROOT/usr/share/doc/shield-presets"
           cp -a patches/. "$PRESETS_ROOT/usr/share/shield/patches/"
           find "$PRESETS_ROOT/usr/share/shield/patches" -name .DS_Store -delete
           rm -f "$PRESETS_ROOT/usr/share/shield/patches/.gitignore"
-          install -m 0644 COPYING "$PRESETS_ROOT/usr/share/doc/shield-presets/copyright"
+          install -m 0644 LICENSE "$PRESETS_ROOT/usr/share/doc/shield-presets/copyright"
           create_linux_package_pair \
             shield-presets "$PRESETS_ROOT" "" \
             "/usr/share/shield/patches" \
-            "shield factory presets" no yes
+            "Shield factory presets" no yes
 
           STANDALONE_ROOT="$PACKAGE_TEMP/shield-standalone-root"
           mkdir -p "$STANDALONE_ROOT/usr/bin" \
             "$STANDALONE_ROOT/usr/share/applications" \
             "$STANDALONE_ROOT/usr/share/icons/hicolor/128x128/apps" \
             "$STANDALONE_ROOT/usr/share/doc/shield-standalone"
-          install -m 0755 dist/Standalone/shield "$STANDALONE_ROOT/usr/bin/shield"
-          install -m 0644 images/shield_icon_128_1x.png \
+          install -m 0755 dist/Standalone/Shield "$STANDALONE_ROOT/usr/bin/shield"
+          install -m 0644 resources/icon_big.png \
             "$STANDALONE_ROOT/usr/share/icons/hicolor/128x128/apps/shield.png"
-          install -m 0644 COPYING "$STANDALONE_ROOT/usr/share/doc/shield-standalone/copyright"
+          install -m 0644 LICENSE "$STANDALONE_ROOT/usr/share/doc/shield-standalone/copyright"
           cat > "$STANDALONE_ROOT/usr/share/applications/shield.desktop" <<'EOF'
           [Desktop Entry]
           Type=Application
-          Name=shield
+          Name=Shield
           Comment=Polyphonic software synthesizer
           Exec=shield
           TryExec=shield
@@ -325,31 +328,31 @@ jobs:
             $'/usr/bin/shield\n/usr/share/applications/shield.desktop\n/usr/share/icons/hicolor/128x128/apps/shield.png' \
             "standalone synthesizer" yes no
 
-          VST3_BUNDLE="$(find dist/VST3 -mindepth 1 -maxdepth 1 -type d -name 'shield.vst3' -print -quit)"
+          VST3_BUNDLE="$(find dist/VST3 -mindepth 1 -maxdepth 1 -type d -name 'Shield.vst3' -print -quit)"
           test -n "$VST3_BUNDLE"
-          VST3_ELF="$(find "$VST3_BUNDLE" -type f -name 'shield.so' -print -quit)"
+          VST3_ELF="$(find "$VST3_BUNDLE" -type f -name 'Shield.so' -print -quit)"
           test -n "$VST3_ELF"
           VST3_ELF_RELATIVE="${VST3_ELF#"$VST3_BUNDLE"/}"
           VST3_ROOT="$PACKAGE_TEMP/shield-vst3-root"
           mkdir -p "$VST3_ROOT/usr/lib/vst3" "$VST3_ROOT/usr/share/doc/shield-vst3"
           cp -a "$VST3_BUNDLE" "$VST3_ROOT/usr/lib/vst3/"
-          install -m 0644 COPYING "$VST3_ROOT/usr/share/doc/shield-vst3/copyright"
+          install -m 0644 LICENSE "$VST3_ROOT/usr/share/doc/shield-vst3/copyright"
           create_linux_package_pair \
-            shield-vst3 "$VST3_ROOT" "/usr/lib/vst3/shield.vst3/$VST3_ELF_RELATIVE" \
-            "/usr/lib/vst3/shield.vst3" \
+            shield-vst3 "$VST3_ROOT" "/usr/lib/vst3/Shield.vst3/$VST3_ELF_RELATIVE" \
+            "/usr/lib/vst3/Shield.vst3" \
             "VST3 synthesizer plugin" yes no
 
-          LV2_BUNDLE="$(find dist/LV2 -mindepth 1 -maxdepth 1 -type d -name 'shield.lv2' -print -quit)"
+          LV2_BUNDLE="$(find dist/LV2 -mindepth 1 -maxdepth 1 -type d -name 'Shield.lv2' -print -quit)"
           test -n "$LV2_BUNDLE"
-          LV2_ELF="$LV2_BUNDLE/libshield.so"
+          LV2_ELF="$LV2_BUNDLE/libShield.so"
           test -f "$LV2_ELF"
           LV2_ROOT="$PACKAGE_TEMP/shield-lv2-root"
           mkdir -p "$LV2_ROOT/usr/lib/lv2" "$LV2_ROOT/usr/share/doc/shield-lv2"
           cp -a "$LV2_BUNDLE" "$LV2_ROOT/usr/lib/lv2/"
-          install -m 0644 COPYING "$LV2_ROOT/usr/share/doc/shield-lv2/copyright"
+          install -m 0644 LICENSE "$LV2_ROOT/usr/share/doc/shield-lv2/copyright"
           create_linux_package_pair \
-            shield-lv2 "$LV2_ROOT" /usr/lib/lv2/shield.lv2/libshield.so \
-            "/usr/lib/lv2/shield.lv2" \
+            shield-lv2 "$LV2_ROOT" /usr/lib/lv2/Shield.lv2/libShield.so \
+            "/usr/lib/lv2/Shield.lv2" \
             "LV2 synthesizer plugin" yes no
 
       - name: Upload Linux DEB packages

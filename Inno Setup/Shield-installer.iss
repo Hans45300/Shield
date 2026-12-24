@@ -64,8 +64,8 @@ Source: "..\README.md"; DestDir: "{userdocs}\Shield"; Flags: ignoreversion; Chec
 Source: "..\LICENSE"; DestDir: "{userdocs}\Shield"; Flags: ignoreversion; Check: not IsAdminInstallMode
 
 ; Factory Presets (repertoire public pour les plugins)
-Source: "..\patches\importable banks\*"; DestDir: "{commondocs}\Shield\Patches\"; Components: Patches; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsAdminInstallMode
-Source: "..\patches\importable banks\*"; DestDir: "{userdocs}\Shield\Patches\"; Components: Patches; Flags: ignoreversion recursesubdirs createallsubdirs; Check: not IsAdminInstallMode
+Source: "..\patches\*"; DestDir: "{commondocs}\Shield\Patches\"; Components: Patches; Flags: ignoreversion recursesubdirs createallsubdirs; Check: IsAdminInstallMode
+Source: "..\patches\*"; DestDir: "{userdocs}\Shield\Patches\"; Components: Patches; Flags: ignoreversion recursesubdirs createallsubdirs; Check: not IsAdminInstallMode
 
 [Icons]
 Name: "{group}\Shield Synthesizer"; Filename: "{app}\Shield.exe"; Components: standalone
