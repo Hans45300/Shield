@@ -1,0 +1,219 @@
+name: shield macOS Build
+
+on:
+  workflow_dispatch:
+
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - main
+      - master
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-macos:
+    name: Build VST3 / AUv2 / LV2 / Standalone
+    runs-on: macos-latest
+    timeout-minutes: 180
+
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      github.ref_type == 'tag' ||
+      contains(github.event.head_commit.message || '', '[build]') ||
+      contains(github.event.head_commit.message || '', '[ci]') ||
+      contains(github.event.head_commit.message || '', '[tests]')
+
+    steps:
+      - name: Timestamp checkout start
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Checkout Code and Submodules"
+
+      - name: Checkout Code and Submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Timestamp checkout end
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Finished: Checkout Code and Submodules"
+
+      - name: Install macOS Build Dependencies
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Install macOS Build Dependencies"
+          trap 'status=$?; printf "[%s] Finished: Install macOS Build Dependencies (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          brew install cmake ninja
+          xcode-select -p
+          xcodebuild -version
+          cmake --version
+          ninja --version
+          clang++ --version
+
+      - name: Configure CMake
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Configure CMake"
+          trap 'status=$?; printf "[%s] Finished: Configure CMake (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DSMG_BUILD_EXAMPLES=OFF \
+            -DJUCE_BUILD_EXAMPLES=OFF \
+            -DJUCE_BUILD_EXTRAS=OFF \
+            -DBUILD_VST3=ON \
+            -DBUILD_AU=ON \
+            -DBUILD_AUv3=OFF \
+            -DBUILD_LV2=ON \
+            -DBUILD_AAX=OFF \
+            -Dshield_RUN_TESTS=${{ contains(github.event.head_commit.message || '', '[tests]') }}
+
+      - name: Print compiler and linker versions
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Print compiler and linker versions"
+          trap 'status=$?; printf "[%s] Finished: Print compiler and linker versions (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          clang++ --version
+          ld -v
+          echo "Runner architecture: $(uname -m)"
+
+      - name: Build VST3, AUv2, LV2 and Standalone
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Build VST3, AUv2, LV2 and Standalone"
+          trap 'status=$?; printf "[%s] Finished: Build VST3, AUv2, LV2 and Standalone (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          cmake --build build --config Release \
+            --target shieldPlugin_VST3 shieldPlugin_AU shieldPlugin_LV2 shieldStandalone \
+            --parallel "$(sysctl -n hw.ncpu)"
+
+      - name: Package VST3
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Package VST3"
+          trap 'status=$?; printf "[%s] Finished: Package VST3 (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          VST3_BUNDLE="$(find build -type d -name 'shield.vst3' -print -quit)"
+          test -n "$VST3_BUNDLE"
+          test -f "$VST3_BUNDLE/Contents/Info.plist"
+          test -f "$VST3_BUNDLE/Contents/MacOS/shield"
+          mkdir -p dist/packages
+          ditto -c -k --sequesterRsrc --keepParent "$VST3_BUNDLE" \
+            dist/packages/shield-macos-vst3.zip
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-macos-vst3
+          path: dist/packages/shield-macos-vst3.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Package AUv2
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Package AUv2"
+          trap 'status=$?; printf "[%s] Finished: Package AUv2 (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          AU_BUNDLE="$(find build -type d -name 'shield.component' -print -quit)"
+          test -n "$AU_BUNDLE"
+          test -f "$AU_BUNDLE/Contents/Info.plist"
+          test -f "$AU_BUNDLE/Contents/MacOS/shield"
+          ditto -c -k --sequesterRsrc --keepParent "$AU_BUNDLE" \
+            dist/packages/shield-macos-auv2.zip
+
+      - name: Upload AUv2
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-macos-auv2
+          path: dist/packages/shield-macos-auv2.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Package LV2
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Package LV2"
+          trap 'status=$?; printf "[%s] Finished: Package LV2 (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          LV2_BUNDLE="$(find build -type d -name 'shield.lv2' -print -quit)"
+          test -n "$LV2_BUNDLE"
+          test -f "$LV2_BUNDLE/manifest.ttl"
+          LV2_BINARY="$(find "$LV2_BUNDLE" -maxdepth 1 -type f \( -name '*.dylib' -o -name '*.so' \) -print -quit)"
+          test -n "$LV2_BINARY"
+          ditto -c -k --sequesterRsrc --keepParent "$LV2_BUNDLE" \
+            dist/packages/shield-macos-lv2.zip
+
+      - name: Upload LV2
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-macos-lv2
+          path: dist/packages/shield-macos-lv2.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Package Standalone
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Package Standalone"
+          trap 'status=$?; printf "[%s] Finished: Package Standalone (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          APP_BUNDLE="$(find build -type d -name 'shield.app' -print -quit)"
+          test -n "$APP_BUNDLE"
+          test -f "$APP_BUNDLE/Contents/Info.plist"
+          test -f "$APP_BUNDLE/Contents/MacOS/shield"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" \
+            dist/packages/shield-macos-standalone.zip
+
+      - name: Upload Standalone
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-macos-standalone
+          path: dist/packages/shield-macos-standalone.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Package Factory Presets
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Package Factory Presets"
+          trap 'status=$?; printf "[%s] Finished: Package Factory Presets (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          PRESETS_ROOT="dist/Presets/Library/Audio/Presets/Helm"
+          mkdir -p "$PRESETS_ROOT"
+          cp -a patches/. "$PRESETS_ROOT/"
+          find "$PRESETS_ROOT" -name '.DS_Store' -delete
+          find "$PRESETS_ROOT" -name '.gitignore' -delete
+          cp COPYING dist/Presets/COPYING
+          cat > dist/Presets/README.txt <<'EOF'
+          shield factory presets for macOS
+
+          Copy the included Library/Audio/Presets/Helm folder to
+          /Library/Audio/Presets/Helm to install presets for all users.
+          The equivalent per-user location is ~/Library/Audio/Presets/Helm.
+          EOF
+          ditto -c -k --sequesterRsrc --keepParent dist/Presets \
+            dist/packages/shield-macos-presets.zip
+
+      - name: Upload Factory Presets
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-macos-presets
+          path: dist/packages/shield-macos-presets.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Package all macOS artifacts
+        run: |
+          echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Starting: Package all macOS artifacts"
+          trap 'status=$?; printf "[%s] Finished: Package all macOS artifacts (exit %s)\n" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$status"' EXIT
+          mkdir -p dist/all-formats
+          cp dist/packages/shield-macos-vst3.zip \
+            dist/packages/shield-macos-auv2.zip \
+            dist/packages/shield-macos-lv2.zip \
+            dist/packages/shield-macos-standalone.zip \
+            dist/packages/shield-macos-presets.zip \
+            dist/all-formats/
+          ditto -c -k --sequesterRsrc --keepParent dist/all-formats \
+            dist/packages/shield-macos-all-formats.zip
+
+      - name: Upload all macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: shield-macos-all-formats
+          path: dist/packages/shield-macos-all-formats.zip
+          if-no-files-found: error
+          retention-days: 7
