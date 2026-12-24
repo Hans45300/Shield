@@ -5,7 +5,7 @@
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
 #include "UI/bindings/UiBindingHelpers.h"
-#include "UI/items/FormantXyPad.h"
+#include "UI/items/FormantXYPad.h"
 #include "UI/items/HoverTooltipOverlay.h"
 #include "UI/items/IconToggleButton.h"
 #include "UI/items/ModulationDragOverlay.h"
