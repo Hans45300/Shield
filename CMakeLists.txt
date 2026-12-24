@@ -177,7 +177,7 @@ juce_add_binary_data(shield_assets
         resources/icon_big.png
 )
 
-shield_add_module(shield_ui "src/ui")
+shield_add_module(shield_ui "src/UI")
 shield_link_module(shield_ui PUBLIC
     shield_common
     shield_parameters
