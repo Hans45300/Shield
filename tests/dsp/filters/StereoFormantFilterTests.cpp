@@ -122,3 +122,43 @@ TEST_CASE("StereoFormantFilter - Stereo spread creates L/R divergence on upper f
     }
     REQUIRE(diffEnergy > 0.01);
 }
+TEST_CASE("StereoFormantFilter - All 4 character banks and pre-drive stay bounded and distinct", "[dsp][formant]") {
+    constexpr Sample kSr = 48000.0f;
+    constexpr std::size_t kN = 1024;
+    alignas(simd::kAlignment) std::array<Sample, kN> bufL{}, bufR{};
+
+    StereoFormantFilter filter;
+    filter.prepare(kSr);
+
+    FormantBlockParams params{};
+    params.enabled = true;
+    params.x = 0.25f;
+    params.y = 0.75f;
+    params.resonance = 0.8f;
+    params.drive = 4.5f;
+    params.mix = 1.0f;
+    params.spread = 0.5f;
+
+    std::array<Sample, 4> bankRms{};
+    const std::array<FormantMode, 4> modes = {
+        FormantMode::Vocal, FormantMode::Bass, FormantMode::Choir, FormantMode::Robot
+    };
+
+    for (std::size_t m = 0; m < modes.size(); ++m) {
+        filter.reset();
+        params.mode = modes[m];
+        fillSine(bufL.data(), kN, 350.0f, kSr);
+        bufR = bufL;
+
+        filter.processBlockStereo(params, bufL.data(), bufR.data(), kN);
+        for (std::size_t i = 0; i < kN; ++i) {
+            REQUIRE(std::isfinite(bufL[i]));
+            REQUIRE(std::isfinite(bufR[i]));
+            REQUIRE(std::abs(bufL[i]) < 1.5f);
+        }
+        bankRms[m] = computeRms(bufL.data() + 256, kN - 256);
+    }
+
+    REQUIRE(bankRms[0] != Approx(bankRms[1]).margin(1e-3f));
+    REQUIRE(bankRms[2] != Approx(bankRms[3]).margin(1e-3f));
+}

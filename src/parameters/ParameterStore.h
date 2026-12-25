@@ -396,7 +396,9 @@ private:
         registerParam(ParamId::FormantShift,     "Formant Shift",     -24.0f, 24.0f, 0.0f, DisplayMode::Semitones,  false);
         registerParam(ParamId::FormantResonance, "Formant Resonance",   0.0f,  1.0f, 0.5f, DisplayMode::Percentage, false);
         registerParam(ParamId::FormantMix,       "Formant Mix",         0.0f,  1.0f, 1.0f, DisplayMode::Percentage, false);
-        registerParam(ParamId::FormantSpread,    "Formant Spread",      0.0f,  1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::FormantSpread,  "Formant Stereo Spread", 0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::FormantMode,    "Formant Character",     0.0f, 3.0f, 0.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::FormantDrive,   "Formant Pre-Drive",     1.0f, 6.0f, 1.0f, DisplayMode::Linear,     false);
 
         // Envelope 1
         // Envelope 1 (AMP - 5 stages AHDSR)

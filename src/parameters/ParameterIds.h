@@ -109,6 +109,8 @@ enum class ParamId : std::uint16_t {
     FormantResonance,
     FormantMix,
     FormantSpread,
+    FormantMode,
+    FormantDrive,
 
     // --- Enveloppe 1 : AMP (5 étages AHDSR) ---
     Env1Attack,
@@ -386,7 +388,9 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::FormantShift:     return "formant.shift";
         case ParamId::FormantResonance: return "formant.resonance";
         case ParamId::FormantMix:       return "formant.mix";
-        case ParamId::FormantSpread:    return "formant.spread";
+        case ParamId::FormantSpread:  return "formant.spread";
+        case ParamId::FormantMode:    return "formant.mode";
+        case ParamId::FormantDrive:   return "formant.drive";
 
         case ParamId::Env1Attack:       return "env1.attack";
         case ParamId::Env1Hold:         return "env1.hold";

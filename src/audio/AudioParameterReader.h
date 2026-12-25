@@ -193,6 +193,9 @@ public:
         vp.formant.resonance  = matrix.getBlockValue(ParamId::FormantResonance, store.getBaseValue(ParamId::FormantResonance));
         vp.formant.mix        = matrix.getBlockValue(ParamId::FormantMix, store.getBaseValue(ParamId::FormantMix));
         vp.formant.spread     = matrix.getBlockValue(ParamId::FormantSpread, store.getBaseValue(ParamId::FormantSpread));
+        const auto fModeIdx   = static_cast<std::uint8_t>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(ParamId::FormantMode, store.getBaseValue(ParamId::FormantMode))), 0, 3));
+        vp.formant.mode       = static_cast<dsp::FormantMode>(fModeIdx);
+        vp.formant.drive      = matrix.getBlockValue(ParamId::FormantDrive, store.getBaseValue(ParamId::FormantDrive));
 
         return vp;
     }
