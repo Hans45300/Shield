@@ -240,3 +240,38 @@ TEST_CASE("StereoVoice - Filter cutoff spread creates L/R stereo divergence", "[
     }
     REQUIRE(diffSq > 0.5);
 }
+TEST_CASE("StereoVoice - Per-oscillator analog drift creates organic pitch variation", "[dsp][voice][osc]") {
+    constexpr Sample kSr = 48000.0f;
+    constexpr std::size_t kBlock = 512;
+
+    auto renderRun = [&](Sample driftAmt) {
+        auto voicePtr = std::make_unique<dsp::StereoVoice>();
+        auto& voice = *voicePtr;
+        voice.prepare(kSr, 1);
+        voice.noteOn(60.0f, 1.0f, true);
+
+        dsp::VoiceBlockParams p{};
+        p.oscShape.type = dsp::BaseShapeType::Saw;
+        p.oscInput.level = 0.8f;
+        p.osc1Drift = driftAmt;
+
+        alignas(simd::kAlignment) std::array<Sample, kBlock> outL{}, outR{};
+        for (int b = 0; b < 8; ++b) {
+            outL.fill(0.0f); outR.fill(0.0f);
+            voice.renderAndAccumulate(p, outL.data(), outR.data(), kBlock);
+        }
+        return outL;
+    };
+
+    const auto stable = renderRun(0.0f);
+    const auto drifted = renderRun(1.0f);
+
+    double diffSq = 0.0;
+    for (std::size_t i = 0; i < kBlock; ++i) {
+        REQUIRE(std::isfinite(drifted[i]));
+        REQUIRE(std::abs(drifted[i]) <= 1.5f);
+        const double d = static_cast<double>(drifted[i] - stable[i]);
+        diffSq += d * d;
+    }
+    REQUIRE(diffSq > 0.1);
+}

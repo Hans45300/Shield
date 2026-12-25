@@ -51,6 +51,9 @@ public:
         helpers::setupKnob(*this, store_, transposeSlider_, transposeIcon_, binding_.pitchSemis, { .bipolar = true, .interval = 1.0 });
         helpers::setupKnob(*this, store_, tuneSlider_,      tuneIcon_,      binding_.pitchCents, { .bipolar = true, .interval = 0.5 });
         helpers::setupKnob(*this, store_, pitchBendSlider_, pitchBendIcon_, binding_.pitchBendRange, { .bipolar = true, .interval = 1.0 });
+        helpers::setupKnob(*this, store_, driftSlider_, driftIcon_, binding_.drift, { .interval = 0.001 });
+
+        // Feedback sliders (amount, pitch, tune)
         helpers::setupKnob(*this, store_, feedbackAmountSlider_, feedbackAmountIcon_, binding_.feedbackAmount,
                    { .bipolar = true, .interval = 0.001 });
         helpers::setupKnob(*this, store_, feedbackTransposeSlider_, feedbackTransposeIcon_, binding_.feedbackTranspose,
@@ -89,6 +92,7 @@ public:
         helpers::syncSliderFromStore(store_, transposeSlider_,    binding_.pitchSemis);
         helpers::syncSliderFromStore(store_, tuneSlider_,         binding_.pitchCents);
         helpers::syncSliderFromStore(store_, pitchBendSlider_,    binding_.pitchBendRange);
+        helpers::syncSliderFromStore(store_, driftSlider_,        binding_.drift);
         helpers::syncSliderFromStore(store_, feedbackAmountSlider_, binding_.feedbackAmount);
         helpers::syncSliderFromStore(store_, feedbackTransposeSlider_, binding_.feedbackTranspose);
         helpers::syncSliderFromStore(store_, feedbackTuneSlider_, binding_.feedbackTune);
@@ -121,9 +125,12 @@ public:
         helpers::updateSliderModArc(store_, transposeSlider_,    binding_.pitchSemis,         modValues);
         helpers::updateSliderModArc(store_, tuneSlider_,         binding_.pitchCents,         modValues);
         helpers::updateSliderModArc(store_, pitchBendSlider_,    binding_.pitchBendRange,     modValues);
-        helpers::updateSliderModArc(store_, feedbackAmountSlider_, binding_.feedbackAmount,     modValues);
+        helpers::updateSliderModArc(store_, driftSlider_,        binding_.drift,              modValues);
+
+        helpers::updateSliderModArc(store_, feedbackAmountSlider_, binding_.feedbackAmount,   modValues);
         helpers::updateSliderModArc(store_, feedbackTransposeSlider_, binding_.feedbackTranspose, modValues);
         helpers::updateSliderModArc(store_, feedbackTuneSlider_, binding_.feedbackTune,           modValues);
+
         helpers::updateSliderModArc(store_, unisonVoicesSlider_, binding_.unisonVoices,       modValues);
         helpers::updateSliderModArc(store_, unisonDetuneSlider_, binding_.unisonDetune,       modValues);
         helpers::updateSliderModArc(store_, unisonHarmSlider_,   binding_.unisonHarmonize,    modValues);
@@ -169,9 +176,12 @@ public:
         helpers::registerSliderTooltip(store_, overlay, transposeSlider_,    binding_.pitchSemis,         fmt, "Drag: OSC Source Pitch (Semitones) | Double-click: 0 st");
         helpers::registerSliderTooltip(store_, overlay, tuneSlider_,         binding_.pitchCents,         fmt, "Drag: OSC Source Fine Tune (Cents) | Double-click: 0 ct");
         helpers::registerSliderTooltip(store_, overlay, pitchBendSlider_,    binding_.pitchBendRange,     fmt, "Drag: OSC Source Pitch Bend Range (Semitones) | Double-click: 0 st");
+        helpers::registerSliderTooltip(store_, overlay, driftSlider_,        binding_.drift,              fmt, "Drag: Analog Thermal Pitch Drift | Double-click: 0%");
+
         helpers::registerSliderTooltip(store_, overlay, feedbackAmountSlider_, binding_.feedbackAmount, fmt, "Drag: OSC Feedback Amount (-100% .. +100%) | Double-click: 0%");
         helpers::registerSliderTooltip(store_, overlay, feedbackTransposeSlider_, binding_.feedbackTranspose, fmt, "Drag: OSC Feedback Pitch (Semitones) | Double-click: 0 st");
         helpers::registerSliderTooltip(store_, overlay, feedbackTuneSlider_, binding_.feedbackTune, fmt, "Drag: OSC Feedback Fine Tune (Cents) | Double-click: 0 ct");
+
         helpers::registerSliderTooltip(store_, overlay, unisonVoicesSlider_, binding_.unisonVoices,       fmt, "Drag: Unison Voices (1..8) | Double-click: 1");
         helpers::registerSliderTooltip(store_, overlay, unisonDetuneSlider_, binding_.unisonDetune,       fmt, "Drag: Unison Stereo Detune | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, unisonHarmSlider_,   binding_.unisonHarmonize,    fmt, "Drag: Unison Harmonic Spread | Double-click: 0%");
@@ -267,6 +277,7 @@ public:
         placeGroupCell(pitchInner.removeFromLeft(pitchColW), transposeSlider_, transposeIcon_);
         placeGroupCell(pitchInner.removeFromLeft(pitchColW), tuneSlider_,      tuneIcon_);
         placeGroupCell(pitchInner.removeFromLeft(pitchColW), pitchBendSlider_, pitchBendIcon_);
+        placeGroupCell(pitchInner, driftSlider_, driftIcon_);
 
         auto unisonInner = unisonGroupBounds_.withTrimmedTop(juce::jmax(13, halfH / 6)).reduced(2, 2);
         const int uniColW = unisonInner.getWidth() / 4;
@@ -310,7 +321,7 @@ private:
     juce::Slider bendSlider_, foldSlider_, foldOffsetSlider_, shapeParamSlider_, slewSlider_;
     juce::Slider phaseSlider_, stretchSlider_, skewSlider_, rectifySlider_;
     juce::Slider unisonVoicesSlider_, unisonDetuneSlider_, unisonHarmSlider_, unisonSpreadSlider_;
-    juce::Slider transposeSlider_, tuneSlider_, pitchBendSlider_;
+    juce::Slider transposeSlider_, tuneSlider_, pitchBendSlider_, driftSlider_;
     juce::Slider feedbackAmountSlider_, feedbackTransposeSlider_, feedbackTuneSlider_;
 
     SilkscreenIcon bendIcon_{ KnobIconType::Bend };
@@ -326,6 +337,8 @@ private:
     SilkscreenIcon transposeIcon_{ KnobIconType::Transpose };
     SilkscreenIcon tuneIcon_{ KnobIconType::Tune };
     SilkscreenIcon pitchBendIcon_{ KnobIconType::PitchBend };
+    SilkscreenIcon driftIcon_{ KnobIconType::OscDrift };
+
     SilkscreenIcon feedbackAmountIcon_{ KnobIconType::Level };
     SilkscreenIcon feedbackTransposeIcon_{ KnobIconType::Transpose };
     SilkscreenIcon feedbackTuneIcon_{ KnobIconType::Tune };

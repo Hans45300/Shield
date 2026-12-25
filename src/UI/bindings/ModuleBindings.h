@@ -117,6 +117,7 @@ struct OscillatorBinding {
     params::ParamId feedbackAmount;
     params::ParamId feedbackTranspose;
     params::ParamId feedbackTune;
+    params::ParamId drift;
 
     static constexpr OscillatorBinding forOsc1() noexcept {
         return {
@@ -134,7 +135,8 @@ struct OscillatorBinding {
             params::ParamId::Osc1PitchBendRange,
             params::ParamId::Osc1FeedbackAmount,
             params::ParamId::Osc1FeedbackTranspose,
-            params::ParamId::Osc1FeedbackTune
+            params::ParamId::Osc1FeedbackTune,
+            params::ParamId::Osc1Drift
         };
     }
 
@@ -154,7 +156,8 @@ struct OscillatorBinding {
             params::ParamId::Osc2PitchBendRange,
             params::ParamId::Osc2FeedbackAmount,
             params::ParamId::Osc2FeedbackTranspose,
-            params::ParamId::Osc2FeedbackTune
+            params::ParamId::Osc2FeedbackTune,
+            params::ParamId::Osc2Drift
         };
     }
 };
@@ -173,6 +176,8 @@ struct SubBinding {
     params::ParamId feedbackAmount;
     params::ParamId feedbackTranspose;
     params::ParamId feedbackTune;
+    params::ParamId pitchBendRange;
+    params::ParamId drift;
 
     static constexpr SubBinding forSub() noexcept {
         return {
@@ -188,7 +193,9 @@ struct SubBinding {
             params::ParamId::SubPan,
             params::ParamId::SubFeedbackAmount,
             params::ParamId::SubFeedbackTranspose,
-            params::ParamId::SubFeedbackTune
+            params::ParamId::SubFeedbackTune,
+            params::ParamId::SubPitchBendRange,
+            params::ParamId::SubDrift
         };
     }
 };

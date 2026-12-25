@@ -190,8 +190,10 @@ public:
         clearAlignedBuffer(alignedOutL, numSamples);
         clearAlignedBuffer(alignedOutR, numSamples);
 
-        const std::array<params::ParamId, 2> pitchBendRangeIds = {
-            params::ParamId::Osc1PitchBendRange, params::ParamId::Osc2PitchBendRange
+        const std::array<params::ParamId, 3> pitchBendRangeIds = {
+            params::ParamId::Osc1PitchBendRange,
+            params::ParamId::Osc2PitchBendRange,
+            params::ParamId::SubPitchBendRange
         };
 
         std::array<const Sample*, mod::kNumEnvelopes> envPtrs{};
@@ -288,6 +290,7 @@ public:
             };
             applyPitchBend(voiceParams.oscInput, 0);
             applyPitchBend(voiceParams.osc2Input, 1);
+            applyPitchBend(voiceParams.subInput, 2);
             voices_[v].renderAndAccumulate(voiceParams, alignedOutL, alignedOutR, numSamples);
 
             if (!envs_[v][0].isActive()) {
@@ -469,7 +472,7 @@ private:
     alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, mod::kNumEnvelopes> envBuffers_{};
     alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, mod::kTotalLfos> lfoBuffers_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> filterCutoffScratch_{};
-    alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, 2> pitchBendScratch_{};
+    alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, 3> pitchBendScratch_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
@@ -485,7 +488,7 @@ private:
     std::array<std::array<mod::AdvancedLfoParams, mod::kNumPolyLfos>, kMaxPolyphony> polyLfoTriggerParams_{};
     mod::ModulationMatrix modMatrix_{};
     dsp::ParameterSmoother masterGainSmoother_{};
-    std::array<std::array<dsp::ParameterSmoother, 2>, kMaxPolyphony> pitchBendSmoothers_{};
+    std::array<std::array<dsp::ParameterSmoother, 3>, kMaxPolyphony> pitchBendSmoothers_{};
     bool masterGainInitialized_{ false };
 
     dsp::MasterEffectsRack fxRack_{};

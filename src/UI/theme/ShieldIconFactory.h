@@ -57,7 +57,8 @@ enum class KnobIconType {
     FxTapeMod,
     FxLowCut,
     FxAttack,
-    FxStereoLink
+    FxStereoLink,
+    OscDrift
 };
 
 struct ShieldIconFactory {
@@ -405,6 +406,12 @@ struct ShieldIconFactory {
             case KnobIconType::FxStereoLink:
                 p.addRoundedRectangle(0.12f, 0.34f, 0.44f, 0.32f, 0.14f);
                 p.addRoundedRectangle(0.44f, 0.34f, 0.44f, 0.32f, 0.14f);
+                break;
+
+            case KnobIconType::OscDrift:
+                p.startNewSubPath(0.08f, 0.55f);
+                p.cubicTo(0.28f, 0.15f, 0.44f, 0.85f, 0.62f, 0.35f);
+                p.quadraticTo(0.76f, 0.12f, 0.92f, 0.48f);
                 break;
 
             }

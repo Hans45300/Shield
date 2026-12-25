@@ -113,6 +113,7 @@ public:
             ParamId::Osc1UnisonSpread, ParamId::Osc1Rectify, ParamId::Osc1Level, ParamId::Osc1Pan);
         vp.oscShape = osc1.shape; vp.oscEdgeSlew = osc1.edgeSlew; vp.oscInput = osc1.input; vp.pan = osc1.pan;
         vp.oscPitchCentsMod = matrix.getBuffer(ParamId::Osc1PitchCents);
+        vp.osc1Drift = matrix.getBlockValue(ParamId::Osc1Drift, store.getBaseValue(ParamId::Osc1Drift));
 
         const auto osc2 = readOsc(store, matrix,
             ParamId::Osc2Shape, ParamId::Osc2ShapeParam, ParamId::Osc2EdgeSlew,
@@ -123,6 +124,7 @@ public:
             ParamId::Osc2UnisonSpread, ParamId::Osc2Rectify, ParamId::Osc2Level, ParamId::Osc2Pan);
         vp.osc2Shape = osc2.shape; vp.osc2EdgeSlew = osc2.edgeSlew; vp.osc2Input = osc2.input; vp.osc2Pan = osc2.pan;
         vp.osc2PitchCentsMod = matrix.getBuffer(ParamId::Osc2PitchCents);
+        vp.osc2Drift = matrix.getBlockValue(ParamId::Osc2Drift, store.getBaseValue(ParamId::Osc2Drift));
 
         const auto sub = readOsc(store, matrix,
             ParamId::SubShape, ParamId::SubShapeParam, ParamId::SubEdgeSlew,
@@ -136,6 +138,7 @@ public:
         vp.subInput.pitchSemis = octDown ? static_cast<Sample>(-24.0) : static_cast<Sample>(-12.0);
         vp.subInput.pitchCents = static_cast<Sample>(0.0);
         vp.subInput.pitchModSemis = nullptr;
+        vp.subDrift = matrix.getBlockValue(ParamId::SubDrift, store.getBaseValue(ParamId::SubDrift));
 
         const auto readFeedback = [&](ParamId amountId, ParamId transposeId, ParamId tuneId) noexcept {
             return dsp::OscillatorFeedbackParams{

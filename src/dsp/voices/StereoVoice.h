@@ -20,17 +20,20 @@ struct VoiceBlockParams {
     Sample oscEdgeSlew{ static_cast<Sample>(0.0) };
     OscillatorBlockInput oscInput{};
     const Sample* oscPitchCentsMod{ nullptr };
+    Sample osc1Drift{ 0.0f };
 
     BaseShapeParams osc2Shape{};
     Sample osc2EdgeSlew{ static_cast<Sample>(0.0) };
     OscillatorBlockInput osc2Input{};
     const Sample* osc2PitchCentsMod{ nullptr };
     Sample osc2Pan{ static_cast<Sample>(0.0) };
+    Sample osc2Drift{ 0.0f };
 
     BaseShapeParams subShape{};
     Sample subEdgeSlew{ static_cast<Sample>(0.0) };
     OscillatorBlockInput subInput{};
     Sample subPan{ static_cast<Sample>(0.0) };
+    Sample subDrift{ 0.0f };
 
     OscModParams oscMod{};
     std::array<OscillatorFeedbackParams, 3> oscillatorFeedback{};
@@ -75,7 +78,7 @@ public:
         velocitySlewCoeff_ = static_cast<Sample>(1.0) -
                              std::exp(static_cast<Sample>(-1.0) /
                                       (sampleRate_ * static_cast<Sample>(0.005)));
-        oscBank_.prepare(sampleRate_);
+        oscBank_.prepare(sampleRate_, voiceIndex);
         noiseGen_.prepare(sampleRate_, 0xB015E000ULL + static_cast<std::uint64_t>(voiceIndex) * 6151ULL);
         filterL_.prepare(sampleRate_);
         filterR_.prepare(sampleRate_);
@@ -155,6 +158,7 @@ public:
                         params.osc2Shape, params.osc2EdgeSlew, osc2Input, params.osc2Pan,
                         params.subShape,  params.subEdgeSlew,  params.subInput,  params.subPan,
                         params.oscMod, params.oscillatorFeedback,
+                        { params.osc1Drift, params.osc2Drift, params.subDrift },
                         voiceBufL_.data(), voiceBufR_.data(), numSamples);
 
         // 2. Bruit

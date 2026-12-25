@@ -319,6 +319,7 @@ private:
         registerParam(ParamId::Osc1UnisonDetune,    "Osc 1 Unison Detune",     0.0f, 1.0f, 0.2f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc1UnisonHarmonize, "Osc 1 Unison Harmonize",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc1UnisonSpread, "Osc 1 Unison Spread", 0.0f, 1.0f, 0.85f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Osc1Drift,         "Osc 1 Analog Drift",    0.0f,  1.0f, 0.0f, DisplayMode::Percentage, false);
 
         // Oscillator 2
         registerParam(ParamId::Osc2Shape,           "Osc 2 Shape",            0.0f, 12.0f,    1.0f,   DisplayMode::Choice,      false);
@@ -340,6 +341,7 @@ private:
         registerParam(ParamId::Osc2UnisonDetune,    "Osc 2 Unison Detune",    0.0f, 1.0f,     0.2f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc2UnisonHarmonize, "Osc 2 Unison Harmonize", 0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::Osc2UnisonSpread, "Osc 2 Unison Spread", 0.0f, 1.0f, 0.85f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Osc2Drift,         "Osc 2 Analog Drift",    0.0f,  1.0f, 0.0f, DisplayMode::Percentage, false);
 
         // Sub Oscillator
         registerParam(ParamId::SubShape,           "Sub Shape",            0.0f,  12.0f,  0.0f,   DisplayMode::Choice,      false);
@@ -359,6 +361,8 @@ private:
         registerParam(ParamId::SubOctaveDown,      "Sub -2 Octaves",       0.0f,   1.0f,  0.0f,   DisplayMode::Toggle,      false);
         registerParam(ParamId::SubLevel,           "Sub Level",            0.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
         registerParam(ParamId::SubPan,             "Sub Pan",             -1.0f,   1.0f,  0.0f,   DisplayMode::Percentage,  false);
+        registerParam(ParamId::SubPitchBendRange, "Sub Pitch Bend Range", -24.0f, 24.0f, 2.0f, DisplayMode::Semitones,  false);
+        registerParam(ParamId::SubDrift,          "Sub Analog Drift",      0.0f,  1.0f, 0.0f, DisplayMode::Percentage, false);
 
         registerParam(ParamId::OscModSource,    "Osc Mod Source",     0.0f, 1.0f, 0.0f, DisplayMode::Choice,     false);
         registerParam(ParamId::OscModFmMode,    "Osc Mod FM Mode",    0.0f, 2.0f, 0.0f, DisplayMode::Choice,     false);
