@@ -46,7 +46,18 @@ enum class KnobIconType {
     Fuzz,
     BbdVintage,
     Diffusion,
-    PunchFet
+    PunchFet,
+    DistTube,
+    DistTape,
+    DistDiode,
+    DistHardClip,
+    DistBitcrush,
+    FxBias,
+    FxStereoSpread,
+    FxTapeMod,
+    FxLowCut,
+    FxAttack,
+    FxStereoLink
 };
 
 struct ShieldIconFactory {
@@ -317,19 +328,84 @@ struct ShieldIconFactory {
                 p.lineTo(0.92f, 0.35f);
                 break;
 
-         case KnobIconType::Diffusion:
-             p.startNewSubPath(0.10f, 0.50f); p.lineTo(0.32f, 0.50f);
-             p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.62f, 0.22f); p.lineTo(0.92f, 0.16f);
-             p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.65f, 0.50f); p.lineTo(0.92f, 0.50f);
-             p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.62f, 0.78f); p.lineTo(0.92f, 0.84f);
-             break;
+            case KnobIconType::Diffusion:
+                p.startNewSubPath(0.10f, 0.50f); p.lineTo(0.32f, 0.50f);
+                p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.62f, 0.22f); p.lineTo(0.92f, 0.16f);
+                p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.65f, 0.50f); p.lineTo(0.92f, 0.50f);
+                p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.62f, 0.78f); p.lineTo(0.92f, 0.84f);
+                break;
 
-         case KnobIconType::PunchFet:
-             p.startNewSubPath(0.10f, 0.80f);
-             p.lineTo(0.26f, 0.14f);
-             p.lineTo(0.45f, 0.42f);
-             p.lineTo(0.90f, 0.42f);
-             break;
+            case KnobIconType::PunchFet:
+                p.startNewSubPath(0.10f, 0.80f);
+                p.lineTo(0.26f, 0.14f);
+                p.lineTo(0.45f, 0.42f);
+                p.lineTo(0.90f, 0.42f);
+                break;
+
+            case KnobIconType::DistTube:
+                p.startNewSubPath(0.1f, 0.8f);
+                p.quadraticTo(0.45f, 0.2f, 0.9f, 0.2f);
+                break;
+
+            case KnobIconType::DistTape:
+                p.startNewSubPath(0.1f, 0.82f);
+                p.cubicTo(0.35f, 0.72f, 0.55f, 0.25f, 0.9f, 0.22f);
+                break;
+
+            case KnobIconType::DistDiode:
+                p.startNewSubPath(0.1f, 0.85f);
+                p.lineTo(0.45f, 0.55f);
+                p.quadraticTo(0.6f, 0.25f, 0.9f, 0.25f);
+                break;
+
+            case KnobIconType::DistHardClip:
+                p.startNewSubPath(0.1f, 0.8f);
+                p.lineTo(0.35f, 0.2f);
+                p.lineTo(0.9f, 0.2f);
+                break;
+
+            case KnobIconType::DistBitcrush:
+                p.startNewSubPath(0.1f, 0.8f);
+                p.lineTo(0.35f, 0.2f);
+                p.lineTo(0.35f, 0.6f);
+                p.lineTo(0.75f, 0.6f);
+                p.lineTo(0.75f, 0.2f);
+                break;
+
+            case KnobIconType::FxBias:
+                p.startNewSubPath(0.10f, 0.65f); p.lineTo(0.90f, 0.65f);
+                p.startNewSubPath(0.15f, 0.65f); p.quadraticTo(0.35f, 0.12f, 0.55f, 0.65f);
+                p.quadraticTo(0.72f, 0.88f, 0.88f, 0.65f);
+                break;
+
+            case KnobIconType::FxStereoSpread:
+                p.addEllipse(0.15f, 0.25f, 0.45f, 0.50f);
+                p.addEllipse(0.40f, 0.25f, 0.45f, 0.50f);
+                break;
+
+            case KnobIconType::FxTapeMod:
+                p.startNewSubPath(0.08f, 0.50f);
+                p.quadraticTo(0.20f, 0.15f, 0.32f, 0.50f);
+                p.quadraticTo(0.45f, 0.85f, 0.58f, 0.50f);
+                p.quadraticTo(0.74f, 0.22f, 0.92f, 0.50f);
+                break;
+
+            case KnobIconType::FxLowCut:
+                p.startNewSubPath(0.10f, 0.90f);
+                p.lineTo(0.45f, 0.25f);
+                p.lineTo(0.90f, 0.25f);
+                break;
+
+            case KnobIconType::FxAttack:
+                p.startNewSubPath(0.10f, 0.85f);
+                p.lineTo(0.38f, 0.15f);
+                p.lineTo(0.90f, 0.55f);
+                break;
+
+            case KnobIconType::FxStereoLink:
+                p.addRoundedRectangle(0.12f, 0.34f, 0.44f, 0.32f, 0.14f);
+                p.addRoundedRectangle(0.44f, 0.34f, 0.44f, 0.32f, 0.14f);
+                break;
 
             }
 

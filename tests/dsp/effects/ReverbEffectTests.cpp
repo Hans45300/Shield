@@ -118,3 +118,42 @@ TEST_CASE("ReverbEffect - Cathedral and Bloom modes produce distinct long and di
     }
 }
 
+TEST_CASE("ReverbEffect - Low-cut high-pass attenuates low-frequency energy in reverb tail", "[dsp][effects][reverb]") {
+    constexpr Sample kSr = 48000.0f;
+    constexpr std::size_t kBlock = 512;
+
+    ReverbEffect rev;
+    rev.prepare(kSr);
+
+    ReverbParams p{};
+    p.enabled = true;
+    p.mode = ReverbMode::Hall;
+    p.size = 0.85f;
+    p.preDelaySec = 0.005f;
+    p.damping = 0.2f;
+    p.width = 1.0f;
+    p.mix = 1.0f;
+
+    auto renderLowFreqTail = [&](Sample lowCutHz) {
+        rev.reset();
+        p.lowCutHz = lowCutHz;
+        std::array<Sample, kBlock> bufL{}, bufR{};
+        for (int b = 0; b < 12; ++b) {
+            for (std::size_t i = 0; i < kBlock; ++i) {
+                const Sample s = (b < 4)
+                    ? 0.7f * std::sin(2.0f * 3.14159265f * 65.0f * static_cast<Sample>(b * kBlock + i) / kSr)
+                    : 0.0f;
+                bufL[i] = s;
+                bufR[i] = s;
+            }
+            rev.processBlock(p, bufL.data(), bufR.data(), kBlock);
+        }
+        return computeRms(bufL.data(), kBlock);
+    };
+
+    const Sample rmsFullBass = renderLowFreqTail(20.0f);
+    const Sample rmsHighCut = renderLowFreqTail(550.0f);
+
+    REQUIRE(rmsFullBass > 0.01f);
+    REQUIRE(rmsHighCut < rmsFullBass * 0.45f);
+}

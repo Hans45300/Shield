@@ -209,6 +209,7 @@ public:
         fx.distortion.drive   = val(ParamId::FxDistDrive);
         fx.distortion.toneHz  = val(ParamId::FxDistTone);
         fx.distortion.mix     = val(ParamId::FxDistMix);
+        fx.distortion.bias = val(ParamId::FxDistBias);
 
         fx.chorus.enabled  = (val(ParamId::FxChorusEnabled) >= 0.5f);
         fx.chorus.mode     = static_cast<dsp::ChorusMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxChorusMode)), 0, 6));
@@ -216,6 +217,7 @@ public:
         fx.chorus.depth    = val(ParamId::FxChorusDepth);
         fx.chorus.feedback = val(ParamId::FxChorusFeedback);
         fx.chorus.mix      = val(ParamId::FxChorusMix);
+        fx.chorus.spread = val(ParamId::FxChorusSpread);
 
         fx.delay.enabled   = (val(ParamId::FxDelayEnabled) >= 0.5f);
         fx.delay.mode      = static_cast<dsp::DelayMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxDelayMode)), 0, 5));
@@ -226,6 +228,7 @@ public:
         fx.delay.toneHz    = val(ParamId::FxDelayTone);
         fx.delay.mix       = val(ParamId::FxDelayMix);
         fx.delay.bpm       = bpm;
+        fx.delay.modDepth = val(ParamId::FxDelayMod);
 
         fx.reverb.enabled     = (val(ParamId::FxReverbEnabled) >= 0.5f);
         fx.reverb.mode        = static_cast<dsp::ReverbMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxReverbMode)), 0, 5));
@@ -234,6 +237,7 @@ public:
         fx.reverb.damping     = val(ParamId::FxReverbDamping);
         fx.reverb.width       = val(ParamId::FxReverbWidth);
         fx.reverb.mix         = val(ParamId::FxReverbMix);
+        fx.reverb.lowCutHz = val(ParamId::FxReverbLowCut);
 
         fx.compressor.enabled     = (val(ParamId::FxCompEnabled) >= 0.5f);
         fx.compressor.mode        = static_cast<dsp::CompressorMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxCompMode)), 0, 3));
@@ -241,12 +245,15 @@ public:
         fx.compressor.ratio       = val(ParamId::FxCompRatio);
         fx.compressor.makeupDb    = val(ParamId::FxCompMakeup);
         fx.compressor.mix         = val(ParamId::FxCompMix);
+        fx.compressor.attackMs = val(ParamId::FxCompAttack);
 
         fx.limiter.enabled     = (val(ParamId::FxLimiterEnabled) >= 0.5f);
         fx.limiter.mode        = static_cast<dsp::LimiterMode>(std::clamp<int>(static_cast<int>(val(ParamId::FxLimiterMode)), 0, 2));
         fx.limiter.thresholdDb = val(ParamId::FxLimiterThreshold);
         fx.limiter.ceilingDb   = val(ParamId::FxLimiterCeiling);
         fx.limiter.releaseSec  = val(ParamId::FxLimiterRelease);
+        fx.limiter.stereoLink = val(ParamId::FxLimiterStereoLink);
+
         return fx;
     }
 

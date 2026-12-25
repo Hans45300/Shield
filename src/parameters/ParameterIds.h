@@ -208,6 +208,7 @@ enum class ParamId : std::uint16_t {
     FxReverbEnabled, FxReverbMode, FxReverbSize, FxReverbPreDelay, FxReverbDamping, FxReverbWidth, FxReverbMix,
     FxCompEnabled, FxCompMode, FxCompThreshold, FxCompRatio, FxCompMakeup, FxCompMix,
     FxLimiterEnabled, FxLimiterMode, FxLimiterThreshold, FxLimiterCeiling, FxLimiterRelease,
+    FxDistBias, FxChorusSpread, FxDelayMod, FxReverbLowCut, FxCompAttack, FxLimiterStereoLink,
 
     Osc1FeedbackAmount, Osc1FeedbackTranspose, Osc1FeedbackTune,
     Osc2FeedbackAmount, Osc2FeedbackTranspose, Osc2FeedbackTune,
@@ -432,11 +433,13 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::VoiceMode: return "engine.voice_mode";
 
         case ParamId::FxRoutingOrder:     return "fx.routing.order";
+
         case ParamId::FxDistEnabled:      return "fx.dist.enabled";
         case ParamId::FxDistMode:         return "fx.dist.mode";
         case ParamId::FxDistDrive:        return "fx.dist.drive";
         case ParamId::FxDistTone:         return "fx.dist.tone";
         case ParamId::FxDistMix:          return "fx.dist.mix";
+        case ParamId::FxDistBias:         return "fx.dist.bias";
 
         case ParamId::FxChorusEnabled:    return "fx.chorus.enabled";
         case ParamId::FxChorusMode:       return "fx.chorus.mode";
@@ -444,8 +447,10 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::FxChorusDepth:      return "fx.chorus.depth";
         case ParamId::FxChorusFeedback:   return "fx.chorus.feedback";
         case ParamId::FxChorusMix:        return "fx.chorus.mix";
+        case ParamId::FxChorusSpread:     return "fx.chorus.spread";
 
         case ParamId::FxDelayEnabled:     return "fx.delay.enabled";
+        case ParamId::FxDelayMod:         return "fx.delay.mod";
         case ParamId::FxDelayMode:        return "fx.delay.mode";
         case ParamId::FxDelaySync:        return "fx.delay.sync";
         case ParamId::FxDelayTimeMs:      return "fx.delay.time_ms";
@@ -461,6 +466,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::FxReverbDamping:    return "fx.reverb.damping";
         case ParamId::FxReverbWidth:      return "fx.reverb.width";
         case ParamId::FxReverbMix:        return "fx.reverb.mix";
+        case ParamId::FxReverbLowCut:     return "fx.reverb.low_cut";
 
         case ParamId::FxCompEnabled:      return "fx.comp.enabled";
         case ParamId::FxCompMode:         return "fx.comp.mode";
@@ -468,12 +474,14 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::FxCompRatio:        return "fx.comp.ratio";
         case ParamId::FxCompMakeup:       return "fx.comp.makeup";
         case ParamId::FxCompMix:          return "fx.comp.mix";
+        case ParamId::FxCompAttack:       return "fx.comp.attack";
 
         case ParamId::FxLimiterEnabled:   return "fx.limiter.enabled";
         case ParamId::FxLimiterMode:      return "fx.limiter.mode";
         case ParamId::FxLimiterThreshold: return "fx.limiter.threshold";
         case ParamId::FxLimiterCeiling:   return "fx.limiter.ceiling";
         case ParamId::FxLimiterRelease:   return "fx.limiter.release";
+        case ParamId::FxLimiterStereoLink:return "fx.limiter.stereo_link";
 
         case ParamId::Osc1FeedbackAmount:    return "osc1.feedback_amount";
         case ParamId::Osc1FeedbackTranspose: return "osc1.feedback_transpose";

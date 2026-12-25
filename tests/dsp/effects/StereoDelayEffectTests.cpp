@@ -80,3 +80,46 @@ TEST_CASE("StereoDelayEffect - All 5 modes produce clean delayed echoes with pol
     REQUIRE(energyR_at_30ms > 0.05);
     REQUIRE(energyL_at_30ms < 1e-4);
 }
+TEST_CASE("StereoDelayEffect - Modulation depth introduces pitch drift on standard delay modes", "[dsp][effects][delay]") {
+    constexpr Sample kSr = 48000.0f;
+    constexpr std::size_t kBlock = 512;
+
+    auto delayPtr = std::make_unique<StereoDelayEffect>();
+    auto& delay = *delayPtr;
+    delay.prepare(kSr);
+
+    DelayParams p{};
+    p.enabled = true;
+    p.mode = DelayMode::Stereo;
+    p.tempoSync = false;
+    p.timeMs = 20.0f;
+    p.feedback = 0.0f;
+    p.toneHz = 12000.0f;
+    p.mix = 1.0f;
+
+    auto renderWithMod = [&](Sample modVal) {
+        delay.reset();
+        p.modDepth = modVal;
+        std::array<Sample, kBlock> bufL{}, bufR{};
+        for (int b = 0; b < 6; ++b) {
+            for (std::size_t i = 0; i < kBlock; ++i) {
+                const Sample s = 0.6f * std::sin(2.0f * 3.14159265f * 880.0f * static_cast<Sample>(b * kBlock + i) / kSr);
+                bufL[i] = s;
+                bufR[i] = s;
+            }
+            delay.processBlock(p, bufL.data(), bufR.data(), kBlock);
+        }
+        return bufL;
+    };
+
+    const auto clean = renderWithMod(0.0f);
+    const auto modulated = renderWithMod(1.0f);
+
+    double diffSq = 0.0;
+    for (std::size_t i = 0; i < kBlock; ++i) {
+        REQUIRE(std::isfinite(modulated[i]));
+        const double d = static_cast<double>(modulated[i] - clean[i]);
+        diffSq += d * d;
+    }
+    REQUIRE(diffSq > 0.5);
+}

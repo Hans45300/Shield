@@ -210,6 +210,7 @@ endif()
 
 juce_add_plugin(Shield
     COMPANY_NAME "Marc Scheffer"
+    BUNDLE_ID "com.MarcScheffer.Shield"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
@@ -218,7 +219,7 @@ juce_add_plugin(Shield
     COPY_PLUGIN_AFTER_BUILD ${SHIELD_COPY_PLUGIN}
     PLUGIN_MANUFACTURER_CODE Shld
     PLUGIN_CODE Shd1
-    LV2URI "https://github.com/Hans45300/Shield"
+    LV2URI "https://github.com"
     FORMATS ${SHIELD_PLUGIN_FORMATS}
     PRODUCT_NAME "Shield"
     ICON_BIG   "${CMAKE_CURRENT_SOURCE_DIR}/resources/icon_big.png"
