@@ -18,6 +18,10 @@
 namespace shield::ui {
 
 namespace fx_detail {
+inline int headerHeight(juce::Rectangle<int> bounds) noexcept {
+    return juce::jmax(16, bounds.getHeight() / 6);
+}
+
 inline void drawPanelFrame(juce::Graphics& g, juce::Rectangle<int> bounds, const juce::String& title, bool enabled) {
     const auto& c = theme::current();
     const auto b = bounds.toFloat();
@@ -26,10 +30,11 @@ inline void drawPanelFrame(juce::Graphics& g, juce::Rectangle<int> bounds, const
     g.setColour(enabled ? c.borderMid : c.borderSubtle);
     g.drawRoundedRectangle(b, 7.0f, 1.0f);
 
+    const int h = headerHeight(bounds);
     const float titleFont = juce::jlimit(9.5f, 15.0f, static_cast<float>(bounds.getHeight()) * 0.095f);
     g.setColour(enabled ? c.accentCyan : c.textMuted);
     g.setFont(juce::FontOptions(titleFont, juce::Font::bold));
-    g.drawText(title, 32, 3, 89, juce::jmax(15, bounds.getHeight() / 6), juce::Justification::centredLeft);
+    g.drawText(title, 32, 3, 89, h, juce::Justification::centredLeft);
 }
 
 inline void drawGainReductionMeter(juce::Graphics& g, juce::Rectangle<int> bounds, float gainReductionDb) {
@@ -83,8 +88,8 @@ public:
 
 private:
     bool isInTitleZone(juce::Point<int> pt) const noexcept {
-        const int headerH = juce::jmax(16, owner_.getHeight() / 6);
-        return pt.y >= 0 && pt.y <= headerH + 2 && pt.x >= 30 && pt.x <= juce::jmin(115, owner_.getWidth() - 62);
+        const int h = headerHeight(owner_.getLocalBounds());
+        return pt.y >= 0 && pt.y <= h + 2 && pt.x >= 30 && pt.x <= juce::jmin(115, owner_.getWidth() - 62);
     }
     juce::Component& owner_;
     FxTitleDragCallbacks cb_;
@@ -92,16 +97,18 @@ private:
 };
 
 inline void layoutHeaderAndKnobs(juce::Rectangle<int> localBounds, IconToggleButton& powerBtn,
-                                 juce::Component* modeComp, int modeWidth,
+                                 IconChoiceBar* modeBar,
                                  std::initializer_list<std::pair<juce::Slider*, SilkscreenIcon*>> knobs,
                                  int bottomReservedHeight = 0) {
     const int pad = juce::jmax(3, localBounds.getHeight() / 28);
     auto area = localBounds.reduced(pad);
-    const int headerH = juce::jmax(16, localBounds.getHeight() / 6);
-    auto header = area.removeFromTop(headerH);
-    powerBtn.setBounds(header.removeFromLeft(headerH).reduced(1));
-    if (modeComp != nullptr) {
-        modeComp->setBounds(header.removeFromRight(juce::jmin(header.getWidth() - 45, modeWidth)));
+    const int h = headerHeight(localBounds);
+    auto header = area.removeFromTop(h);
+    powerBtn.setBounds(header.removeFromLeft(h).reduced(1));
+    if (modeBar != nullptr) {
+        const int targetW = modeBar->getItemCount() * h;
+        const int maxAvailW = juce::jmax(h, header.getWidth() - 45);
+        modeBar->setBounds(header.removeFromRight(juce::jmin(maxAvailW, targetW)));
     }
     area.removeFromTop(pad);
     if (bottomReservedHeight > 0) area.removeFromBottom(bottomReservedHeight);
@@ -115,49 +122,6 @@ inline void layoutHeaderAndKnobs(juce::Rectangle<int> localBounds, IconToggleBut
         const int sz = helpers::knobDiameter(*slider, true);
         slider->setBounds(col.withSizeKeepingCentre(sz, sz));
     }
-
-    struct FxTitleDragCallbacks {
-        std::function<void(int screenX)> onDragStart;
-        std::function<void(int screenX)> onDragMove;
-        std::function<void()> onDragEnd;
-    };
-
-    class FxTitleDragListener final : public juce::MouseListener {
-    public:
-        FxTitleDragListener(juce::Component& owner, FxTitleDragCallbacks cb)
-            : owner_(owner), cb_(std::move(cb)) {
-            owner_.addMouseListener(this, false);
-        }
-        ~FxTitleDragListener() override { owner_.removeMouseListener(this); }
-
-        void mouseMove(const juce::MouseEvent& e) override {
-            owner_.setMouseCursor(isInTitleZone(e.getPosition()) ? juce::MouseCursor::DraggingHandCursor : juce::MouseCursor::NormalCursor);
-        }
-        void mouseDown(const juce::MouseEvent& e) override {
-            if (e.mods.isLeftButtonDown() && isInTitleZone(e.getPosition())) {
-                dragging_ = true;
-                if (cb_.onDragStart) cb_.onDragStart(e.getScreenX());
-            }
-        }
-        void mouseDrag(const juce::MouseEvent& e) override {
-            if (dragging_ && cb_.onDragMove) cb_.onDragMove(e.getScreenX());
-        }
-        void mouseUp(const juce::MouseEvent&) override {
-            if (dragging_) {
-                dragging_ = false;
-                if (cb_.onDragEnd) cb_.onDragEnd();
-            }
-        }
-
-    private:
-        bool isInTitleZone(juce::Point<int> pt) const noexcept {
-            const int headerH = juce::jmax(16, owner_.getHeight() / 6);
-            return pt.y >= 0 && pt.y <= headerH + 2 && pt.x >= 24 && pt.x <= juce::jmin(115, owner_.getWidth() - 62);
-        }
-        juce::Component& owner_;
-        FxTitleDragCallbacks cb_;
-        bool dragging_{ false };
-    };
 }
 } // namespace fx_detail
 class DistortionPanel : public juce::Component {
@@ -176,6 +140,7 @@ public:
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         modeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::FxDistMode)]));
     }
+
     void syncFromStore() {
         powerBtn_.setToggleState(store_.getBaseValue(params::ParamId::FxDistEnabled) >= 0.5f, juce::dontSendNotification);
         modeBar_.repaint();
@@ -184,16 +149,19 @@ public:
         helpers::syncSliderFromStore(store_, mixSlider_,   params::ParamId::FxDistMix);
         repaint();
     }
+
     void updateModArcs(const std::array<Sample, params::kNumParameters>& m) {
         helpers::updateSliderModArc(store_, driveSlider_, params::ParamId::FxDistDrive, m);
         helpers::updateSliderModArc(store_, toneSlider_,  params::ParamId::FxDistTone,  m);
         helpers::updateSliderModArc(store_, mixSlider_,   params::ParamId::FxDistMix,   m);
     }
+
     void registerModulationTargets(ModulationDragOverlay& o) {
         o.registerTarget(powerBtn_, params::ParamId::FxDistEnabled); o.registerTarget(modeBar_, params::ParamId::FxDistMode);
         o.registerTarget(driveSlider_, params::ParamId::FxDistDrive); o.registerTarget(toneSlider_, params::ParamId::FxDistTone);
         o.registerTarget(mixSlider_, params::ParamId::FxDistMix);
     }
+
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxDistEnabled, fmt, "Click: Toggle Distortion");
         o.registerControl(modeBar_, { "Distortion Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Tube / Tape / Diode / Hard Clip / Wavefold / Bitcrush / Fuzz / Rectify" });
@@ -201,12 +169,15 @@ public:
         helpers::registerSliderTooltip(store_, o, toneSlider_,  params::ParamId::FxDistTone,  fmt, "Drag: Post Low-Pass Tone");
         helpers::registerSliderTooltip(store_, o, mixSlider_,   params::ParamId::FxDistMix,   fmt, "Drag: Dry/Wet Mix");
     }
+
     void paint(juce::Graphics& g) override { fx_detail::drawPanelFrame(g, getLocalBounds(), "DISTORT", powerBtn_.getToggleState()); }
+
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 118,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_,
             { { &driveSlider_, &driveIcon_ }, { &toneSlider_, &toneIcon_ }, { &mixSlider_, &mixIcon_ } });
     }
-private:
+
+ private:
     static std::vector<IconChoiceItem> buildModes() {
         juce::Path tube;  tube.startNewSubPath(0.1f, 0.8f);  tube.quadraticTo(0.45f, 0.2f, 0.9f, 0.2f);
         juce::Path tape;  tape.startNewSubPath(0.1f, 0.82f); tape.cubicTo(0.35f, 0.72f, 0.55f, 0.25f, 0.9f, 0.22f);
@@ -229,6 +200,7 @@ private:
     juce::Slider driveSlider_, toneSlider_, mixSlider_;
     SilkscreenIcon driveIcon_{ KnobIconType::Drive }, toneIcon_{ KnobIconType::Cutoff }, mixIcon_{ KnobIconType::Level };
 };
+
 class ChorusPanel : public juce::Component {
 public:
     explicit ChorusPanel(params::ParameterStore& store)
@@ -245,6 +217,7 @@ public:
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         modeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::FxChorusMode)]));
     }
+
     void syncFromStore() {
         powerBtn_.setToggleState(store_.getBaseValue(params::ParamId::FxChorusEnabled) >= 0.5f, juce::dontSendNotification);
         modeBar_.repaint();
@@ -254,17 +227,20 @@ public:
         helpers::syncSliderFromStore(store_, mixSlider_,   params::ParamId::FxChorusMix);
         repaint();
     }
+
     void updateModArcs(const std::array<Sample, params::kNumParameters>& m) {
         helpers::updateSliderModArc(store_, rateSlider_,  params::ParamId::FxChorusRate,     m);
         helpers::updateSliderModArc(store_, depthSlider_, params::ParamId::FxChorusDepth,    m);
         helpers::updateSliderModArc(store_, fbSlider_,    params::ParamId::FxChorusFeedback, m);
         helpers::updateSliderModArc(store_, mixSlider_,   params::ParamId::FxChorusMix,      m);
     }
+
     void registerModulationTargets(ModulationDragOverlay& o) {
         o.registerTarget(powerBtn_, params::ParamId::FxChorusEnabled); o.registerTarget(modeBar_, params::ParamId::FxChorusMode);
         o.registerTarget(rateSlider_, params::ParamId::FxChorusRate); o.registerTarget(depthSlider_, params::ParamId::FxChorusDepth);
         o.registerTarget(fbSlider_, params::ParamId::FxChorusFeedback); o.registerTarget(mixSlider_, params::ParamId::FxChorusMix);
     }
+
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxChorusEnabled, fmt, "Click: Toggle Chorus");
         o.registerControl(modeBar_, { "Chorus Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: 2-Voice / Ensemble / Flanger / Phaser / Dimension / Vibrato / BBD Vintage" });
@@ -273,11 +249,14 @@ public:
         helpers::registerSliderTooltip(store_, o, fbSlider_,    params::ParamId::FxChorusFeedback, fmt, "Drag: Feedback (+/-)");
         helpers::registerSliderTooltip(store_, o, mixSlider_,   params::ParamId::FxChorusMix,      fmt, "Drag: Dry/Wet Mix");
     }
+
     void paint(juce::Graphics& g) override { fx_detail::drawPanelFrame(g, getLocalBounds(), "CHORUS", powerBtn_.getToggleState()); }
+    
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 108,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_,
             { { &rateSlider_, &rateIcon_ }, { &depthSlider_, &depthIcon_ }, { &fbSlider_, &fbIcon_ }, { &mixSlider_, &mixIcon_ } });
     }
+
 private:
     static std::vector<IconChoiceItem> buildModes() {
     return { { "Classic 2-Voice",  ShieldIconFactory::createIconPath(KnobIconType::UnisonDetune), true },
@@ -295,6 +274,7 @@ private:
     SilkscreenIcon rateIcon_{ KnobIconType::Stretch }, depthIcon_{ KnobIconType::Fold },
                    fbIcon_{ KnobIconType::Resonance }, mixIcon_{ KnobIconType::Level };
 };
+
 class DelayPanel : public juce::Component {
 public:
     explicit DelayPanel(params::ParameterStore& store)
@@ -311,9 +291,11 @@ public:
         helpers::setupKnob(*this, store_, mixSlider_,  mixIcon_,  params::ParamId::FxDelayMix);
         syncFromStore();
     }
+
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         modeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::FxDelayMode)]));
     }
+
     void syncFromStore() {
         powerBtn_.setToggleState(store_.getBaseValue(params::ParamId::FxDelayEnabled) >= 0.5f, juce::dontSendNotification);
         syncBtn_.setToggleState(store_.getBaseValue(params::ParamId::FxDelaySync) >= 0.5f, juce::dontSendNotification);
@@ -326,6 +308,7 @@ public:
         updateTimeVisibility();
         repaint();
     }
+
     void updateModArcs(const std::array<Sample, params::kNumParameters>& m) {
         helpers::updateSliderModArc(store_, timeSlider_, params::ParamId::FxDelayTimeMs,   m);
         helpers::updateSliderModArc(store_, divSlider_,  params::ParamId::FxDelayDivision, m);
@@ -333,12 +316,14 @@ public:
         helpers::updateSliderModArc(store_, toneSlider_, params::ParamId::FxDelayTone,     m);
         helpers::updateSliderModArc(store_, mixSlider_,  params::ParamId::FxDelayMix,      m);
     }
+
     void registerModulationTargets(ModulationDragOverlay& o) {
         o.registerTarget(powerBtn_, params::ParamId::FxDelayEnabled); o.registerTarget(syncBtn_, params::ParamId::FxDelaySync);
         o.registerTarget(modeBar_, params::ParamId::FxDelayMode);     o.registerTarget(timeSlider_, params::ParamId::FxDelayTimeMs);
         o.registerTarget(divSlider_, params::ParamId::FxDelayDivision); o.registerTarget(fbSlider_, params::ParamId::FxDelayFeedback);
         o.registerTarget(toneSlider_, params::ParamId::FxDelayTone);  o.registerTarget(mixSlider_, params::ParamId::FxDelayMix);
     }
+
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxDelayEnabled, fmt, "Click: Toggle Delay");
         helpers::registerSliderTooltip(store_, o, syncBtn_,  params::ParamId::FxDelaySync,    fmt, "Click: Toggle Free ms / DAW Tempo Sync");
@@ -349,16 +334,19 @@ public:
         helpers::registerSliderTooltip(store_, o, toneSlider_, params::ParamId::FxDelayTone,     fmt, "Drag: Feedback Low-Pass Damping");
         helpers::registerSliderTooltip(store_, o, mixSlider_,  params::ParamId::FxDelayMix,      fmt, "Drag: Dry/Wet Mix");
     }
+
     void paint(juce::Graphics& g) override { fx_detail::drawPanelFrame(g, getLocalBounds(), "DELAY", powerBtn_.getToggleState()); }
+
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 100,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_,
             { { &divSlider_, &divIcon_ }, { &fbSlider_, &fbIcon_ }, { &toneSlider_, &toneIcon_ }, { &mixSlider_, &mixIcon_ } });
         timeSlider_.setBounds(divSlider_.getBounds());
         timeIcon_.setBounds(divIcon_.getBounds());
-        const int h = juce::jmax(16, getHeight() / 6);
+        const int h = fx_detail::headerHeight(getLocalBounds());
         syncBtn_.setBounds(modeBar_.getX() - h - 3, modeBar_.getY(), h, h);
     }
-private:
+
+    private:
     void updateTimeVisibility() {
         const bool sync = syncBtn_.getToggleState();
         divSlider_.setVisible(sync);  divIcon_.setVisible(sync);
@@ -393,9 +381,11 @@ public:
         helpers::setupKnob(*this, store_, mixSlider_,   mixIcon_,   params::ParamId::FxReverbMix);
         syncFromStore();
     }
+
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         modeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::FxReverbMode)]));
     }
+
     void syncFromStore() {
         powerBtn_.setToggleState(store_.getBaseValue(params::ParamId::FxReverbEnabled) >= 0.5f, juce::dontSendNotification);
         modeBar_.repaint();
@@ -406,6 +396,7 @@ public:
         helpers::syncSliderFromStore(store_, mixSlider_,   params::ParamId::FxReverbMix);
         repaint();
     }
+
     void updateModArcs(const std::array<Sample, params::kNumParameters>& m) {
         helpers::updateSliderModArc(store_, sizeSlider_,  params::ParamId::FxReverbSize,     m);
         helpers::updateSliderModArc(store_, preSlider_,   params::ParamId::FxReverbPreDelay, m);
@@ -413,12 +404,14 @@ public:
         helpers::updateSliderModArc(store_, widthSlider_, params::ParamId::FxReverbWidth,    m);
         helpers::updateSliderModArc(store_, mixSlider_,   params::ParamId::FxReverbMix,      m);
     }
+
     void registerModulationTargets(ModulationDragOverlay& o) {
         o.registerTarget(powerBtn_, params::ParamId::FxReverbEnabled); o.registerTarget(modeBar_, params::ParamId::FxReverbMode);
         o.registerTarget(sizeSlider_, params::ParamId::FxReverbSize);  o.registerTarget(preSlider_, params::ParamId::FxReverbPreDelay);
         o.registerTarget(dampSlider_, params::ParamId::FxReverbDamping); o.registerTarget(widthSlider_, params::ParamId::FxReverbWidth);
         o.registerTarget(mixSlider_, params::ParamId::FxReverbMix);
     }
+
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxReverbEnabled, fmt, "Click: Toggle FDN Reverb");
         o.registerControl(modeBar_, { "Reverb Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Hall / Plate / Shimmer / Freeze / Cathedral / Bloom" });
@@ -428,12 +421,15 @@ public:
         helpers::registerSliderTooltip(store_, o, widthSlider_, params::ParamId::FxReverbWidth,    fmt, "Drag: Stereo Spread");
         helpers::registerSliderTooltip(store_, o, mixSlider_,   params::ParamId::FxReverbMix,      fmt, "Drag: Dry/Wet Mix");
     }
+
     void paint(juce::Graphics& g) override { fx_detail::drawPanelFrame(g, getLocalBounds(), "REVERB", powerBtn_.getToggleState()); }
+    
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 108,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_,
             { { &sizeSlider_, &sizeIcon_ }, { &preSlider_, &preIcon_ }, { &dampSlider_, &dampIcon_ },
-              { &widthSlider_, &widthIcon_ }, { &mixSlider_, &mixIcon_ } });
+            { &widthSlider_, &widthIcon_ }, { &mixSlider_, &mixIcon_ } });
     }
+
 private:
     static std::vector<IconChoiceItem> buildModes() {
         return { { "Hall",      ShieldIconFactory::createIconPath(KnobIconType::Width),        true },
@@ -464,6 +460,7 @@ public:
         helpers::setupKnob(*this, store_, mixSlider_,    mixIcon_,    params::ParamId::FxCompMix);
         syncFromStore();
     }
+
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         modeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::FxCompMode)]));
         if (std::abs(snap.waveform.compGainReductionDb - grDb_) > 0.05f) {
@@ -471,6 +468,7 @@ public:
             repaint();
         }
     }
+
     void syncFromStore() {
         powerBtn_.setToggleState(store_.getBaseValue(params::ParamId::FxCompEnabled) >= 0.5f, juce::dontSendNotification);
         modeBar_.repaint();
@@ -480,17 +478,20 @@ public:
         helpers::syncSliderFromStore(store_, mixSlider_,    params::ParamId::FxCompMix);
         repaint();
     }
+
     void updateModArcs(const std::array<Sample, params::kNumParameters>& m) {
         helpers::updateSliderModArc(store_, threshSlider_, params::ParamId::FxCompThreshold, m);
         helpers::updateSliderModArc(store_, ratioSlider_,  params::ParamId::FxCompRatio,     m);
         helpers::updateSliderModArc(store_, makeupSlider_, params::ParamId::FxCompMakeup,    m);
         helpers::updateSliderModArc(store_, mixSlider_,    params::ParamId::FxCompMix,       m);
     }
+
     void registerModulationTargets(ModulationDragOverlay& o) {
         o.registerTarget(powerBtn_, params::ParamId::FxCompEnabled); o.registerTarget(modeBar_, params::ParamId::FxCompMode);
         o.registerTarget(threshSlider_, params::ParamId::FxCompThreshold); o.registerTarget(ratioSlider_, params::ParamId::FxCompRatio);
         o.registerTarget(makeupSlider_, params::ParamId::FxCompMakeup); o.registerTarget(mixSlider_, params::ParamId::FxCompMix);
     }
+
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxCompEnabled, fmt, "Click: Toggle Bus Compressor");
         o.registerControl(modeBar_, { "Compressor Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: VCA Glue / Opto Smooth / Console Color / Punch FET" });
@@ -499,15 +500,18 @@ public:
         helpers::registerSliderTooltip(store_, o, makeupSlider_, params::ParamId::FxCompMakeup,    fmt, "Drag: Makeup Gain (dB)");
         helpers::registerSliderTooltip(store_, o, mixSlider_,    params::ParamId::FxCompMix,       fmt, "Drag: Parallel Dry/Wet Mix");
     }
+
     void paint(juce::Graphics& g) override {
         fx_detail::drawPanelFrame(g, getLocalBounds(), "COMP", powerBtn_.getToggleState());
         fx_detail::drawGainReductionMeter(g, getLocalBounds(), grDb_);
     }
+
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 74,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_,
             { { &threshSlider_, &threshIcon_ }, { &ratioSlider_, &ratioIcon_ },
             { &makeupSlider_, &makeupIcon_ }, { &mixSlider_, &mixIcon_ } }, 10);
     }
+    
 private:
     static std::vector<IconChoiceItem> buildModes() {
         return { { "VCA Glue",      ShieldIconFactory::createIconPath(KnobIconType::Fold),     true },
@@ -536,6 +540,7 @@ public:
         helpers::setupKnob(*this, store_, relSlider_,    relIcon_,    params::ParamId::FxLimiterRelease, { .isLog = true });
         syncFromStore();
     }
+
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         modeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::FxLimiterMode)]));
         if (std::abs(snap.waveform.limiterGainReductionDb - grDb_) > 0.05f) {
@@ -543,6 +548,7 @@ public:
             repaint();
         }
     }
+
     void syncFromStore() {
         powerBtn_.setToggleState(store_.getBaseValue(params::ParamId::FxLimiterEnabled) >= 0.5f, juce::dontSendNotification);
         modeBar_.repaint();
@@ -551,16 +557,19 @@ public:
         helpers::syncSliderFromStore(store_, relSlider_,    params::ParamId::FxLimiterRelease);
         repaint();
     }
+
     void updateModArcs(const std::array<Sample, params::kNumParameters>& m) {
         helpers::updateSliderModArc(store_, threshSlider_, params::ParamId::FxLimiterThreshold, m);
         helpers::updateSliderModArc(store_, ceilSlider_,   params::ParamId::FxLimiterCeiling,   m);
         helpers::updateSliderModArc(store_, relSlider_,    params::ParamId::FxLimiterRelease,   m);
     }
+
     void registerModulationTargets(ModulationDragOverlay& o) {
         o.registerTarget(powerBtn_, params::ParamId::FxLimiterEnabled); o.registerTarget(modeBar_, params::ParamId::FxLimiterMode);
         o.registerTarget(threshSlider_, params::ParamId::FxLimiterThreshold); o.registerTarget(ceilSlider_, params::ParamId::FxLimiterCeiling);
         o.registerTarget(relSlider_, params::ParamId::FxLimiterRelease);
     }
+
     void registerTooltips(HoverTooltipOverlay& o, std::function<juce::String(params::ParamId)> fmt) {
         helpers::registerSliderTooltip(store_, o, powerBtn_, params::ParamId::FxLimiterEnabled, fmt, "Click: Toggle Brickwall Limiter");
         o.registerControl(modeBar_, { "Limiter Mode", [this] { return modeBar_.getHoveredOrSelectedName(); }, "Click: Transparent / Punch / Warm Clip" });
@@ -568,14 +577,17 @@ public:
         helpers::registerSliderTooltip(store_, o, ceilSlider_,   params::ParamId::FxLimiterCeiling,   fmt, "Drag: Output Ceiling (dB)");
         helpers::registerSliderTooltip(store_, o, relSlider_,    params::ParamId::FxLimiterRelease,   fmt, "Drag: Release Time");
     }
+
     void paint(juce::Graphics& g) override {
         fx_detail::drawPanelFrame(g, getLocalBounds(), "LIMITER", powerBtn_.getToggleState());
         fx_detail::drawGainReductionMeter(g, getLocalBounds(), grDb_);
     }
+
     void resized() override {
-        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_, 58,
+        fx_detail::layoutHeaderAndKnobs(getLocalBounds(), powerBtn_, &modeBar_,
             { { &threshSlider_, &threshIcon_ }, { &ceilSlider_, &ceilIcon_ }, { &relSlider_, &relIcon_ } }, 10);
     }
+    
 private:
     static std::vector<IconChoiceItem> buildModes() {
         return { { "Transparent Mastering", ShieldIconFactory::createIconPath(KnobIconType::Level),   true },

@@ -29,6 +29,10 @@ public:
         return static_cast<int>(store_.getBaseValue(paramId_));
     }
 
+    int getItemCount() const noexcept {
+        return static_cast<int>(items_.size());
+    }
+
     juce::String getHoveredOrSelectedName() const {
         const int idx = (hoveredIndex_ >= 0) ? hoveredIndex_ : getSelectedIndex();
         if (idx >= 0 && idx < static_cast<int>(items_.size())) {
