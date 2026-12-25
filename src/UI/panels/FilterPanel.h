@@ -30,7 +30,8 @@ public:
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         modulatedParams_ = snap.modulation.modulatedValues;
         const bool env2Direct = std::abs(store_.getBaseValue(params::ParamId::Filter1EnvAmount)) > 1e-4f;
-        if (hasModulation_ || env2Direct) {
+        const bool spreadActive = std::abs(store_.getBaseValue(params::ParamId::Filter1CutoffSpread)) > 1e-4f;
+        if (hasModulation_ || env2Direct || spreadActive) {
             repaint();
         }
     }
@@ -78,7 +79,6 @@ public:
         g.fillPath(baseFill);
         g.setColour(juce::Colour(c.accentCyan));
         g.strokePath(baseStroke, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-
         const bool showModCurve = hasModulation_ || (std::abs(store_.getBaseValue(params::ParamId::Filter1EnvAmount)) > 1e-4f);
         if (showModCurve) {
             const auto modType  = static_cast<dsp::FilterType>(static_cast<int>(modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Type)]));
@@ -97,7 +97,28 @@ public:
             g.setColour(juce::Colour(c.modAmber));
             g.strokePath(modStroke, juce::PathStrokeType(1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
+
+        const float spreadSemis = showModCurve
+            ? modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1CutoffSpread)]
+            : store_.getBaseValue(params::ParamId::Filter1CutoffSpread);
+        if (std::abs(spreadSemis) > 0.05f) {
+            const float refCut = showModCurve ? modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Cutoff)] : baseCut;
+            const float refRes = showModCurve ? modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Resonance)] : baseRes;
+            const float refMrph = showModCurve ? modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Morph)] : baseMrph;
+            const auto refType = showModCurve ? static_cast<dsp::FilterType>(static_cast<int>(modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Type)])) : baseType;
+            const auto refSlope = showModCurve ? static_cast<dsp::FilterSlope>(static_cast<int>(modulatedParams_[static_cast<std::size_t>(params::ParamId::Filter1Slope)])) : baseSlope;
+            const float factorR = std::exp2(spreadSemis * (0.5f / 12.0f));
+            const float cutL = juce::jlimit(20.0f, 20000.0f, refCut / factorR);
+            const float cutR = juce::jlimit(20.0f, 20000.0f, refCut * factorR);
+            juce::Path strokeL = buildResponsePath(plot, zeroDbY, refType, refSlope, cutL, refRes, refMrph, nullptr);
+            juce::Path strokeR = buildResponsePath(plot, zeroDbY, refType, refSlope, cutR, refRes, refMrph, nullptr);
+            g.setColour(juce::Colour(c.accentCyan).withAlpha(0.65f));
+            g.strokePath(strokeL, juce::PathStrokeType(1.0f));
+            g.setColour(juce::Colour(c.modAmber).withAlpha(0.75f));
+            g.strokePath(strokeR, juce::PathStrokeType(1.0f));
+        }
     }
+
     void mouseDown(const juce::MouseEvent& e) override {
         lastMousePos_ = e.position;
         store_.beginParameterGesture(params::ParamId::Filter1Cutoff);
@@ -108,13 +129,8 @@ public:
     void mouseDrag(const juce::MouseEvent& e) override {
         const auto delta = e.position - lastMousePos_;
         lastMousePos_ = e.position;
-
-        const float curCut = store_.getBaseValue(params::ParamId::Filter1Cutoff);
-        store_.setBaseValueFromUi(params::ParamId::Filter1Cutoff, juce::jlimit(20.0f, 20000.0f, curCut * std::exp2(delta.x * 0.035f)));
-
-        const float curRes = store_.getBaseValue(params::ParamId::Filter1Resonance);
-        store_.setBaseValueFromUi(params::ParamId::Filter1Resonance, curRes - delta.y * 0.006f);
-
+        store_.setBaseValueFromUi(params::ParamId::Filter1Cutoff, juce::jlimit(20.0f, 20000.0f, store_.getBaseValue(params::ParamId::Filter1Cutoff) * std::exp2(delta.x * 0.035f)));
+        store_.setBaseValueFromUi(params::ParamId::Filter1Resonance, store_.getBaseValue(params::ParamId::Filter1Resonance) - delta.y * 0.006f);
         if (onParameterChanged) onParameterChanged();
         repaint();
     }
@@ -135,8 +151,7 @@ public:
     }
 
     void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& wheel) override {
-        const float curDrive = store_.getBaseValue(params::ParamId::Filter1Drive);
-        store_.commitBaseValueFromUi(params::ParamId::Filter1Drive, curDrive + wheel.deltaY * 0.5f);
+        store_.commitBaseValueFromUi(params::ParamId::Filter1Drive, store_.getBaseValue(params::ParamId::Filter1Drive) + wheel.deltaY * 0.5f);
         if (onParameterChanged) onParameterChanged();
         repaint();
     }
@@ -157,28 +172,20 @@ private:
         for (std::size_t i = 0; i < kPoints; ++i) {
             const float normX = static_cast<float>(i) / static_cast<float>(kPoints - 1);
             const float freq = kMinFreq * std::exp2(normX * logRatio);
-            const float rawDb = dsp::MultiModeFilter::evaluateSingleMagnitudeDb(type, slope, cutoffHz, resonance, morph, freq);
-            const float db = juce::jlimit(-36.0f, 18.0f, rawDb);
-
+            const float db = juce::jlimit(-36.0f, 18.0f, dsp::MultiModeFilter::evaluateSingleMagnitudeDb(type, slope, cutoffHz, resonance, morph, freq));
             const float x = plot.getX() + normX * plot.getWidth();
             const float y = (db >= 0.0f) ? (zeroDbY - db * pxPerDbTop) : (zeroDbY - db * pxPerDbBot);
-
-            if (i == 0) stroke.startNewSubPath(x, y);
-            else        stroke.lineTo(x, y);
+            if (i == 0) stroke.startNewSubPath(x, y); else stroke.lineTo(x, y);
             if (outFill != nullptr) outFill->lineTo(x, y);
         }
 
-        if (outFill != nullptr) {
-            outFill->lineTo(plot.getRight(), plot.getBottom());
-            outFill->closeSubPath();
-        }
+        if (outFill != nullptr) { outFill->lineTo(plot.getRight(), plot.getBottom()); outFill->closeSubPath(); }
         return stroke;
     }
 
     params::ParameterStore& store_;
     std::array<Sample, params::kNumParameters> modulatedParams_{};
-    bool hasModulation_{ false };
-    bool gestureActive_{ false };
+    bool hasModulation_{ false }, gestureActive_{ false };
     juce::Point<float> lastMousePos_{};
 };
 class FilterPanel : public juce::Component {
@@ -205,12 +212,8 @@ public:
         morphSlider_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
         morphSlider_.setRange(morphMeta.minValue, morphMeta.maxValue, 0.001);
         morphSlider_.setDoubleClickReturnValue(true, morphMeta.defaultValue);
-        morphSlider_.onDragStart = [this] {
-            store_.beginParameterGesture(params::ParamId::Filter1Morph);
-        };
-        morphSlider_.onDragEnd = [this] {
-            store_.endParameterGesture(params::ParamId::Filter1Morph);
-        };
+        morphSlider_.onDragStart = [this] { store_.beginParameterGesture(params::ParamId::Filter1Morph); };
+        morphSlider_.onDragEnd = [this] { store_.endParameterGesture(params::ParamId::Filter1Morph); };
         morphSlider_.onValueChange = [this] {
             store_.setBaseValueFromUi(params::ParamId::Filter1Morph, static_cast<float>(morphSlider_.getValue()));
             responseView_.repaint();
@@ -222,6 +225,7 @@ public:
         helpers::setupKnob(*this, store_, driveSlider_,     driveIcon_,     params::ParamId::Filter1Drive);
         helpers::setupKnob(*this, store_, envAmtSlider_,    envAmtIcon_,    params::ParamId::Filter1EnvAmount);
         helpers::setupKnob(*this, store_, keyTrackSlider_,  keyTrackIcon_,  params::ParamId::Filter1KeyTrack);
+        helpers::setupKnob(*this, store_, spreadSlider_,    spreadIcon_,    params::ParamId::Filter1CutoffSpread, { .bipolar = true });
         syncFromStore();
     }
 
@@ -240,28 +244,30 @@ public:
         driveSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1Drive), juce::dontSendNotification);
         envAmtSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1EnvAmount), juce::dontSendNotification);
         keyTrackSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1KeyTrack), juce::dontSendNotification);
+        spreadSlider_.setValue(store_.getBaseValue(params::ParamId::Filter1CutoffSpread), juce::dontSendNotification);
         updateModeControlsVisibility();
         responseView_.repaint();
     }
 
     void refreshModulationState(const mod::ModulationRoutingTable& table) noexcept {
-        const std::array<params::ParamId, 7> curveTargets = {
+        const std::array<params::ParamId, 8> curveTargets = {
             params::ParamId::Filter1Type,   params::ParamId::Filter1Slope,
             params::ParamId::Filter1Morph,  params::ParamId::Filter1Cutoff,
             params::ParamId::Filter1Resonance, params::ParamId::Filter1KeyTrack,
-            params::ParamId::Filter1EnvAmount
+            params::ParamId::Filter1EnvAmount, params::ParamId::Filter1CutoffSpread
         };
         const bool env2Direct = std::abs(store_.getBaseValue(params::ParamId::Filter1EnvAmount)) > 1e-4f;
         responseView_.setModulationActive(env2Direct || table.isAnyTargetModulated(curveTargets));
     }
 
     void updateModArcs(const std::array<Sample, params::kNumParameters>& modValues) {
-        helpers::updateSliderModArc(store_, morphSlider_,     params::ParamId::Filter1Morph,     modValues);
-        helpers::updateSliderModArc(store_, cutoffSlider_,    params::ParamId::Filter1Cutoff,    modValues);
-        helpers::updateSliderModArc(store_, resonanceSlider_, params::ParamId::Filter1Resonance, modValues);
-        helpers::updateSliderModArc(store_, driveSlider_,     params::ParamId::Filter1Drive,     modValues);
-        helpers::updateSliderModArc(store_, envAmtSlider_,    params::ParamId::Filter1EnvAmount, modValues);
-        helpers::updateSliderModArc(store_, keyTrackSlider_,  params::ParamId::Filter1KeyTrack,  modValues);
+        helpers::updateSliderModArc(store_, morphSlider_,     params::ParamId::Filter1Morph,        modValues);
+        helpers::updateSliderModArc(store_, cutoffSlider_,    params::ParamId::Filter1Cutoff,       modValues);
+        helpers::updateSliderModArc(store_, resonanceSlider_, params::ParamId::Filter1Resonance,    modValues);
+        helpers::updateSliderModArc(store_, driveSlider_,     params::ParamId::Filter1Drive,        modValues);
+        helpers::updateSliderModArc(store_, envAmtSlider_,    params::ParamId::Filter1EnvAmount,    modValues);
+        helpers::updateSliderModArc(store_, keyTrackSlider_,  params::ParamId::Filter1KeyTrack,     modValues);
+        helpers::updateSliderModArc(store_, spreadSlider_,    params::ParamId::Filter1CutoffSpread, modValues);
     }
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
         dragOverlay.registerTarget(slopeBar_,        params::ParamId::Filter1Slope);
@@ -272,18 +278,10 @@ public:
         dragOverlay.registerTarget(driveSlider_,     params::ParamId::Filter1Drive);
         dragOverlay.registerTarget(envAmtSlider_,    params::ParamId::Filter1EnvAmount);
         dragOverlay.registerTarget(keyTrackSlider_,  params::ParamId::Filter1KeyTrack);
+        dragOverlay.registerTarget(spreadSlider_,    params::ParamId::Filter1CutoffSpread);
     }
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
-        auto reg = [&](juce::Component& comp, params::ParamId id, const juce::String& hint) {
-            const auto& meta = store_.getMeta(id);
-            overlay.registerControl(comp, ControlHelpInfo{
-                .title = juce::String(meta.displayName.data(), meta.displayName.size()),
-                .valueProvider = [fmt, id] { return fmt(id); },
-                .actionsHint = hint
-            });
-        };
-
         overlay.registerControl(slopeBar_, ControlHelpInfo{
             .title = "Filter Slope",
             .valueProvider = [this] { return slopeBar_.getHoveredOrSelectedName(); },
@@ -303,12 +301,13 @@ public:
             .actionsHint = "Drag X: Cutoff | Drag Y: Resonance | Wheel: Drive"
         });
 
-        helpers::registerSliderTooltip(store_, overlay, morphSlider_,     params::ParamId::Filter1Morph,     fmt, "Drag: SVF Morph (LP->BP->HP) / Comb Polarity");
-        helpers::registerSliderTooltip(store_, overlay, cutoffSlider_,    params::ParamId::Filter1Cutoff,    fmt, "Drag: Cutoff Freq | Double-click: Reset");
-        helpers::registerSliderTooltip(store_, overlay, resonanceSlider_, params::ParamId::Filter1Resonance, fmt, "Drag: Resonance | Double-click: Reset");
-        helpers::registerSliderTooltip(store_, overlay, driveSlider_,     params::ParamId::Filter1Drive,     fmt, "Drag: Filter Drive | Double-click: Reset");
-        helpers::registerSliderTooltip(store_, overlay, envAmtSlider_,    params::ParamId::Filter1EnvAmount, fmt, "Drag: ENV 2 -> Cutoff Amount | Double-click: Reset");
-        helpers::registerSliderTooltip(store_, overlay, keyTrackSlider_,  params::ParamId::Filter1KeyTrack,  fmt, "Drag: Key Track | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, morphSlider_,     params::ParamId::Filter1Morph,        fmt, "Drag: SVF Morph (LP->BP->HP) / Comb Polarity");
+        helpers::registerSliderTooltip(store_, overlay, cutoffSlider_,    params::ParamId::Filter1Cutoff,       fmt, "Drag: Cutoff Freq | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, resonanceSlider_, params::ParamId::Filter1Resonance,    fmt, "Drag: Resonance | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, driveSlider_,     params::ParamId::Filter1Drive,        fmt, "Drag: Filter Drive | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, envAmtSlider_,    params::ParamId::Filter1EnvAmount,    fmt, "Drag: ENV 2 -> Cutoff Amount | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, keyTrackSlider_,  params::ParamId::Filter1KeyTrack,     fmt, "Drag: Key Track | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, spreadSlider_,    params::ParamId::Filter1CutoffSpread, fmt, "Drag: Stereo L/R Cutoff Spread (+/- semitones)");
     }
 
     void paint(juce::Graphics& g) override {
@@ -340,7 +339,7 @@ public:
 
         const int knobsH = juce::jmax(22, static_cast<int>(area.getHeight() * 0.28f));
         auto knobsArea = area.removeFromBottom(knobsH);
-        const int colW = knobsArea.getWidth() / 5;
+        const int colW = knobsArea.getWidth() / 6;
         auto placeKnobCol = [&](juce::Slider& s, SilkscreenIcon& icon) {
             auto cell = knobsArea.removeFromLeft(colW).reduced(1, 0);
             icon.setBounds(cell.removeFromTop(juce::jmax(10, cell.getHeight() / 4)));
@@ -349,12 +348,12 @@ public:
         };
         placeKnobCol(cutoffSlider_, cutoffIcon_); placeKnobCol(resonanceSlider_, resonanceIcon_);
         placeKnobCol(driveSlider_, driveIcon_);   placeKnobCol(envAmtSlider_, envAmtIcon_);
-        placeKnobCol(keyTrackSlider_, keyTrackIcon_);
+        placeKnobCol(keyTrackSlider_, keyTrackIcon_); placeKnobCol(spreadSlider_, spreadIcon_);
 
         area.removeFromBottom(pad);
         morphSlider_.setBounds(area.removeFromRight(juce::jlimit(8, 14, area.getWidth() / 12)));
         area.removeFromRight(pad);
-        responseView_.setBounds(helpers::fitAspectRatio(area, 4.5f));
+        responseView_.setBounds(area);
     }
 
 private:
@@ -400,18 +399,18 @@ private:
 
     void updateModeControlsVisibility() {
         const int typeIdx = typeBar_.getSelectedIndex();
-        slopeBar_.setVisible(typeIdx <= 2);                                     // SVF Morph, SVF Notch, Ladder
-        morphSlider_.setVisible(typeIdx == 0 || typeIdx == 4 || typeIdx == 5);  // SVF Morph, Steiner-Parker ou Comb
+        slopeBar_.setVisible(typeIdx <= 2);
+        morphSlider_.setVisible(typeIdx == 0 || typeIdx == 4 || typeIdx == 5);
     }
 
     params::ParameterStore& store_;
     FilterResponseView responseView_;
     IconChoiceBar slopeBar_, typeBar_;
     juce::Slider morphSlider_;
-    juce::Slider cutoffSlider_, resonanceSlider_, driveSlider_, envAmtSlider_, keyTrackSlider_;
+    juce::Slider cutoffSlider_, resonanceSlider_, driveSlider_, envAmtSlider_, keyTrackSlider_, spreadSlider_;
     SilkscreenIcon cutoffIcon_{ KnobIconType::Cutoff }, resonanceIcon_{ KnobIconType::Resonance },
                    driveIcon_{ KnobIconType::Drive }, envAmtIcon_{ KnobIconType::EnvAttack },
-                   keyTrackIcon_{ KnobIconType::KeyTrack };
+                   keyTrackIcon_{ KnobIconType::KeyTrack }, spreadIcon_{ KnobIconType::Width };
 };
 
 } // namespace shield::ui

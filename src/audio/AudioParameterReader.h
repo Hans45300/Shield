@@ -183,7 +183,8 @@ public:
         vp.filterSlope        = (slpIdx < static_cast<std::uint8_t>(dsp::FilterSlope::Count)) ? static_cast<dsp::FilterSlope>(slpIdx) : dsp::FilterSlope::Slope12dB;
         vp.filterMorph        = store.getBaseValue(ParamId::Filter1Morph);
         vp.filterMorphMod     = matrix.getBuffer(ParamId::Filter1Morph);
-        vp.filterKeyTrack     = matrix.getBlockValue(ParamId::Filter1KeyTrack, store.getBaseValue(ParamId::Filter1KeyTrack));
+        vp.filterKeyTrack          = matrix.getBlockValue(ParamId::Filter1KeyTrack, store.getBaseValue(ParamId::Filter1KeyTrack));
+        vp.filterCutoffSpreadSemis = matrix.getBlockValue(ParamId::Filter1CutoffSpread, store.getBaseValue(ParamId::Filter1CutoffSpread));
 
         vp.formant.enabled    = (matrix.getBlockValue(ParamId::FormantEnabled, store.getBaseValue(ParamId::FormantEnabled)) >= 0.5f);
         vp.formant.x          = matrix.getBlockValue(ParamId::FormantX, store.getBaseValue(ParamId::FormantX));

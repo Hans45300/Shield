@@ -45,6 +45,7 @@ struct VoiceBlockParams {
     const Sample* filterDriveMod{ nullptr };
     FilterSlope filterSlope{ FilterSlope::Slope12dB };
     Sample filterKeyTrack{ static_cast<Sample>(0.0) };
+    Sample filterCutoffSpreadSemis{ static_cast<Sample>(0.0) };
 
     FormantBlockParams formant{};
 
@@ -193,18 +194,41 @@ public:
             controlSlewCoeff_, smoothedDrive_, driveInitialized_,
             voiceDriveBuf_.data(), numSamples);
 
-        filterL_.processBlock(params.filterType, smoothedCutoffHz_, smoothedResonance_, smoothedDrive_,
-                              usesCutoffBuffer ? voiceCutoffBuf_.data() : nullptr,
-                              voiceBufL_.data(), numSamples, params.filterSlope,
-                              params.filterMorph, params.filterMorphMod,
-                              usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
-                              usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
-        filterR_.processBlock(params.filterType, smoothedCutoffHz_, smoothedResonance_, smoothedDrive_,
-                              usesCutoffBuffer ? voiceCutoffBuf_.data() : nullptr,
-                              voiceBufR_.data(), numSamples, params.filterSlope,
-                              params.filterMorph, params.filterMorphMod,
-                              usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
-                              usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
+        const Sample clampedSpread = math::clamp(params.filterCutoffSpreadSemis, static_cast<Sample>(-12.0), static_cast<Sample>(12.0));
+        const bool hasSpread = std::abs(clampedSpread) > static_cast<Sample>(1e-5);
+        const Sample spreadFactorR = hasSpread ? std::exp2(clampedSpread * (static_cast<Sample>(0.5) / static_cast<Sample>(12.0))) : static_cast<Sample>(1.0);
+        const Sample spreadFactorL = hasSpread ? (static_cast<Sample>(1.0) / spreadFactorR) : static_cast<Sample>(1.0);
+
+        const Sample cutoffL = math::clamp(smoothedCutoffHz_ * spreadFactorL, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
+        const Sample cutoffR = math::clamp(smoothedCutoffHz_ * spreadFactorR, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
+
+        const Sample* modBufL = nullptr;
+        const Sample* modBufR = nullptr;
+        if (usesCutoffBuffer) {
+            if (hasSpread) {
+                for (std::size_t i = 0; i < numSamples; ++i) {
+                    const Sample base = voiceCutoffBuf_[i];
+                    voiceCutoffBufL_[i] = math::clamp(base * spreadFactorL, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
+                    voiceCutoffBufR_[i] = math::clamp(base * spreadFactorR, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
+                }
+                modBufL = voiceCutoffBufL_.data();
+                modBufR = voiceCutoffBufR_.data();
+            } else {
+                modBufL = voiceCutoffBuf_.data();
+                modBufR = voiceCutoffBuf_.data();
+            }
+        }
+
+        filterL_.processBlock(params.filterType, cutoffL, smoothedResonance_, smoothedDrive_,
+                            modBufL, voiceBufL_.data(), numSamples, params.filterSlope,
+                            params.filterMorph, params.filterMorphMod,
+                            usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
+                            usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
+        filterR_.processBlock(params.filterType, cutoffR, smoothedResonance_, smoothedDrive_,
+                            modBufR, voiceBufR_.data(), numSamples, params.filterSlope,
+                            params.filterMorph, params.filterMorphMod,
+                            usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
+                            usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
 
         // 3b. Filtre Formant Stéréo (X/Y)
         formantFilter_.processBlockStereo(params.formant, voiceBufL_.data(), voiceBufR_.data(), numSamples);
@@ -338,6 +362,8 @@ private:
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceBufR_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> monoAuxBuf_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBuf_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBufL_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBufR_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceResonanceBuf_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceDriveBuf_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceVelocityBuf_{};

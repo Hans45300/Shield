@@ -211,3 +211,32 @@ TEST_CASE("StereoVoice - Audio-rate cents buffer replaces the base cents value",
         REQUIRE(modR[i] == Approx(baseR[i]).margin(1e-5f));
     }
 }
+TEST_CASE("StereoVoice - Filter cutoff spread creates L/R stereo divergence", "[dsp][voice][filter]") {
+    constexpr Sample kSr = 48000.0f;
+    constexpr std::size_t kBlock = 512;
+
+    auto voicePtr = std::make_unique<dsp::StereoVoice>();
+    auto& voice = *voicePtr;
+    voice.prepare(kSr, 0);
+    voice.noteOn(60.0f, 1.0f, true);
+
+    dsp::VoiceBlockParams p{};
+    p.oscShape.type = dsp::BaseShapeType::Saw;
+    p.oscInput.level = 0.8f;
+    p.filterType = dsp::FilterType::SvfMorph;
+    p.filterCutoffHz = 900.0f;
+    p.filterResonance = 0.45f;
+    p.filterCutoffSpreadSemis = 12.0f; // +6 st sur R, -6 st sur L
+
+    alignas(simd::kAlignment) std::array<Sample, kBlock> outL{}, outR{};
+    voice.renderAndAccumulate(p, outL.data(), outR.data(), kBlock);
+
+    double diffSq = 0.0;
+    for (std::size_t i = 0; i < kBlock; ++i) {
+        REQUIRE(std::isfinite(outL[i]));
+        REQUIRE(std::isfinite(outR[i]));
+        const double d = static_cast<double>(outR[i] - outL[i]);
+        diffSq += d * d;
+    }
+    REQUIRE(diffSq > 0.5);
+}

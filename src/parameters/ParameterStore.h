@@ -386,7 +386,8 @@ private:
         registerParam(ParamId::Filter1Slope,     "Filter 1 Slope",      0.0f, 3.0f,     0.0f,   DisplayMode::Choice,      false); //12dB, 18dB, 24dB, 36dB
         registerParam(ParamId::Filter1Morph,     "Filter 1 Morph",      0.0f, 1.0f,     0.0f,   DisplayMode::Percentage,  true);
         registerParam(ParamId::Filter1KeyTrack,  "Filter 1 Key Track",  0.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
-        registerParam(ParamId::Filter1EnvAmount, "Filter 1 Env Amount",-1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Filter1EnvAmount,    "Filter 1 Env Amount",   -1.0f,  1.0f, 0.0f, DisplayMode::Percentage, false);
+        registerParam(ParamId::Filter1CutoffSpread, "Filter 1 Cutoff Spread",-12.0f, 12.0f, 0.0f, DisplayMode::Semitones,  false);
 
         // Formant Filter
         registerParam(ParamId::FormantEnabled,   "Formant On",          0.0f,  1.0f, 0.0f, DisplayMode::Toggle,     false);
