@@ -48,8 +48,8 @@ TEST_CASE("Filter envelope - Velocity increases Env2 peak cutoff on new notes",
         const auto voiceParams = AudioParameterReader::buildVoiceBlockParams(
             store, matrix, ampEnvelope.data(), env2AtPeak.data(),
             kBlockSize, scratch.data());
-        REQUIRE(voiceParams.filterCutoffModHz != nullptr);
-        REQUIRE(voiceParams.filterCutoffModHz[0]
+        REQUIRE(voiceParams.filter1.cutoffModHz != nullptr);
+        REQUIRE(voiceParams.filter1.cutoffModHz[0]
             == Approx(220.0f * std::exp2(0.79f * mod::kFilterEnvelopeOctaves))
                            .margin(1.0f));
     }
@@ -68,8 +68,8 @@ TEST_CASE("Filter envelope - Velocity increases Env2 peak cutoff on new notes",
         const auto voiceParams = AudioParameterReader::buildVoiceBlockParams(
             store, matrix, ampEnvelope.data(), env2AtPeak.data(),
             kBlockSize, scratch.data());
-        REQUIRE(voiceParams.filterCutoffModHz != nullptr);
-        REQUIRE(voiceParams.filterCutoffModHz[0] == Approx(9956.0f).margin(1.0f));
+        REQUIRE(voiceParams.filter1.cutoffModHz != nullptr);
+        REQUIRE(voiceParams.filter1.cutoffModHz[0] == Approx(9956.0f).margin(1.0f));
     }
 }
 

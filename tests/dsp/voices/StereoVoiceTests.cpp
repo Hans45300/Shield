@@ -68,7 +68,6 @@ TEST_CASE("SpatialProcessor - Equal-power pan, Mid/Side width, and deterministic
                     Approx(spatialB.computeEffectivePan(0.0f, 1.0f)));
         }
     }
-
     SECTION("Width = 0.0 collapses stereo signal to identical Mid on L and R") {
         alignas(simd::kAlignment) std::array<Sample, oddBlockSize> bufL{};
         alignas(simd::kAlignment) std::array<Sample, oddBlockSize> bufR{};
@@ -125,7 +124,6 @@ TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][
     constexpr Sample sampleRate = 48000.0f;
     constexpr std::size_t blockSize = 128;
 
-    // ~1 Mo (buffers de feedback/oversampling) : sur la pile, dépasse la pile principale de 1 Mo sous Windows.
     auto voice = std::make_unique<StereoVoice>();
     voice->prepare(sampleRate, 0);
     REQUIRE_FALSE(voice->isActive());
@@ -136,7 +134,7 @@ TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][
     alignas(simd::kAlignment) std::array<Sample, blockSize> mixL{};
     alignas(simd::kAlignment) std::array<Sample, blockSize> mixR{};
     alignas(simd::kAlignment) std::array<Sample, blockSize> envBuf{};
-    mixL.fill(0.1f); // Bruit/signal préexistant sur le bus pour vérifier l'accumulation
+    mixL.fill(0.1f);
     mixR.fill(-0.1f);
     envBuf.fill(1.0f);
 
@@ -144,15 +142,14 @@ TEST_CASE("StereoVoice - Full stereo signal chain and bus accumulation", "[dsp][
     params.oscShape.type = BaseShapeType::Saw;
     params.oscInput.stereoPhaseOffset = 0.15f;
     params.oscInput.level = 0.5f;
-    params.filterType = FilterType::SvfMorph;
-    params.filterCutoffHz = 4000.0f;
-    params.filterResonance = 0.2f;
+    params.filter1.type = FilterType::SvfMorph;
+    params.filter1.cutoffHz = 4000.0f;
+    params.filter1.resonance = 0.2f;
     params.pan = -0.3f;
     params.width = 1.2f;
     params.ampEnvelopeBuffer = envBuf.data();
 
     voice->renderAndAccumulate(params, mixL.data(), mixR.data(), blockSize);
-
     bool hasSignalL = false;
     bool hasSignalR = false;
     for (std::size_t i = 0; i < blockSize; ++i) {
@@ -194,23 +191,22 @@ TEST_CASE("StereoVoice - Audio-rate cents buffer replaces the base cents value",
     baseParams.oscInput.pitchCents = 100.0f;
     baseParams.osc2Input.level = 0.0f;
     baseParams.subInput.level = 0.0f;
-    baseParams.filterCutoffHz = 20000.0f;
+    baseParams.filter1.cutoffHz = 20000.0f;
     baseParams.ampEnvelopeBuffer = env.data();
 
     VoiceBlockParams modulatedParams = baseParams;
     modulatedParams.oscInput.pitchCents = 0.0f;
     modulatedParams.oscPitchCentsMod = cents.data();
 
-    baseVoice->renderAndAccumulate(
-        baseParams, baseL.data(), baseR.data(), blockSize);
-    modulatedVoice->renderAndAccumulate(
-        modulatedParams, modL.data(), modR.data(), blockSize);
+    baseVoice->renderAndAccumulate(baseParams, baseL.data(), baseR.data(), blockSize);
+    modulatedVoice->renderAndAccumulate(modulatedParams, modL.data(), modR.data(), blockSize);
 
     for (std::size_t i = 0; i < blockSize; ++i) {
         REQUIRE(modL[i] == Approx(baseL[i]).margin(1e-5f));
         REQUIRE(modR[i] == Approx(baseR[i]).margin(1e-5f));
     }
 }
+
 TEST_CASE("StereoVoice - Filter cutoff spread creates L/R stereo divergence", "[dsp][voice][filter]") {
     constexpr Sample kSr = 48000.0f;
     constexpr std::size_t kBlock = 512;
@@ -223,10 +219,10 @@ TEST_CASE("StereoVoice - Filter cutoff spread creates L/R stereo divergence", "[
     dsp::VoiceBlockParams p{};
     p.oscShape.type = dsp::BaseShapeType::Saw;
     p.oscInput.level = 0.8f;
-    p.filterType = dsp::FilterType::SvfMorph;
-    p.filterCutoffHz = 900.0f;
-    p.filterResonance = 0.45f;
-    p.filterCutoffSpreadSemis = 12.0f; // +6 st sur R, -6 st sur L
+    p.filter1.type = dsp::FilterType::SvfMorph;
+    p.filter1.cutoffHz = 900.0f;
+    p.filter1.resonance = 0.45f;
+    p.filter1.cutoffSpreadSemis = 12.0f; // +6 st sur R, -6 st sur L
 
     alignas(simd::kAlignment) std::array<Sample, kBlock> outL{}, outR{};
     voice.renderAndAccumulate(p, outL.data(), outR.data(), kBlock);
@@ -274,4 +270,72 @@ TEST_CASE("StereoVoice - Per-oscillator analog drift creates organic pitch varia
         diffSq += d * d;
     }
     REQUIRE(diffSq > 0.1);
+}
+
+TEST_CASE("StereoVoice - Dual filter routing modes Serial, Parallel, and Split", "[dsp][voice][filter][routing]") {
+    constexpr Sample kSr = 48000.0f;
+    constexpr std::size_t kBlock = 512;
+
+    auto computeRms = [](const std::array<Sample, kBlock>& buf) {
+        double sum = 0.0;
+        for (Sample s : buf) sum += static_cast<double>(s) * static_cast<double>(s);
+        return std::sqrt(sum / static_cast<double>(kBlock));
+    };
+
+    auto renderRouting = [&](FilterRouting routing, Sample f1Cut, Sample f1Morph, Sample f2Cut, Sample f2Morph) {
+        auto voicePtr = std::make_unique<StereoVoice>();
+        auto& voice = *voicePtr;
+        voice.prepare(kSr, 2);
+        voice.noteOn(60.0f, 1.0f, true); // C4 (~261.6 Hz)
+
+        VoiceBlockParams p{};
+        p.oscShape.type = BaseShapeType::Sine;
+        p.oscInput.level = 0.8f;
+        p.osc2Shape.type = BaseShapeType::Sine;
+        p.osc2Input.pitchSemis = 24.0f; // C6 (~1046.5 Hz)
+        p.osc2Input.level = 0.8f;
+
+        p.filterRouting = routing;
+        p.filter1.enabled = true;
+        p.filter1.type = FilterType::SvfMorph;
+        p.filter1.slope = FilterSlope::Slope12dB;
+        p.filter1.cutoffHz = f1Cut;
+        p.filter1.morph = f1Morph; // 0.0 = LP, 1.0 = HP
+
+        p.filter2.enabled = true;
+        p.filter2.type = FilterType::SvfMorph;
+        p.filter2.slope = FilterSlope::Slope12dB;
+        p.filter2.cutoffHz = f2Cut;
+        p.filter2.morph = f2Morph;
+
+        alignas(simd::kAlignment) std::array<Sample, kBlock> outL{}, outR{};
+        for (int b = 0; b < 12; ++b) {
+            outL.fill(0.0f); outR.fill(0.0f);
+            voice.renderAndAccumulate(p, outL.data(), outR.data(), kBlock);
+        }
+        return outL;
+    };
+
+    SECTION("Serial cascades F1 (LP 150 Hz) into F2 (HP 3000 Hz) leaving near silence, whereas Parallel passes both") {
+        const auto serialOut   = renderRouting(FilterRouting::Serial,   150.0f, 0.0f, 3000.0f, 1.0f);
+        const auto parallelOut = renderRouting(FilterRouting::Parallel, 150.0f, 0.0f, 3000.0f, 1.0f);
+
+        const double serialRms   = computeRms(serialOut);
+        const double parallelRms = computeRms(parallelOut);
+
+        REQUIRE(serialRms < 0.01);
+        REQUIRE(parallelRms > 0.04);
+        REQUIRE(parallelRms > serialRms * 5.0);
+    }
+
+    SECTION("Split routes Osc1 (261 Hz) to F1 and Osc2 (1046 Hz) to F2 independently") {
+        const auto splitMatched = renderRouting(FilterRouting::Split, 400.0f, 0.0f, 800.0f, 1.0f);
+        const auto splitBlocked = renderRouting(FilterRouting::Split, 2500.0f, 1.0f, 120.0f, 0.0f);
+
+        const double matchedRms = computeRms(splitMatched);
+        const double blockedRms = computeRms(splitBlocked);
+
+        REQUIRE(matchedRms > 0.20);
+        REQUIRE(blockedRms < matchedRms * 0.35);
+    }
 }

@@ -94,17 +94,17 @@ void compareLadderTails(const ParameterStore& store, const ModulationRoutingTabl
         // MIDI 60: unity key tracking. Keep the same LFO1 cutoff path in both filters.
         const auto* base = matrix.getBuffer(ParamId::Filter1Cutoff);
         if (silenceStart == length) {
-            REQUIRE(voice.filterType == dsp::FilterType::Ladder);
-            REQUIRE(voice.filterCutoffModHz != nullptr);
+            REQUIRE(voice.filter1.type == dsp::FilterType::Ladder);
+            REQUIRE(voice.filter1.cutoffModHz != nullptr);
             for (std::size_t i = 0; i < block; ++i) {
                 if (env[i] == 1.0f) {
                     silenceStart = start + i;
-                    label << name << " vel=" << velocity << " res=" << voice.filterResonance
+                    label << name << " vel=" << velocity << " res=" << voice.filter1.resonance
                           << " amount=" << matrix.getBlockValue(ParamId::Filter1EnvAmount,
                                                               store.getBaseValue(ParamId::Filter1EnvAmount))
                           << " mute_ms=" << 1000.0 * static_cast<double>(silenceStart) / rate
-                          << " target_hz=" << voice.filterCutoffModHz[i]
-                          << " reference_hz=" << (base ? base[i] : voice.filterCutoffHz);
+                          << " target_hz=" << voice.filter1.cutoffModHz[i]
+                          << " reference_hz=" << (base ? base[i] : voice.filter1.cutoffHz);
                     break;
                 }
                 const Sample phase = static_cast<Sample>((start + i) % sinePeriod)
@@ -113,11 +113,11 @@ void compareLadderTails(const ParameterStore& store, const ModulationRoutingTabl
             }
         }
         const auto process = [&](dsp::LadderFilter& filter, const Sample* cutoff, Sample* data) {
-            filter.processBlock(voice.filterCutoffHz, voice.filterResonance, voice.filterDrive,
-                                cutoff, data, block, voice.filterSlope,
-                                voice.filterResonanceMod, voice.filterDriveMod);
+            filter.processBlock(voice.filter1.cutoffHz, voice.filter1.resonance, voice.filter1.drive,
+                                cutoff, data, block, voice.filter1.slope,
+                                voice.filter1.resonanceMod, voice.filter1.driveMod);
         };
-        process(withEnv, voice.filterCutoffModHz, wet.data() + start);
+        process(withEnv, voice.filter1.cutoffModHz, wet.data() + start);
         process(withoutEnv, base, reference.data() + start);
     }
     REQUIRE(silenceStart < length);
