@@ -274,8 +274,8 @@ public:
                 makeSources(vNote, allocator_.velocity(v), expression.channel != 0 ? &expression : nullptr),
                 numSamples, routingToken);
             auto voiceParams = AudioParameterReader::buildVoiceBlockParams(
-                store, modMatrix_, envBuffers_[0].data(), envBuffers_[1].data(), numSamples,
-                filterCutoffScratch_.data(), filterCutoffScratch2_.data());
+                store, modMatrix_, envBuffers_[0].data(), envBuffers_[1].data(), envBuffers_[2].data(),
+                numSamples, filterCutoffScratch_.data(), filterCutoffScratch2_.data());
             const auto applyPitchBend = [&](dsp::OscillatorBlockInput& input, std::size_t osc) noexcept {
                 auto& smoother = pitchBendSmoothers_[v][osc];
                 if (!standardPitchBendEnabled) {

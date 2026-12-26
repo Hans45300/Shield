@@ -73,7 +73,7 @@ private:
     ModulationSourcesPanel modulationSourcesPanel_;
     ArpPanel arpPanel_;
 
-    std::array<std::unique_ptr<EnvelopePanel>, 6> envPanels_;
+    std::array<std::unique_ptr<EnvelopePanel>, 8  > envPanels_;
 
     auto panelList() noexcept {
         return std::tie(osc1Panel_, osc2Panel_, subPanel_, filter1Panel_, filter2Panel_, formantPanel_,

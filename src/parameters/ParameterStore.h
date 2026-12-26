@@ -329,12 +329,16 @@ private:
         registerParam(ParamId::Env1Sustain, "Env 1 Sustain", 0.0f,   1.0f,  0.8f,  DisplayMode::Percentage, false);
         registerParam(ParamId::Env1Release, "Env 1 Release", 0.001f, 15.0f, 0.25f, DisplayMode::TimeSec,    false);
 
-        static constexpr std::array<std::string_view, 5> kEnvNames = { "Env 2", "Env 3", "Env 4", "Env 5", "Env 6" };
-        static constexpr std::array<std::string_view, kParamsPerDahdsr> kEnvSuffixes = { "Delay", "Attack", "Hold", "Decay", "Sustain", "Release" };
+        static constexpr std::array<std::string_view, 7> kEnvNames = {
+            "Env 2", "Env 3", "Env 4", "Env 5", "Env 6", "Env 7", "Env 8"
+        };
+        static constexpr std::array<std::string_view, kParamsPerDahdsr> kEnvSuffixes = {
+            "Delay", "Attack", "Hold", "Decay", "Sustain", "Release"
+        };
         struct EnvLabel { char data[20]{}; std::size_t len{ 0 }; constexpr std::string_view view() const noexcept { return { data, len }; } };
         static constexpr auto kEnvLabels = []() constexpr {
-            std::array<std::array<EnvLabel, kParamsPerDahdsr>, 5> table{};
-            for (std::size_t i = 0; i < 5; ++i)
+            std::array<std::array<EnvLabel, kParamsPerDahdsr>, 7> table{};
+            for (std::size_t i = 0; i < 7; ++i)
                 for (std::size_t f = 0; f < kParamsPerDahdsr; ++f) {
                     auto& dst = table[i][f];
                     for (char c : kEnvNames[i]) dst.data[dst.len++] = c;

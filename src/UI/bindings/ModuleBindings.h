@@ -85,18 +85,19 @@ struct SubBinding {
 
 struct FilterBinding {
     const char* title{ "FILTER 1" };
+    const char* envBadgeLabel{ "ENV 2" };
     bool hasRoutingSelector{ true };
     params::ParamId enabled, type, cutoff, resonance, drive, slope, morph, keyTrack, envAmount, cutoffSpread;
 
     static constexpr FilterBinding forFilter1() noexcept {
-        return { "FILTER 1", true, params::ParamId::Filter1Enabled, params::ParamId::Filter1Type,
+        return { "FILTER 1", "ENV 2", true, params::ParamId::Filter1Enabled, params::ParamId::Filter1Type,
                  params::ParamId::Filter1Cutoff, params::ParamId::Filter1Resonance, params::ParamId::Filter1Drive,
                  params::ParamId::Filter1Slope, params::ParamId::Filter1Morph, params::ParamId::Filter1KeyTrack,
                  params::ParamId::Filter1EnvAmount, params::ParamId::Filter1CutoffSpread };
     }
 
     static constexpr FilterBinding forFilter2() noexcept {
-        return { "FILTER 2", false, params::ParamId::Filter2Enabled, params::ParamId::Filter2Type,
+        return { "FILTER 2", "ENV 3", false, params::ParamId::Filter2Enabled, params::ParamId::Filter2Type,
                  params::ParamId::Filter2Cutoff, params::ParamId::Filter2Resonance, params::ParamId::Filter2Drive,
                  params::ParamId::Filter2Slope, params::ParamId::Filter2Morph, params::ParamId::Filter2KeyTrack,
                  params::ParamId::Filter2EnvAmount, params::ParamId::Filter2CutoffSpread };
@@ -141,9 +142,9 @@ struct EnvelopeBinding {
 
     static constexpr EnvelopeBinding forIndex(std::size_t idx) noexcept {
         using params::EnvField; using params::envParamId;
-        constexpr std::array<const char*, 6> kTitles = { "AMP", "FILTER", "MOD 1", "MOD 2", "MOD 3", "MOD 4" };
-        constexpr std::array<const char*, 6> kBadges = { "ENV 1", "ENV 2", "ENV 3", "ENV 4", "ENV 5", "ENV 6" };
-        const std::size_t s = (idx < 6) ? idx : 0;
+        constexpr std::array<const char*, 8> kTitles = { "AMP", "FILTER 1", "FILTER 2", "MOD 1", "MOD 2", "MOD 3", "MOD 4", "MOD 5" };
+        constexpr std::array<const char*, 8> kBadges = { "ENV 1", "ENV 2", "ENV 3", "ENV 4", "ENV 5", "ENV 6", "ENV 7", "ENV 8" };
+        const std::size_t s = (idx < 8) ? idx : 0;
         return { s, kTitles[s], kBadges[s], mod::envSourceFromIndex(s),
                  (s == 0) ? std::nullopt : std::optional<params::ParamId>(envParamId(s, EnvField::Delay)),
                  envParamId(s, EnvField::Attack), envParamId(s, EnvField::Hold), envParamId(s, EnvField::Decay),

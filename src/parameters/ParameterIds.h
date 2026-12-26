@@ -7,21 +7,19 @@
 
 namespace shield::params {
 
-// Identifiants uniques et contigus de tous les paramètres de Shield.
-// L'ordre sert d'index direct dans le ParameterStore (accès O(1) cache-friendly).
 enum class ParamId : std::uint16_t {
     // --- Oscillateur 1 ---
     Osc1Shape = 0,
     Osc1ShapeParam,
     Osc1EdgeSlew,
-    Osc1PitchSemis,      // Audio-rate
-    Osc1PitchCents,      // Audio-rate
-    Osc1PhaseOffset,     // Audio-rate
-    Osc1PhaseStretch,    // Audio-rate
-    Osc1Bend,            // Audio-rate
-    Osc1Fold,            // Audio-rate
-    Osc1Skew,            // Audio-rate
-    Osc1Rectify,         // Audio-rate
+    Osc1PitchSemis,
+    Osc1PitchCents,
+    Osc1PhaseOffset,
+    Osc1PhaseStretch,
+    Osc1Bend,
+    Osc1Fold,
+    Osc1Skew,
+    Osc1Rectify,
     Osc1Level,
     Osc1Pan,
     Osc1FoldOffset,
@@ -83,6 +81,7 @@ enum class ParamId : std::uint16_t {
     NoiseDrive,
     NoiseLevel,
     NoisePan,
+
     // --- Modulation Inter-Oscillateurs ---
     OscModSource,
     OscModFmMode,
@@ -95,7 +94,7 @@ enum class ParamId : std::uint16_t {
 
     // --- Filtre 1 & Routage ---
     Filter1Type,
-    Filter1Cutoff,       // Audio-rate
+    Filter1Cutoff,
     Filter1Resonance,
     Filter1Drive,
     Filter1Slope,
@@ -109,7 +108,7 @@ enum class ParamId : std::uint16_t {
     // --- Filtre 2 ---
     Filter2Enabled,
     Filter2Type,
-    Filter2Cutoff,       // Audio-rate
+    Filter2Cutoff,
     Filter2Resonance,
     Filter2Drive,
     Filter2Slope,
@@ -129,13 +128,15 @@ enum class ParamId : std::uint16_t {
     FormantMode,
     FormantDrive,
 
-    // --- Enveloppes 1..6 ---
+    // --- Enveloppes 1..8 ---
     Env1Attack, Env1Hold, Env1Decay, Env1Sustain, Env1Release,
     Env2Delay, Env2Attack, Env2Hold, Env2Decay, Env2Sustain, Env2Release,
     Env3Delay, Env3Attack, Env3Hold, Env3Decay, Env3Sustain, Env3Release,
     Env4Delay, Env4Attack, Env4Hold, Env4Decay, Env4Sustain, Env4Release,
     Env5Delay, Env5Attack, Env5Hold, Env5Decay, Env5Sustain, Env5Release,
     Env6Delay, Env6Attack, Env6Hold, Env6Decay, Env6Sustain, Env6Release,
+    Env7Delay, Env7Attack, Env7Hold, Env7Decay, Env7Sustain, Env7Release,
+    Env8Delay, Env8Attack, Env8Hold, Env8Decay, Env8Sustain, Env8Release,
 
     // --- LFO 1..6 & Poly LFO 1..2 ---
     Lfo1Shape, Lfo1Rate, Lfo1Depth, Lfo1Category, Lfo1ShapeParam, Lfo1EdgeSlew, Lfo1PhaseOffset, Lfo1PhaseStretch,
@@ -223,7 +224,7 @@ inline constexpr std::array<std::array<std::string_view, kParamsPerLfo>, 7> kLfo
 }};
 
 enum class EnvField : std::uint16_t { Delay = 0, Attack, Hold, Decay, Sustain, Release, Count };
-inline constexpr std::size_t kNumEnvelopes = 6;
+inline constexpr std::size_t kNumEnvelopes = 8;
 inline constexpr std::uint16_t kParamsPerDahdsr = static_cast<std::uint16_t>(EnvField::Count);
 
 constexpr ParamId envParamId(std::size_t envIdx, EnvField field) noexcept {
@@ -235,12 +236,14 @@ constexpr ParamId envParamId(std::size_t envIdx, EnvField field) noexcept {
     return static_cast<ParamId>(static_cast<std::uint16_t>(ParamId::Env2Delay) + static_cast<std::uint16_t>(envIdx - 1) * kParamsPerDahdsr + f);
 }
 
-inline constexpr std::array<std::array<std::string_view, kParamsPerDahdsr>, 5> kEnvKeys = {{
+inline constexpr std::array<std::array<std::string_view, kParamsPerDahdsr>, 7> kEnvKeys = {{
     { "env2.delay", "env2.attack", "env2.hold", "env2.decay", "env2.sustain", "env2.release" },
     { "env3.delay", "env3.attack", "env3.hold", "env3.decay", "env3.sustain", "env3.release" },
     { "env4.delay", "env4.attack", "env4.hold", "env4.decay", "env4.sustain", "env4.release" },
     { "env5.delay", "env5.attack", "env5.hold", "env5.decay", "env5.sustain", "env5.release" },
-    { "env6.delay", "env6.attack", "env6.hold", "env6.decay", "env6.sustain", "env6.release" }
+    { "env6.delay", "env6.attack", "env6.hold", "env6.decay", "env6.sustain", "env6.release" },
+    { "env7.delay", "env7.attack", "env7.hold", "env7.decay", "env7.sustain", "env7.release" },
+    { "env8.delay", "env8.attack", "env8.hold", "env8.decay", "env8.sustain", "env8.release" }
 }};
 constexpr std::string_view getStableKey(ParamId id) noexcept {
     const auto rawId = static_cast<std::uint16_t>(id);
@@ -252,7 +255,7 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
     }
 
     const auto env2Start = static_cast<std::uint16_t>(ParamId::Env2Delay);
-    const auto envEnd    = static_cast<std::uint16_t>(ParamId::Env6Release);
+    const auto envEnd    = static_cast<std::uint16_t>(ParamId::Env8Release);
     if (rawId >= env2Start && rawId <= envEnd) {
         const auto offset = rawId - env2Start;
         return kEnvKeys[offset / kParamsPerDahdsr][offset % kParamsPerDahdsr];

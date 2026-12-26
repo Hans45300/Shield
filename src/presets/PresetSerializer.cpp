@@ -1,6 +1,7 @@
 #include "presets/PresetSerializer.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace shield::presets {
@@ -9,53 +10,51 @@ using json = nlohmann::ordered_json;
 
 namespace {
 
+struct ModSourceKeyEntry {
+    mod::ModSource source;
+    std::string_view key;
+};
+
+inline constexpr std::array<ModSourceKeyEntry, 26> kModSourceKeys = {{
+    { mod::ModSource::Env1,              "env1" },
+    { mod::ModSource::Env2,              "env2" },
+    { mod::ModSource::Env3,              "env3" },
+    { mod::ModSource::Env4,              "env4" },
+    { mod::ModSource::Env5,              "env5" },
+    { mod::ModSource::Env6,              "env6" },
+    { mod::ModSource::Env7,              "env7" },
+    { mod::ModSource::Env8,              "env8" },
+    { mod::ModSource::Lfo1,              "lfo1" },
+    { mod::ModSource::Lfo2,              "lfo2" },
+    { mod::ModSource::Lfo3,              "lfo3" },
+    { mod::ModSource::Lfo4,              "lfo4" },
+    { mod::ModSource::Lfo5,              "lfo5" },
+    { mod::ModSource::Lfo6,              "lfo6" },
+    { mod::ModSource::PolyLfo1,          "plfo1" },
+    { mod::ModSource::PolyLfo2,          "plfo2" },
+    { mod::ModSource::Velocity,          "velocity" },
+    { mod::ModSource::ModWheel,          "mod_wheel" },
+    { mod::ModSource::PitchWheel,        "pitch_wheel" },
+    { mod::ModSource::ChannelAftertouch, "channel_aftertouch" },
+    { mod::ModSource::PolyAftertouch,    "poly_aftertouch" },
+    { mod::ModSource::Note,              "note" },
+    { mod::ModSource::Macro1,            "macro1" },
+    { mod::ModSource::Macro2,            "macro2" },
+    { mod::ModSource::Macro3,            "macro3" },
+    { mod::ModSource::Macro4,            "macro4" }
+}};
+
 constexpr std::string_view modSourceToKey(mod::ModSource src) noexcept {
-    switch (src) {
-        case mod::ModSource::Env1:              return "env1";
-        case mod::ModSource::Env2:              return "env2";
-        case mod::ModSource::Env3:              return "env3";
-        case mod::ModSource::Env4:              return "env4";
-        case mod::ModSource::Env5:              return "env5";
-        case mod::ModSource::Env6:              return "env6";
-        case mod::ModSource::Lfo1:              return "lfo1";
-        case mod::ModSource::Lfo2:              return "lfo2";
-        case mod::ModSource::Lfo3:              return "lfo3";
-        case mod::ModSource::Lfo4:              return "lfo4";
-        case mod::ModSource::Lfo5:              return "lfo5";
-        case mod::ModSource::Lfo6:              return "lfo6";
-        case mod::ModSource::PolyLfo1:          return "plfo1";
-        case mod::ModSource::PolyLfo2:          return "plfo2";
-        case mod::ModSource::Velocity:          return "velocity";
-        case mod::ModSource::ModWheel:          return "mod_wheel";
-        case mod::ModSource::PitchWheel:        return "pitch_wheel";
-        case mod::ModSource::ChannelAftertouch: return "channel_aftertouch";
-        case mod::ModSource::PolyAftertouch:    return "poly_aftertouch";
-        case mod::ModSource::Note:              return "note";
-        default:                                return "none";
+    for (const auto& entry : kModSourceKeys) {
+        if (entry.source == src) return entry.key;
     }
+    return "none";
 }
 
-mod::ModSource modSourceFromKey(std::string_view key) noexcept {
-    if (key == "env1")               return mod::ModSource::Env1;
-    if (key == "env2")               return mod::ModSource::Env2;
-    if (key == "env3")               return mod::ModSource::Env3;
-    if (key == "env4")               return mod::ModSource::Env4;
-    if (key == "env5")               return mod::ModSource::Env5;
-    if (key == "env6")               return mod::ModSource::Env6;
-    if (key == "lfo1")               return mod::ModSource::Lfo1;
-    if (key == "lfo2")               return mod::ModSource::Lfo2;
-    if (key == "lfo3")               return mod::ModSource::Lfo3;
-    if (key == "lfo4")               return mod::ModSource::Lfo4;
-    if (key == "lfo5")               return mod::ModSource::Lfo5;
-    if (key == "lfo6")               return mod::ModSource::Lfo6;
-    if (key == "plfo1")              return mod::ModSource::PolyLfo1;
-    if (key == "plfo2")              return mod::ModSource::PolyLfo2;
-    if (key == "velocity")           return mod::ModSource::Velocity;
-    if (key == "mod_wheel")          return mod::ModSource::ModWheel;
-    if (key == "pitch_wheel")        return mod::ModSource::PitchWheel;
-    if (key == "channel_aftertouch") return mod::ModSource::ChannelAftertouch;
-    if (key == "poly_aftertouch")    return mod::ModSource::PolyAftertouch;
-    if (key == "note")               return mod::ModSource::Note;
+constexpr mod::ModSource modSourceFromKey(std::string_view key) noexcept {
+    for (const auto& entry : kModSourceKeys) {
+        if (entry.key == key) return entry.source;
+    }
     return mod::ModSource::None;
 }
 

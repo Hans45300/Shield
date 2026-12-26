@@ -354,10 +354,10 @@ void ShieldAudioProcessorEditor::resized() {
     formantPanel_.setBounds(arpFormantCol);
     area.removeFromLeft(gap);
 
-    const int envColW = (area.getWidth() - gap * 2) / 3;
-    for (std::size_t idx = 0; idx < 6; ++idx) {
+    const int envColW = (area.getWidth() - gap * 3) / 4;
+    for (std::size_t idx = 0; idx < 8; ++idx) {
         if (envPanels_[idx] != nullptr)
-            envPanels_[idx]->setBounds(area.getX() + static_cast<int>(idx % 3) * (envColW + gap), area.getY() + static_cast<int>(idx / 3) * (rowH + gap), envColW, rowH);
+            envPanels_[idx]->setBounds(area.getX() + static_cast<int>(idx % 4) * (envColW + gap), area.getY() + static_cast<int>(idx / 4) * (rowH + gap), envColW, rowH);
     }
 }
 void ShieldAudioProcessorEditor::timerCallback() {

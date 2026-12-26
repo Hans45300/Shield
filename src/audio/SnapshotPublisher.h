@@ -82,20 +82,20 @@ public:
             modTable, store, lastSources, lastSampleIdx,
             snap.modulation.modulatedValues, routingToken, &snap.modulation.limits);
 
-        auto applyPreviewEnv2 = [&](params::ParamId envAmtId, params::ParamId cutId) noexcept {
+        auto applyPreviewEnv2 = [&](params::ParamId envAmtId, params::ParamId cutId, std::size_t envIdx) noexcept {
             const Sample envAmt = snap.modulation.modulatedValues[static_cast<std::size_t>(envAmtId)];
             if (std::abs(envAmt) <= static_cast<Sample>(1e-5)) return;
             const auto& meta = store.getMeta(cutId);
             const auto cutIdx = static_cast<std::size_t>(cutId);
             const Sample boosted = snap.modulation.modulatedValues[cutIdx]
-                                 * std::exp2(snap.modulation.envValue[1] * envAmt * AudioParameterReader::kFilterEnvelopeOctaves);
+                                 * std::exp2(snap.modulation.envValue[envIdx] * envAmt * AudioParameterReader::kFilterEnvelopeOctaves);
             auto& limits = snap.modulation.limits[cutIdx];
             limits.belowMinimum = limits.belowMinimum || boosted < meta.minValue;
             limits.aboveMaximum = limits.aboveMaximum || boosted > meta.maxValue;
             snap.modulation.modulatedValues[cutIdx] = std::clamp(boosted, meta.minValue, meta.maxValue);
         };
-        applyPreviewEnv2(params::ParamId::Filter1EnvAmount, params::ParamId::Filter1Cutoff);
-        applyPreviewEnv2(params::ParamId::Filter2EnvAmount, params::ParamId::Filter2Cutoff);
+        applyPreviewEnv2(params::ParamId::Filter1EnvAmount, params::ParamId::Filter1Cutoff, 1);
+        applyPreviewEnv2(params::ParamId::Filter2EnvAmount, params::ParamId::Filter2Cutoff, 2);
 
         for (std::size_t m = 0; m < mod::kNumMonoLfos; ++m) {
             snap.modulation.lfoPhase[m] = globalLfos[m].currentPhase();

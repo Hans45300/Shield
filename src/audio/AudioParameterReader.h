@@ -26,6 +26,7 @@ struct AudioParameterReader {
                                                        const mod::ModulationMatrix& matrix,
                                                        const Sample* env1Buffer,
                                                        const Sample* env2Buffer,
+                                                       const Sample* env3Buffer,
                                                        std::size_t numSamples,
                                                        Sample* filterCutoffScratch1,
                                                        Sample* filterCutoffScratch2 = nullptr) noexcept {
@@ -118,7 +119,8 @@ struct AudioParameterReader {
         vp.noise.pan       = matrix.getBlockValue(ParamId::NoisePan,       store.getBaseValue(ParamId::NoisePan));
 
         auto readFilter = [&](ParamId enId, ParamId tyId, ParamId cutId, ParamId resId, ParamId drvId,
-                              ParamId slpId, ParamId mrpId, ParamId ktId, ParamId envId, ParamId sprId, Sample* scratch) noexcept {
+                              ParamId slpId, ParamId mrpId, ParamId ktId, ParamId envId, ParamId sprId,
+                              const Sample* envBuf, Sample* scratch) noexcept {
             dsp::FilterStageParams f{};
             f.enabled           = matrix.getBlockValue(enId, store.getBaseValue(enId)) >= 0.5f;
             f.type              = static_cast<dsp::FilterType>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(tyId, store.getBaseValue(tyId))), 0, 5));
@@ -135,13 +137,13 @@ struct AudioParameterReader {
             f.cutoffSpreadSemis = matrix.getBlockValue(sprId, store.getBaseValue(sprId));
 
             const Sample envAmt = matrix.getBlockValue(envId, store.getBaseValue(envId));
-            if (env2Buffer != nullptr && scratch != nullptr && numSamples > 0 && std::abs(envAmt) > 1e-5f) {
+            if (envBuf != nullptr && scratch != nullptr && numSamples > 0 && std::abs(envAmt) > 1e-5f) {
                 const Sample* baseBuf = f.cutoffModHz;
                 const Sample baseHz = f.cutoffHz;
                 const Sample logMin = std::log2(20.0f), logMax = std::log2(20000.0f);
                 for (std::size_t i = 0; i < numSamples; ++i) {
                     const Sample curHz = (baseBuf != nullptr) ? baseBuf[i] : baseHz;
-                    const Sample oct = std::log2(math::clamp(curHz, 20.0f, 20000.0f)) + env2Buffer[i] * envAmt * kFilterEnvelopeOctaves;
+                    const Sample oct = std::log2(math::clamp(curHz, 20.0f, 20000.0f)) + envBuf[i] * envAmt * kFilterEnvelopeOctaves;
                     scratch[i] = math::clamp(std::exp2(math::clamp(oct, logMin, logMax)), 20.0f, 20000.0f);
                 }
                 f.cutoffModHz = scratch;
@@ -153,10 +155,10 @@ struct AudioParameterReader {
         vp.filterRouting = static_cast<dsp::FilterRouting>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(ParamId::FilterRouting, store.getBaseValue(ParamId::FilterRouting))), 0, 2));
         vp.filter1 = readFilter(ParamId::Filter1Enabled, ParamId::Filter1Type, ParamId::Filter1Cutoff, ParamId::Filter1Resonance,
                                 ParamId::Filter1Drive, ParamId::Filter1Slope, ParamId::Filter1Morph, ParamId::Filter1KeyTrack,
-                                ParamId::Filter1EnvAmount, ParamId::Filter1CutoffSpread, filterCutoffScratch1);
+                                ParamId::Filter1EnvAmount, ParamId::Filter1CutoffSpread, env2Buffer, filterCutoffScratch1);
         vp.filter2 = readFilter(ParamId::Filter2Enabled, ParamId::Filter2Type, ParamId::Filter2Cutoff, ParamId::Filter2Resonance,
                                 ParamId::Filter2Drive, ParamId::Filter2Slope, ParamId::Filter2Morph, ParamId::Filter2KeyTrack,
-                                ParamId::Filter2EnvAmount, ParamId::Filter2CutoffSpread, filterCutoffScratch2);
+                                ParamId::Filter2EnvAmount, ParamId::Filter2CutoffSpread, env3Buffer, filterCutoffScratch2);
 
         vp.formant.enabled   = matrix.getBlockValue(ParamId::FormantEnabled,   store.getBaseValue(ParamId::FormantEnabled)) >= 0.5f;
         vp.formant.x         = matrix.getBlockValue(ParamId::FormantX,         store.getBaseValue(ParamId::FormantX));

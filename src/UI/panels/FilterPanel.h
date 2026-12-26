@@ -303,7 +303,8 @@ public:
         helpers::registerSliderTooltip(store_, overlay, cutoffSlider_,    binding_.cutoff,       fmt, "Drag: Cutoff Freq | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, resonanceSlider_, binding_.resonance,    fmt, "Drag: Resonance | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, driveSlider_,     binding_.drive,        fmt, "Drag: Filter Drive | Double-click: Reset");
-        helpers::registerSliderTooltip(store_, overlay, envAmtSlider_,    binding_.envAmount,    fmt, "Drag: ENV 2 -> Cutoff Amount | Double-click: Reset");
+        helpers::registerSliderTooltip(store_, overlay, envAmtSlider_,    binding_.envAmount,    fmt,
+                                    "Drag: " + juce::String(binding_.envBadgeLabel) + " -> Cutoff Amount | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, keyTrackSlider_,  binding_.keyTrack,     fmt, "Drag: Key Track | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, spreadSlider_,    binding_.cutoffSpread, fmt, "Drag: Stereo L/R Cutoff Spread (+/- semitones)");
     }

@@ -12,7 +12,7 @@
 namespace shield::mod {
 
 inline constexpr std::size_t kMaxModulationSlots = 256;
-inline constexpr std::size_t kNumEnvelopes       = 6;
+inline constexpr std::size_t kNumEnvelopes       = 8;
 inline constexpr std::size_t kNumMonoLfos        = 6;
 inline constexpr std::size_t kNumPolyLfos        = 2;
 inline constexpr std::size_t kTotalLfos          = kNumMonoLfos + kNumPolyLfos; // 8
@@ -26,6 +26,8 @@ enum class ModSource : std::uint8_t {
     Env4,
     Env5,
     Env6,
+    Env7,
+    Env8,
     Lfo1,
     Lfo2,
     Lfo3,
@@ -50,7 +52,7 @@ enum class ModSource : std::uint8_t {
 constexpr bool isEnvSource(ModSource src) noexcept {
     const auto v = static_cast<std::uint8_t>(src);
     return v >= static_cast<std::uint8_t>(ModSource::Env1)
-        && v <= static_cast<std::uint8_t>(ModSource::Env6);
+        && v <= static_cast<std::uint8_t>(ModSource::Env8);
 }
 
 constexpr std::size_t envIndexFromSource(ModSource src) noexcept {
@@ -62,7 +64,6 @@ constexpr ModSource envSourceFromIndex(std::size_t idx) noexcept {
         ? static_cast<ModSource>(static_cast<std::uint8_t>(ModSource::Env1) + static_cast<std::uint8_t>(idx))
         : ModSource::None;
 }
-
 constexpr bool isLfoSource(ModSource src) noexcept {
     const auto v = static_cast<std::uint8_t>(src);
     return v >= static_cast<std::uint8_t>(ModSource::Lfo1)
@@ -100,11 +101,10 @@ constexpr ModSource macroSourceFromIndex(std::size_t idx) noexcept {
 struct ModSlotState {
     ModSource source{ ModSource::None };
     params::ParamId destination{ params::ParamId::Filter1Cutoff };
-    Sample depth{ static_cast<Sample>(0.0) }; // [-1.0, +1.0]
+    Sample depth{ static_cast<Sample>(0.0) };
     bool enabled{ false };
 };
 
-// Stockage lock-free partagé entre UI/Presets et AudioEngine (256 connexions)
 class ModulationRoutingTable {
 public:
     using SlotArray = std::array<ModSlotState, kMaxModulationSlots>;
@@ -119,26 +119,17 @@ public:
     class ReadScope {
     public:
         explicit ReadScope(const ModulationRoutingTable& table) noexcept
-            : table_(table),
-              token_(table_.acquireReadToken()) {
-        }
-
-        ~ReadScope() noexcept {
-            table_.releaseReadToken(token_);
-        }
-
+            : table_(table), token_(table_.acquireReadToken()) {}
+        ~ReadScope() noexcept { table_.releaseReadToken(token_); }
         ReadScope(const ReadScope&) = delete;
         ReadScope& operator=(const ReadScope&) = delete;
-
         ReadToken token() const noexcept { return token_; }
-
     private:
         const ModulationRoutingTable& table_;
         ReadToken token_;
     };
 
     ModulationRoutingTable() noexcept = default;
-
     bool isSourceActive(ModSource src) const noexcept {
         const ReadScope read(*this);
         return isSourceActive(src, read.token());
@@ -148,39 +139,27 @@ public:
         const std::size_t limit = highWaterMark(token);
         for (std::size_t s = 0; s < limit; ++s) {
             const ModSlotState slot = getSlot(s, token);
-            if (slot.enabled && slot.source == src && std::abs(slot.depth) > static_cast<Sample>(1e-5)) {
-                return true;
-            }
+            if (slot.enabled && slot.source == src && std::abs(slot.depth) > static_cast<Sample>(1e-5)) return true;
         }
         return false;
     }
 
     void setSlot(std::size_t index, const ModSlotState& state) noexcept {
-        if (index >= kMaxModulationSlots) {
-            return;
-        }
-        const ReadToken bank =
-            activeBank_.load(std::memory_order_acquire);
+        if (index >= kMaxModulationSlots) return;
+        const ReadToken bank = activeBank_.load(std::memory_order_acquire);
         auto& s = slots_[bank][index];
         s.source.store(static_cast<std::uint8_t>(state.source), std::memory_order_relaxed);
         s.destination.store(static_cast<std::uint16_t>(state.destination), std::memory_order_relaxed);
         s.depth.store(state.depth, std::memory_order_relaxed);
         s.enabled.store(state.enabled, std::memory_order_release);
-
         if (state.enabled && state.source != ModSource::None) {
-            const std::size_t currentMax =
-                activeHighWaterMark_[bank].load(std::memory_order_relaxed);
-            if (index + 1 > currentMax) {
-                activeHighWaterMark_[bank].store(
-                    index + 1, std::memory_order_release);
-            }
+            const std::size_t currentMax = activeHighWaterMark_[bank].load(std::memory_order_relaxed);
+            if (index + 1 > currentMax) activeHighWaterMark_[bank].store(index + 1, std::memory_order_release);
         }
     }
 
     ModSlotState getSlot(std::size_t index, ReadToken token) const noexcept {
-        if (index >= kMaxModulationSlots) {
-            return {};
-        }
+        if (index >= kMaxModulationSlots) return {};
         const auto& s = slots_[token][index];
         ModSlotState out{};
         out.enabled = s.enabled.load(std::memory_order_acquire);
@@ -195,15 +174,8 @@ public:
         return getSlot(index, read.token());
     }
 
-    // Borne haute des slots utilisés pour éviter de parcourir les slots vierges en fin de table
-    std::size_t highWaterMark(ReadToken token) const noexcept {
-        return activeHighWaterMark_[token].load(std::memory_order_acquire);
-    }
-
-    std::size_t highWaterMark() const noexcept {
-        const ReadScope read(*this);
-        return highWaterMark(read.token());
-    }
+    std::size_t highWaterMark(ReadToken token) const noexcept { return activeHighWaterMark_[token].load(std::memory_order_acquire); }
+    std::size_t highWaterMark() const noexcept { const ReadScope read(*this); return highWaterMark(read.token()); }
 
     template <std::size_t N>
     bool isAnyTargetModulated(const std::array<params::ParamId, N>& targets) const noexcept {
@@ -212,58 +184,34 @@ public:
     }
 
     template <std::size_t N>
-    bool isAnyTargetModulated(
-        const std::array<params::ParamId, N>& targets,
-        ReadToken token) const noexcept {
+    bool isAnyTargetModulated(const std::array<params::ParamId, N>& targets, ReadToken token) const noexcept {
         const std::size_t limit = highWaterMark(token);
         for (std::size_t s = 0; s < limit; ++s) {
             const ModSlotState slot = getSlot(s, token);
-            if (!slot.enabled || slot.source == ModSource::None) {
-                continue;
-            }
-            for (const auto target : targets) {
-                if (slot.destination == target) {
-                    return true;
-                }
-            }
+            if (!slot.enabled || slot.source == ModSource::None) continue;
+            for (const auto target : targets) if (slot.destination == target) return true;
         }
         return false;
     }
 
-    void clearAll() noexcept {
-        SlotArray empty{};
-        commitSlots(empty);
-    }
+    void clearAll() noexcept { SlotArray empty{}; commitSlots(empty); }
 
     void commitSlots(const SlotArray& slots) noexcept {
-        const ReadToken current =
-            activeBank_.load(std::memory_order_acquire);
+        const ReadToken current = activeBank_.load(std::memory_order_acquire);
         const ReadToken next = static_cast<ReadToken>(1 - current);
-
-        while (activeReaders_[next].load(std::memory_order_acquire) != 0) {
-            std::this_thread::yield();
-        }
+        while (activeReaders_[next].load(std::memory_order_acquire) != 0) std::this_thread::yield();
 
         std::size_t nextHighWaterMark = 0;
         for (std::size_t i = 0; i < kMaxModulationSlots; ++i) {
             auto& dst = slots_[next][i];
             const auto& src = slots[i];
-            dst.source.store(
-                static_cast<std::uint8_t>(src.source),
-                std::memory_order_relaxed);
-            dst.destination.store(
-                static_cast<std::uint16_t>(src.destination),
-                std::memory_order_relaxed);
+            dst.source.store(static_cast<std::uint8_t>(src.source), std::memory_order_relaxed);
+            dst.destination.store(static_cast<std::uint16_t>(src.destination), std::memory_order_relaxed);
             dst.depth.store(src.depth, std::memory_order_relaxed);
             dst.enabled.store(src.enabled, std::memory_order_relaxed);
-
-            if (src.enabled && src.source != ModSource::None) {
-                nextHighWaterMark = i + 1;
-            }
+            if (src.enabled && src.source != ModSource::None) nextHighWaterMark = i + 1;
         }
-
-        activeHighWaterMark_[next].store(
-            nextHighWaterMark, std::memory_order_release);
+        activeHighWaterMark_[next].store(nextHighWaterMark, std::memory_order_release);
         activeBank_.store(next, std::memory_order_release);
     }
 
@@ -277,19 +225,14 @@ private:
 
     ReadToken acquireReadToken() const noexcept {
         for (;;) {
-            const ReadToken token =
-                activeBank_.load(std::memory_order_acquire);
+            const ReadToken token = activeBank_.load(std::memory_order_acquire);
             activeReaders_[token].fetch_add(1, std::memory_order_acquire);
-            if (token == activeBank_.load(std::memory_order_acquire)) {
-                return token;
-            }
+            if (token == activeBank_.load(std::memory_order_acquire)) return token;
             activeReaders_[token].fetch_sub(1, std::memory_order_release);
         }
     }
 
-    void releaseReadToken(ReadToken token) const noexcept {
-        activeReaders_[token].fetch_sub(1, std::memory_order_release);
-    }
+    void releaseReadToken(ReadToken token) const noexcept { activeReaders_[token].fetch_sub(1, std::memory_order_release); }
 
     std::array<std::array<AtomicSlot, kMaxModulationSlots>, 2> slots_{};
     std::array<std::atomic<std::size_t>, 2> activeHighWaterMark_{};

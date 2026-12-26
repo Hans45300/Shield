@@ -83,21 +83,19 @@ public:
     }
 
     static juce::String getSourceName(mod::ModSource src) {
+        if (mod::isEnvSource(src)) {
+            return "ENV " + juce::String(static_cast<int>(mod::envIndexFromSource(src) + 1));
+        }
+        if (mod::isLfoSource(src)) {
+            const auto idx = mod::lfoIndexFromSource(src);
+            return (idx < mod::kNumMonoLfos)
+                ? ("LFO " + juce::String(static_cast<int>(idx + 1)))
+                : ("PLFO " + juce::String(static_cast<int>(idx - mod::kNumMonoLfos + 1)));
+        }
+        if (mod::isMacroSource(src)) {
+            return "MACRO " + juce::String(static_cast<int>(mod::macroIndexFromSource(src) + 1));
+        }
         switch (src) {
-            case mod::ModSource::Env1:              return "ENV 1";
-            case mod::ModSource::Env2:              return "ENV 2";
-            case mod::ModSource::Env3:              return "ENV 3";
-            case mod::ModSource::Env4:              return "ENV 4";
-            case mod::ModSource::Env5:              return "ENV 5";
-            case mod::ModSource::Env6:              return "ENV 6";
-            case mod::ModSource::Lfo1:              return "LFO 1";
-            case mod::ModSource::Lfo2:              return "LFO 2";
-            case mod::ModSource::Lfo3:              return "LFO 3";
-            case mod::ModSource::Lfo4:              return "LFO 4";
-            case mod::ModSource::Lfo5:              return "LFO 5";
-            case mod::ModSource::Lfo6:              return "LFO 6";
-            case mod::ModSource::PolyLfo1:          return "PLFO 1";
-            case mod::ModSource::PolyLfo2:          return "PLFO 2";
             case mod::ModSource::Velocity:          return "VELOCITY";
             case mod::ModSource::ModWheel:          return "MOD WHEEL";
             case mod::ModSource::PitchWheel:        return "PITCH BEND";
