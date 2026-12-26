@@ -322,3 +322,26 @@ TEST_CASE("ModulationMatrix - Computes snapshot values accurately across paramet
     const float expectedBend = 0.0f + 1.0f * 0.25f * 1.96f;
     REQUIRE(modValues[static_cast<std::size_t>(ParamId::Osc1Bend)] == Approx(expectedBend).margin(1e-5f));
 }
+TEST_CASE("ModulationMatrix - Macro1 through Macro4 modulate targets accurately", "[modulation][macro]") {
+    params::ParameterStore store;
+    store.setBaseValueFromUi(params::ParamId::Macro1, 0.75f);
+    store.setBaseValueFromUi(params::ParamId::Macro2, 0.50f);
+    store.setBaseValueFromUi(params::ParamId::Filter1Resonance, 0.20f);
+    store.setBaseValueFromUi(params::ParamId::Filter1Cutoff, 500.0f);
+
+    ModulationRoutingTable table;
+    table.setSlot(0, { ModSource::Macro1, params::ParamId::Filter1Resonance, 0.40f, true });
+    table.setSlot(1, { ModSource::Macro2, params::ParamId::Filter1Cutoff,    0.50f, true });
+
+    VoiceModSources sources{};
+    sources.macros = { 0.75f, 0.50f, 0.0f, 0.0f };
+
+    ModulationMatrix matrix;
+    matrix.evaluateVoice(table, store, sources, 64);
+
+    // 0.20 + 0.75 * 0.40 * (1.0 - 0.0) = 0.50
+    REQUIRE(matrix.getBlockValue(params::ParamId::Filter1Resonance, 0.20f) == Approx(0.50f).margin(1e-4f));
+    // 500 Hz * 2^(0.50 * 0.50 * log2(20000/20))
+    const Sample expectedCut = 500.0f * std::exp2(0.25f * std::log2(20000.0f / 20.0f));
+    REQUIRE(matrix.getBlockValue(params::ParamId::Filter1Cutoff, 500.0f) == Approx(expectedCut).epsilon(1e-3f));
+}

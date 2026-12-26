@@ -23,4 +23,11 @@ enum class FilterSlope : std::uint8_t {
     Count
 };
 
+enum class FilterRouting : std::uint8_t {
+    Serial = 0,   // Signal -> Filter 1 -> Filter 2
+    Parallel = 1, // Signal -> (Filter 1 + Filter 2)
+    Split = 2,    // Osc 1 -> Filter 1 | Osc 2 + Sub + Noise -> Filter 2
+    Count
+};
+
 } // namespace shield::dsp

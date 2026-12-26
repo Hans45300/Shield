@@ -206,12 +206,19 @@ public:
         std::array<const Sample*, mod::kTotalLfos> lfoPtrs{};
         for (std::size_t k = 0; k < mod::kTotalLfos; ++k) lfoPtrs[k] = lfoBuffers_[k].data();
 
+        const std::array<Sample, mod::kNumMacros> macroValues = {
+            math::clamp(store.getBaseValue(params::ParamId::Macro1), 0.0f, 1.0f),
+            math::clamp(store.getBaseValue(params::ParamId::Macro2), 0.0f, 1.0f),
+            math::clamp(store.getBaseValue(params::ParamId::Macro3), 0.0f, 1.0f),
+            math::clamp(store.getBaseValue(params::ParamId::Macro4), 0.0f, 1.0f)
+        };
+
         const auto makeSources = [&](int noteNum, Sample vel, const MpeVoiceExpression* expression) noexcept {
             const Sample polyAt = expression != nullptr && !standardPitchBendEnabled
                 ? expression->pressure
                 : (noteNum >= 0 && noteNum < 128) ? notePolyAftertouch_[static_cast<std::size_t>(noteNum)] : 0.0f;
             const Sample normNote = (noteNum >= 0) ? static_cast<Sample>(noteNum - 60) * (1.0f / 60.0f) : 0.0f;
-            return mod::VoiceModSources{ envPtrs, lfoPtrs, vel, modWheel_, pitchWheel_, channelAftertouch_, polyAt, normNote };
+            return mod::VoiceModSources{ envPtrs, lfoPtrs, vel, modWheel_, pitchWheel_, channelAftertouch_, polyAt, normNote, macroValues };
         };
 
         const auto* lastExpression = lastMpeVoice_ < kMaxPolyphony && mpeVoices_[lastMpeVoice_].channel != 0
@@ -267,7 +274,8 @@ public:
                 makeSources(vNote, allocator_.velocity(v), expression.channel != 0 ? &expression : nullptr),
                 numSamples, routingToken);
             auto voiceParams = AudioParameterReader::buildVoiceBlockParams(
-                store, modMatrix_, envBuffers_[0].data(), envBuffers_[1].data(), numSamples, filterCutoffScratch_.data());
+                store, modMatrix_, envBuffers_[0].data(), envBuffers_[1].data(), numSamples,
+                filterCutoffScratch_.data(), filterCutoffScratch2_.data());
             const auto applyPitchBend = [&](dsp::OscillatorBlockInput& input, std::size_t osc) noexcept {
                 auto& smoother = pitchBendSmoothers_[v][osc];
                 if (!standardPitchBendEnabled) {
@@ -472,6 +480,7 @@ private:
     alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, mod::kNumEnvelopes> envBuffers_{};
     alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, mod::kTotalLfos> lfoBuffers_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> filterCutoffScratch_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> filterCutoffScratch2_{};
     alignas(simd::kAlignment) std::array<std::array<Sample, kMaxBlockSize>, 3> pitchBendScratch_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)

@@ -35,7 +35,6 @@ class ShieldAudioProcessorEditor : public juce::AudioProcessorEditor,
                                    private juce::Timer {
 public:
     explicit ShieldAudioProcessorEditor(app::ShieldAudioProcessor& processor);
-
     ~ShieldAudioProcessorEditor() override;
 
     void parentHierarchyChanged() override;
@@ -59,7 +58,7 @@ private:
     OscilloscopePanel scopePanel_;
     OscModPanel oscModPanel_;
     SubPanel subPanel_;
-    FilterPanel filterPanel_;
+    FilterPanel filter1Panel_, filter2Panel_;
     FormantPanel formantPanel_;
     NoisePanel noisePanel_;
     MixerPanel mixerPanel_;
@@ -77,11 +76,10 @@ private:
     std::array<std::unique_ptr<EnvelopePanel>, 6> envPanels_;
 
     auto panelList() noexcept {
-        return std::tie(osc1Panel_, osc2Panel_, subPanel_, filterPanel_, formantPanel_,
+        return std::tie(osc1Panel_, osc2Panel_, subPanel_, filter1Panel_, filter2Panel_, formantPanel_,
                         noisePanel_, mixerPanel_, scopePanel_, oscModPanel_, arpPanel_,
                         distPanel_, chorusPanel_, delayPanel_, reverbPanel_, compPanel_, limiterPanel_);
     }
-
     ModulationDragOverlay modDragOverlay_;
 
     juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };

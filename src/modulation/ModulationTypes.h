@@ -40,6 +40,10 @@ enum class ModSource : std::uint8_t {
     ChannelAftertouch,
     PolyAftertouch,
     Note,
+    Macro1,
+    Macro2,
+    Macro3,
+    Macro4,
     Count
 };
 
@@ -72,6 +76,24 @@ constexpr std::size_t lfoIndexFromSource(ModSource src) noexcept {
 constexpr ModSource lfoSourceFromIndex(std::size_t idx) noexcept {
     return (idx < kTotalLfos)
         ? static_cast<ModSource>(static_cast<std::uint8_t>(ModSource::Lfo1) + static_cast<std::uint8_t>(idx))
+        : ModSource::None;
+}
+
+inline constexpr std::size_t kNumMacros = 4;
+
+constexpr bool isMacroSource(ModSource src) noexcept {
+    const auto v = static_cast<std::uint8_t>(src);
+    return v >= static_cast<std::uint8_t>(ModSource::Macro1)
+        && v <= static_cast<std::uint8_t>(ModSource::Macro4);
+}
+
+constexpr std::size_t macroIndexFromSource(ModSource src) noexcept {
+    return static_cast<std::size_t>(src) - static_cast<std::uint8_t>(ModSource::Macro1);
+}
+
+constexpr ModSource macroSourceFromIndex(std::size_t idx) noexcept {
+    return (idx < kNumMacros)
+        ? static_cast<ModSource>(static_cast<std::uint8_t>(ModSource::Macro1) + static_cast<std::uint8_t>(idx))
         : ModSource::None;
 }
 

@@ -3,11 +3,12 @@
 #include "common/Simd.h"
 #include "common/Types.h"
 #include "dsp/core/StereoMixHelpers.h"
-#include "dsp/filters/MultiModeFilter.h"
+#include "dsp/filters/StereoFilterStage.h"
 #include "dsp/filters/StereoFormantFilter.h"
 #include "dsp/oscillators/NoiseEngine.h"
 #include "dsp/voices/OscillatorModBank.h"
 #include "dsp/voices/SpatialProcessor.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -39,24 +40,14 @@ struct VoiceBlockParams {
     std::array<OscillatorFeedbackParams, 3> oscillatorFeedback{};
     NoiseBlockParams noise{};
 
-    FilterType filterType{ FilterType::SvfMorph };
-    Sample filterCutoffHz{ static_cast<Sample>(20000.0) };
-    Sample filterResonance{ static_cast<Sample>(0.0) };
-    Sample filterDrive{ static_cast<Sample>(1.0) };
-    const Sample* filterCutoffModHz{ nullptr };
-    const Sample* filterResonanceMod{ nullptr };
-    const Sample* filterDriveMod{ nullptr };
-    FilterSlope filterSlope{ FilterSlope::Slope12dB };
-    Sample filterKeyTrack{ static_cast<Sample>(0.0) };
-    Sample filterCutoffSpreadSemis{ static_cast<Sample>(0.0) };
-
+    FilterRouting filterRouting{ FilterRouting::Serial };
+    FilterStageParams filter1{};
+    FilterStageParams filter2{};
     FormantBlockParams formant{};
 
     Sample pan{ static_cast<Sample>(0.0) };
     Sample width{ static_cast<Sample>(1.0) };
     Sample randomSpread{ static_cast<Sample>(0.0) };
-    Sample filterMorph{ static_cast<Sample>(0.0) };
-    const Sample* filterMorphMod{ nullptr };
     const Sample* ampEnvelopeBuffer{ nullptr };
 };
 
@@ -65,23 +56,13 @@ public:
     StereoVoice() noexcept = default;
 
     void prepare(Sample sampleRate, std::uint32_t voiceIndex) noexcept {
-        sampleRate_ = (sampleRate > static_cast<Sample>(0.0))
-            ? sampleRate
-            : static_cast<Sample>(48000.0);
+        sampleRate_ = (sampleRate > 0.0f) ? sampleRate : 48000.0f;
         voiceIndex_ = voiceIndex;
-        cutoffSlewCoeff_ = static_cast<Sample>(1.0) -
-                           std::exp(static_cast<Sample>(-1.0) /
-                                    (sampleRate_ * static_cast<Sample>(0.003)));
-        controlSlewCoeff_ = static_cast<Sample>(1.0) -
-                            std::exp(static_cast<Sample>(-1.0) /
-                                     (sampleRate_ * static_cast<Sample>(0.005)));
-        velocitySlewCoeff_ = static_cast<Sample>(1.0) -
-                             std::exp(static_cast<Sample>(-1.0) /
-                                      (sampleRate_ * static_cast<Sample>(0.005)));
+        velocitySlewCoeff_ = 1.0f - std::exp(-1.0f / (sampleRate_ * 0.005f));
         oscBank_.prepare(sampleRate_, voiceIndex);
         noiseGen_.prepare(sampleRate_, 0xB015E000ULL + static_cast<std::uint64_t>(voiceIndex) * 6151ULL);
-        filterL_.prepare(sampleRate_);
-        filterR_.prepare(sampleRate_);
+        filter1_.prepare(sampleRate_);
+        filter2_.prepare(sampleRate_);
         formantFilter_.prepare(sampleRate_);
         spatial_.prepare(sampleRate_);
         spatial_.initVoiceSeed(0x5A170000ULL + static_cast<std::uint64_t>(voiceIndex) * 7919ULL);
@@ -90,21 +71,15 @@ public:
 
     void reset() noexcept {
         active_ = false;
-        midiNote_ = static_cast<Sample>(60.0);
-        perNotePitchOffsetSemis_ = static_cast<Sample>(0.0);
-        velocity_ = static_cast<Sample>(1.0);
+        midiNote_ = 60.0f;
+        perNotePitchOffsetSemis_ = 0.0f;
+        velocity_ = 1.0f;
         oscBank_.reset();
-        filterL_.reset();
-        filterR_.reset();
+        filter1_.reset();
+        filter2_.reset();
         formantFilter_.reset();
         spatial_.reset();
-        smoothedCutoffHz_ = static_cast<Sample>(0.0);
-        smoothedResonance_ = static_cast<Sample>(0.0);
-        smoothedDrive_ = static_cast<Sample>(1.0);
-        smoothedVelocity_ = static_cast<Sample>(1.0);
-        cutoffInitialized_ = false;
-        resonanceInitialized_ = false;
-        driveInitialized_ = false;
+        smoothedVelocity_ = 1.0f;
         velocityInitialized_ = false;
     }
 
@@ -112,21 +87,16 @@ public:
         const bool wasActive = active_;
         active_ = true;
         midiNote_ = midiNote;
-        perNotePitchOffsetSemis_ = static_cast<Sample>(0.0);
+        perNotePitchOffsetSemis_ = 0.0f;
         velocity_ = velocity;
-        if (!wasActive) {
-            velocityInitialized_ = false;
-        }
+        if (!wasActive) velocityInitialized_ = false;
         if (resetOscPhase && !wasActive) {
             oscBank_.reset();
-            filterL_.reset();
-            filterR_.reset();
+            filter1_.reset();
+            filter2_.reset();
             formantFilter_.reset();
-            resetFilterControls();
         }
-        if (retriggerWasRequested(resetOscPhase, wasActive)) {
-            spatial_.triggerNote(!wasActive);
-        }
+        if (resetOscPhase || !wasActive) spatial_.triggerNote(!wasActive);
     }
 
     void noteOff() noexcept {}
@@ -138,122 +108,84 @@ public:
     Sample effectivePan(Sample basePan, Sample randomSpread) const noexcept {
         return spatial_.computeEffectivePan(basePan, randomSpread);
     }
+
     void renderAndAccumulate(const VoiceBlockParams& params,
-                             Sample* alignedMixOutL,
-                             Sample* alignedMixOutR,
+                             Sample* alignedMixOutL, Sample* alignedMixOutR,
                              std::size_t numSamples) noexcept {
         if (!active_ || numSamples == 0) return;
 
         const Sample effectiveNote = midiNote_ + perNotePitchOffsetSemis_;
-
-        // 1. Oscillateurs + 4 familles de modulation inter-oscillateurs
         OscillatorBlockInput oscInput = params.oscInput;
         OscillatorBlockInput osc2Input = params.osc2Input;
-        combinePitchModulation(oscInput, params.oscPitchCentsMod,
-                               pitch1Scratch_.data(), numSamples);
-        combinePitchModulation(osc2Input, params.osc2PitchCentsMod,
-                               pitch2Scratch_.data(), numSamples);
-        oscBank_.render(effectiveNote,
-                        params.oscShape,  params.oscEdgeSlew,  oscInput,  params.pan,
-                        params.osc2Shape, params.osc2EdgeSlew, osc2Input, params.osc2Pan,
-                        params.subShape,  params.subEdgeSlew,  params.subInput,  params.subPan,
-                        params.oscMod, params.oscillatorFeedback,
-                        { params.osc1Drift, params.osc2Drift, params.subDrift },
-                        voiceBufL_.data(), voiceBufR_.data(), numSamples);
+        combinePitchModulation(oscInput, params.oscPitchCentsMod, pitch1Scratch_.data(), numSamples);
+        combinePitchModulation(osc2Input, params.osc2PitchCentsMod, pitch2Scratch_.data(), numSamples);
 
-        // 2. Bruit
-        if (params.noise.level > static_cast<Sample>(1e-5)) {
-            noiseGen_.processBlock(params.noise, monoAuxBuf_.data(), numSamples);
-            mix::mixMonoToStereoPanned(monoAuxBuf_.data(), voiceBufL_.data(), voiceBufR_.data(), numSamples, params.noise.level, params.noise.pan);
-        }
+        const std::array<Sample, 3> drifts = { params.osc1Drift, params.osc2Drift, params.subDrift };
 
-        // 3. Key Tracking + Double Filtre Multi-Mode L/R
-        const Sample keyFactor = (std::abs(params.filterKeyTrack) > static_cast<Sample>(1e-5))
-            ? std::exp2(params.filterKeyTrack * (effectiveNote - static_cast<Sample>(60.0)) *
-                       (static_cast<Sample>(1.0) / static_cast<Sample>(12.0)))
-            : static_cast<Sample>(1.0);
+        if (params.filterRouting == FilterRouting::Split) {
+            OscillatorBlockInput osc2Muted = osc2Input; osc2Muted.level = 0.0f;
+            OscillatorBlockInput subMuted = params.subInput; subMuted.level = 0.0f;
+            oscBank_.render(effectiveNote, params.oscShape, params.oscEdgeSlew, oscInput, params.pan,
+                            params.osc2Shape, params.osc2EdgeSlew, osc2Muted, params.osc2Pan,
+                            params.subShape, params.subEdgeSlew, subMuted, params.subPan,
+                            params.oscMod, params.oscillatorFeedback, drifts, voiceBufL_.data(), voiceBufR_.data(), numSamples);
 
-        const Sample effectiveCutoffHz = params.filterCutoffHz * keyFactor;
-        const Sample smoothCutoffHz = sanitizeControl(effectiveCutoffHz, static_cast<Sample>(20.0),
-                                                       static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
-        const bool usesCutoffBuffer = smoothControlBuffer(
-            smoothCutoffHz, params.filterCutoffModHz, keyFactor,
-            static_cast<Sample>(20.0), static_cast<Sample>(20000.0),
-            cutoffSlewCoeff_, smoothedCutoffHz_, cutoffInitialized_,
-            voiceCutoffBuf_.data(), numSamples);
+            OscillatorBlockInput osc1Muted = oscInput; osc1Muted.level = 0.0f;
+            oscBank_.render(effectiveNote, params.oscShape, params.oscEdgeSlew, osc1Muted, params.pan,
+                            params.osc2Shape, params.osc2EdgeSlew, osc2Input, params.osc2Pan,
+                            params.subShape, params.subEdgeSlew, params.subInput, params.subPan,
+                            params.oscMod, params.oscillatorFeedback, drifts, auxBufL_.data(), auxBufR_.data(), numSamples);
+            if (params.noise.level > 1e-5f) {
+                noiseGen_.processBlock(params.noise, monoAuxBuf_.data(), numSamples);
+                mix::mixMonoToStereoPanned(monoAuxBuf_.data(), auxBufL_.data(), auxBufR_.data(), numSamples, params.noise.level, params.noise.pan);
+            }
+            filter1_.processBlock(params.filter1, effectiveNote, voiceBufL_.data(), voiceBufR_.data(), numSamples);
+            filter2_.processBlock(params.filter2, effectiveNote, auxBufL_.data(), auxBufR_.data(), numSamples);
+            for (std::size_t i = 0; i < numSamples; ++i) {
+                voiceBufL_[i] += auxBufL_[i];
+                voiceBufR_[i] += auxBufR_[i];
+            }
+        } else {
+            oscBank_.render(effectiveNote, params.oscShape, params.oscEdgeSlew, oscInput, params.pan,
+                            params.osc2Shape, params.osc2EdgeSlew, osc2Input, params.osc2Pan,
+                            params.subShape, params.subEdgeSlew, params.subInput, params.subPan,
+                            params.oscMod, params.oscillatorFeedback, drifts, voiceBufL_.data(), voiceBufR_.data(), numSamples);
+            if (params.noise.level > 1e-5f) {
+                noiseGen_.processBlock(params.noise, monoAuxBuf_.data(), numSamples);
+                mix::mixMonoToStereoPanned(monoAuxBuf_.data(), voiceBufL_.data(), voiceBufR_.data(), numSamples, params.noise.level, params.noise.pan);
+            }
 
-        const Sample smoothResonance = sanitizeControl(params.filterResonance, static_cast<Sample>(0.0),
-                                                        static_cast<Sample>(0.0), static_cast<Sample>(1.0));
-        const bool usesResonanceBuffer = smoothControlBuffer(
-            smoothResonance, params.filterResonanceMod, static_cast<Sample>(1.0),
-            static_cast<Sample>(0.0), static_cast<Sample>(1.0),
-            controlSlewCoeff_, smoothedResonance_, resonanceInitialized_,
-            voiceResonanceBuf_.data(), numSamples);
-
-        const Sample smoothDrive = sanitizeControl(params.filterDrive, static_cast<Sample>(1.0),
-                                                    static_cast<Sample>(0.1), static_cast<Sample>(10.0));
-        const bool usesDriveBuffer = smoothControlBuffer(
-            smoothDrive, params.filterDriveMod, static_cast<Sample>(1.0),
-            static_cast<Sample>(0.1), static_cast<Sample>(10.0),
-            controlSlewCoeff_, smoothedDrive_, driveInitialized_,
-            voiceDriveBuf_.data(), numSamples);
-
-        const Sample clampedSpread = math::clamp(params.filterCutoffSpreadSemis, static_cast<Sample>(-12.0), static_cast<Sample>(12.0));
-        const bool hasSpread = std::abs(clampedSpread) > static_cast<Sample>(1e-5);
-        const Sample spreadFactorR = hasSpread ? std::exp2(clampedSpread * (static_cast<Sample>(0.5) / static_cast<Sample>(12.0))) : static_cast<Sample>(1.0);
-        const Sample spreadFactorL = hasSpread ? (static_cast<Sample>(1.0) / spreadFactorR) : static_cast<Sample>(1.0);
-
-        const Sample cutoffL = math::clamp(smoothedCutoffHz_ * spreadFactorL, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
-        const Sample cutoffR = math::clamp(smoothedCutoffHz_ * spreadFactorR, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
-
-        const Sample* modBufL = nullptr;
-        const Sample* modBufR = nullptr;
-        if (usesCutoffBuffer) {
-            if (hasSpread) {
+            if (params.filterRouting == FilterRouting::Parallel && params.filter1.enabled && params.filter2.enabled) {
+                std::copy_n(voiceBufL_.data(), numSamples, auxBufL_.data());
+                std::copy_n(voiceBufR_.data(), numSamples, auxBufR_.data());
+                filter1_.processBlock(params.filter1, effectiveNote, voiceBufL_.data(), voiceBufR_.data(), numSamples);
+                filter2_.processBlock(params.filter2, effectiveNote, auxBufL_.data(), auxBufR_.data(), numSamples);
+                constexpr Sample kParallelNorm = 0.70710678f;
                 for (std::size_t i = 0; i < numSamples; ++i) {
-                    const Sample base = voiceCutoffBuf_[i];
-                    voiceCutoffBufL_[i] = math::clamp(base * spreadFactorL, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
-                    voiceCutoffBufR_[i] = math::clamp(base * spreadFactorR, static_cast<Sample>(20.0), static_cast<Sample>(20000.0));
+                    voiceBufL_[i] = (voiceBufL_[i] + auxBufL_[i]) * kParallelNorm;
+                    voiceBufR_[i] = (voiceBufR_[i] + auxBufR_[i]) * kParallelNorm;
                 }
-                modBufL = voiceCutoffBufL_.data();
-                modBufR = voiceCutoffBufR_.data();
             } else {
-                modBufL = voiceCutoffBuf_.data();
-                modBufR = voiceCutoffBuf_.data();
+                filter1_.processBlock(params.filter1, effectiveNote, voiceBufL_.data(), voiceBufR_.data(), numSamples);
+                filter2_.processBlock(params.filter2, effectiveNote, voiceBufL_.data(), voiceBufR_.data(), numSamples);
             }
         }
 
-        filterL_.processBlock(params.filterType, cutoffL, smoothedResonance_, smoothedDrive_,
-                            modBufL, voiceBufL_.data(), numSamples, params.filterSlope,
-                            params.filterMorph, params.filterMorphMod,
-                            usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
-                            usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
-        filterR_.processBlock(params.filterType, cutoffR, smoothedResonance_, smoothedDrive_,
-                            modBufR, voiceBufR_.data(), numSamples, params.filterSlope,
-                            params.filterMorph, params.filterMorphMod,
-                            usesResonanceBuffer ? voiceResonanceBuf_.data() : nullptr,
-                            usesDriveBuffer ? voiceDriveBuf_.data() : nullptr);
-
-        // 3b. Filtre Formant Stéréo (X/Y)
         formantFilter_.processBlockStereo(params.formant, voiceBufL_.data(), voiceBufR_.data(), numSamples);
-
-        // 4. Spatial Engine + Enveloppe d'amplitude
         spatial_.processBlock(voiceBufL_.data(), voiceBufR_.data(), numSamples, 0.0f, params.width, params.randomSpread);
 
-        const Sample targetVelocity = sanitizeControl(
-            velocity_, static_cast<Sample>(1.0),
-            static_cast<Sample>(0.0), static_cast<Sample>(1.0));
-        smoothControlBuffer(targetVelocity, nullptr, static_cast<Sample>(1.0),
-                            static_cast<Sample>(0.0), static_cast<Sample>(1.0),
-                            velocitySlewCoeff_, smoothedVelocity_, velocityInitialized_,
-                            voiceVelocityBuf_.data(), numSamples);
+        const Sample targetVel = math::clamp(std::isfinite(velocity_) ? velocity_ : 1.0f, 0.0f, 1.0f);
+        if (!velocityInitialized_) { smoothedVelocity_ = targetVel; velocityInitialized_ = true; }
+        for (std::size_t i = 0; i < numSamples; ++i) {
+            smoothedVelocity_ += velocitySlewCoeff_ * (targetVel - smoothedVelocity_);
+            voiceVelocityBuf_[i] = smoothedVelocity_;
+        }
 
         const std::size_t vecEnd = numSamples - (numSamples % simd::kWidth);
         std::size_t i = 0;
         if (params.ampEnvelopeBuffer != nullptr) {
             for (; i < vecEnd; i += simd::kWidth) {
-                const auto env = simd::load(&params.ampEnvelopeBuffer[i]) *
-                                 simd::load(&voiceVelocityBuf_[i]);
+                const auto env = simd::load(&params.ampEnvelopeBuffer[i]) * simd::load(&voiceVelocityBuf_[i]);
                 simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * env);
                 simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * env);
             }
@@ -264,9 +196,9 @@ public:
             }
         } else {
             for (; i < vecEnd; i += simd::kWidth) {
-                const auto velocity = simd::load(&voiceVelocityBuf_[i]);
-                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * velocity);
-                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * velocity);
+                const auto vel = simd::load(&voiceVelocityBuf_[i]);
+                simd::store(&alignedMixOutL[i], simd::load(&alignedMixOutL[i]) + simd::load(&voiceBufL_[i]) * vel);
+                simd::store(&alignedMixOutR[i], simd::load(&alignedMixOutR[i]) + simd::load(&voiceBufR_[i]) * vel);
             }
             for (; i < numSamples; ++i) {
                 alignedMixOutL[i] += voiceBufL_[i] * voiceVelocityBuf_[i];
@@ -276,85 +208,16 @@ public:
     }
 
 private:
-    static bool retriggerWasRequested(bool resetOscPhase, bool wasActive) noexcept {
-        return resetOscPhase || !wasActive;
-    }
-
-    void resetFilterControls() noexcept {
-        cutoffInitialized_ = false;
-        resonanceInitialized_ = false;
-        driveInitialized_ = false;
-    }
-
-    static Sample sanitizeControl(Sample value, Sample fallback, Sample minValue, Sample maxValue) noexcept {
-        const Sample safeValue = std::isfinite(value) ? value : fallback;
-        return math::clamp(safeValue, minValue, maxValue);
-    }
-
-    static bool smoothControlBuffer(Sample baseTarget,
-                                    const Sample* targetBuffer,
-                                    Sample targetScale,
-                                    Sample minValue,
-                                    Sample maxValue,
-                                    Sample coefficient,
-                                    Sample& current,
-                                    bool& initialized,
-                                    Sample* alignedDest,
-                                    std::size_t numSamples) noexcept {
-        if (numSamples == 0) {
-            return false;
-        }
-
-        const Sample firstTarget = (targetBuffer != nullptr)
-            ? sanitizeControl(targetBuffer[0] * targetScale, baseTarget, minValue, maxValue)
-            : baseTarget;
-        if (!initialized) {
-            current = firstTarget;
-            initialized = true;
-        }
-
-        if (targetBuffer == nullptr &&
-            std::abs(baseTarget - current) <= static_cast<Sample>(1e-6)) {
-            current = baseTarget;
-            for (std::size_t i = 0; i < numSamples; ++i) {
-                alignedDest[i] = current;
-            }
-            return false;
-        }
-
+    static void combinePitchModulation(OscillatorBlockInput& input, const Sample* pitchCentsMod,
+                                       Sample* alignedScratch, std::size_t numSamples) noexcept {
+        if (input.pitchModSemis == nullptr && pitchCentsMod == nullptr) return;
         for (std::size_t i = 0; i < numSamples; ++i) {
-            const Sample rawTarget = (targetBuffer != nullptr)
-                ? targetBuffer[i] * targetScale
-                : baseTarget;
-            const Sample target = sanitizeControl(rawTarget, baseTarget, minValue, maxValue);
-            current += coefficient * (target - current);
-            alignedDest[i] = current;
+            const Sample semis = (input.pitchModSemis != nullptr) ? input.pitchModSemis[i] : input.pitchSemis;
+            const Sample cents = (pitchCentsMod != nullptr) ? pitchCentsMod[i] : input.pitchCents;
+            alignedScratch[i] = semis + cents * 0.01f;
         }
-        return true;
-    }
-
-    static void combinePitchModulation(
-        OscillatorBlockInput& input,
-        const Sample* pitchCentsMod,
-        Sample* alignedScratch,
-        std::size_t numSamples) noexcept {
-        if (input.pitchModSemis == nullptr && pitchCentsMod == nullptr) {
-            return;
-        }
-
-        for (std::size_t i = 0; i < numSamples; ++i) {
-            const Sample semitones = (input.pitchModSemis != nullptr)
-                ? input.pitchModSemis[i]
-                : input.pitchSemis;
-            const Sample cents = (pitchCentsMod != nullptr)
-                ? pitchCentsMod[i]
-                : input.pitchCents;
-            alignedScratch[i] = semitones +
-                cents * static_cast<Sample>(0.01);
-        }
-
-        input.pitchSemis = static_cast<Sample>(0.0);
-        input.pitchCents = static_cast<Sample>(0.0);
+        input.pitchSemis = 0.0f;
+        input.pitchCents = 0.0f;
         input.pitchModSemis = alignedScratch;
     }
 
@@ -364,12 +227,9 @@ private:
 #endif
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceBufL_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceBufR_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> auxBufL_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> auxBufR_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> monoAuxBuf_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBuf_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBufL_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceCutoffBufR_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceResonanceBuf_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceDriveBuf_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> voiceVelocityBuf_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> pitch1Scratch_{};
     alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> pitch2Scratch_{};
@@ -379,25 +239,16 @@ private:
 
     OscillatorModBank oscBank_{};
     NoiseEngine noiseGen_{};
-    MultiModeFilter filterL_{}, filterR_{};
+    StereoFilterStage filter1_{}, filter2_{};
     StereoFormantFilter formantFilter_{};
     SpatialProcessor spatial_{};
 
     std::uint32_t voiceIndex_{ 0 };
-    Sample sampleRate_{ static_cast<Sample>(48000.0) };
+    Sample sampleRate_{ 48000.0f };
     Sample midiNote_{ 60.0f }, perNotePitchOffsetSemis_{ 0.0f }, velocity_{ 1.0f };
-    Sample cutoffSlewCoeff_{ static_cast<Sample>(0.00692) };
-    Sample controlSlewCoeff_{ static_cast<Sample>(0.004158) };
-    Sample velocitySlewCoeff_{ static_cast<Sample>(0.004158) };
-    Sample smoothedCutoffHz_{ static_cast<Sample>(0.0) };
-    Sample smoothedResonance_{ static_cast<Sample>(0.0) };
-    Sample smoothedDrive_{ static_cast<Sample>(1.0) };
-    Sample smoothedVelocity_{ static_cast<Sample>(1.0) };
-    bool cutoffInitialized_{ false };
-    bool resonanceInitialized_{ false };
-    bool driveInitialized_{ false };
-    bool velocityInitialized_{ false };
-    bool active_{ false };
+    Sample velocitySlewCoeff_{ 0.004158f }, smoothedVelocity_{ 1.0f };
+    bool velocityInitialized_{ false }, active_{ false };
 };
 
 } // namespace shield::dsp
+
