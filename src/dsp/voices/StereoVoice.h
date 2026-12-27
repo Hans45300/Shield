@@ -123,18 +123,12 @@ public:
         const std::array<Sample, 3> drifts = { params.osc1Drift, params.osc2Drift, params.subDrift };
 
         if (params.filterRouting == FilterRouting::Split) {
-            OscillatorBlockInput osc2Muted = osc2Input; osc2Muted.level = 0.0f;
-            OscillatorBlockInput subMuted = params.subInput; subMuted.level = 0.0f;
-            oscBank_.render(effectiveNote, params.oscShape, params.oscEdgeSlew, oscInput, params.pan,
-                            params.osc2Shape, params.osc2EdgeSlew, osc2Muted, params.osc2Pan,
-                            params.subShape, params.subEdgeSlew, subMuted, params.subPan,
-                            params.oscMod, params.oscillatorFeedback, drifts, voiceBufL_.data(), voiceBufR_.data(), numSamples);
-
-            OscillatorBlockInput osc1Muted = oscInput; osc1Muted.level = 0.0f;
-            oscBank_.render(effectiveNote, params.oscShape, params.oscEdgeSlew, osc1Muted, params.pan,
-                            params.osc2Shape, params.osc2EdgeSlew, osc2Input, params.osc2Pan,
-                            params.subShape, params.subEdgeSlew, params.subInput, params.subPan,
-                            params.oscMod, params.oscillatorFeedback, drifts, auxBufL_.data(), auxBufR_.data(), numSamples);
+            oscBank_.renderSplit(effectiveNote, params.oscShape, params.oscEdgeSlew, oscInput, params.pan,
+                                 params.osc2Shape, params.osc2EdgeSlew, osc2Input, params.osc2Pan,
+                                 params.subShape, params.subEdgeSlew, params.subInput, params.subPan,
+                                 params.oscMod, params.oscillatorFeedback, drifts,
+                                 voiceBufL_.data(), voiceBufR_.data(),
+                                 auxBufL_.data(), auxBufR_.data(), numSamples);
             if (params.noise.level > 1e-5f) {
                 noiseGen_.processBlock(params.noise, monoAuxBuf_.data(), numSamples);
                 mix::mixMonoToStereoPanned(monoAuxBuf_.data(), auxBufL_.data(), auxBufR_.data(), numSamples, params.noise.level, params.noise.pan);

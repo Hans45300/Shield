@@ -15,47 +15,21 @@ inline constexpr Sample kReferenceFreqHz = static_cast<Sample>(440.0);
 inline constexpr Sample kSemitonesPerOctave = static_cast<Sample>(12.0);
 inline constexpr Sample kInvSemitonesPerOctave = static_cast<Sample>(1.0 / 12.0);
 
-// Approximation vectorisée ultra-rapide de 2^x (précision < 0.001 cent, 100% déterministe et SIMD).
-// Idéale pour la modulation audio-rate du Pitch (FM / Pitch Envelope / LFO rapide).
+// Version haute précision de 2^x (vectorisée SIMD via xsimd::exp2, continue et exacte sur tout R)
 template <typename T>
-inline T fastExp2(const T& x) noexcept {
-    // Limite x dans une plage sûre [-126, 126] pour éviter tout overflow/underflow IEEE-754
+inline T exactExp2(const T& x) noexcept {
     const T clamped = math::clamp(x, T(static_cast<Sample>(-126.0)), T(static_cast<Sample>(126.0)));
-
-    // Décomposition x = k + f avec k entier (floor) et f fractionnaire dans [0, 1[
-    const T k = math::floor(clamped);
-    const T f = clamped - k;
-
-    // Polynôme minimax de degré 4 pour 2^f sur [0, 1]
-    constexpr Sample c0 = static_cast<Sample>(1.0);
-    constexpr Sample c1 = static_cast<Sample>(0.6931471805599453);
-    constexpr Sample c2 = static_cast<Sample>(0.2402265069591007);
-    constexpr Sample c3 = static_cast<Sample>(0.05550410866482158);
-    constexpr Sample c4 = static_cast<Sample>(0.009618129107628477);
-
-    const T poly = T(c0) + f * (T(c1) + f * (T(c2) + f * (T(c3) + f * T(c4))));
-
     if constexpr (math::isBatch<T>) {
-        // Calcul exact de 2^k via manipulation des bits de l'exposant IEEE-754 (float 32 bits)
-        const auto kInt = xsimd::to_int(k);
-        const auto expBits = (kInt + 127) << 23;
-        const auto pow2k = xsimd::bitwise_cast<float>(expBits);
-        return pow2k * poly;
+        return xsimd::exp2(clamped);
     } else {
-        const auto kInt = static_cast<std::int32_t>(k);
-        const std::uint32_t expBits = static_cast<std::uint32_t>(kInt + 127) << 23;
-        return static_cast<Sample>(std::bit_cast<float>(expBits)) * poly;
+        return std::exp2(clamped);
     }
 }
 
-// Version haute précision de 2^x (pour calculs control-rate ou initialisation de note)
+// Conservé pour compatibilité API : utilise désormais l'évaluation continue exacte sans saut d'octave
 template <typename T>
-inline T exactExp2(const T& x) noexcept {
-    if constexpr (math::isBatch<T>) {
-        return xsimd::exp2(x);
-    } else {
-        return std::exp2(x);
-    }
+inline T fastExp2(const T& x) noexcept {
+    return exactExp2(x);
 }
 
 // Convertit un numéro de note MIDI (continu, ex: 60.0 + pitchBend + modulation) en fréquence (Hz)

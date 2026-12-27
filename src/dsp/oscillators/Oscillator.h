@@ -362,9 +362,10 @@ private:
 #pragma warning(push)
 #pragma warning(disable : 4324)
 #endif
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> phaseBuffer_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> dtBuffer_{};
-    alignas(simd::kAlignment) std::array<Sample, kMaxBlockSize> tempVoiceBuf_{};
+    static constexpr std::size_t kMaxInternalBlockSize = kMaxBlockSize * 2;
+    alignas(simd::kAlignment) std::array<Sample, kMaxInternalBlockSize> phaseBuffer_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxInternalBlockSize> dtBuffer_{};
+    alignas(simd::kAlignment) std::array<Sample, kMaxInternalBlockSize> tempVoiceBuf_{};
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif

@@ -90,7 +90,7 @@ void compareLadderTails(const ParameterStore& store, const ModulationRoutingTabl
         lfo1.fillBuffer(lfoParams, {}, lfo.data(), block);
         matrix.evaluateVoice(routes, store, sources, block);
         const auto voice = AudioParameterReader::buildVoiceBlockParams(
-            store, matrix, nullptr, env.data(), block, scratch.data());
+            store, matrix, nullptr, env.data(), nullptr, block, scratch.data());
         // MIDI 60: unity key tracking. Keep the same LFO1 cutoff path in both filters.
         const auto* base = matrix.getBuffer(ParamId::Filter1Cutoff);
         if (silenceStart == length) {
