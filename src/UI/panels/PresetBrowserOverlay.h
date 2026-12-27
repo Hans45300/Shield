@@ -2,14 +2,41 @@
 
 #include "modulation/ModulationTypes.h"
 #include "parameters/ParameterStore.h"
+#include "presets/HelmBoyImporter.h"
 #include "presets/PresetManager.h"
 #include "UI/theme/ShieldThemeColors.h"
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <memory>
+#include <set>
+#include <string>
 #include <vector>
 
 namespace shield::ui {
+
+class BankListModel : public juce::ListBoxModel {
+public:
+    std::vector<std::string> banks{};
+    std::function<void()> onSelectionChanged{};
+
+    int getNumRows() override { return static_cast<int>(banks.size()) + 1; }
+
+    void paintListBoxItem(int row, juce::Graphics& g, int width, int height, bool selected) override {
+        const auto& c = theme::current();
+        if (selected) {
+            g.setColour(c.accentCyan.withAlpha(0.24f));
+            g.fillRoundedRectangle(2.0f, 1.0f, static_cast<float>(width - 4), static_cast<float>(height - 2), 4.0f);
+        }
+        g.setColour(selected ? c.accentCyan : c.textPrimary);
+        g.setFont(juce::FontOptions(12.5f, row == 0 ? juce::Font::bold : juce::Font::plain));
+        const juce::String label = (row == 0) ? "All Collections" : juce::String(banks[static_cast<std::size_t>(row - 1)]);
+        g.drawText(label, 8, 0, width - 12, height, juce::Justification::centredLeft);
+    }
+
+    void selectedRowsChanged(int) override {
+        if (onSelectionChanged) onSelectionChanged();
+    }
+};
 
 class PresetBrowserOverlay : public juce::Component,
                              private juce::ListBoxModel {
@@ -30,11 +57,11 @@ public:
         favOnlyBtn_.onClick = [this] { rebuildFilteredList(); };
         addAndMakeVisible(favOnlyBtn_);
 
-        bankBox_.onChange = [this] { rebuildFilteredList(); };
-        addAndMakeVisible(bankBox_);
-
-        tagBox_.onChange = [this] { rebuildFilteredList(); };
-        addAndMakeVisible(tagBox_);
+        bankListModel_.onSelectionChanged = [this] { onBankSelectionChanged(); };
+        bankList_.setModel(&bankListModel_);
+        bankList_.setMultipleSelectionEnabled(true);
+        bankList_.setRowHeight(22);
+        addAndMakeVisible(bankList_);
 
         presetList_.setModel(this);
         presetList_.setRowHeight(24);
@@ -45,7 +72,6 @@ public:
         notesPreview_.setTextToShowWhenEmpty("Select a preset to view notes...", theme::current().textMuted);
         addAndMakeVisible(notesPreview_);
 
-        // Boutons d'action bibliothèque
         auto initBtn = [this](juce::TextButton& b, const juce::String& txt, std::function<void()> fn) {
             b.setButtonText(txt);
             b.onClick = std::move(fn);
@@ -59,6 +85,7 @@ public:
         initBtn(importBankBtn_, "Import Bank", [this] { importBankDialog(); });
         initBtn(exportBankBtn_, "Export Bank", [this] { exportBankDialog(); });
         initBtn(editTagsBtn_,   "Edit Tags",   [this] { editSelectedMetadataDialog(); });
+        initBtn(deleteBtn_,     "Delete",      [this] { deleteSelectedPresetDialog(); });
         initBtn(closeBtn_,      "Close",       [this] { setVisible(false); });
     }
 
@@ -70,27 +97,23 @@ public:
     }
 
     void refreshFiltersAndList() {
-        const juce::String prevBank = bankBox_.getText();
-        const juce::String prevTag  = tagBox_.getText();
+        const auto prevBanks = selectedBankNames();
+        bankListModel_.banks = manager_.availableBanks();
+        bankList_.updateContent();
 
-        bankBox_.clear(juce::dontSendNotification);
-        bankBox_.addItem("All Banks", 1);
-        int idx = 2;
-        for (const auto& b : manager_.availableBanks()) {
-            bankBox_.addItem(b, idx++);
+        suppressBankCallback_ = true;
+        bankList_.deselectAllRows();
+        bool restoredAny = false;
+        for (std::size_t i = 0; i < bankListModel_.banks.size(); ++i) {
+            if (prevBanks.contains(bankListModel_.banks[i])) {
+                bankList_.selectRow(static_cast<int>(i) + 1, true, false);
+                restoredAny = true;
+            }
         }
-        bankBox_.setText(prevBank.isNotEmpty() ? prevBank : "All Banks", juce::dontSendNotification);
-        if (bankBox_.getSelectedId() == 0) bankBox_.setSelectedId(1, juce::dontSendNotification);
+        if (!restoredAny) bankList_.selectRow(0, true, false);
+        suppressBankCallback_ = false;
 
-        tagBox_.clear(juce::dontSendNotification);
-        tagBox_.addItem("All Tags", 1);
-        idx = 2;
-        for (const auto& t : manager_.availableTags()) {
-            tagBox_.addItem(t, idx++);
-        }
-        tagBox_.setText(prevTag.isNotEmpty() ? prevTag : "All Tags", juce::dontSendNotification);
-        if (tagBox_.getSelectedId() == 0) tagBox_.setSelectedId(1, juce::dontSendNotification);
-
+        rebuildTagButtons();
         rebuildFilteredList();
     }
 
@@ -151,6 +174,16 @@ public:
         }
     }
 
+    void selectedRowsChanged(int lastRowSelected) override {
+        if (suppressPresetSelectCallback_) return;
+        if (lastRowSelected < 0 || lastRowSelected >= static_cast<int>(filtered_.size())) return;
+        const auto& item = filtered_[static_cast<std::size_t>(lastRowSelected)];
+        if (manager_.loadPresetById(item.id, store_, &modTable_, currentDoc_)) {
+            if (onPresetLoaded) onPresetLoaded();
+        }
+        notesPreview_.setText(item.meta.notes.empty() ? "No notes." : item.meta.notes, juce::dontSendNotification);
+    }
+
     void paint(juce::Graphics& g) override {
         const auto& c = theme::current();
         g.fillAll(juce::Colours::black.withAlpha(0.55f));
@@ -174,43 +207,131 @@ public:
         topBar.removeFromRight(8);
         searchBox_.setBounds(topBar);
 
-        box.removeFromTop(8);
-        auto filterRow = box.removeFromTop(26);
-        bankBox_.setBounds(filterRow.removeFromLeft(180));
-        filterRow.removeFromLeft(8);
-        tagBox_.setBounds(filterRow.removeFromLeft(180));
-        filterRow.removeFromLeft(8);
-        editTagsBtn_.setBounds(filterRow.removeFromRight(95));
+        box.removeFromTop(6);
+        layoutTagButtons(box);
 
-        box.removeFromTop(8);
+        box.removeFromTop(6);
         auto bottomBar = box.removeFromBottom(26);
-        const int btnW = (bottomBar.getWidth() - 18) / 4;
+        const int btnW = (bottomBar.getWidth() - 30) / 6;
         importPstBtn_.setBounds(bottomBar.removeFromLeft(btnW));
         bottomBar.removeFromLeft(6);
         exportPstBtn_.setBounds(bottomBar.removeFromLeft(btnW));
         bottomBar.removeFromLeft(6);
         importBankBtn_.setBounds(bottomBar.removeFromLeft(btnW));
-        notesPreview_.setBounds(box.removeFromBottom(48));
         bottomBar.removeFromLeft(6);
-        exportBankBtn_.setBounds(bottomBar);
+        exportBankBtn_.setBounds(bottomBar.removeFromLeft(btnW));
+        bottomBar.removeFromLeft(6);
+        editTagsBtn_.setBounds(bottomBar.removeFromLeft(btnW));
+        bottomBar.removeFromLeft(6);
+        deleteBtn_.setBounds(bottomBar);
+        editTagsBtn_.setBounds(bottomBar);
 
-        box.removeFromBottom(8);
+        box.removeFromBottom(6);
+        auto leftCol = box.removeFromLeft(175);
+        bankList_.setBounds(leftCol);
+        box.removeFromLeft(8);
+
+        notesPreview_.setBounds(box.removeFromBottom(46));
+        box.removeFromBottom(6);
         presetList_.setBounds(box);
     }
-
 private:
     juce::Rectangle<int> getBrowserBounds() const {
         return getLocalBounds().reduced(getWidth() / 8, getHeight() / 8);
+    }
+
+    void rebuildTagButtons() {
+        const auto available = manager_.availableTags();
+        for (auto it = activeTags_.begin(); it != activeTags_.end();) {
+            if (std::find(available.begin(), available.end(), *it) == available.end()) it = activeTags_.erase(it);
+            else ++it;
+        }
+
+        const auto& c = theme::current();
+        tagButtons_.clear();
+        for (const auto& tag : available) {
+            auto btn = std::make_unique<juce::TextButton>("#" + tag);
+            btn->setClickingTogglesState(true);
+            btn->setToggleState(activeTags_.contains(tag), juce::dontSendNotification);
+            btn->setColour(juce::TextButton::buttonColourId, c.panelBg.brighter(0.12f));
+            btn->setColour(juce::TextButton::buttonOnColourId, c.accentCyan);
+            btn->setColour(juce::TextButton::textColourOffId, c.textSecondary);
+            btn->setColour(juce::TextButton::textColourOnId, c.panelBg.darker(0.6f));
+            btn->onClick = [this, tag, b = btn.get()] {
+                if (b->getToggleState()) activeTags_.insert(tag);
+                else                     activeTags_.erase(tag);
+                rebuildFilteredList();
+            };
+            addAndMakeVisible(*btn);
+            tagButtons_.push_back(std::move(btn));
+        }
+        if (getWidth() > 0 && getHeight() > 0) resized();
+    }
+
+    void layoutTagButtons(juce::Rectangle<int>& area) {
+        if (tagButtons_.empty()) return;
+        const int rowH = 20;
+        const int gap = 4;
+        int x = area.getX();
+        int y = area.getY();
+        int rowsUsed = 1;
+
+        for (auto& btn : tagButtons_) {
+            const int w = std::clamp(btn->getButtonText().length() * 8 + 16, 44, 140);
+            if (x + w > area.getRight() && x > area.getX()) {
+                x = area.getX();
+                y += rowH + gap;
+                ++rowsUsed;
+            }
+            btn->setBounds(x, y, w, rowH);
+            x += w + gap;
+        }
+        area.removeFromTop(rowsUsed * rowH + (rowsUsed - 1) * gap);
+    }
+
+    std::set<std::string> selectedBankNames() const {
+        std::set<std::string> selected;
+        const auto rows = bankList_.getSelectedRows();
+        for (int i = 0; i < rows.size(); ++i) {
+            const int r = rows[i];
+            if (r > 0 && static_cast<std::size_t>(r - 1) < bankListModel_.banks.size()) {
+                selected.insert(bankListModel_.banks[static_cast<std::size_t>(r - 1)]);
+            }
+        }
+        return selected;
+    }
+
+    void onBankSelectionChanged() {
+        if (suppressBankCallback_) return;
+        const auto rows = bankList_.getSelectedRows();
+        if (rows.contains(0) && rows.size() > 1) {
+            suppressBankCallback_ = true;
+            if (bankList_.getLastRowSelected() == 0) {
+                bankList_.deselectAllRows();
+                bankList_.selectRow(0, true, false);
+            } else {
+                bankList_.deselectRow(0);
+            }
+            suppressBankCallback_ = false;
+        } else if (rows.isEmpty()) {
+            suppressBankCallback_ = true;
+            bankList_.selectRow(0, true, false);
+            suppressBankCallback_ = false;
+        }
+        rebuildFilteredList();
     }
 
     void rebuildFilteredList() {
         presets::PresetFilter f{};
         f.searchText = searchBox_.getText().toStdString();
         f.favoritesOnly = favOnlyBtn_.getToggleState();
-        if (bankBox_.getSelectedId() > 1) f.bank = bankBox_.getText().toStdString();
-        if (tagBox_.getSelectedId() > 1)  f.tag  = tagBox_.getText().toStdString();
+        f.banks = selectedBankNames();
+        f.tags = activeTags_;
+        manager_.setActiveFilter(f);
         filtered_ = manager_.filteredPresets(f);
+        suppressPresetSelectCallback_ = true;
         presetList_.updateContent();
+        suppressPresetSelectCallback_ = false;
         presetList_.repaint();
     }
 
@@ -229,7 +350,8 @@ private:
     }
 
     void importPresetDialog() {
-        chooser_ = std::make_unique<juce::FileChooser>("Import Presets (.json)", juce::File{}, "*.json");
+        chooser_ = std::make_unique<juce::FileChooser>(
+            "Import Presets (.json, .helmBoy, .helm)", juce::File{}, "*.json;*.helmBoy;*.helmboy;*.helm");
         chooser_->launchAsync(juce::FileBrowserComponent::openMode
                                  | juce::FileBrowserComponent::canSelectFiles
                                  | juce::FileBrowserComponent::canSelectMultipleItems,
@@ -237,22 +359,27 @@ private:
                 const auto files = fc.getResults();
                 if (files.isEmpty()) return;
 
-                const std::string targetBank = (bankBox_.getSelectedId() > 1) ? bankBox_.getText().toStdString() : "User";
+                const auto banks = selectedBankNames();
+                const bool singleBankSelected = (banks.size() == 1);
+                const std::string chosenBank = singleBankSelected ? *banks.begin() : std::string{};
                 bool importedAny = false;
                 juce::StringArray failedFiles;
                 for (const auto& file : files) {
-                    if (file.existsAsFile() && manager_.importPresetFile(file.getFullPathName().toStdString(), targetBank)) {
-                        importedAny = true;
-                    } else {
-                        failedFiles.add(file.getFullPathName());
-                    }
+                    if (!file.existsAsFile()) { failedFiles.add(file.getFullPathName()); continue; }
+                    const auto ext = file.getFileExtension().toLowerCase();
+                    const bool isHelmBoy = (ext == ".helmboy" || ext == ".helm");
+                    const std::string targetBank = singleBankSelected ? chosenBank : (isHelmBoy ? "HelmBoy" : "User");
+                    const auto path = std::filesystem::path(file.getFullPathName().toStdString());
+                    const bool ok = isHelmBoy
+                        ? manager_.importHelmBoyFile(path, targetBank)
+                        : manager_.importPresetFile(path, targetBank);
+                    if (ok) importedAny = true;
+                    else    failedFiles.add(file.getFullPathName());
                 }
                 if (importedAny) refreshFiltersAndList();
                 if (!failedFiles.isEmpty()) {
                     juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                        "Preset Import",
-                        "The following presets could not be imported:\n" + failedFiles.joinIntoString("\n"),
-                        "OK", this);
+                        "Preset Import", "Could not import:\n" + failedFiles.joinIntoString("\n"), "OK", this);
                 }
             });
     }
@@ -265,9 +392,7 @@ private:
         chooser_->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
             [this, id = entry->id](const juce::FileChooser& fc) {
                 const auto file = fc.getResult();
-                if (file != juce::File{}) {
-                    manager_.exportPresetFile(id, file.getFullPathName().toStdString());
-                }
+                if (file != juce::File{}) manager_.exportPresetFile(id, file.getFullPathName().toStdString());
             });
     }
 
@@ -277,40 +402,27 @@ private:
                                  | juce::FileBrowserComponent::canSelectFiles
                                  | juce::FileBrowserComponent::canSelectMultipleItems,
             [this](const juce::FileChooser& fc) {
-                const auto files = fc.getResults();
-                if (files.isEmpty()) return;
-
                 bool importedAny = false;
-                juce::StringArray failedFiles;
-                for (const auto& file : files) {
+                for (const auto& file : fc.getResults()) {
                     if (file.existsAsFile() && manager_.importBankBundle(file.getFullPathName().toStdString()) > 0) {
                         importedAny = true;
-                    } else {
-                        failedFiles.add(file.getFullPathName());
                     }
                 }
                 if (importedAny) refreshFiltersAndList();
-                if (!failedFiles.isEmpty()) {
-                    juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
-                        "Bank Import",
-                        "No presets could be imported from the following bank bundles:\n" + failedFiles.joinIntoString("\n"),
-                        "OK", this);
-                }
             });
     }
 
     void exportBankDialog() {
-        const std::string bankName = (bankBox_.getSelectedId() > 1)
-            ? bankBox_.getText().toStdString()
+        const auto banks = selectedBankNames();
+        const std::string bankName = !banks.empty()
+            ? *banks.begin()
             : (manager_.currentEntry() ? manager_.currentEntry()->bank : "User");
         chooser_ = std::make_unique<juce::FileChooser>("Export Bank Bundle",
             juce::File(bankName + ".shieldbank.json"), "*.shieldbank.json");
         chooser_->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting,
             [this, bankName](const juce::FileChooser& fc) {
                 const auto file = fc.getResult();
-                if (file != juce::File{}) {
-                    manager_.exportBankBundle(bankName, file.getFullPathName().toStdString());
-                }
+                if (file != juce::File{}) manager_.exportBankBundle(bankName, file.getFullPathName().toStdString());
             });
     }
 
@@ -326,9 +438,9 @@ private:
         aw->addTextEditor("name", item.meta.name, "Name:");
         aw->addTextEditor("author", item.meta.author, "Author:");
         aw->addTextEditor("tags", currentTags.joinIntoString(", "), "Tags (comma-separated):");
+        aw->addTextEditor("notes", item.meta.notes, "Notes / Description:");
         aw->addButton("Save", 1, juce::KeyPress(juce::KeyPress::returnKey));
         aw->addButton("Cancel", 0, juce::KeyPress(juce::KeyPress::escapeKey));
-        aw->addTextEditor("notes", item.meta.notes, "Notes / Description:");
 
         aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw, item](int res) {
             std::unique_ptr<juce::AlertWindow> cleanup(aw);
@@ -336,8 +448,8 @@ private:
                 presets::PresetMetadata updated = item.meta;
                 updated.name = aw->getTextEditorContents("name").toStdString();
                 updated.author = aw->getTextEditorContents("author").toStdString();
-                updated.tags.clear();
                 updated.notes = aw->getTextEditorContents("notes").toStdString();
+                updated.tags.clear();
                 juce::StringArray splitTags;
                 splitTags.addTokens(aw->getTextEditorContents("tags"), ",", "\"");
                 for (auto& t : splitTags) {
@@ -352,17 +464,44 @@ private:
         }));
     }
 
+    void deleteSelectedPresetDialog() {
+        const int row = presetList_.getSelectedRow();
+        if (row < 0 || row >= static_cast<int>(filtered_.size())) return;
+        const auto item = filtered_[static_cast<std::size_t>(row)];
+
+        auto options = juce::MessageBoxOptions()
+            .withIconType(juce::MessageBoxIconType::WarningIcon)
+            .withTitle("Delete Preset")
+            .withMessage("Are you sure you want to permanently delete \"" + item.meta.name + "\"?")
+            .withButton(juce::MessageBoxButtonOptions("Delete", 1))
+            .withButton(juce::MessageBoxButtonOptions("Cancel", 0));
+
+        juce::AlertWindow::showAsync(options, [this, item](int res) {
+            if (res == 1 && manager_.deletePreset(item.id)) {
+                refreshFiltersAndList();
+                if (onMetadataChanged) onMetadataChanged();
+            }
+        });
+    }
+
     presets::PresetManager& manager_;
     params::ParameterStore& store_;
     mod::ModulationRoutingTable& modTable_;
     presets::PresetDocument& currentDoc_;
 
+    BankListModel bankListModel_{};
+    juce::ListBox bankList_;
+    bool suppressBankCallback_{ false };
+
+    std::set<std::string> activeTags_{};
+    std::vector<std::unique_ptr<juce::TextButton>> tagButtons_{};
+
     std::vector<presets::PresetEntry> filtered_{};
+    bool suppressPresetSelectCallback_{ false };
     juce::TextEditor searchBox_, notesPreview_;
     juce::ToggleButton favOnlyBtn_;
-    juce::ComboBox bankBox_, tagBox_;
     juce::ListBox presetList_;
-    juce::TextButton refreshBtn_, rootDirBtn_, importPstBtn_, exportPstBtn_, importBankBtn_, exportBankBtn_, editTagsBtn_, closeBtn_;
+    juce::TextButton refreshBtn_, rootDirBtn_, importPstBtn_, exportPstBtn_, importBankBtn_, exportBankBtn_, editTagsBtn_, deleteBtn_, closeBtn_;
     std::unique_ptr<juce::FileChooser> chooser_;
 };
 

@@ -396,6 +396,7 @@ void ShieldAudioProcessorEditor::syncMpeButton() {
 }
 
 void ShieldAudioProcessorEditor::syncControlsFromStore() {
+    lastParameterRevision_ = processor_.parameterStore().revision();
     syncMpeButton();
     mpeButton_.setColour(juce::TextButton::textColourOnId, theme::current().accentCyan);
     helpers::syncPanels(panelList());

@@ -184,12 +184,28 @@ std::vector<PresetEntry> PresetManager::filteredPresets(const PresetFilter& filt
 
     for (const auto& e : entries_) {
         if (filter.favoritesOnly && !e.meta.favorite) continue;
-        if (!filter.bank.empty() && e.bank != filter.bank) continue;
-        if (!filter.tag.empty()) {
-            const bool hasTag = std::any_of(e.meta.tags.begin(), e.meta.tags.end(),
-                                            [&](const std::string& t) { return t == filter.tag; });
-            if (!hasTag) continue;
+
+        if (!filter.banks.empty()) {
+            if (!filter.banks.contains(e.bank)) continue;
+        } else if (!filter.bank.empty() && e.bank != filter.bank) {
+            continue;
         }
+
+        if (!filter.tags.empty()) {
+            bool allMatch = true;
+            for (const auto& reqTag : filter.tags) {
+                if (std::find(e.meta.tags.begin(), e.meta.tags.end(), reqTag) == e.meta.tags.end()) {
+                    allMatch = false;
+                    break;
+                }
+            }
+            if (!allMatch) continue;
+        } else if (!filter.tag.empty()) {
+            if (std::find(e.meta.tags.begin(), e.meta.tags.end(), filter.tag) == e.meta.tags.end()) {
+                continue;
+            }
+        }
+
         if (!needle.empty()) {
             bool match = toLowerAscii(e.meta.name).find(needle) != std::string::npos
                       || toLowerAscii(e.meta.author).find(needle) != std::string::npos
@@ -217,13 +233,19 @@ std::vector<std::string> PresetManager::availableBanks() const {
 }
 
 std::vector<std::string> PresetManager::availableTags() const {
-    std::set<std::string> tags;
+    std::set<std::string> uniqueTags;
     for (const auto& e : entries_) {
         for (const auto& t : e.meta.tags) {
-            if (!t.empty()) tags.insert(t);
+            if (!t.empty()) uniqueTags.insert(t);
         }
     }
-    return { tags.begin(), tags.end() };
+    std::vector<std::string> result(uniqueTags.begin(), uniqueTags.end());
+    std::sort(result.begin(), result.end(), [](const std::string& a, const std::string& b) {
+        const auto la = toLowerAscii(a);
+        const auto lb = toLowerAscii(b);
+        return (la != lb) ? (la < lb) : (a < b);
+    });
+    return result;
 }
 
 const PresetEntry* PresetManager::currentEntry() const noexcept {
@@ -267,10 +289,24 @@ bool PresetManager::stepPreset(int delta,
                                mod::ModulationRoutingTable* modTable,
                                PresetDocument& outDoc) {
     if (entries_.empty()) return false;
-    const int n = static_cast<int>(entries_.size());
-    const int base = (currentIndex_ >= 0) ? currentIndex_ : 0;
+
+    const auto scope = filteredPresets(activeFilter_);
+    const auto& list = scope.empty() ? entries_ : scope;
+    const int n = static_cast<int>(list.size());
+
+    int scopedIdx = -1;
+    if (const auto* cur = currentEntry()) {
+        for (int i = 0; i < n; ++i) {
+            if (list[static_cast<std::size_t>(i)].id == cur->id) {
+                scopedIdx = i;
+                break;
+            }
+        }
+    }
+
+    const int base = (scopedIdx >= 0) ? scopedIdx : (delta >= 0 ? -1 : 0);
     const int next = ((base + delta) % n + n) % n;
-    return loadPresetAt(static_cast<std::size_t>(next), store, modTable, outDoc);
+    return loadPresetById(list[static_cast<std::size_t>(next)].id, store, modTable, outDoc);
 }
 
 bool PresetManager::savePreset(const std::string& bankName,
@@ -339,6 +375,23 @@ bool PresetManager::updatePresetMetadata(std::string_view id, const PresetMetada
     return false;
 }
 
+bool PresetManager::deletePreset(std::string_view id) {
+    for (const auto& e : entries_) {
+        if (e.id != id) continue;
+        std::error_code ec;
+        if (!std::filesystem::remove(e.filePath, ec) || ec) {
+            return false;
+        }
+        favoriteIds_.erase(std::string(id));
+        saveFavoritesIndex();
+        refresh();
+        return true;
+    }
+    return false;
+}
+
+bool deletePreset(std::string_view id);
+
 bool PresetManager::importPresetFile(const std::filesystem::path& sourceJsonFile, const std::string& targetBank) {
     const auto text = readTextFile(sourceJsonFile);
     if (!text.has_value()) return false;
@@ -348,6 +401,30 @@ bool PresetManager::importPresetFile(const std::filesystem::path& sourceJsonFile
     const std::string safeBank = sanitizeFileName(targetBank.empty() ? "User" : targetBank);
     const std::string fileName = sanitizeFileName(metaOpt->name) + ".json";
     if (!writeTextFile(rootDir_ / safeBank / fileName, *text)) return false;
+
+    refresh();
+    return true;
+}
+
+bool PresetManager::importHelmBoyFile(const std::filesystem::path& sourceHelmBoyFile,
+                                      const std::string& targetBank,
+                                      HelmBoyImportReport* outReport) {
+    const auto text = readTextFile(sourceHelmBoyFile);
+    if (!text.has_value()) return false;
+
+    params::ParameterStore tmpStore;
+    mod::ModulationRoutingTable tmpTable;
+    auto imported = HelmBoyImporter::importFromJson(*text, tmpStore, &tmpTable);
+    if (!imported.has_value()) return false;
+
+    if (outReport != nullptr) {
+        *outReport = imported->report;
+    }
+
+    const std::string safeBank = sanitizeFileName(targetBank.empty() ? "User" : targetBank);
+    const std::string fileName = sanitizeFileName(imported->document.meta.name) + ".json";
+    const std::string serialized = PresetSerializer::serializeToJson(tmpStore, imported->document, &tmpTable);
+    if (!writeTextFile(rootDir_ / safeBank / fileName, serialized)) return false;
 
     refresh();
     return true;

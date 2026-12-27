@@ -27,9 +27,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Lors d'écritures concurrentes intensives (UI / thread hôte) pendant qu'un thread lecteur épingle un état de lecture sur `ParameterStore`, des lectures incohérentes entre paramètres (*torn reads*) apparaissent de manière intermittente. Ce comportement est reproduit par le test `"ParameterStore double-bank isolation under concurrent writes"` dans `tests/audio/AudioStabilityTests.cpp`.
-
-Il faut diagnostiquer la cause exacte de cette désynchronisation dans `ParameterStore` et corriger le mécanisme de synchronisation :
-- en garantissant l'atomicité et la cohérence des snapshots lus par le thread audio,
-- en conservant une exécution strictement lock-free et sans allocation dynamique sur le thread audio,
-- sans altérer les contrats publics existants ni introduire d'effets de bord sur l'UI, la sauvegarde de presets ou l'automation DAW.
+Shield est une évolution refondue à partir de zéro de helmBoy. Les formats de presets sont assez proches (en .json), et une possibilité d'import des fichiers .helmBoy serait intéressante. Evalue la faisabilité de ce projet.

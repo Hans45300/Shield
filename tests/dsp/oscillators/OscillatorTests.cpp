@@ -217,3 +217,55 @@ TEST_CASE("OscillatorModBank - Feedback paths are independent and note-tuned", "
     REQUIRE(difference(baseDelay, transposedDelay) > 0.01f);
     REQUIRE(difference(baseDelay, tunedDelay) > 0.001f);
 }
+TEST_CASE("Oscillator - Block synced rendering matches sample-by-sample unison SoftSync and HardSync", "[dsp][oscillators][sync]") {
+    constexpr Sample sampleRate = 96000.0f;
+    constexpr std::size_t blockSize = 128;
+
+    BaseShapeParams shape{};
+    shape.type = BaseShapeType::Saw;
+    shape.bandLimited = true;
+
+    OscillatorBlockInput in{};
+    in.baseMidiNote = 57.0f;
+    in.level = 0.85f;
+    in.unisonVoices = 3;
+    in.unisonDetune = 0.35f;
+    in.unisonHarmonize = 0.25f;
+    in.unisonSpread = 0.9f;
+    in.stereoPhaseOffset = 0.17f;
+    in.bend = 0.2f;
+    in.fold = 1.4f;
+
+    std::array<bool, blockSize> triggers{};
+    alignas(simd::kAlignment) std::array<Sample, blockSize> extraPm{};
+    for (std::size_t i = 0; i < blockSize; ++i) {
+        triggers[i] = (i % 19 == 7);
+        extraPm[i] = 0.15f * std::sin(static_cast<Sample>(i) * 0.11f);
+    }
+
+    for (bool isHardSync : { false, true }) {
+        Oscillator oscBlock;
+        Oscillator oscSample;
+        oscBlock.prepare(sampleRate);
+        oscSample.prepare(sampleRate);
+
+        alignas(simd::kAlignment) std::array<Sample, blockSize> blockL{};
+        alignas(simd::kAlignment) std::array<Sample, blockSize> blockR{};
+        std::array<Sample, blockSize> sampleL{};
+        std::array<Sample, blockSize> sampleR{};
+
+        oscBlock.processBlockStereoSynced(shape, 0.2f, in, extraPm.data(), triggers.data(),
+                                          isHardSync, !isHardSync, blockL.data(), blockR.data(), blockSize);
+
+        const auto plan = oscSample.prepareSampleStereoPlan(shape, 0.2f, in);
+        for (std::size_t i = 0; i < blockSize; ++i) {
+            bool wrapped = false;
+            oscSample.processSampleStereo(plan, i, extraPm[i],
+                                          isHardSync && triggers[i],
+                                          (!isHardSync) && triggers[i],
+                                          sampleL[i], sampleR[i], wrapped);
+            REQUIRE(blockL[i] == Approx(sampleL[i]).margin(1e-5f));
+            REQUIRE(blockR[i] == Approx(sampleR[i]).margin(1e-5f));
+        }
+    }
+}

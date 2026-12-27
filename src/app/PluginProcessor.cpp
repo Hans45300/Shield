@@ -49,8 +49,7 @@ void ShieldAudioProcessor::parameterGestureEnded(params::ParamId id) {
 void ShieldAudioProcessor::notifyHostOfParameterStoreChange() {
     for (std::size_t i = 0; i < hostParameters_.size(); ++i) {
         if (auto* parameter = hostParameters_[i]) {
-            parameter->setValueNotifyingHost(
-                parameterStore_.getNormalizedValue(static_cast<params::ParamId>(i)));
+            parameter->setValueNotifyingHost(parameter->getValue());
         }
     }
 }

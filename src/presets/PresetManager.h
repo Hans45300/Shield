@@ -4,6 +4,7 @@
 #include "parameters/ParameterStore.h"
 #include "presets/PresetData.h"
 #include "presets/PresetSerializer.h"
+#include "presets/HelmBoyImporter.h"
 #include <filesystem>
 #include <optional>
 #include <set>
@@ -14,9 +15,11 @@
 namespace shield::presets {
 
 struct PresetFilter {
-    std::string bank{};         // Vide = toutes les banques
-    std::string tag{};          // Vide = tous les tags
-    std::string searchText{};   // Recherche insensible à la casse (nom, auteur, tags)
+    std::string bank{};                 // Compatibilité filtre simple
+    std::string tag{};                  // Compatibilité filtre simple
+    std::set<std::string> banks{};      // Multi-sélection de collections (OU logique)
+    std::set<std::string> tags{};       // Multi-sélection de tags (ET logique)
+    std::string searchText{};           // Recherche insensible à la casse
     bool favoritesOnly{ false };
 };
 
@@ -68,9 +71,16 @@ public:
     bool toggleFavorite(std::string_view id);
     bool setFavorite(std::string_view id, bool isFav);
     bool updatePresetMetadata(std::string_view id, const PresetMetadata& newMeta);
+    bool deletePreset(std::string_view id);
+
+    void setActiveFilter(PresetFilter filter) { activeFilter_ = std::move(filter); }
+    const PresetFilter& activeFilter() const noexcept { return activeFilter_; }
 
     // --- Import / Export (Preset individuel & Banque complète) ---
     bool importPresetFile(const std::filesystem::path& sourceJsonFile, const std::string& targetBank = "User");
+    bool importHelmBoyFile(const std::filesystem::path& sourceHelmBoyFile,
+                           const std::string& targetBank = "User",
+                           HelmBoyImportReport* outReport = nullptr);
     bool exportPresetFile(std::string_view id, const std::filesystem::path& destJsonFile) const;
 
     bool exportBankBundle(const std::string& bankName, const std::filesystem::path& destBundleFile) const;
@@ -82,6 +92,7 @@ private:
     void saveFavoritesIndex() const;
     std::uint64_t computeTreeSignature() const;
     static std::string sanitizeFileName(std::string_view name);
+    PresetFilter activeFilter_{};
 
     std::filesystem::path rootDir_{};
     std::vector<PresetEntry> entries_{};
