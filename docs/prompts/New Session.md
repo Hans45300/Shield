@@ -26,4 +26,8 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 
 ---
 
-**Objectif de cette session :** Améliorer la qualité et la variété des effets audio.
+**Objectif de cette session :** Un bug est constaté :
+  lorsqu'un oscillateur a un pitch modifié ou modulé :
+    - la hauteur ne correspond pas (pour 10 demi-tons demandés, on a un décalage d'un octave)
+    - on observe un effet ressemblant à une modulation ou une sorte de hard-sync
+  Il faut corriger ce problème, sans compromettre la stabilité de la machine, et sans effets de bord.
