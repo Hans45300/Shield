@@ -42,27 +42,22 @@ public:
                                       : (slope == FilterSlope::Slope18dB) ? 2
                                                                          : numStages - 1;
 
+        constexpr std::size_t kControlInterval = 8;
+        Sample targetG = std::tan(3.14159265358979323846f * math::clamp(baseCutoffHz, 20.0f, maxFreq) * invSampleRate_);
+
         for (std::size_t i = 0; i < numSamples; ++i) {
-            const Sample cut = math::clamp((cutoffModHz != nullptr) ? cutoffModHz[i] : baseCutoffHz, 20.0f, maxFreq);
-            const Sample targetG = std::tan(3.14159265358979323846f * cut * invSampleRate_);
+            if (cutoffModHz != nullptr && (i & (kControlInterval - 1)) == 0) {
+                const Sample cut = math::clamp(cutoffModHz[i], 20.0f, maxFreq);
+                targetG = std::tan(3.14159265358979323846f * cut * invSampleRate_);
+            }
             if (smoothedG_ < 0.0f) smoothedG_ = targetG;
             else smoothedG_ += gSlewCoeff_ * (targetG - smoothedG_);
 
-            const Sample sampleRes = (resonanceMod != nullptr)
-                ? math::clamp(resonanceMod[i], 0.0f, 1.0f)
-                : res;
-            const Sample sampleK = (resonanceMod != nullptr)
-                ? std::pow(sampleRes, 1.65f) * 3.88f
-                : k;
-            const Sample sampleDrive = (driveMod != nullptr)
-                ? std::max(0.1f, driveMod[i])
-                : safeDrive;
-            const Sample sampleSatScale = (driveMod != nullptr)
-                ? 0.28f + 0.14f * std::max(0.0f, sampleDrive - 1.0f)
-                : satScale;
-            const Sample sampleInvSatScale = (driveMod != nullptr)
-                ? 1.0f / sampleSatScale
-                : invSatScale;
+            const Sample sampleRes = (resonanceMod != nullptr) ? math::clamp(resonanceMod[i], 0.0f, 1.0f) : res;
+            const Sample sampleK = (resonanceMod != nullptr) ? std::pow(sampleRes, 1.65f) * 3.88f : k;
+            const Sample sampleDrive = (driveMod != nullptr) ? std::max(0.1f, driveMod[i]) : safeDrive;
+            const Sample sampleSatScale = (driveMod != nullptr) ? 0.28f + 0.14f * std::max(0.0f, sampleDrive - 1.0f) : satScale;
+            const Sample sampleInvSatScale = (driveMod != nullptr) ? 1.0f / sampleSatScale : invSatScale;
 
             const Sample g = smoothedG_;
             const Sample G = g / (1.0f + g);
@@ -74,8 +69,6 @@ public:
                 x = math::fastTanh(x * d * 0.65f) * (1.538f / std::sqrt(d));
             }
 
-            // TPT : chaque étage produit G * entrée + (1 - G) * état.
-            // La boucle ZDF se referme au quatrième étage, quelle que soit la pente.
             const Sample S = (1.0f - G) * (G3 * s_[0] + G2 * s_[1] + G * s_[2] + s_[3]);
             const Sample u = (x - sampleK * S) / (1.0f + sampleK * G4);
 
@@ -85,7 +78,8 @@ public:
                 const Sample delta = (v - s_[p]) * G;
                 const Sample lp = s_[p] + delta;
                 const Sample nextState = lp + delta;
-                s_[p] = math::fastTanh(nextState * sampleSatScale) * sampleInvSatScale;
+                Sample st = math::fastTanh(nextState * sampleSatScale) * sampleInvSatScale;
+                s_[p] = (std::abs(st) < 1e-15f) ? 0.0f : st;
                 v = lp;
                 if (p == outputStage) {
                     rawOut = lp;

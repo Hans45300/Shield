@@ -64,6 +64,7 @@ public:
         }
         for (auto& feedback : feedbackLoops_) feedback.reset();
     }
+
     void render(Sample midiNote,
                 const BaseShapeParams& osc1Shape, Sample osc1Slew, const OscillatorBlockInput& osc1InBase, Sample osc1Pan,
                 const BaseShapeParams& osc2Shape, Sample osc2Slew, const OscillatorBlockInput& osc2InBase, Sample osc2Pan,
@@ -77,7 +78,6 @@ public:
                subShape, subSlew, subInBase, subPan,
                mod, feedback, { 0.0f, 0.0f, 0.0f }, alignedOutL, alignedOutR, numSamples);
     }
-
     void render(Sample midiNote,
                 const BaseShapeParams& osc1Shape, Sample osc1Slew, const OscillatorBlockInput& osc1InBase, Sample osc1Pan,
                 const BaseShapeParams& osc2Shape, Sample osc2Slew, const OscillatorBlockInput& osc2InBase, Sample osc2Pan,
@@ -158,7 +158,6 @@ private:
         in2.pitchCents += computeDriftCents(1, driftAmounts[1]);
         OscillatorBlockInput inSub = subInBase; inSub.baseMidiNote = midiNote;
         inSub.pitchCents += computeDriftCents(2, driftAmounts[2]);
-
         if (!use2x) {
             renderAtRate(sampleRate_, in1, osc1Shape, osc1Slew, osc1Pan,
                          in2, osc2Shape, osc2Slew, osc2Pan,
@@ -207,6 +206,7 @@ private:
         upsampleArray2x(in.bendMod, bufs.bend.data(), n1x);
         upsampleArray2x(in.foldMod, bufs.fold.data(), n1x);
     }
+
     void renderAtRate(Sample rate,
                       OscillatorBlockInput& in1, const BaseShapeParams& osc1Shape, Sample osc1Slew, Sample osc1Pan,
                       OscillatorBlockInput& in2, const BaseShapeParams& osc2Shape, Sample osc2Slew, Sample osc2Pan,
@@ -240,7 +240,6 @@ private:
         } else {
             clearBuf(osc2BufL_.data(), numSamples); clearBuf(osc2BufR_.data(), numSamples);
         }
-
         if (needsSource(targetSubLevel, subGainL_, subGainR_) || (needModSignal && useSubAsMod)) {
             OscillatorBlockInput inSubPre = inSub; inSubPre.level = 1.0f;
             subOsc_.processBlockStereo(subShape, subSlew, inSubPre, subBufL_.data(), subBufR_.data(), numSamples);
@@ -283,22 +282,63 @@ private:
         const bool isLinFm = (mod.fmMode == OscModFmMode::LinearFm) && (std::abs(mod.fmDepth) > 1e-5f);
         const Sample xmodScale = mod.fmDepth * 0.45f, pmScale = mod.fmDepth * 0.50f, linFmInc = mod.fmDepth * 2500.0f / rate;
         in1.level = in2.level = 1.0f;
+        const auto plan1 = osc1_.prepareSampleStereoPlan(osc1Shape, osc1Slew, in1);
 
+        if (!isXMod) {
+            osc2_.processBlockStereo(osc2Shape, osc2Slew, in2, osc2BufL_.data(), osc2BufR_.data(), numSamples,
+                                     (mod.source != OscModSource::Sub) ? osc2WrapBuf_.data() : nullptr);
+
+            const bool useSub = (mod.source == OscModSource::Sub);
+            if (useSub) {
+                osc2WrapBuf_[0] = false;
+                for (std::size_t i = 1; i < numSamples; ++i) {
+                    osc2WrapBuf_[i] = (subBufL_[i - 1] < 0.0f && subBufL_[i] >= 0.0f);
+                }
+            }
+
+            if (isPm || isLinFm) {
+                for (std::size_t i = 0; i < numSamples; ++i) {
+                    const Sample modMono = useSub ? 0.5f * (subBufL_[i] + subBufR_[i]) : 0.5f * (osc2BufL_[i] + osc2BufR_[i]);
+                    if (isPm) {
+                        scratchPhaseMod_[i] = modMono * pmScale;
+                    } else {
+                        fmPhaseAcc_ = math::wrapPhase(fmPhaseAcc_ + modMono * linFmInc);
+                        scratchPhaseMod_[i] = fmPhaseAcc_;
+                    }
+                }
+            }
+
+            const bool hasSync = (mod.syncMode != OscModSyncMode::Off);
+            osc1_.processBlockStereoSynced(osc1Shape, osc1Slew, in1,
+                                           (isPm || isLinFm) ? scratchPhaseMod_.data() : nullptr,
+                                           hasSync ? osc2WrapBuf_.data() : nullptr,
+                                           mod.syncMode == OscModSyncMode::HardSync,
+                                           mod.syncMode == OscModSyncMode::SoftSync,
+                                           outL, outR, numSamples);
+
+            if (mod.ampMix > 1e-5f) {
+                const Sample* mL = useSub ? subBufL_.data() : osc2BufL_.data();
+                const Sample* mR = useSub ? subBufR_.data() : osc2BufR_.data();
+                applyAmpOrRingMod(outL, outR, mL, mR, mod, numSamples);
+            }
+
+            mixSmoothedSources(rate, feedback, feedbackDelaySamples, targetLevel1, osc1Pan, targetLevel2, osc2Pan,
+                               targetSubLevel, subPan, outL, outR, splitL, splitR, osc2BufL_.data(), osc2BufR_.data(), subBufL_.data(), subBufR_.data(), numSamples);
+            return;
+        }
+
+        const auto plan2 = osc2_.prepareSampleStereoPlan(osc2Shape, osc2Slew, in2);
         for (std::size_t i = 0; i < numSamples; ++i) {
-            const Sample extraPm2 = isXMod ? (xmodLp1_ * xmodScale) : 0.0f;
+            const Sample extraPm2 = xmodLp1_ * xmodScale;
             Sample s2L = 0.0f, s2R = 0.0f; bool osc2Wrapped = false;
-            osc2_.processSampleStereo(osc2Shape, osc2Slew, in2, i, extraPm2, false, false, s2L, s2R, osc2Wrapped);
+            osc2_.processSampleStereo(plan2, i, extraPm2, false, false, s2L, s2R, osc2Wrapped);
             osc2BufL_[i] = s2L; osc2BufR_[i] = s2R;
 
-            const Sample modMono = (mod.source == OscModSource::Sub) ? 0.5f * (subBufL_[i] + subBufR_[i]) : 0.5f * (s2L + s2R);
-            Sample extraPm1 = 0.0f;
-            if (isXMod) extraPm1 = xmodLp2_ * xmodScale;
-            else if (isPm) extraPm1 = modMono * pmScale;
-            else if (isLinFm) { fmPhaseAcc_ = math::wrapPhase(fmPhaseAcc_ + modMono * linFmInc); extraPm1 = fmPhaseAcc_; }
+            const Sample extraPm1 = xmodLp2_ * xmodScale;
 
             const bool doSync = (mod.source == OscModSource::Sub) ? (i > 0 && subBufL_[i - 1] < 0.0f && subBufL_[i] >= 0.0f) : osc2Wrapped;
             Sample s1L = 0.0f, s1R = 0.0f; bool osc1Wrapped = false;
-            osc1_.processSampleStereo(osc1Shape, osc1Slew, in1, i, extraPm1,
+            osc1_.processSampleStereo(plan1, i, extraPm1,
                                       doSync && (mod.syncMode == OscModSyncMode::HardSync),
                                       doSync && (mod.syncMode == OscModSyncMode::SoftSync), s1L, s1R, osc1Wrapped);
 
@@ -338,14 +378,29 @@ private:
         initializeGain(osc2GainL_, target2L); initializeGain(osc2GainR_, target2R);
         initializeGain(subGainL_, targetSubL); initializeGain(subGainR_, targetSubR);
 
+        const bool fb0Active = feedbackLoops_[0].isActive(feedback[0].feedbackAmount);
+        const bool fb1Active = feedbackLoops_[1].isActive(feedback[1].feedbackAmount);
+        const bool fb2Active = feedbackLoops_[2].isActive(feedback[2].feedbackAmount);
+
         for (std::size_t i = 0; i < numSamples; ++i) {
             advanceGain(osc1GainL_, target1L, coefficient); advanceGain(osc1GainR_, target1R, coefficient);
             advanceGain(osc2GainL_, target2L, coefficient); advanceGain(osc2GainR_, target2R, coefficient);
             advanceGain(subGainL_, targetSubL, coefficient); advanceGain(subGainR_, targetSubR, coefficient);
 
-            const auto s1 = feedbackLoops_[0].process(outL[i] * osc1GainL_.current, outR[i] * osc1GainR_.current, feedback[0].feedbackAmount, feedbackDelaySamples[0], feedbackSmoothing);
-            const auto s2 = feedbackLoops_[1].process(osc2L[i] * osc2GainL_.current, osc2R[i] * osc2GainR_.current, feedback[1].feedbackAmount, feedbackDelaySamples[1], feedbackSmoothing);
-            const auto sSub = feedbackLoops_[2].process(subL[i] * subGainL_.current, subR[i] * subGainR_.current, feedback[2].feedbackAmount, feedbackDelaySamples[2], feedbackSmoothing);
+            const Sample in1L = outL[i] * osc1GainL_.current, in1R = outR[i] * osc1GainR_.current;
+            const Sample in2L = osc2L[i] * osc2GainL_.current, in2R = osc2R[i] * osc2GainR_.current;
+            const Sample inSubL = subL[i] * subGainL_.current, inSubR = subR[i] * subGainR_.current;
+
+            const auto s1 = fb0Active
+                ? feedbackLoops_[0].process(in1L, in1R, feedback[0].feedbackAmount, feedbackDelaySamples[0], feedbackSmoothing)
+                : std::array<Sample, 2>{ in1L, in1R };
+            const auto s2 = fb1Active
+                ? feedbackLoops_[1].process(in2L, in2R, feedback[1].feedbackAmount, feedbackDelaySamples[1], feedbackSmoothing)
+                : std::array<Sample, 2>{ in2L, in2R };
+            const auto sSub = fb2Active
+                ? feedbackLoops_[2].process(inSubL, inSubR, feedback[2].feedbackAmount, feedbackDelaySamples[2], feedbackSmoothing)
+                : std::array<Sample, 2>{ inSubL, inSubR };
+
             if (isSplit) {
                 outL[i] = s1[0]; outR[i] = s1[1];
                 splitL[i] = s2[0] + sSub[0]; splitR[i] = s2[1] + sSub[1];
@@ -357,21 +412,33 @@ private:
 
     struct FeedbackLoop {
         static constexpr std::size_t kBufferSize = kMaxFeedbackDelaySamples * 2;
-        void reset() noexcept { writePos = validSamples = 0; initialized = false; }
+        static constexpr std::size_t kBufferMask = kBufferSize - 1;
+        static_assert((kBufferSize & kBufferMask) == 0, "kBufferSize must be a power of two");
+
+        void reset() noexcept { writePos = validSamples = 0; amount = 0.0f; initialized = false; }
+        bool isActive(Sample targetAmount) const noexcept {
+            const Sample safeTarget = std::isfinite(targetAmount) ? targetAmount : 0.0f;
+            return std::abs(safeTarget) > 1e-5f || (initialized && std::abs(amount) > 1e-5f);
+        }
         std::array<Sample, 2> process(Sample inputL, Sample inputR, Sample targetAmount, Sample targetDelay, Sample smoothing = 0.0f) noexcept {
             targetAmount = std::isfinite(targetAmount) ? math::clamp(targetAmount, -1.0f, 1.0f) : 0.0f;
             targetDelay = std::isfinite(targetDelay) ? math::clamp(targetDelay, 2.0f, static_cast<Sample>(kBufferSize - 2)) : 2.0f;
             if (!initialized) { amount = targetAmount; delaySamples = targetDelay; initialized = true; }
             else { amount += smoothing * (targetAmount - amount); delaySamples += smoothing * (targetDelay - delaySamples); }
+            if (std::abs(amount) <= 1e-6f && std::abs(targetAmount) <= 1e-6f) {
+                amount = 0.0f;
+                return { inputL, inputR };
+            }
             const auto integerDelay = static_cast<std::size_t>(delaySamples);
             const Sample fraction = delaySamples - static_cast<Sample>(integerDelay);
-            const std::size_t index0 = (writePos + kBufferSize - integerDelay) % kBufferSize, index1 = (index0 + kBufferSize - 1) % kBufferSize;
+            const std::size_t index0 = (writePos + kBufferSize - integerDelay) & kBufferMask;
+            const std::size_t index1 = (index0 + kBufferSize - 1) & kBufferMask;
             const Sample sL0 = (integerDelay <= validSamples) ? left[index0] : 0.0f, sL1 = (integerDelay + 1 <= validSamples) ? left[index1] : 0.0f;
             const Sample sR0 = (integerDelay <= validSamples) ? right[index0] : 0.0f, sR1 = (integerDelay + 1 <= validSamples) ? right[index1] : 0.0f;
             const Sample outL = bounded(inputL + (sL0 + fraction * (sL1 - sL0)) * amount);
             const Sample outR = bounded(inputR + (sR0 + fraction * (sR1 - sR0)) * amount);
             left[writePos] = outL; right[writePos] = outR;
-            writePos = (writePos + 1) % kBufferSize; validSamples = std::min(validSamples + 1, kBufferSize);
+            writePos = (writePos + 1) & kBufferMask; validSamples = std::min(validSamples + 1, kBufferSize);
             return { outL, outR };
         }
     private:
@@ -432,6 +499,7 @@ private:
 #pragma warning(disable : 4324)
 #endif
     alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> osc2BufL_{}, osc2BufR_{}, subBufL_{}, subBufR_{};
+    std::array<bool, kMax2xBlockSize> osc2WrapBuf_{};
     alignas(simd::kAlignment) std::array<Sample, kMax2xBlockSize> scratchPhaseMod_{}, scratchWarpMod_{}, osOutL_{}, osOutR_{}, osSplitL_{}, osSplitR_{};
     UpsampledModBuffers up1_{}, up2_{}, upSub_{};
 #if defined(_MSC_VER)

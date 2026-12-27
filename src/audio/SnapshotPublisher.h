@@ -17,11 +17,27 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-
+#include <tuple>
 namespace shield::audio {
 
 class SnapshotPublisher {
 public:
+    struct FilterResponseCache {
+        dsp::FilterType type{ static_cast<dsp::FilterType>(255) };
+        Sample cutoffHz{ static_cast<Sample>(-1.0) };
+        Sample resonance{ static_cast<Sample>(-1.0) };
+        Sample sampleRate{ static_cast<Sample>(-1.0) };
+        std::array<Sample, std::tuple_size_v<decltype(params::FilterSnapshot::magnitudeResponse)>> magnitudes{};
+
+        void reset() noexcept {
+            type = static_cast<dsp::FilterType>(255);
+            cutoffHz = static_cast<Sample>(-1.0);
+            resonance = static_cast<Sample>(-1.0);
+            sampleRate = static_cast<Sample>(-1.0);
+            magnitudes.fill(static_cast<Sample>(0.0));
+        }
+    };
+
     static void publish(const params::ParameterStore& store,
                         const mod::ModulationRoutingTable& modTable,
                         const mod::ModulationMatrix& modMatrix,
@@ -38,7 +54,8 @@ public:
                         const Sample* alignedOutL,
                         const Sample* alignedOutR,
                         std::size_t numSamples,
-                        mod::ModulationRoutingTable::ReadToken routingToken) noexcept {
+                        mod::ModulationRoutingTable::ReadToken routingToken,
+                        FilterResponseCache* filterCache = nullptr) noexcept {
         auto& snap = channel.writeBuffer();
 
         std::uint8_t activeCount = 0;
@@ -114,7 +131,22 @@ public:
         const Sample modRes    = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Resonance)];
         snap.filter.modulatedCutoffHz  = modCutoff;
         snap.filter.modulatedResonance = modRes;
-        dsp::SvfFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate, snap.filter.magnitudeResponse);
+
+        if (filterCache != nullptr) {
+            if (filterType != filterCache->type
+                || std::abs(modCutoff - filterCache->cutoffHz) > 0.05f
+                || std::abs(modRes - filterCache->resonance) > 1e-4f
+                || std::abs(sampleRate - filterCache->sampleRate) > 1.0f) {
+                dsp::SvfFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate, filterCache->magnitudes);
+                filterCache->type = filterType;
+                filterCache->cutoffHz = modCutoff;
+                filterCache->resonance = modRes;
+                filterCache->sampleRate = sampleRate;
+            }
+            snap.filter.magnitudeResponse = filterCache->magnitudes;
+        } else {
+            dsp::SvfFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate, snap.filter.magnitudeResponse);
+        }
 
         Sample peakL = static_cast<Sample>(0.0);
         Sample peakR = static_cast<Sample>(0.0);

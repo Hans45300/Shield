@@ -117,6 +117,10 @@ public:
         }
     }
 
+    void prepareSample(const ShapeChainConfig& config) noexcept {
+        edgeConditioner_.setSlewTime(config.edgeSlewTimeSeconds, sampleRate_);
+    }
+
     Sample processSample(const ShapeChainConfig& config,
                          Sample phase,
                          Sample phaseIncrement,
@@ -146,8 +150,9 @@ public:
 
         Sample y = BaseShapes::evaluate(config.base.type, phase, sp, phaseIncrement, config.base.bandLimited);
 
-        edgeConditioner_.setSlewTime(config.edgeSlewTimeSeconds, sampleRate_);
-        edgeConditioner_.processBlock(&y, 1);
+        if (config.edgeSlewTimeSeconds > static_cast<Sample>(0.0)) {
+            edgeConditioner_.processBlock(&y, 1);
+        }
 
         for (const auto& slot : config.processors) {
             if (!slot.enabled || isPhaseProcessor(slot.type)) continue;

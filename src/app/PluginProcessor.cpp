@@ -132,12 +132,14 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         return chunkTransport;
     };
 
+    const bool mpeDisabled = !midiProcessor_.syncMpeMode(parameterStore_);
+
     for (const auto metadata : midiMessages) {
         const int eventPos = std::clamp(metadata.samplePosition, 0, totalSamples);
         while (currentSample < eventPos) {
             const std::size_t chunk = std::min<std::size_t>(kMaxBlockSize, static_cast<std::size_t>(eventPos - currentSample));
             audioEngine_.processBlock(parameterStore_, modRoutingTable_, transportAtSample(currentSample), snapshotChannel_,
-                                      alignedOutL_.data(), alignedOutR_.data(), chunk, !midiProcessor_.syncMpeMode(parameterStore_));
+                                      alignedOutL_.data(), alignedOutR_.data(), chunk, mpeDisabled, false);
             std::memcpy(dawOutL + currentSample, alignedOutL_.data(), chunk * sizeof(float));
             std::memcpy(dawOutR + currentSample, alignedOutR_.data(), chunk * sizeof(float));
             currentSample += static_cast<int>(chunk);
@@ -148,8 +150,9 @@ void ShieldAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
     while (currentSample < totalSamples) {
         const std::size_t chunk = std::min<std::size_t>(kMaxBlockSize, static_cast<std::size_t>(totalSamples - currentSample));
+        const bool isLastChunk = (currentSample + static_cast<int>(chunk) >= totalSamples);
         audioEngine_.processBlock(parameterStore_, modRoutingTable_, transportAtSample(currentSample), snapshotChannel_,
-                                  alignedOutL_.data(), alignedOutR_.data(), chunk, !midiProcessor_.syncMpeMode(parameterStore_));
+                                  alignedOutL_.data(), alignedOutR_.data(), chunk, mpeDisabled, isLastChunk);
         std::memcpy(dawOutL + currentSample, alignedOutL_.data(), chunk * sizeof(float));
         std::memcpy(dawOutR + currentSample, alignedOutR_.data(), chunk * sizeof(float));
         currentSample += static_cast<int>(chunk);

@@ -67,7 +67,8 @@ public:
         const Sample safeDrive = std::max(static_cast<Sample>(0.1), drive);
 
         const Sample staticCut = math::clamp(baseCutoffHz, static_cast<Sample>(20.0), maxFreq);
-        const Sample staticG = std::tan(static_cast<Sample>(3.14159265358979323846) * staticCut * invSampleRate_);
+        Sample currentG = std::tan(static_cast<Sample>(3.14159265358979323846) * staticCut * invSampleRate_);
+        constexpr std::size_t kControlInterval = 8;
 
         Sample staticWLp = static_cast<Sample>(1.0);
         Sample staticWBp = static_cast<Sample>(0.0);
@@ -77,13 +78,12 @@ public:
         constexpr Sample kButterworthK = static_cast<Sample>(1.41421356237309504880);
 
         for (std::size_t i = 0; i < numSamples; ++i) {
-            const Sample cut = (cutoffModHz != nullptr)
-                ? math::clamp(cutoffModHz[i], static_cast<Sample>(20.0), maxFreq)
-                : staticCut;
+            if (cutoffModHz != nullptr && (i & (kControlInterval - 1)) == 0) {
+                const Sample cut = math::clamp(cutoffModHz[i], static_cast<Sample>(20.0), maxFreq);
+                currentG = std::tan(static_cast<Sample>(3.14159265358979323846) * cut * invSampleRate_);
+            }
+            const Sample g = currentG;
 
-            const Sample g = (cutoffModHz != nullptr)
-                ? std::tan(static_cast<Sample>(3.14159265358979323846) * cut * invSampleRate_)
-                : staticG;
             const Sample sampleRes = (resonanceMod != nullptr)
                 ? math::clamp(resonanceMod[i], static_cast<Sample>(0.0), static_cast<Sample>(1.0))
                 : clampedRes;
@@ -115,8 +115,10 @@ public:
             const Sample v1 = a1 * ic1eq_ + a2 * v3;
             const Sample v2 = ic2eq_ + a2 * ic1eq_ + a3 * v3;
 
-            ic1eq_ = static_cast<Sample>(2.0) * v1 - ic1eq_;
-            ic2eq_ = static_cast<Sample>(2.0) * v2 - ic2eq_;
+            const Sample nextIc1 = static_cast<Sample>(2.0) * v1 - ic1eq_;
+            const Sample nextIc2 = static_cast<Sample>(2.0) * v2 - ic2eq_;
+            ic1eq_ = (std::abs(nextIc1) < static_cast<Sample>(1e-15)) ? static_cast<Sample>(0.0) : nextIc1;
+            ic2eq_ = (std::abs(nextIc2) < static_cast<Sample>(1e-15)) ? static_cast<Sample>(0.0) : nextIc2;
 
             Sample out = selectOutput(type, v0, v1, v2, sampleK, wLp, wBp, wHp);
 

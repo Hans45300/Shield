@@ -51,6 +51,7 @@ public:
         }
         masterGainInitialized_ = false;
         allocator_.reset();
+        filterResponseCache_.reset();
         arpeggiator_.prepare(sampleRate_);
     }
 
@@ -71,6 +72,7 @@ public:
         masterGainInitialized_ = false;
         allocator_.reset();
         arpeggiator_.reset();
+        filterResponseCache_.reset();
     }
 
     void setVoiceMode(VoiceMode mode) noexcept {
@@ -173,7 +175,8 @@ public:
                       Sample* alignedOutL,
                       Sample* alignedOutR,
                       std::size_t numSamples,
-                      bool standardPitchBendEnabled = true) noexcept {
+                      bool standardPitchBendEnabled = true,
+                      bool publishSnapshot = true) noexcept {
         if (numSamples == 0) return;
                 if (standardPitchBendEnabled) notePerNotePitchSemis_.fill(0.0f);
 
@@ -329,10 +332,12 @@ public:
         const auto fxParams = AudioParameterReader::buildMasterEffectsParams(store, modMatrix_, transport.bpm);
         fxRack_.processBlock(fxParams, alignedOutL, alignedOutR, numSamples);
 
-        SnapshotPublisher::publish(store, modTable, modMatrix_, globalSources, voices_, envs_, allocator_,
-                                   globalLfos_, polyLfos_, sampleRate_, fxRack_.compGainReductionDb(), fxRack_.limiterGainReductionDb(),
-                                   snapshotChannel, alignedOutL, alignedOutR, numSamples,
-                                   routingToken);
+        if (publishSnapshot) {
+            SnapshotPublisher::publish(store, modTable, modMatrix_, globalSources, voices_, envs_, allocator_,
+                                       globalLfos_, polyLfos_, sampleRate_, fxRack_.compGainReductionDb(), fxRack_.limiterGainReductionDb(),
+                                       snapshotChannel, alignedOutL, alignedOutR, numSamples,
+                                       routingToken, &filterResponseCache_);
+        }
     }
 
     void processBlock(const params::ParameterStore& store, params::SnapshotChannel& snap,
@@ -501,6 +506,7 @@ private:
     bool masterGainInitialized_{ false };
 
     dsp::MasterEffectsRack fxRack_{};
+    SnapshotPublisher::FilterResponseCache filterResponseCache_{};
 
     Sample modWheel_{ 0.0f }, pitchWheel_{ 0.0f }, channelAftertouch_{ 0.0f }, lastNoteVelocity_{ 1.0f };
     std::array<Sample, 128> notePolyAftertouch_{};
