@@ -86,18 +86,17 @@ struct SubBinding {
 struct FilterBinding {
     const char* title{ "FILTER 1" };
     const char* envBadgeLabel{ "ENV 2" };
-    bool hasRoutingSelector{ true };
     params::ParamId enabled, type, cutoff, resonance, drive, slope, morph, keyTrack, envAmount, cutoffSpread;
 
     static constexpr FilterBinding forFilter1() noexcept {
-        return { "FILTER 1", "ENV 2", true, params::ParamId::Filter1Enabled, params::ParamId::Filter1Type,
+        return { "FILTER 1", "ENV 2", params::ParamId::Filter1Enabled, params::ParamId::Filter1Type,
                  params::ParamId::Filter1Cutoff, params::ParamId::Filter1Resonance, params::ParamId::Filter1Drive,
                  params::ParamId::Filter1Slope, params::ParamId::Filter1Morph, params::ParamId::Filter1KeyTrack,
                  params::ParamId::Filter1EnvAmount, params::ParamId::Filter1CutoffSpread };
     }
 
     static constexpr FilterBinding forFilter2() noexcept {
-        return { "FILTER 2", "ENV 3", false, params::ParamId::Filter2Enabled, params::ParamId::Filter2Type,
+        return { "FILTER 2", "ENV 3", params::ParamId::Filter2Enabled, params::ParamId::Filter2Type,
                  params::ParamId::Filter2Cutoff, params::ParamId::Filter2Resonance, params::ParamId::Filter2Drive,
                  params::ParamId::Filter2Slope, params::ParamId::Filter2Morph, params::ParamId::Filter2KeyTrack,
                  params::ParamId::Filter2EnvAmount, params::ParamId::Filter2CutoffSpread };

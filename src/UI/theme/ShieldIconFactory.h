@@ -59,7 +59,20 @@ enum class KnobIconType {
     FxAttack,
     FxStereoLink,
     OscDrift,
-    IconView
+    IconView,
+    FilterRoutingSerial,
+    FilterRoutingParallel,
+    FilterRoutingSplit,
+    FilterSlope12,
+    FilterSlope18,
+    FilterSlope24,
+    FilterSlope36,
+    FilterTypeMorph,
+    FilterTypeNotch,
+    FilterTypeLadder,
+    FilterTypeDiode,
+    FilterTypeSteiner,
+    FilterTypeComb
 };
 
 struct ShieldIconFactory {
@@ -433,6 +446,70 @@ struct ShieldIconFactory {
                 p.startNewSubPath(rightX, rightY); p.lineTo(centerX, centerY);
                 break;
             }
+
+            case KnobIconType::FilterRoutingSerial:
+                p.startNewSubPath(0.10f, 0.50f); p.lineTo(0.42f, 0.50f);
+                p.startNewSubPath(0.58f, 0.50f); p.lineTo(0.90f, 0.50f);
+                p.addRectangle(0.36f, 0.35f, 0.28f, 0.30f);
+                break;
+
+            case KnobIconType::FilterRoutingParallel:
+                p.startNewSubPath(0.10f, 0.30f); p.lineTo(0.90f, 0.30f);
+                p.startNewSubPath(0.10f, 0.70f); p.lineTo(0.90f, 0.70f);
+                break;
+
+            case KnobIconType::FilterRoutingSplit:
+                p.startNewSubPath(0.15f, 0.25f); p.lineTo(0.50f, 0.50f); p.lineTo(0.85f, 0.25f);
+                p.startNewSubPath(0.50f, 0.50f); p.lineTo(0.50f, 0.85f);
+                break;
+
+            case KnobIconType::FilterSlope12:
+                p.startNewSubPath(0.10f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(0.92f, 0.88f);
+                break;
+
+            case KnobIconType::FilterSlope18:
+                p.startNewSubPath(0.10f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(0.76f, 0.88f);
+                break;
+
+            case KnobIconType::FilterSlope24:
+                p.startNewSubPath(0.10f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(0.62f, 0.88f);
+                break;
+
+            case KnobIconType::FilterSlope36:
+                p.startNewSubPath(0.10f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(0.49f, 0.88f);
+                break;
+
+            case KnobIconType::FilterTypeMorph:
+                p.startNewSubPath(0.00f, 0.30f); p.lineTo(0.45f, 0.30f); p.lineTo(0.85f, 0.90f);
+                p.startNewSubPath(0.15f, 0.90f); p.lineTo(0.55f, 0.30f); p.lineTo(1.00f, 0.30f);
+                break;
+
+            case KnobIconType::FilterTypeNotch:
+                p.startNewSubPath(0.00f, 0.25f); p.lineTo(0.35f, 0.25f); p.lineTo(0.50f, 0.95f);
+                p.lineTo(0.65f, 0.25f); p.lineTo(1.00f, 0.25f);
+                break;
+
+            case KnobIconType::FilterTypeLadder:
+                p.startNewSubPath(0.00f, 0.35f); p.lineTo(0.42f, 0.35f);
+                p.quadraticTo(0.55f, 0.05f, 0.65f, 0.95f);
+                break;
+
+            case KnobIconType::FilterTypeDiode:
+                p.startNewSubPath(0.00f, 0.45f); p.lineTo(0.38f, 0.45f);
+                p.lineTo(0.50f, 0.05f); p.lineTo(0.62f, 0.95f);
+                break;
+
+            case KnobIconType::FilterTypeSteiner:
+                p.startNewSubPath(0.00f, 0.35f); p.lineTo(0.42f, 0.35f);
+                p.lineTo(0.52f, 0.05f); p.lineTo(0.85f, 0.90f);
+                break;
+
+            case KnobIconType::FilterTypeComb:
+                p.startNewSubPath(0.05f, 0.85f); p.lineTo(0.20f, 0.15f); p.lineTo(0.35f, 0.85f);
+                p.lineTo(0.50f, 0.15f); p.lineTo(0.65f, 0.85f); p.lineTo(0.80f, 0.15f);
+                p.lineTo(0.95f, 0.85f);
+                break;
+
         }
         return p;
     }

@@ -13,6 +13,7 @@
 #include "UI/items/IconToggleButton.h"
 #include "UI/items/ModulationDragOverlay.h"
 #include "UI/items/SilkscreenIcon.h"
+#include "UI/theme/ShieldIconFactory.h"
 #include <array>
 #include <cmath>
 #include <functional>
@@ -182,16 +183,13 @@ public:
         : store_(store),
           binding_(binding),
           responseView_(store, binding),
-          routingBar_(store, params::ParamId::FilterRouting, buildRoutingItems()),
-          slopeBar_(store, binding_.slope, buildSlopeItems()),
+          slopeBar_(store, binding_.slope, buildSlopeItems(), IconChoiceBar::Orientation::Vertical),
           typeBar_(store, binding_.type, buildTypeItems()) {
         powerBtn_.onToggleChanged = [this](bool on) {
             store_.commitBaseValueFromUi(binding_.enabled, on ? 1.0f : 0.0f);
             repaint();
         };
         addAndMakeVisible(powerBtn_);
-
-        if (binding_.hasRoutingSelector) addAndMakeVisible(routingBar_);
 
         responseView_.onParameterChanged = [this] { syncFromStore(); };
         addAndMakeVisible(responseView_);
@@ -229,16 +227,12 @@ public:
 
     void updateFromSnapshot(const params::EngineSnapshots& snap) noexcept {
         responseView_.updateFromSnapshot(snap);
-        if (binding_.hasRoutingSelector) {
-            routingBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::FilterRouting)]));
-        }
         slopeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(binding_.slope)]));
         typeBar_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(binding_.type)]));
     }
 
     void syncFromStore() {
         powerBtn_.setToggleState(store_.getBaseValue(binding_.enabled) >= 0.5f, juce::dontSendNotification);
-        if (binding_.hasRoutingSelector) routingBar_.repaint();
         slopeBar_.repaint();
         typeBar_.repaint();
         morphSlider_.setValue(store_.getBaseValue(binding_.morph), juce::dontSendNotification);
@@ -273,7 +267,6 @@ public:
     }
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
         dragOverlay.registerTarget(powerBtn_,        binding_.enabled);
-        if (binding_.hasRoutingSelector) dragOverlay.registerTarget(routingBar_, params::ParamId::FilterRouting);
         dragOverlay.registerTarget(slopeBar_,        binding_.slope);
         dragOverlay.registerTarget(typeBar_,         binding_.type);
         dragOverlay.registerTarget(morphSlider_,     binding_.morph);
@@ -288,10 +281,6 @@ public:
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
         const juce::String t(binding_.title);
         helpers::registerSliderTooltip(store_, overlay, powerBtn_, binding_.enabled, fmt, "Click: Toggle " + t);
-        if (binding_.hasRoutingSelector) {
-            overlay.registerControl(routingBar_, { "Filter Routing", [this] { return routingBar_.getHoveredOrSelectedName(); },
-                                                   "Click: Serial (F1->F2) / Parallel (F1+F2) / Split (Osc1->F1, Osc2+Sub->F2)" });
-        }
         overlay.registerControl(slopeBar_, { t + " Slope", [this] { return slopeBar_.getHoveredOrSelectedName(); }, "Click: 12 / 18 / 24 / 36 dB/oct" });
         overlay.registerControl(typeBar_,  { t + " Model", [this] { return typeBar_.getHoveredOrSelectedName(); }, "Click: SVF Morph / Notch / Ladder / Diode / Steiner-Parker / Comb" });
         overlay.registerControl(responseView_, { t + " Frequency Response", [this, fmt] {
@@ -332,16 +321,7 @@ public:
         auto header = area.removeFromTop(headerH);
         powerBtn_.setBounds(header.removeFromLeft(headerH).reduced(1));
         header.removeFromLeft(62);
-
-        const int typeW = juce::jmax(72, static_cast<int>(header.getWidth() * (binding_.hasRoutingSelector ? 0.44f : 0.60f)));
-        typeBar_.setBounds(header.removeFromRight(typeW));
-        header.removeFromRight(pad);
-        if (binding_.hasRoutingSelector) {
-            const int routeW = juce::jmax(42, 3 * (headerH - 2));
-            routingBar_.setBounds(header.removeFromLeft(juce::jmin(routeW, header.getWidth() / 2)));
-            header.removeFromLeft(pad);
-        }
-        slopeBar_.setBounds(header);
+        typeBar_.setBounds(header);
         area.removeFromTop(pad);
 
         const int knobsH = juce::jmax(22, static_cast<int>(area.getHeight() * 0.28f));
@@ -358,47 +338,35 @@ public:
         placeKnobCol(keyTrackSlider_, keyTrackIcon_); placeKnobCol(spreadSlider_, spreadIcon_);
 
         area.removeFromBottom(pad);
+        const int sideBarW = juce::jlimit(12, 36, area.getWidth() / 7);
+        slopeBar_.setBounds(area.removeFromLeft(sideBarW));
+        area.removeFromLeft(pad);
         morphSlider_.setBounds(area.removeFromRight(juce::jlimit(8, 14, area.getWidth() / 12)));
         area.removeFromRight(pad);
         responseView_.setBounds(area);
     }
 
 private:
-    static std::vector<IconChoiceItem> buildRoutingItems() {
-        juce::Path pSer; pSer.startNewSubPath(0.1f, 0.5f); pSer.lineTo(0.42f, 0.5f); pSer.startNewSubPath(0.58f, 0.5f); pSer.lineTo(0.9f, 0.5f);
-        pSer.addRectangle(0.36f, 0.35f, 0.28f, 0.3f);
-        juce::Path pPar; pPar.startNewSubPath(0.1f, 0.3f); pPar.lineTo(0.9f, 0.3f); pPar.startNewSubPath(0.1f, 0.7f); pPar.lineTo(0.9f, 0.7f);
-        juce::Path pSpl; pSpl.startNewSubPath(0.15f, 0.25f); pSpl.lineTo(0.5f, 0.5f); pSpl.lineTo(0.85f, 0.25f); pSpl.startNewSubPath(0.5f, 0.5f); pSpl.lineTo(0.5f, 0.85f);
-        return {
-            { "Serial (F1 -> F2)",             std::move(pSer), true },
-            { "Parallel (F1 + F2)",           std::move(pPar), true },
-            { "Split (Osc1->F1, Osc2+Sub->F2)", std::move(pSpl), true }
-        };
-    }
-
     static std::vector<IconChoiceItem> buildSlopeItems() {
-        auto makeSlope = [](float endX) {
-            juce::Path p; p.startNewSubPath(0.1f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(endX, 0.88f); return p;
+        return {
+            { "12 dB/oct (2-Pole)", ShieldIconFactory::createIconPath(KnobIconType::FilterSlope12), false },
+            { "18 dB/oct (3-Pole)", ShieldIconFactory::createIconPath(KnobIconType::FilterSlope18), false },
+            { "24 dB/oct (4-Pole)", ShieldIconFactory::createIconPath(KnobIconType::FilterSlope24), false },
+            { "36 dB/oct (6-Pole)", ShieldIconFactory::createIconPath(KnobIconType::FilterSlope36), false }
         };
-        return { { "12 dB/oct (2-Pole)", makeSlope(0.92f), false }, { "18 dB/oct (3-Pole)", makeSlope(0.76f), false },
-                 { "24 dB/oct (4-Pole)", makeSlope(0.62f), false }, { "36 dB/oct (6-Pole)", makeSlope(0.49f), false } };
     }
 
     static std::vector<IconChoiceItem> buildTypeItems() {
-        juce::Path morphIcon; morphIcon.startNewSubPath(0.0f, 0.3f); morphIcon.lineTo(0.45f, 0.3f); morphIcon.lineTo(0.85f, 0.9f);
-        morphIcon.startNewSubPath(0.15f, 0.9f); morphIcon.lineTo(0.55f, 0.3f); morphIcon.lineTo(1.0f, 0.3f);
-        juce::Path notchIcon; notchIcon.startNewSubPath(0.0f, 0.25f); notchIcon.lineTo(0.35f, 0.25f); notchIcon.lineTo(0.5f, 0.95f); notchIcon.lineTo(0.65f, 0.25f); notchIcon.lineTo(1.0f, 0.25f);
-        juce::Path ladderIcon; ladderIcon.startNewSubPath(0.0f, 0.35f); ladderIcon.lineTo(0.42f, 0.35f); ladderIcon.quadraticTo(0.55f, 0.05f, 0.65f, 0.95f);
-        juce::Path diodeIcon; diodeIcon.startNewSubPath(0.0f, 0.45f); diodeIcon.lineTo(0.38f, 0.45f); diodeIcon.lineTo(0.50f, 0.05f); diodeIcon.lineTo(0.62f, 0.95f);
-        juce::Path combIcon; combIcon.startNewSubPath(0.05f, 0.85f); combIcon.lineTo(0.2f, 0.15f); combIcon.lineTo(0.35f, 0.85f); combIcon.lineTo(0.5f, 0.15f); combIcon.lineTo(0.65f, 0.85f); combIcon.lineTo(0.8f, 0.15f); combIcon.lineTo(0.95f, 0.85f);
-        juce::Path steinerIcon; steinerIcon.startNewSubPath(0.0f, 0.35f); steinerIcon.lineTo(0.42f, 0.35f); steinerIcon.lineTo(0.52f, 0.05f); steinerIcon.lineTo(0.85f, 0.90f);
-
         return {
-            { "SVF Morph (LP - BP - HP)", std::move(morphIcon), false }, { "SVF Notch", std::move(notchIcon), false },
-            { "Ladder (12-36dB Moog)", std::move(ladderIcon), false },   { "Diode Acid (303)", std::move(diodeIcon), false },
-            { "Steiner-Parker (Brute Morph)", std::move(steinerIcon), false }, { "Comb / Karplus", std::move(combIcon), false }
+            { "SVF Morph (LP - BP - HP)",     ShieldIconFactory::createIconPath(KnobIconType::FilterTypeMorph),   false },
+            { "SVF Notch",                    ShieldIconFactory::createIconPath(KnobIconType::FilterTypeNotch),   false },
+            { "Ladder (12-36dB Moog)",        ShieldIconFactory::createIconPath(KnobIconType::FilterTypeLadder),  false },
+            { "Diode Acid (303)",             ShieldIconFactory::createIconPath(KnobIconType::FilterTypeDiode),   false },
+            { "Steiner-Parker (Brute Morph)", ShieldIconFactory::createIconPath(KnobIconType::FilterTypeSteiner), false },
+            { "Comb / Karplus",               ShieldIconFactory::createIconPath(KnobIconType::FilterTypeComb),    false }
         };
     }
+
 
     void updateModeControlsVisibility() {
         const int typeIdx = typeBar_.getSelectedIndex();
@@ -410,7 +378,7 @@ private:
     FilterBinding binding_;
     IconToggleButton powerBtn_{ KnobIconType::Cutoff };
     FilterResponseView responseView_;
-    IconChoiceBar routingBar_, slopeBar_, typeBar_;
+    IconChoiceBar slopeBar_, typeBar_;
     juce::Slider morphSlider_;
     juce::Slider cutoffSlider_, resonanceSlider_, driveSlider_, envAmtSlider_, keyTrackSlider_, spreadSlider_;
     SilkscreenIcon cutoffIcon_{ KnobIconType::Cutoff }, resonanceIcon_{ KnobIconType::Resonance },

@@ -29,7 +29,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-basculement d'un mode d'affichage par icônes à un mode d'affichage par labels
-Ajouter un toggle buton qui affiche soit un "Aa", soit un symbole (un triangle équilatéral avec 3 segments pointant de chacun de ses sommets à son centre serait bien). Juste le bouton, pas de case à cocher.
-Ajout d'une gestion au niveau des sliders : soit afficher le path associé (comme c'est le cas jusqu'à maintenant), soit afficher un label court (4-5 caractères maximum), pour désigner le paramètre concerné.
-Implémenter le basculement d'un mode d'affichage à l'autre pour l'ensemble des sliders, déclenché par l'appui sur le toggle button. Le button, de forme carrée, affiche "Aa" quand on est en mode icônes, l'icône quand on est en mode labels. il doit être placé dans la top bar, à droite de l'iconchoicebar de choix de thème (on décale légèrement celle-ci et les contrôles à sa gauche pour faire la place nécessaire)
+Déplacer l'iconchoicebar de choix des modes d'enchaînement des filtres (serial, parallel, mixte) dans un panel. Mettre la barre à la verticale, placer le panel entre les deux panels de filtres, et ramener la largeur du nouveau panel au minimum.

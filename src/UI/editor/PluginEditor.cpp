@@ -60,6 +60,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
       subPanel_(processor.parameterStore(), SubBinding::forSub()),
       filter1Panel_(processor.parameterStore(), FilterBinding::forFilter1()),
       filter2Panel_(processor.parameterStore(), FilterBinding::forFilter2()),
+      filterRoutingPanel_(processor.parameterStore()),
       formantPanel_(processor.parameterStore()),
       noisePanel_(processor.parameterStore(), NoiseBinding::forNoise()),
       mixerPanel_(processor_.parameterStore(), {
@@ -442,8 +443,11 @@ void ShieldAudioProcessorEditor::resized() {
     oscModColumn.removeFromTop(gap);
     noisePanel_.setBounds(oscModColumn);
 
-    const int filterW = (row2.getWidth() - gap) / 2;
+    const int routingW = juce::jmax(22, juce::roundToInt(static_cast<float>(rowH) * 0.16f));
+    const int filterW = (row2.getWidth() - routingW - gap * 2) / 2;
     filter1Panel_.setBounds(row2.removeFromLeft(filterW));
+    row2.removeFromLeft(gap);
+    filterRoutingPanel_.setBounds(row2.removeFromLeft(routingW));
     row2.removeFromLeft(gap);
     filter2Panel_.setBounds(row2);
     area.removeFromTop(gap);
