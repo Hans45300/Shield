@@ -71,7 +71,6 @@ public:
 
         rateModeBar_.onSelectionChanged = [this] { updateRateControlsVisibility(); };
         addAndMakeVisible(rateModeBar_);
-
         divisionBox_.addItemList({
             "64 Beats", "32 Beats", "16 Beats", "8 Beats", "4 (Whole)", "2 (Half)",
             "1 (Quarter)", "1/2 (8th)", "1/4 (16th)", "1/8 (32nd)", "1/16 (64th)",
@@ -136,6 +135,7 @@ public:
 
         updateRateControlsVisibility();
     }
+
     void refreshBadgeState(const mod::ModulationRoutingTable& table) noexcept {
         dragBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, binding_.source));
     }
@@ -149,7 +149,6 @@ public:
         };
         shapeView_.setModulationActive(table.isAnyTargetModulated(shapeTargets));
     }
-
     void updateModArcs(const std::array<Sample, params::kNumParameters>& modValues) {
         helpers::updateSliderModArc(store_, bendSlider_,       binding_.shape.bend,         modValues);
         helpers::updateSliderModArc(store_, foldSlider_,       binding_.shape.fold,         modValues);
@@ -197,6 +196,10 @@ public:
             .actionsHint = "Drag onto any knob or selector to modulate"
         });
 
+        helpers::registerShapeControlsTooltips(
+            overlay, shapeSelector_, shapeView_, binding_.shape, *binding_.shape.foldOffsetId, badgeTitle, fmt,
+            "\nDepth: " + fmt(binding_.depth));
+
         overlay.registerControl(triggerBar_, ControlHelpInfo{
             .title = badgeTitle + " Trigger",
             .valueProvider = [this] { return triggerBar_.getHoveredOrSelectedName(); },
@@ -225,8 +228,8 @@ public:
         helpers::registerSliderTooltip(store_, overlay, fadeInSlider_,     binding_.fadeIn,             fmt, "Drag: Fade-In Time | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, outSlewSlider_,    binding_.outputSlew,         fmt, "Drag: Output Smoothing | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, depthSlider_,      binding_.depth,              fmt, "Drag: Output Amplitude | Double-click: 100%");
-        helpers::registerSliderTooltip(store_, overlay, bipolarBtn_, binding_.bipolar, fmt, "Click: Toggle Bipolar / Unipolar");
-        helpers::registerSliderTooltip(store_, overlay, oneShotBtn_, binding_.oneShot, fmt, "Click: Toggle Loop / One-Shot");
+        helpers::registerSliderTooltip(store_, overlay, bipolarBtn_,       binding_.bipolar,            fmt, "Click: Toggle Bipolar / Unipolar");
+        helpers::registerSliderTooltip(store_, overlay, oneShotBtn_,       binding_.oneShot,            fmt, "Click: Toggle Loop / One-Shot");
     }
     void lookAndFeelChanged() override {
         repaint();
@@ -323,9 +326,7 @@ public:
                      foldOffsetSlider_, foldOffsetIcon_, phaseSlider_, phaseIcon_, pad);
         shapeView_.repaint();
     }
-
-    private:
-
+private:
     void updateRateControlsVisibility() {
         const int mode = rateModeBar_.getSelectedIndex();
         rateHzSlider_.setVisible(mode == 0);

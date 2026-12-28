@@ -33,7 +33,6 @@ public:
 
         auto repaintShape = [this] { shapeView_.repaint(); };
 
-        // Nine mini-knobs for waveform shaping
         helpers::setupKnob(*this, store_, bendSlider_,       bendIcon_,       binding_.shape.bend,         { .bipolar = true, .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, foldSlider_,       foldIcon_,       binding_.shape.fold,         { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, foldOffsetSlider_, foldOffsetIcon_, binding_.foldOffset,         { .bipolar = true, .onChanged = repaintShape });
@@ -47,13 +46,11 @@ public:
         helpers::setupKnob(*this, store_, skewSlider_,       skewIcon_,       binding_.shape.skew,         { .onChanged = repaintShape });
         helpers::setupKnob(*this, store_, rectifySlider_,    rectifyIcon_,    binding_.shape.rectify,      { .onChanged = repaintShape });
 
-        // Source Pitch group (Transpose + Fine Tune)
         helpers::setupKnob(*this, store_, transposeSlider_, transposeIcon_, binding_.pitchSemis, { .bipolar = true, .interval = 1.0 });
         helpers::setupKnob(*this, store_, tuneSlider_,      tuneIcon_,      binding_.pitchCents, { .bipolar = true, .interval = 0.5 });
         helpers::setupKnob(*this, store_, pitchBendSlider_, pitchBendIcon_, binding_.pitchBendRange, { .bipolar = true, .interval = 1.0 });
         helpers::setupKnob(*this, store_, driftSlider_, driftIcon_, binding_.drift, { .interval = 0.001 });
 
-        // Feedback sliders (amount, pitch, tune)
         helpers::setupKnob(*this, store_, feedbackAmountSlider_, feedbackAmountIcon_, binding_.feedbackAmount,
                    { .bipolar = true, .interval = 0.001 });
         helpers::setupKnob(*this, store_, feedbackTransposeSlider_, feedbackTransposeIcon_, binding_.feedbackTranspose,
@@ -61,7 +58,6 @@ public:
         helpers::setupKnob(*this, store_, feedbackTuneSlider_, feedbackTuneIcon_, binding_.feedbackTune,
                    { .bipolar = true, .interval = 0.5 });
 
-        // Unison group (Voices + Detune + Harmonize)
         helpers::setupKnob(*this, store_, unisonVoicesSlider_, unisonVoicesIcon_, binding_.unisonVoices,    { .interval = 1.0 });
         helpers::setupKnob(*this, store_, unisonDetuneSlider_, unisonDetuneIcon_, binding_.unisonDetune,    { .interval = 0.001 });
         helpers::setupKnob(*this, store_, unisonHarmSlider_,   unisonHarmIcon_,   binding_.unisonHarmonize, { .interval = 0.001 });
@@ -74,7 +70,6 @@ public:
         shapeView_.updateFromSnapshot(snap);
         shapeSelector_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(binding_.shape.shape)]));
     }
-
     void syncFromStore() {
         shapeSelector_.repaint();
         shapeView_.repaint();
@@ -139,29 +134,9 @@ public:
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
         const juce::String titleStr(binding_.title);
-
-        overlay.registerControl(shapeSelector_, ControlHelpInfo{
-            .title = titleStr + " Base Shape",
-            .valueProvider = [this] { return shapeSelector_.getHoveredOrSelectedName(); },
-            .actionsHint = "Click: Select Shape | Mouse Wheel: Cycle"
-        });
-
-        overlay.registerControl(shapeView_, ControlHelpInfo{
-            .title = titleStr + " Shape (Direct Manipulation)",
-            .valueProvider = [this, fmt] {
-                return "Bend: "        + fmt(binding_.shape.bend)         + "\n"
-                     + "Fold: "        + fmt(binding_.shape.fold)         + " (Ofs: " + fmt(binding_.foldOffset) + ")\n"
-                     + "Shape Param: " + fmt(binding_.shape.shapeParam)   + "\n"
-                     + "Edge Slew: "   + fmt(binding_.shape.edgeSlew)     + "\n"
-                     + "Phase: "       + fmt(binding_.shape.phaseOffset)  + "\n"
-                     + "Stretch: "     + fmt(binding_.shape.phaseStretch) + "\n"
-                     + "Skew: "        + fmt(binding_.shape.skew)         + "\n"
-                     + "Rectify: "     + fmt(binding_.shape.rectify)      + "\n"
-                     + "Level: "       + fmt(binding_.level)              + "\n"
-                     + "Pan: "         + fmt(binding_.pan)                + "\n";
-            },
-            .actionsHint = "Left Drag (X/Y): Bend / Fold\nRight Drag (X/Y): Shape / Slew (Click: Reset)\nShift+Left (X/Y): Phase / Stretch\nShift+Right (X/Y): Skew / Rectify"
-        });
+        helpers::registerShapeControlsTooltips(
+            overlay, shapeSelector_, shapeView_, binding_.shape, binding_.foldOffset, titleStr, fmt,
+            "\nLevel: " + fmt(binding_.level) + "\nPan: " + fmt(binding_.pan));
 
         helpers::registerSliderTooltip(store_, overlay, bendSlider_,         binding_.shape.bend,         fmt, "Drag: Curve | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, foldSlider_,         binding_.shape.fold,         fmt, "Drag: Wavefold | Double-click: Reset");
@@ -172,7 +147,6 @@ public:
         helpers::registerSliderTooltip(store_, overlay, stretchSlider_,      binding_.shape.phaseStretch, fmt, "Drag: Phase Stretch | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, skewSlider_,         binding_.shape.skew,         fmt, "Drag: Skew Pivot | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, rectifySlider_,      binding_.shape.rectify,      fmt, "Drag: Full-Wave Rectify | Double-click: Reset");
-
         helpers::registerSliderTooltip(store_, overlay, transposeSlider_,    binding_.pitchSemis,         fmt, "Drag: OSC Source Pitch (Semitones) | Double-click: 0 st");
         helpers::registerSliderTooltip(store_, overlay, tuneSlider_,         binding_.pitchCents,         fmt, "Drag: OSC Source Fine Tune (Cents) | Double-click: 0 ct");
         helpers::registerSliderTooltip(store_, overlay, pitchBendSlider_,    binding_.pitchBendRange,     fmt, "Drag: OSC Source Pitch Bend Range (Semitones) | Double-click: 0 st");
@@ -211,6 +185,7 @@ public:
         dragOverlay.registerTarget(unisonHarmSlider_,   binding_.unisonHarmonize);
         dragOverlay.registerTarget(unisonSpreadSlider_,  binding_.unisonSpread);
     }
+
     void lookAndFeelChanged() override {
         repaint();
     }
@@ -244,7 +219,6 @@ public:
         drawGroupBox(pitchGroupBounds_, "PITCH");
         drawGroupBox(unisonGroupBounds_, "UNISON");
     }
-
     void resized() override {
         const int pad = juce::jmax(4, getHeight() / 36);
         auto area = getLocalBounds().reduced(pad);
@@ -311,45 +285,22 @@ public:
     }
 
 private:
-
     params::ParameterStore& store_;
     OscillatorBinding binding_;
-
     ShapeSelectorBar shapeSelector_;
     ShapeView shapeView_;
-
     juce::Slider bendSlider_, foldSlider_, foldOffsetSlider_, shapeParamSlider_, slewSlider_;
     juce::Slider phaseSlider_, stretchSlider_, skewSlider_, rectifySlider_;
     juce::Slider unisonVoicesSlider_, unisonDetuneSlider_, unisonHarmSlider_, unisonSpreadSlider_;
     juce::Slider transposeSlider_, tuneSlider_, pitchBendSlider_, driftSlider_;
     juce::Slider feedbackAmountSlider_, feedbackTransposeSlider_, feedbackTuneSlider_;
-
-    SilkscreenIcon bendIcon_{ KnobIconType::Bend };
-    SilkscreenIcon foldIcon_{ KnobIconType::Fold };
-    SilkscreenIcon foldOffsetIcon_{ KnobIconType::FoldOffset };
-    SilkscreenIcon shapeParamIcon_{ KnobIconType::ShapeParam };
-    SilkscreenIcon slewIcon_{ KnobIconType::Slew };
-    SilkscreenIcon phaseIcon_{ KnobIconType::Phase };
-    SilkscreenIcon stretchIcon_{ KnobIconType::Stretch };
-    SilkscreenIcon skewIcon_{ KnobIconType::Skew };
-    SilkscreenIcon rectifyIcon_{ KnobIconType::Rectify };
-
-    SilkscreenIcon transposeIcon_{ KnobIconType::Transpose };
-    SilkscreenIcon tuneIcon_{ KnobIconType::Tune };
-    SilkscreenIcon pitchBendIcon_{ KnobIconType::PitchBend };
-    SilkscreenIcon driftIcon_{ KnobIconType::OscDrift };
-
-    SilkscreenIcon feedbackAmountIcon_{ KnobIconType::Level };
-    SilkscreenIcon feedbackTransposeIcon_{ KnobIconType::Transpose };
-    SilkscreenIcon feedbackTuneIcon_{ KnobIconType::Tune };
-
-    SilkscreenIcon unisonVoicesIcon_{ KnobIconType::UnisonVoices };
-    SilkscreenIcon unisonDetuneIcon_{ KnobIconType::UnisonDetune };
-    SilkscreenIcon unisonHarmIcon_{ KnobIconType::UnisonHarmonize };
-    SilkscreenIcon unisonSpreadIcon_{ KnobIconType::Width};
-
-    juce::Rectangle<int> pitchGroupBounds_;
-    juce::Rectangle<int> unisonGroupBounds_;
+    SilkscreenIcon bendIcon_{ KnobIconType::Bend }, foldIcon_{ KnobIconType::Fold }, foldOffsetIcon_{ KnobIconType::FoldOffset };
+    SilkscreenIcon shapeParamIcon_{ KnobIconType::ShapeParam }, slewIcon_{ KnobIconType::Slew }, phaseIcon_{ KnobIconType::Phase };
+    SilkscreenIcon stretchIcon_{ KnobIconType::Stretch }, skewIcon_{ KnobIconType::Skew }, rectifyIcon_{ KnobIconType::Rectify };
+    SilkscreenIcon transposeIcon_{ KnobIconType::Transpose }, tuneIcon_{ KnobIconType::Tune }, pitchBendIcon_{ KnobIconType::PitchBend }, driftIcon_{ KnobIconType::OscDrift };
+    SilkscreenIcon feedbackAmountIcon_{ KnobIconType::Level }, feedbackTransposeIcon_{ KnobIconType::Transpose }, feedbackTuneIcon_{ KnobIconType::Tune };
+    SilkscreenIcon unisonVoicesIcon_{ KnobIconType::UnisonVoices }, unisonDetuneIcon_{ KnobIconType::UnisonDetune }, unisonHarmIcon_{ KnobIconType::UnisonHarmonize }, unisonSpreadIcon_{ KnobIconType::Width };
+    juce::Rectangle<int> pitchGroupBounds_, unisonGroupBounds_;
 };
 
 } // namespace shield::ui

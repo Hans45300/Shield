@@ -5,6 +5,7 @@
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include "UI/components/ShapeParamIds.h"
+#include "UI/theme/ShieldIconFactory.h"
 #include <array>
 #include <cmath>
 #include <functional>
@@ -15,7 +16,7 @@ namespace shield::ui {
 class ShapeSelectorBar : public juce::Component {
 public:
     static constexpr std::size_t kBaseShapesCount = static_cast<std::size_t>(dsp::BaseShapeType::Count);
-    static constexpr std::size_t kStochasticCount = 4;
+    static constexpr std::size_t kStochasticCount = 5;
     static constexpr std::size_t kMaxTotalShapes  = kBaseShapesCount + kStochasticCount;
 
     explicit ShapeSelectorBar(params::ParameterStore& store, ShapeParamIds ids = ShapeParamIds::forOsc1())
@@ -40,6 +41,10 @@ public:
         return static_cast<int>(store_.getBaseValue(ids_.shape));
     }
 
+    int getHoveredIndex() const noexcept {
+        return hoveredIndex_;
+    }
+
     juce::String getHoveredOrSelectedName() const {
         const int idx = (hoveredIndex_ >= 0) ? hoveredIndex_ : getSelectedIndex();
         return getShapeName(idx);
@@ -49,13 +54,40 @@ public:
         static constexpr const char* kNames[kMaxTotalShapes] = {
             "Sine", "Triangle", "Saw", "Square", "Saw-Triangle",
             "Supersaw", "Half-Sine", "Trapezoid", "Sharkfin", "Stepped",
-            "Pulse-Triangle", "Octave Sine", "Formant Sync",
-            "Sample & Hold", "Sample & Glide", "Smooth Random", "Random Walk"
+            "Pulse-Triangle", "Octave Sine", "Formant Sync", "Harmonic Organ",
+            "Sample & Hold", "Sample & Glide", "Smooth Random", "Random Walk", "Chaos"
         };
         if (index >= 0 && index < static_cast<int>(kMaxTotalShapes)) {
             return kNames[index];
         }
         return "Unknown";
+    }
+    static juce::String getShapeDescription(int index) {
+        static constexpr const char* kDescriptions[kMaxTotalShapes] = {
+            "Pure sine wave",
+            "Linear symmetric triangle wave",
+            "Band-limited rising sawtooth",
+            "Band-limited 50% square wave",
+            "Morph: Triangle <-> Sawtooth (Shape Param)",
+            "7 detuned sawtooth oscillators (Shape Param: Spread)",
+            "Rectified positive sine arch",
+            "Symmetric trapezoid (Shape Param: Edge slope)",
+            "Curved rise & sharp fall (Shape Param: Peak skew)",
+            "Quantized staircase (Shape Param: 2..32 steps)",
+            "Hybrid Triangle <-> Square (Shape Param: Morph)",
+            "Fundamental + Octave (Shape Param: Octave mix)",
+            "Windowed vocal formant burst (Shape Param: Harmonic)",
+            "Additive Fundamental + Octave + Fifth (Shape Param: Mix)",
+            "Stepped random value per cycle (deterministic seed)",
+            "Linear ramp between random cycle targets",
+            "Smooth S-curve interpolation between random targets",
+            "Bounded Brownian random walk per cycle",
+            "Deterministic Lorenz chaotic attractor orbit"
+        };
+        if (index >= 0 && index < static_cast<int>(kMaxTotalShapes)) {
+            return kDescriptions[index];
+        }
+        return {};
     }
 
     void paint(juce::Graphics& g) override {
@@ -103,7 +135,6 @@ public:
             g.drawRect(getLocalBounds().toFloat(), 1.5f);
         }
     }
-
     void mouseMove(const juce::MouseEvent& e) override {
         updateHover(e.position);
     }
@@ -161,45 +192,15 @@ private:
             thumbnails_[s] = std::move(path);
         }
 
-        // 13: Sample & Hold (paliers)
-        {
-            juce::Path p;
-            p.startNewSubPath(0.0f, 0.7f);  p.lineTo(0.25f, 0.7f);
-            p.lineTo(0.25f, 0.2f);          p.lineTo(0.5f, 0.2f);
-            p.lineTo(0.5f, 0.85f);          p.lineTo(0.75f, 0.85f);
-            p.lineTo(0.75f, 0.35f);         p.lineTo(1.0f, 0.35f);
-            thumbnails_[kBaseShapesCount + 0] = std::move(p);
-        }
-        // 14: Sample & Glide (segments linéaires)
-        {
-            juce::Path p;
-            p.startNewSubPath(0.0f, 0.75f);
-            p.lineTo(0.28f, 0.2f);
-            p.lineTo(0.58f, 0.85f);
-            p.lineTo(0.82f, 0.3f);
-            p.lineTo(1.0f, 0.55f);
-            thumbnails_[kBaseShapesCount + 1] = std::move(p);
-        }
-        // 15: Smooth Random (courbe organique fluide)
-        {
-            juce::Path p;
-            p.startNewSubPath(0.0f, 0.7f);
-            p.cubicTo(0.15f, 0.7f, 0.2f, 0.15f, 0.35f, 0.15f);
-            p.cubicTo(0.5f, 0.15f, 0.55f, 0.85f, 0.7f, 0.85f);
-            p.cubicTo(0.85f, 0.85f, 0.9f, 0.35f, 1.0f, 0.35f);
-            thumbnails_[kBaseShapesCount + 2] = std::move(p);
-        }
-        // 16: Random Walk (dérive brownienne)
-        {
-            juce::Path p;
-            p.startNewSubPath(0.0f, 0.6f);
-            p.lineTo(0.16f, 0.45f);
-            p.lineTo(0.33f, 0.55f);
-            p.lineTo(0.5f, 0.3f);
-            p.lineTo(0.66f, 0.4f);
-            p.lineTo(0.83f, 0.15f);
-            p.lineTo(1.0f, 0.25f);
-            thumbnails_[kBaseShapesCount + 3] = std::move(p);
+        static constexpr std::array<KnobIconType, kStochasticCount> kStochasticIcons = {
+            KnobIconType::LfoSampleAndHold,
+            KnobIconType::LfoSampleAndGlide,
+            KnobIconType::LfoSmoothRandom,
+            KnobIconType::LfoRandomWalk,
+            KnobIconType::LfoChaos
+        };
+        for (std::size_t idx = 0; idx < kStochasticCount; ++idx) {
+            thumbnails_[kBaseShapesCount + idx] = ShieldIconFactory::createIconPath(kStochasticIcons[idx]);
         }
     }
 
@@ -208,7 +209,6 @@ private:
         const float w = static_cast<float>(juce::jmax(1, getWidth()));
         const float h = static_cast<float>(juce::jmax(1, getHeight()));
 
-        // Cherche le nombre de colonnes donnant des vignettes proches du ratio idéal 1.8:1
         constexpr float kIdealCellRatio = 1.8f;
         int bestCols = 1;
         int bestRows = total;
@@ -216,7 +216,6 @@ private:
 
         for (int c = 1; c <= total; ++c) {
             const int r = (total + c - 1) / c;
-            // Évite les grilles trop vides sur la dernière ligne
             if ((r - 1) * c >= total) {
                 continue;
             }
@@ -231,7 +230,6 @@ private:
 
         const float cellW = w / static_cast<float>(bestCols);
         const float cellH = h / static_cast<float>(bestRows);
-
         const int col = index % bestCols;
         const int row = index / bestCols;
 

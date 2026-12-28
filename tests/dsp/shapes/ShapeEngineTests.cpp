@@ -185,3 +185,24 @@ TEST_CASE("Shape Engine - EdgeConditioner + Fold produces rich folding on Square
     // On doit observer plusieurs repliements (plus de 2 passages par zéro sur la période)
     REQUIRE(zeroCrossings >= 4);
 }
+// À ajouter à la fin de tests/dsp/ShapeEngineTests.cpp :
+TEST_CASE("Shape Engine - HarmonicOrgan blends fundamental, octave, and fifth within [-1, 1]", "[dsp][shapes][organ]") {
+    constexpr std::size_t numPoints = 256;
+    const Sample invN = 1.0f / static_cast<Sample>(numPoints);
+
+    // À shapeParam = 0.5 : wOct = 0.75, wFifth = 0.5 -> présence mesurable des harmoniques 1, 2 et 3
+    Sample h1Sin = 0.0f, h2Sin = 0.0f, h3Sin = 0.0f;
+    for (std::size_t i = 0; i < numPoints; ++i) {
+        const Sample phase = static_cast<Sample>(i) * invN;
+        const Sample v = BaseShapes::evalHarmonicOrgan(phase, 0.5f);
+        REQUIRE(v >= -1.0001f);
+        REQUIRE(v <= 1.0001f);
+        h1Sin += v * std::sin(phase * math::kTwoPi);
+        h2Sin += v * std::sin(phase * 2.0f * math::kTwoPi);
+        h3Sin += v * std::sin(phase * 3.0f * math::kTwoPi);
+    }
+
+    REQUIRE(h1Sin * 2.0f * invN == Approx(1.0f / 2.25f).margin(1e-3f));
+    REQUIRE(h2Sin * 2.0f * invN == Approx(0.75f / 2.25f).margin(1e-3f));
+    REQUIRE(h3Sin * 2.0f * invN == Approx(0.5f / 2.25f).margin(1e-3f));
+}

@@ -39,7 +39,7 @@ struct AudioParameterReader {
                            ParamId fd, ParamId fo, ParamId lv, ParamId uv, ParamId ud,
                            ParamId uh, ParamId us,
                            dsp::OscillatorBlockInput& outIn, dsp::BaseShapeParams& outSh, Sample& outSlew) noexcept {
-            outSh.type        = static_cast<dsp::BaseShapeType>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(sh, store.getBaseValue(sh))), 0, 12));
+            outSh.type        = static_cast<dsp::BaseShapeType>(std::clamp<int>(static_cast<int>(matrix.getBlockValue(sh, store.getBaseValue(sh))), 0, 13));
             outSh.shapeParam  = matrix.getBlockValue(sp, store.getBaseValue(sp));
             outSlew           = matrix.getBlockValue(sl, store.getBaseValue(sl));
             outIn.skew        = matrix.getBlockValue(sk, store.getBaseValue(sk));
@@ -201,8 +201,8 @@ struct AudioParameterReader {
             return matrix.getBlockValue(id, store.getBaseValue(id));
         };
         mod::AdvancedLfoParams p{};
-        p.category                   = static_cast<mod::LfoShapeCategory>(std::clamp<int>(static_cast<int>(val(LfoField::Category)), 0, 4));
-        p.shapeChain.base.type       = static_cast<dsp::BaseShapeType>(std::clamp<int>(static_cast<int>(val(LfoField::Shape)), 0, 12));
+        p.category                   = static_cast<mod::LfoShapeCategory>(std::clamp<int>(static_cast<int>(val(LfoField::Category)), 0, 5));
+        p.shapeChain.base.type       = static_cast<dsp::BaseShapeType>(std::clamp<int>(static_cast<int>(val(LfoField::Shape)), 0, 13));
         p.shapeChain.base.shapeParam = val(LfoField::ShapeParam);
 
         const Sample slewNorm = math::clamp(val(LfoField::EdgeSlew), 0.0f, 1.0f);

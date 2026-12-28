@@ -5,6 +5,8 @@
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
 #include "UI/items/HoverTooltipOverlay.h"
+#include "UI/items/ShapeSelectorBar.h"
+#include "UI/items/ShapeView.h"
 #include "UI/items/SilkscreenIcon.h"
 #include <array>
 #include <cmath>
@@ -14,7 +16,6 @@
 
 namespace shield::ui::helpers {
 
-// Shared rotary diameter supplied by the editor's look-and-feel, independent of each panel's cells.
 inline int knobDiameter(juce::Slider& slider, bool large = false) {
     const int diameter = slider.getLookAndFeel().getSliderThumbRadius(slider) * 2;
     return large ? diameter * 3 / 2 : diameter;
@@ -77,7 +78,6 @@ inline void syncSliderFromStore(const params::ParameterStore& store,
                                 params::ParamId id) {
     slider.setValue(store.getBaseValue(id), juce::dontSendNotification);
 }
-
 inline void updateSliderModArc(const params::ParameterStore& store,
                                juce::Slider& slider,
                                params::ParamId id,
@@ -123,6 +123,42 @@ inline void registerSliderTooltip(const params::ParameterStore& store,
     }
 }
 
+template <typename ShapeBindingsT>
+inline void registerShapeControlsTooltips(HoverTooltipOverlay& overlay,
+                                          ShapeSelectorBar& selector,
+                                          ShapeView& view,
+                                          const ShapeBindingsT& shapeIds,
+                                          params::ParamId foldOffsetId,
+                                          const juce::String& moduleTitle,
+                                          const std::function<juce::String(params::ParamId)>& fmt,
+                                          const juce::String& extraViewLines = {}) {
+    overlay.registerControl(selector, ControlHelpInfo{
+        .title = moduleTitle + " Base Shape",
+        .valueProvider = [&selector] {
+            const int idx = (selector.getHoveredIndex() >= 0) ? selector.getHoveredIndex() : selector.getSelectedIndex();
+            const auto desc = ShapeSelectorBar::getShapeDescription(idx);
+            return desc.isNotEmpty()
+                ? (ShapeSelectorBar::getShapeName(idx) + "\n" + desc)
+                : ShapeSelectorBar::getShapeName(idx);
+        },
+        .actionsHint = "Click: Select Shape | Mouse Wheel: Cycle"
+    });
+
+    overlay.registerControl(view, ControlHelpInfo{
+        .title = moduleTitle + " Shape (Direct Manipulation)",
+        .valueProvider = [fmt, shapeIds, foldOffsetId, extraViewLines] {
+            return "Bend: "        + fmt(shapeIds.bend)         + "\n"
+                 + "Fold: "        + fmt(shapeIds.fold)         + " (Ofs: " + fmt(foldOffsetId) + ")\n"
+                 + "Shape Param: " + fmt(shapeIds.shapeParam)   + "\n"
+                 + "Edge Slew: "   + fmt(shapeIds.edgeSlew)     + "\n"
+                 + "Phase: "       + fmt(shapeIds.phaseOffset)  + "\n"
+                 + "Stretch: "     + fmt(shapeIds.phaseStretch) + "\n"
+                 + "Skew: "        + fmt(shapeIds.skew)         + "\n"
+                 + "Rectify: "     + fmt(shapeIds.rectify)      + extraViewLines;
+        },
+        .actionsHint = "Left Drag (X/Y): Bend / Fold\nRight Drag (X/Y): Shape / Slew (Click: Reset)\nShift+Left (X/Y): Phase / Stretch\nShift+Right (X/Y): Skew / Rectify"
+    });
+}
 inline bool hasActiveRoutesForSource(const mod::ModulationRoutingTable& table,
                                      mod::ModSource src) noexcept {
     const std::size_t limit = table.highWaterMark();
@@ -257,21 +293,13 @@ struct KnobSetupOptions {
     std::function<void()> onChanged{};
 };
 
-inline void setupKnob(juce::Component& parent,
-                      params::ParameterStore& store,
-                      juce::Slider& slider,
-                      params::ParamId id,
-                      KnobSetupOptions opts = {}) {
+inline void setupKnob(juce::Component& parent, params::ParameterStore& store, juce::Slider& slider,
+                      params::ParamId id, KnobSetupOptions opts = {}) {
     const auto& meta = store.getMeta(id);
     slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     slider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-
-    if (opts.isLog && meta.minValue > 0.0f) {
-        setLogarithmicRange(slider, meta.minValue, meta.maxValue, opts.interval);
-    } else {
-        slider.setRange(meta.minValue, meta.maxValue, opts.interval);
-    }
-
+    if (opts.isLog && meta.minValue > 0.0f) setLogarithmicRange(slider, meta.minValue, meta.maxValue, opts.interval);
+    else slider.setRange(meta.minValue, meta.maxValue, opts.interval);
     slider.setDoubleClickReturnValue(true, meta.defaultValue);
     slider.getProperties().set("bipolar", opts.bipolar);
     slider.onDragStart = [&store, id] { store.beginParameterGesture(id); };
@@ -283,21 +311,14 @@ inline void setupKnob(juce::Component& parent,
     parent.addAndMakeVisible(slider);
 }
 
-inline void setupKnob(juce::Component& parent,
-                      params::ParameterStore& store,
-                      juce::Slider& slider,
-                      SilkscreenIcon& icon,
-                      params::ParamId id,
-                      KnobSetupOptions opts = {}) {
-    setupKnob(parent,store,slider,id,opts);
+inline void setupKnob(juce::Component& parent, params::ParameterStore& store, juce::Slider& slider,
+                      SilkscreenIcon& icon, params::ParamId id, KnobSetupOptions opts = {}) {
+    setupKnob(parent, store, slider, id, opts);
     const auto shortLbl = getParamShortLabel(id);
-    if (!shortLbl.empty()) {
-        icon.setShortLabel(juce::String(shortLbl.data(), shortLbl.size()));
-    }
+    if (!shortLbl.empty()) icon.setShortLabel(juce::String(shortLbl.data(), shortLbl.size()));
     slider.getProperties().set("silkscreenIconPtr", static_cast<juce::int64>(reinterpret_cast<std::intptr_t>(&icon)));
     parent.addAndMakeVisible(icon);
 }
-
 inline void setupFader(juce::Component& parent,
                        params::ParameterStore& store,
                        juce::Slider& slider,
@@ -310,17 +331,11 @@ inline void setupFader(juce::Component& parent,
     slider.setRange(meta.minValue, meta.maxValue, opts.interval);
     slider.setDoubleClickReturnValue(true, meta.defaultValue);
     slider.getProperties().set("bipolar", opts.bipolar);
-    slider.onDragStart = [&store, id] {
-        store.beginParameterGesture(id);
-    };
-    slider.onDragEnd = [&store, id] {
-        store.endParameterGesture(id);
-    };
+    slider.onDragStart = [&store, id] { store.beginParameterGesture(id); };
+    slider.onDragEnd   = [&store, id] { store.endParameterGesture(id); };
     slider.onValueChange = [&store, &slider, id, cb = std::move(opts.onChanged)] {
         store.setBaseValueFromUi(id, static_cast<float>(slider.getValue()));
-        if (cb) {
-            cb();
-        }
+        if (cb) cb();
     };
 
     const auto shortLbl = getParamShortLabel(id);
@@ -387,23 +402,17 @@ inline void initPanels(juce::Component& parent,
 
 template <typename Tuple>
 inline void syncPanels(Tuple&& panels) {
-    std::apply([](auto&... p) {
-        syncPanels(p...);
-    }, std::forward<Tuple>(panels));
+    std::apply([](auto&... p) { syncPanels(p...); }, std::forward<Tuple>(panels));
 }
 
 template <typename Tuple>
 inline void updatePanelsFromSnapshot(const params::EngineSnapshots& snap, Tuple&& panels) {
-    std::apply([&](auto&... p) {
-        updatePanelsFromSnapshot(snap, p...);
-    }, std::forward<Tuple>(panels));
+    std::apply([&](auto&... p) { updatePanelsFromSnapshot(snap, p...); }, std::forward<Tuple>(panels));
 }
 
 template <typename Tuple>
 inline void refreshPanelsModState(const mod::ModulationRoutingTable& table, Tuple&& panels) {
-    std::apply([&](auto&... p) {
-        refreshPanelsModState(table, p...);
-    }, std::forward<Tuple>(panels));
+    std::apply([&](auto&... p) { refreshPanelsModState(table, p...); }, std::forward<Tuple>(panels));
 }
 
 } // namespace shield::ui::helpers

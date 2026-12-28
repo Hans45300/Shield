@@ -72,7 +72,12 @@ enum class KnobIconType {
     FilterTypeLadder,
     FilterTypeDiode,
     FilterTypeSteiner,
-    FilterTypeComb
+    FilterTypeComb,
+    LfoSampleAndHold,
+    LfoSampleAndGlide,
+    LfoSmoothRandom,
+    LfoRandomWalk,
+    LfoChaos
 };
 
 struct ShieldIconFactory {
@@ -510,6 +515,44 @@ struct ShieldIconFactory {
                 p.lineTo(0.95f, 0.85f);
                 break;
 
+            case KnobIconType::LfoSampleAndHold:
+                p.startNewSubPath(0.0f, 0.7f);  p.lineTo(0.25f, 0.7f);
+                p.lineTo(0.25f, 0.2f);          p.lineTo(0.5f, 0.2f);
+                p.lineTo(0.5f, 0.85f);          p.lineTo(0.75f, 0.85f);
+                p.lineTo(0.75f, 0.35f);         p.lineTo(1.0f, 0.35f);
+                break;
+
+            case KnobIconType::LfoSampleAndGlide:
+                p.startNewSubPath(0.0f, 0.75f);
+                p.lineTo(0.28f, 0.2f);
+                p.lineTo(0.58f, 0.85f);
+                p.lineTo(0.82f, 0.3f);
+                p.lineTo(1.0f, 0.55f);
+                break;
+
+            case KnobIconType::LfoSmoothRandom:
+                p.startNewSubPath(0.0f, 0.7f);
+                p.cubicTo(0.15f, 0.7f, 0.2f, 0.15f, 0.35f, 0.15f);
+                p.cubicTo(0.5f, 0.15f, 0.55f, 0.85f, 0.7f, 0.85f);
+                p.cubicTo(0.85f, 0.85f, 0.9f, 0.35f, 1.0f, 0.35f);
+                break;
+
+            case KnobIconType::LfoRandomWalk:
+                p.startNewSubPath(0.0f, 0.6f);
+                p.lineTo(0.16f, 0.45f);
+                p.lineTo(0.33f, 0.55f);
+                p.lineTo(0.5f, 0.3f);
+                p.lineTo(0.66f, 0.4f);
+                p.lineTo(0.83f, 0.15f);
+                p.lineTo(1.0f, 0.25f);
+                break;
+
+            case KnobIconType::LfoChaos:
+                p.startNewSubPath(0.0f, 0.55f);
+                p.cubicTo(0.12f, 0.10f, 0.25f, 0.10f, 0.34f, 0.48f);
+                p.cubicTo(0.42f, 0.85f, 0.55f, 0.88f, 0.65f, 0.42f);
+                p.cubicTo(0.75f, 0.05f, 0.88f, 0.25f, 1.0f, 0.68f);
+                break;                
         }
         return p;
     }

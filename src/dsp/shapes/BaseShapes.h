@@ -200,6 +200,27 @@ public:
         return carrier * envSin * invP * T(static_cast<Sample>(1.35));
     }
 
+    // 14. HarmonicOrgan : fondamentale + octave + quinte (0 = Fond+Oct, 0.5 = Trio équilibré, 1 = Fond+Quinte)
+    template <typename T>
+    static T evalHarmonicOrgan(const T& phase, const T& mixParam) noexcept {
+        const T m = math::clamp(mixParam, T(static_cast<Sample>(0.0)), T(static_cast<Sample>(1.0)));
+        const T one(static_cast<Sample>(1.0));
+        const T wOct = one - m * T(static_cast<Sample>(0.5));
+        const T wFifth = m;
+
+        T s1{}, s2{}, s3{};
+        if constexpr (math::isBatch<T>) {
+            s1 = xsimd::sin(phase * T(math::kTwoPi));
+            s2 = xsimd::sin(phase * T(static_cast<Sample>(2.0) * math::kTwoPi));
+            s3 = xsimd::sin(phase * T(static_cast<Sample>(3.0) * math::kTwoPi));
+        } else {
+            s1 = std::sin(phase * math::kTwoPi);
+            s2 = std::sin(phase * static_cast<Sample>(2.0) * math::kTwoPi);
+            s3 = std::sin(phase * static_cast<Sample>(3.0) * math::kTwoPi);
+        }
+        return (s1 + wOct * s2 + wFifth * s3) / (one + wOct + wFifth);
+    }
+
     // Point d'entrée unifié (dispatch par type)
     template <typename T>
     static T evaluate(BaseShapeType type,
@@ -219,8 +240,9 @@ public:
             case BaseShapeType::Sharkfin:      return evalSharkfin(phase, shapeParam, dt, bandLimited);
             case BaseShapeType::Stepped:       return evalStepped(phase, shapeParam);
             case BaseShapeType::PulseTriangle: return evalPulseTriangle(phase, shapeParam);
-            case BaseShapeType::OctaveSine:    return evalOctaveSine(phase,shapeParam);
-            case BaseShapeType::FormantSync:   return evalFormantSync(phase,shapeParam);
+            case BaseShapeType::OctaveSine:    return evalOctaveSine(phase, shapeParam);
+            case BaseShapeType::FormantSync:   return evalFormantSync(phase, shapeParam);
+            case BaseShapeType::HarmonicOrgan: return evalHarmonicOrgan(phase, shapeParam);
             default:                           return evalSine(phase);
         }
     }

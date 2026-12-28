@@ -27,6 +27,10 @@ public:
         lastPhase_  = static_cast<Sample>(-1.0);
         cycleStartPhase_ = static_cast<Sample>(0.0);
         prevWalkValue_ = static_cast<Sample>(0.0);
+        chaosX_ = static_cast<Sample>(0.1) + rng_.nextBipolar() * static_cast<Sample>(0.05);
+        chaosY_ = static_cast<Sample>(0.0);
+        chaosZ_ = static_cast<Sample>(25.0);
+        prevChaosPhase_ = static_cast<Sample>(0.0);
     }
 
     // Évalue un échantillon selon la phase courante [0, 1[ et détecte le franchissement de cycle
@@ -61,7 +65,10 @@ public:
             case LfoShapeCategory::RandomWalk:
                 return math::lerp(prevWalkValue_, walkValue_, t);
 
-            default:
+            case LfoShapeCategory::Chaos:
+                return tickChaos(phase);
+
+                default:
                 return nextTarget_;
         }
     }
@@ -91,6 +98,38 @@ private:
     Sample lastPhase_{ static_cast<Sample>(-1.0) };
     Sample cycleStartPhase_{ static_cast<Sample>(0.0) };
     Sample prevWalkValue_{ static_cast<Sample>(0.0) };
+
+    Sample tickChaos(Sample phase) noexcept {
+        Sample dPhase = phase - prevChaosPhase_;
+        if (dPhase < static_cast<Sample>(0.0)) {
+            dPhase += static_cast<Sample>(1.0);
+        }
+        prevChaosPhase_ = phase;
+
+        const Sample dt = math::clamp(dPhase * static_cast<Sample>(0.35),
+                                      static_cast<Sample>(0.0002),
+                                      static_cast<Sample>(0.015));
+        constexpr Sample kSigma = static_cast<Sample>(10.0);
+        constexpr Sample kRho   = static_cast<Sample>(28.0);
+        constexpr Sample kBeta  = static_cast<Sample>(8.0 / 3.0);
+
+        const Sample dx = kSigma * (chaosY_ - chaosX_);
+        const Sample dy = chaosX_ * (kRho - chaosZ_) - chaosY_;
+        const Sample dz = chaosX_ * chaosY_ - kBeta * chaosZ_;
+
+        chaosX_ += dx * dt;
+        chaosY_ += dy * dt;
+        chaosZ_ += dz * dt;
+
+        return math::clamp(chaosX_ * static_cast<Sample>(0.052),
+                           static_cast<Sample>(-1.0),
+                           static_cast<Sample>(1.0));
+    }
+
+    Sample prevChaosPhase_{ static_cast<Sample>(0.0) };
+    Sample chaosX_{ static_cast<Sample>(0.1) };
+    Sample chaosY_{ static_cast<Sample>(0.0) };
+    Sample chaosZ_{ static_cast<Sample>(25.0) };
 };
 
 } // namespace shield::mod

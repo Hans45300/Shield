@@ -20,6 +20,7 @@ enum class BaseShapeType : std::uint8_t {
     PulseTriangle,
     OctaveSine,
     FormantSync,
+    HarmonicOrgan,
     Count
 };
 

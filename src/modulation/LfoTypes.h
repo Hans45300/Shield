@@ -54,7 +54,8 @@ enum class LfoShapeCategory : std::uint8_t {
     SampleAndHold,
     SampleAndGlide,
     SmoothRandom,
-    RandomWalk
+    RandomWalk,
+    Chaos
 };
 
 // Informations de transport extraites du DAW (AudioPlayHead) dans PluginProcessor

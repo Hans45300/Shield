@@ -204,7 +204,7 @@ private:
     void initMetadata() noexcept {
         registerParam(ParamId::UiTheme, "UI Theme", 0.0f, 1.0f, 0.0f, DisplayMode::Choice, false);
 
-        registerParam(ParamId::Osc1Shape,        "Osc 1 Shape",             0.0f, 12.0f,   2.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::Osc1Shape,        "Osc 1 Shape",             0.0f, 13.0f,   2.0f, DisplayMode::Choice,     false);
         registerParam(ParamId::Osc1ShapeParam,   "Osc 1 Shape Param",       0.0f,  1.0f,   0.5f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc1EdgeSlew,     "Osc 1 Edge Slew",         0.0f,  1.0f,   0.1f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc1PitchSemis,   "Osc 1 Source Pitch",    -48.0f, 48.0f,   0.0f, DisplayMode::Semitones,  true);
@@ -228,7 +228,7 @@ private:
         registerParam(ParamId::Osc1FeedbackTranspose, "Osc 1 Feedback Pitch",    -24.0f,24.0f, 0.0f, DisplayMode::Semitones,  false);
         registerParam(ParamId::Osc1FeedbackTune,      "Osc 1 Feedback Fine Tune",-100.0f,100.0f,0.0f, DisplayMode::Cents,      false);
 
-        registerParam(ParamId::Osc2Shape,           "Osc 2 Shape",             0.0f, 12.0f,   1.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::Osc2Shape,           "Osc 2 Shape",             0.0f, 13.0f,   1.0f, DisplayMode::Choice,     false);
         registerParam(ParamId::Osc2ShapeParam,      "Osc 2 Shape Param",       0.0f,  1.0f,   0.5f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc2EdgeSlew,        "Osc 2 Edge Slew",         0.0f,  1.0f,   0.1f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc2PitchSemis,      "Osc 2 Source Pitch",    -48.0f, 48.0f,   0.0f, DisplayMode::Semitones,  true);
@@ -251,7 +251,8 @@ private:
         registerParam(ParamId::Osc2FeedbackAmount,    "Osc 2 Feedback Amount",    -1.0f, 1.0f, 0.0f, DisplayMode::Percentage, false);
         registerParam(ParamId::Osc2FeedbackTranspose, "Osc 2 Feedback Pitch",    -24.0f,24.0f, 0.0f, DisplayMode::Semitones,  false);
         registerParam(ParamId::Osc2FeedbackTune,      "Osc 2 Feedback Fine Tune",-100.0f,100.0f,0.0f, DisplayMode::Cents,      false);
-        registerParam(ParamId::SubShape,           "Sub Shape",             0.0f, 12.0f,  0.0f, DisplayMode::Choice,     false);
+
+        registerParam(ParamId::SubShape,           "Sub Shape",             0.0f, 13.0f,  0.0f, DisplayMode::Choice,     false);
         registerParam(ParamId::SubShapeParam,      "Sub Shape Param",       0.0f,  1.0f,  0.5f, DisplayMode::Percentage, false);
         registerParam(ParamId::SubEdgeSlew,        "Sub Edge Slew",         0.0f,  1.0f,  0.1f, DisplayMode::Percentage, false);
         registerParam(ParamId::SubPhaseOffset,     "Sub Phase",             0.0f,  1.0f,  0.0f, DisplayMode::Percentage, true);
@@ -381,11 +382,10 @@ private:
         for (std::size_t idx = 0; idx < 8; ++idx) {
             const auto& labels = kLfoDisplayLabels[idx];
             auto lbl = [&](LfoField f) noexcept { return labels[static_cast<std::size_t>(f)].view(); };
-            registerParam(lfoParamId(idx, LfoField::Shape),        lbl(LfoField::Shape),        0.0f,  12.0f,  0.0f, DisplayMode::Choice,      false);
+            registerParam(lfoParamId(idx, LfoField::Shape),        lbl(LfoField::Shape),        0.0f,  13.0f,  0.0f, DisplayMode::Choice,      false);
             registerParam(lfoParamId(idx, LfoField::Rate),         lbl(LfoField::Rate),         0.01f, 100.0f, 1.0f, DisplayMode::FrequencyHz, false);
             registerParam(lfoParamId(idx, LfoField::Depth),        lbl(LfoField::Depth),        0.0f,  1.0f,   1.0f, DisplayMode::Percentage,  false);
-            registerParam(lfoParamId(idx, LfoField::Category),     lbl(LfoField::Category),     0.0f,  4.0f,   0.0f, DisplayMode::Choice,      false);
-            registerParam(lfoParamId(idx, LfoField::ShapeParam),   lbl(LfoField::ShapeParam),   0.0f,  1.0f,   0.5f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::Category),     lbl(LfoField::Category),     0.0f,  5.0f,   0.0f, DisplayMode::Choice,      false);            registerParam(lfoParamId(idx, LfoField::ShapeParam),   lbl(LfoField::ShapeParam),   0.0f,  1.0f,   0.5f, DisplayMode::Percentage,  false);
             registerParam(lfoParamId(idx, LfoField::EdgeSlew),     lbl(LfoField::EdgeSlew),     0.0f,  1.0f,   0.0f, DisplayMode::Percentage,  false);
             registerParam(lfoParamId(idx, LfoField::PhaseOffset),  lbl(LfoField::PhaseOffset),  0.0f,  1.0f,   0.0f, DisplayMode::Percentage,  false);
             registerParam(lfoParamId(idx, LfoField::PhaseStretch), lbl(LfoField::PhaseStretch), 0.1f,  8.0f,   1.0f, DisplayMode::Linear,      false);

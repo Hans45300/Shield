@@ -168,8 +168,7 @@ private:
 
     double hoverStartSec_{ 0.0 };
     float alpha_{ 0.0f };
-
-
+    juce::String lastValueText_{};
 };
 
 } // namespace shield::ui

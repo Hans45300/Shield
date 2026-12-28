@@ -29,4 +29,7 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Déplacer l'iconchoicebar de choix des modes d'enchaînement des filtres (serial, parallel, mixte) dans un panel. Mettre la barre à la verticale, placer le panel entre les deux panels de filtres, et ramener la largeur du nouveau panel au minimum.
+Définir la forme d'onde supplémentaire la plus adaptée à ajouter, musicalement :
+- Pour les oscillateurs et sub
+- Pour les LFO
+Le choix n'est pas forcément le même dans les deux cas, mais il doit compléter de manière riche et intéressante l'existant, et on doit procéder à une implémentation complète (audio et UI)

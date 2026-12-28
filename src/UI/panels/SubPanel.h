@@ -68,7 +68,6 @@ public:
         shapeView_.updateFromSnapshot(snap);
         shapeSelector_.updateModulatedIndex(static_cast<int>(snap.modulation.modulatedValues[static_cast<std::size_t>(binding_.shape.shape)]));
     }
-
     void syncFromStore() {
         shapeSelector_.repaint();
         shapeView_.repaint();
@@ -128,14 +127,9 @@ public:
 
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
         const juce::String titleStr(binding_.title);
-        overlay.registerControl(shapeSelector_, { titleStr + " Base Shape", [this] { return shapeSelector_.getHoveredOrSelectedName(); }, "Click: Select Shape | Mouse Wheel: Cycle" });
-        overlay.registerControl(shapeView_, { titleStr + " Shape (Direct Manipulation)", [this, fmt] {
-            return "Bend: " + fmt(binding_.shape.bend) + "\nFold: " + fmt(binding_.shape.fold) + " (Ofs: " + fmt(binding_.foldOffset) + ")\n"
-                 + "Shape Param: " + fmt(binding_.shape.shapeParam) + "\nEdge Slew: " + fmt(binding_.shape.edgeSlew) + "\n"
-                 + "Phase: " + fmt(binding_.shape.phaseOffset) + "\nStretch: " + fmt(binding_.shape.phaseStretch) + "\n"
-                 + "Skew: " + fmt(binding_.shape.skew) + "\nRectify: " + fmt(binding_.shape.rectify) + "\n"
-                 + "Level: " + fmt(binding_.level) + "\nPan: " + fmt(binding_.pan);
-        }, "Left Drag (X/Y): Bend / Fold\nRight Drag (X/Y): Shape / Slew (Click: Reset)\nShift+Left (X/Y): Phase / Stretch\nShift+Right (X/Y): Skew / Rectify" });
+        helpers::registerShapeControlsTooltips(
+            overlay, shapeSelector_, shapeView_, binding_.shape, binding_.foldOffset, titleStr, fmt,
+            "\nLevel: " + fmt(binding_.level) + "\nPan: " + fmt(binding_.pan));
 
         helpers::registerSliderTooltip(store_, overlay, bendSlider_,         binding_.shape.bend,         fmt, "Drag: Curve | Double-click: Reset");
         helpers::registerSliderTooltip(store_, overlay, foldSlider_,         binding_.shape.fold,         fmt, "Drag: Wavefold | Double-click: Reset");
@@ -157,7 +151,6 @@ public:
         helpers::registerSliderTooltip(store_, overlay, feedbackTransposeSlider_, binding_.feedbackTranspose, fmt, "Drag: Sub Feedback Pitch (Semitones) | Double-click: 0 st");
         helpers::registerSliderTooltip(store_, overlay, feedbackTuneSlider_,      binding_.feedbackTune,      fmt, "Drag: Sub Feedback Fine Tune (Cents) | Double-click: 0 ct");
     }
-
     void registerModulationTargets(ModulationDragOverlay& dragOverlay) {
         dragOverlay.registerTarget(shapeSelector_,      binding_.shape.shape);
         dragOverlay.registerTarget(bendSlider_,         binding_.shape.bend);

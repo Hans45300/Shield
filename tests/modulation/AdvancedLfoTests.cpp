@@ -118,6 +118,28 @@ TEST_CASE("AdvancedLfo - Stochastic shapes are deterministic and respect wavefor
             REQUIRE(out1[i] <= 1.0001f);
         }
     }
+    SECTION("Chaos attractor is deterministic by seed, continuous, and bounded in [-1, 1]") {
+        params.category = LfoShapeCategory::Chaos;
+        params.rateHz = 4.0f;
+        lfo1.noteOn(params);
+        lfo2.noteOn(params);
+
+        lfo1.fillBuffer(params, transport, out1.data(), totalSamples);
+        lfo2.fillBuffer(params, transport, out2.data(), totalSamples);
+
+        Sample minVal = 1.0f, maxVal = -1.0f;
+        for (std::size_t i = 0; i < totalSamples; ++i) {
+            REQUIRE(out1[i] == Approx(out2[i]));
+            REQUIRE(out1[i] >= -1.0001f);
+            REQUIRE(out1[i] <= 1.0001f);
+            minVal = std::min(minVal, out1[i]);
+            maxVal = std::max(maxVal, out1[i]);
+            if (i > 0) {
+                REQUIRE(std::abs(out1[i] - out1[i - 1]) < 0.15f);
+            }
+        }
+        REQUIRE((maxVal - minVal) > 0.2f);
+    }
 }
 
 TEST_CASE("AdvancedLfo - FadeIn and OutputSlew condition output smoothly on odd blocks", "[modulation][lfo]") {
