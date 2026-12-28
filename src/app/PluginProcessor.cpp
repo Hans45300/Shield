@@ -1,8 +1,10 @@
 #include "app/PluginProcessor.h"
 #include "presets/MidiMapSerializer.h"
 #include "presets/PresetSerializer.h"
+#include "presets/UiPreferencesSerializer.h"
 #include "UI/editor/PluginEditor.h"
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 namespace shield::app {
@@ -20,6 +22,7 @@ ShieldAudioProcessor::ShieldAudioProcessor()
         auto* parameter = new ParameterStoreAudioParameter(parameterStore_, id, i);
         addParameter(parameter);
         hostParameters_[i] = parameter;
+        loadGlobalUiPreferences();
     }
 }
 
@@ -183,6 +186,27 @@ void ShieldAudioProcessor::loadGlobalMidiMappings() {
     presets::MidiMapSerializer::loadFromFile(
         presets::MidiMapSerializer::getDefaultStoragePath(),
         midiCcMap_, parameterStore_);
+}
+
+void ShieldAudioProcessor::saveGlobalUiPreferences() const {
+    presets::UiPreferencesData prefs{};
+    prefs.themeIndex = static_cast<int>(std::lround(parameterStore_.getBaseValue(params::ParamId::UiTheme)));
+    prefs.useTextLabels = useTextLabels_;
+    prefs.windowWidth = windowWidth_;
+    prefs.windowHeight = windowHeight_;
+    presets::UiPreferencesSerializer::saveToFile(
+        presets::UiPreferencesSerializer::getDefaultStoragePath(), prefs);
+}
+
+void ShieldAudioProcessor::loadGlobalUiPreferences() {
+    presets::UiPreferencesData prefs{};
+    if (presets::UiPreferencesSerializer::loadFromFile(
+            presets::UiPreferencesSerializer::getDefaultStoragePath(), prefs)) {
+        parameterStore_.setBaseValueFromUi(params::ParamId::UiTheme, static_cast<float>(prefs.themeIndex));
+        useTextLabels_ = prefs.useTextLabels;
+        windowWidth_ = prefs.windowWidth;
+        windowHeight_ = prefs.windowHeight;
+    }
 }
 
 juce::AudioProcessorEditor* ShieldAudioProcessor::createEditor() {

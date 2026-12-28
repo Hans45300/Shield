@@ -51,6 +51,10 @@ private:
 
     juce::Image logoImage_;
     app::ShieldAudioProcessor& processor_;
+    bool uiPrefsApplied_{ false };
+    bool isInitializingSize_{ true };
+    bool windowSizeDirty_{ false };
+    bool restoredDocWindowSize_{ false };
     ShieldLookAndFeel lookAndFeel_;
 
     IconChoiceBar themeSelector_;

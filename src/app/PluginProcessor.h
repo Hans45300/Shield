@@ -66,6 +66,17 @@ public:
     void saveGlobalMidiMappings() const;
     void loadGlobalMidiMappings();
 
+    bool useTextLabels() const noexcept { return useTextLabels_; }
+    void setUseTextLabels(bool enabled) noexcept { useTextLabels_ = enabled; }
+    int windowWidth() const noexcept { return windowWidth_; }
+    int windowHeight() const noexcept { return windowHeight_; }
+    void setWindowSize(int width, int height) noexcept {
+        windowWidth_ = width;
+        windowHeight_ = height;
+    }
+    void saveGlobalUiPreferences() const;
+    void loadGlobalUiPreferences();
+
 private:
     void parameterChangedFromUi(params::ParamId id) override;
     void parameterGestureStarted(params::ParamId id) override;
@@ -92,6 +103,9 @@ private:
     midi::MidiProcessor midiProcessor_{};
     presets::PresetManager presetManager_{};
     std::atomic<bool> hasHostTempo_{ false };
+    bool useTextLabels_{ false };
+    int windowWidth_{ 1800 };
+    int windowHeight_{ 975 };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ShieldAudioProcessor)
 };

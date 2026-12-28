@@ -33,11 +33,23 @@ void launchJsonFileChooser(const juce::String& title, int flags, Fn&& onChosen) 
         if (file != juce::File{}) cb(file);
     });
 }
+
+bool applyUiPreferencesFromProcessor(app::ShieldAudioProcessor& processor) {
+    processor.loadGlobalUiPreferences();
+    const bool isLight = (static_cast<int>(std::lround(
+        processor.parameterStore().getBaseValue(params::ParamId::UiTheme))) == 1);
+    theme::ThemeState::setMode(isLight ? theme::ThemeMode::Light : theme::ThemeMode::Dark);
+    theme::ThemeState::setLabelMode(processor.useTextLabels() ? theme::ControlLabelMode::Labels
+                                                              : theme::ControlLabelMode::Icons);
+    return true;
+}
+
 } // namespace
 
 ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor& processor)
     : AudioProcessorEditor(&processor),
       processor_(processor),
+      uiPrefsApplied_(applyUiPreferencesFromProcessor(processor)),
       modDragOverlay_(processor.parameterStore(), processor.modulationTable(), processor.midiCcMap()),
       presetBrowser_(processor.presetManager(), processor.parameterStore(),
                      processor.modulationTable(), processor.currentPreset()),
@@ -83,7 +95,8 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     setResizeLimits(1440, 780, 2720, 1440);
     if (auto* editorConstrainer = getConstrainer()) editorConstrainer->setFixedAspectRatio(1440.0 / 780.0);
     setLookAndFeel(&lookAndFeel_);
-    setSize(1800, 975);
+    setSize(juce::jlimit(1440, 2720, processor_.windowWidth()),
+            juce::jlimit(780, 1440, processor_.windowHeight()));
     auto refreshAllModStates = [this] {
         const auto& table = processor_.modulationTable();
         modDragOverlay_.refreshTargetStates();
@@ -92,21 +105,30 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         for (auto& lp : lfoPanels_) { lp->refreshBadgeState(table); lp->refreshModulationState(table); }
         for (auto& ep : envPanels_) { ep->refreshBadgeState(table); ep->refreshModulationState(table); }
     };
+    const bool initialIsLight = (static_cast<int>(std::lround(processor_.parameterStore().getBaseValue(params::ParamId::UiTheme))) == 1);
+    theme::ThemeState::setMode(initialIsLight ? theme::ThemeMode::Light : theme::ThemeMode::Dark);
+    theme::ThemeState::setLabelMode(processor_.useTextLabels() ? theme::ControlLabelMode::Labels
+                                                               : theme::ControlLabelMode::Icons);
+    lookAndFeel_.applyThemeColours();
+    mpeButton_.setColour(juce::TextButton::textColourOnId, theme::current().accentCyan);
+
     themeSelector_.onSelectionChanged = [this] {
         const bool isLight = (themeSelector_.getSelectedIndex() == 1);
         theme::ThemeState::setMode(isLight ? theme::ThemeMode::Light : theme::ThemeMode::Dark);
         lookAndFeel_.applyThemeColours();
         mpeButton_.setColour(juce::TextButton::textColourOnId, theme::current().accentCyan);
+        processor_.saveGlobalUiPreferences();
         sendLookAndFeelChange();
         repaint();
     };
     addAndMakeVisible(themeSelector_);
-        addAndMakeVisible(themeSelector_);
     labelModeButton_.setOffText("Aa");
     labelModeButton_.setToggleState(theme::isLabelMode(), juce::dontSendNotification);
     labelModeButton_.onToggleChanged = [this](bool showLabels) {
         theme::ThemeState::setLabelMode(showLabels ? theme::ControlLabelMode::Labels
                                                    : theme::ControlLabelMode::Icons);
+        processor_.setUseTextLabels(showLabels);
+        processor_.saveGlobalUiPreferences();
         repaint();
     };
     addAndMakeVisible(labelModeButton_);
@@ -294,14 +316,31 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
     syncControlsFromStore(); refreshAllModStates();
     modDragOverlay_.toFront(false); tooltipOverlay_.toFront(false); presetBrowser_.toFront(false);
-    resized(); startTimerHz(60);
+    resized();
+    isInitializingSize_ = false;
+    windowSizeDirty_ = false;
+    startTimerHz(60);
 }
-ShieldAudioProcessorEditor::~ShieldAudioProcessorEditor() { stopTimer(); setLookAndFeel(nullptr); }
+
+ShieldAudioProcessorEditor::~ShieldAudioProcessorEditor() {
+    stopTimer();
+    if (windowSizeDirty_) {
+        processor_.setWindowSize(getWidth(), getHeight());
+        processor_.saveGlobalUiPreferences();
+    }
+    setLookAndFeel(nullptr);
+}
 
 void ShieldAudioProcessorEditor::parentHierarchyChanged() {
     if (auto* docWindow = findParentComponentOfClass<juce::DocumentWindow>()) {
         docWindow->setTitleBarButtonsRequired(juce::DocumentWindow::minimiseButton | juce::DocumentWindow::maximiseButton | juce::DocumentWindow::closeButton, false);
-        if (auto* winConstrainer = docWindow->getConstrainer()) winConstrainer->setFixedAspectRatio(1600.0 / 860.0);
+        if (auto* winConstrainer = docWindow->getConstrainer()) winConstrainer->setFixedAspectRatio(1440.0 / 780.0);
+        if (!restoredDocWindowSize_) {
+            restoredDocWindowSize_ = true;
+            const int targetW = juce::jlimit(1440, 2720, processor_.windowWidth());
+            const int targetH = juce::jlimit(780, 1440, processor_.windowHeight());
+            docWindow->centreWithSize(targetW, targetH);
+        }
     }
     resized(); repaint();
 }
@@ -327,6 +366,11 @@ void ShieldAudioProcessorEditor::paint(juce::Graphics& g) {
 }
 
 void ShieldAudioProcessorEditor::resized() {
+    if (!isInitializingSize_ && getWidth() >= 1440 && getHeight() >= 780) {
+        if (getWidth() != processor_.windowWidth() || getHeight() != processor_.windowHeight()) {
+            windowSizeDirty_ = true;
+        }
+    }
     lookAndFeel_.setDefaultKnobRadius(juce::roundToInt(12.0f * static_cast<float>(getWidth()) / 1440.0f));
     auto area = getLocalBounds();
     const float uiScale = static_cast<float>(getWidth()) / 1080.0f;
@@ -423,6 +467,11 @@ void ShieldAudioProcessorEditor::resized() {
 }
 
 void ShieldAudioProcessorEditor::timerCallback() {
+    if (windowSizeDirty_ && !juce::ModifierKeys::currentModifiers.isAnyMouseButtonDown()) {
+        windowSizeDirty_ = false;
+        processor_.setWindowSize(getWidth(), getHeight());
+        processor_.saveGlobalUiPreferences();
+    }
     const std::uint32_t currentParameterRevision = processor_.parameterStore().revision();
     if (currentParameterRevision != lastParameterRevision_) { lastParameterRevision_ = currentParameterRevision; syncControlsFromStore(); }
     const std::uint32_t currentMidiRev = processor_.midiCcMap().revision();
