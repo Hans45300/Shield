@@ -110,14 +110,11 @@ public:
             }
         }
 
-        juce::Path pointer;
-        const float pointerW = 1.2f;
-        pointer.addRectangle(-pointerW * 0.5f, -bodyRad + 0.25f,
-                             pointerW, bodyRad * 0.75f - 0.25f);
+        // Draw pointer in a specific colour, depending on knob modulation state
+        const juce::Graphics::ScopedSaveState pointerState(g);
+        g.addTransform(juce::AffineTransform::rotation(angle).translated(centre.x, centre.y));
         g.setColour(isModulated ? c.modAmber : c.accentCyan);
-        g.strokePath(pointer, juce::PathStrokeType(0.5f, juce::PathStrokeType::mitered,
-                                                 juce::PathStrokeType::butt),
-                     juce::AffineTransform::rotation(angle).translated(centre.x, centre.y));
+        g.drawLine(0.0f, -bodyRad + 0.25f, 0.0f, -bodyRad * 0.25f, 0.8f);
 
         drawModulationLimitIndicators(g, slider,
             { bounds.getX(), bounds.getBottom() - 2.0f, 2.0f, 2.0f },

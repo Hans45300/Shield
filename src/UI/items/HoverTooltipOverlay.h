@@ -24,6 +24,14 @@ public:
         entries_.push_back({ &comp, std::move(info) });
     }
 
+    void clearHoverState() {
+        if (currentHovered_ != nullptr || alpha_ > 0.0f) {
+            currentHovered_ = nullptr;
+            alpha_ = 0.0f;
+            repaint();
+        }
+    }
+
     void parentHierarchyChanged() override {
         syncBoundsWithParent();
     }

@@ -8,7 +8,32 @@ namespace shield::ui {
 
 namespace {
 constexpr int kTopBarHeight = 48;
+
+int uiGapPx(int width) {
+    return juce::jmax(3, juce::roundToInt(2.5f * (static_cast<float>(width) / 1080.0f)));
 }
+
+void applyFxOrderMove(std::array<dsp::ReorderableFx, 5>& order, int fromSlot, int toSlot) {
+    if (fromSlot < 0 || toSlot < 0 || fromSlot == toSlot) return;
+    const auto moved = order[static_cast<std::size_t>(fromSlot)];
+    if (fromSlot < toSlot) {
+        for (int s = fromSlot; s < toSlot; ++s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s + 1)];
+    } else {
+        for (int s = fromSlot; s > toSlot; --s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s - 1)];
+    }
+    order[static_cast<std::size_t>(toSlot)] = moved;
+}
+
+template <typename Fn>
+void launchJsonFileChooser(const juce::String& title, int flags, Fn&& onChosen) {
+    const auto dir = juce::File(presets::MidiMapSerializer::getDefaultStoragePath().parent_path().string());
+    auto chooser = std::make_shared<juce::FileChooser>(title, dir, "*.json");
+    chooser->launchAsync(flags, [chooser, cb = std::forward<Fn>(onChosen)](const juce::FileChooser& fc) {
+        const auto file = fc.getResult();
+        if (file != juce::File{}) cb(file);
+    });
+}
+} // namespace
 
 ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor& processor)
     : AudioProcessorEditor(&processor),
@@ -59,7 +84,6 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     if (auto* editorConstrainer = getConstrainer()) editorConstrainer->setFixedAspectRatio(1440.0 / 780.0);
     setLookAndFeel(&lookAndFeel_);
     setSize(1800, 975);
-
     auto refreshAllModStates = [this] {
         const auto& table = processor_.modulationTable();
         modDragOverlay_.refreshTargetStates();
@@ -79,24 +103,20 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     addAndMakeVisible(themeSelector_);
     modDragOverlay_.onRoutingChanged = refreshAllModStates;
     modDragOverlay_.onParameterValueChanged = [this] { syncControlsFromStore(); };
+
     auto updatePresetBarUI = [this] {
         const auto* entry = processor_.presetManager().currentEntry();
         const juce::String bank = entry ? juce::String(entry->bank) : juce::String("User");
         presetBar_.setPresetInfo(bank, processor_.currentPreset().meta.name, processor_.currentPreset().meta.favorite);
     };
-
-    presetBar_.onPrev = [this, updatePresetBarUI, refreshAllModStates] {
-        if (processor_.presetManager().stepPreset(-1, processor_.parameterStore(), &processor_.modulationTable(), processor_.currentPreset())) {
+    auto stepPresetAndRefresh = [this, updatePresetBarUI, refreshAllModStates](int delta) {
+        if (processor_.presetManager().stepPreset(delta, processor_.parameterStore(), &processor_.modulationTable(), processor_.currentPreset())) {
             processor_.notifyHostOfParameterStoreChange();
             syncControlsFromStore(); refreshAllModStates(); updatePresetBarUI();
         }
     };
-    presetBar_.onNext = [this, updatePresetBarUI, refreshAllModStates] {
-        if (processor_.presetManager().stepPreset(1, processor_.parameterStore(), &processor_.modulationTable(), processor_.currentPreset())) {
-            processor_.notifyHostOfParameterStoreChange();
-            syncControlsFromStore(); refreshAllModStates(); updatePresetBarUI();
-        }
-    };
+    presetBar_.onPrev = [stepPresetAndRefresh] { stepPresetAndRefresh(-1); };
+    presetBar_.onNext = [stepPresetAndRefresh] { stepPresetAndRefresh(1); };
     presetBar_.onToggleFavorite = [this, updatePresetBarUI] {
         if (const auto* entry = processor_.presetManager().currentEntry()) {
             processor_.presetManager().toggleFavorite(entry->id);
@@ -105,8 +125,13 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         }
     };
     presetBar_.onToggleBrowser = [this] {
-        if (presetBrowser_.isVisible()) presetBrowser_.setVisible(false);
-        else { presetBrowser_.setBounds(getLocalBounds()); presetBrowser_.openBrowser(); }
+        if (presetBrowser_.isVisible()) {
+            presetBrowser_.setVisible(false);
+        } else {
+            tooltipOverlay_.clearHoverState();
+            presetBrowser_.setBounds(getLocalBounds());
+            presetBrowser_.openBrowser();
+        }
     };
     presetBar_.onSave = [this, updatePresetBarUI] {
         auto* aw = new juce::AlertWindow("Save Preset", "Save current patch:", juce::MessageBoxIconType::NoIcon);
@@ -231,10 +256,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
             .onDragEnd = [this] {
                 if (draggedFxSlot_ >= 0 && hoverFxSlot_ >= 0 && draggedFxSlot_ != hoverFxSlot_) {
                     auto order = dsp::decodeFxOrder(static_cast<std::uint8_t>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::FxRoutingOrder))));
-                    const auto moved = order[static_cast<std::size_t>(draggedFxSlot_)];
-                    if (draggedFxSlot_ < hoverFxSlot_) for (int s = draggedFxSlot_; s < hoverFxSlot_; ++s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s + 1)];
-                    else for (int s = draggedFxSlot_; s > hoverFxSlot_; --s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s - 1)];
-                    order[static_cast<std::size_t>(hoverFxSlot_)] = moved;
+                    applyFxOrderMove(order, draggedFxSlot_, hoverFxSlot_);
                     processor_.parameterStore().commitBaseValueFromUi(params::ParamId::FxRoutingOrder, static_cast<float>(dsp::encodeFxOrder(order)));
                 }
                 draggedFxSlot_ = -1; hoverFxSlot_ = -1; resized(); repaint();
@@ -315,7 +337,7 @@ void ShieldAudioProcessorEditor::resized() {
     topBar.removeFromLeft(juce::jmax(0, brandRight - topBar.getX()));
     presetBar_.setBounds(topBar);
 
-    const int gap = juce::jmax(3, juce::roundToInt(2.5f * uiScale));
+    const int gap = uiGapPx(getWidth());
     area.reduce(gap, gap);
 
     const int keyboardH = juce::jmax(52, static_cast<int>(area.getHeight() * 0.10f));
@@ -347,7 +369,6 @@ void ShieldAudioProcessorEditor::resized() {
     osc2Panel_.setBounds(row1.removeFromRight(oscW)); row1.removeFromRight(gap);
     scopePanel_.setBounds(row1);
     area.removeFromTop(gap);
-
     auto row2 = area.removeFromTop(rowH);
     const int subW    = juce::roundToInt(static_cast<float>(oscW) * 0.82f);
     const int oscModW = juce::roundToInt(static_cast<float>(oscW) * 0.42f);
@@ -383,6 +404,7 @@ void ShieldAudioProcessorEditor::resized() {
             envPanels_[idx]->setBounds(area.getX() + static_cast<int>(idx % 4) * (envColW + gap), area.getY() + static_cast<int>(idx / 4) * (rowH + gap), envColW, rowH);
     }
 }
+
 void ShieldAudioProcessorEditor::timerCallback() {
     const std::uint32_t currentParameterRevision = processor_.parameterStore().revision();
     if (currentParameterRevision != lastParameterRevision_) { lastParameterRevision_ = currentParameterRevision; syncControlsFromStore(); }
@@ -395,7 +417,6 @@ void ShieldAudioProcessorEditor::timerCallback() {
     const auto& snap = snapChan.readBuffer();
     modDragOverlay_.updateModulationLimits(snap.modulation);
 
-    voiceCounterLabel_.setText("VOICES: " + juce::String(snap.voices.activeVoiceCount) + " / " + juce::String(static_cast<int>(kMaxPolyphony)), juce::dontSendNotification);
     const bool showMasterBpm = !processor_.hasHostTempo();
     if (masterBpmSlider_.isVisible() != showMasterBpm) resized();
     if (showMasterBpm && !masterBpmSlider_.isMouseButtonDown())
@@ -407,7 +428,9 @@ void ShieldAudioProcessorEditor::timerCallback() {
     helpers::updatePanelsFromSnapshot(snap, panelList());
     for (auto& lp : lfoPanels_) if (lp != nullptr) { lp->updateFromSnapshot(snap); lp->updateModArcs(snap.modulation.modulatedValues); }
     for (auto& ep : envPanels_) if (ep != nullptr) { ep->updateFromSnapshot(snap); ep->updateModArcs(snap.modulation.modulatedValues); }
-    tooltipOverlay_.updateFromMouse();
+
+    if (presetBrowser_.isVisible()) tooltipOverlay_.clearHoverState();
+    else                            tooltipOverlay_.updateFromMouse();
 
     const auto currentLearn = processor_.midiCcMap().learningParam();
     if (wasLearningParam_.has_value() && !currentLearn.has_value()) { processor_.saveGlobalMidiMappings(); modDragOverlay_.repaint(); }
@@ -431,7 +454,6 @@ void ShieldAudioProcessorEditor::syncControlsFromStore() {
     themeSelector_.repaint();
     modulationSourcesPanel_.syncFromStore();
 }
-
 void ShieldAudioProcessorEditor::openGlobalMidiMenu() {
     juce::PopupMenu menu;
     menu.addItem(1, "Save MIDI Profile...");
@@ -440,20 +462,20 @@ void ShieldAudioProcessorEditor::openGlobalMidiMenu() {
     menu.addItem(3, "Clear All MIDI Mappings");
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(midiMenuButton_), [this](int res) {
         if (res == 1) {
-            auto chooser = std::make_shared<juce::FileChooser>("Export MIDI Profile", juce::File(presets::MidiMapSerializer::getDefaultStoragePath().parent_path().string()), "*.json");
-            chooser->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles, [this, chooser](const juce::FileChooser& fc) {
-                const auto file = fc.getResult();
-                if (file != juce::File{}) presets::MidiMapSerializer::saveToFile(file.withFileExtension(".json").getFullPathName().toStdString(), processor_.midiCcMap(), processor_.parameterStore());
-            });
+            launchJsonFileChooser("Export MIDI Profile", juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles,
+                [this](const juce::File& file) {
+                    presets::MidiMapSerializer::saveToFile(file.withFileExtension(".json").getFullPathName().toStdString(), processor_.midiCcMap(), processor_.parameterStore());
+                });
         } else if (res == 2) {
-            auto chooser = std::make_shared<juce::FileChooser>("Import MIDI Profile", juce::File(presets::MidiMapSerializer::getDefaultStoragePath().parent_path().string()), "*.json");
-            chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this, chooser](const juce::FileChooser& fc) {
-                const auto file = fc.getResult();
-                if (file.existsAsFile() && presets::MidiMapSerializer::loadFromFile(file.getFullPathName().toStdString(), processor_.midiCcMap(), processor_.parameterStore())) {
-                    processor_.saveGlobalMidiMappings(); modDragOverlay_.repaint();
-                }
-            });
-        } else if (res == 3) { processor_.midiCcMap().clearAll(); processor_.saveGlobalMidiMappings(); modDragOverlay_.repaint(); }
+            launchJsonFileChooser("Import MIDI Profile", juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                [this](const juce::File& file) {
+                    if (file.existsAsFile() && presets::MidiMapSerializer::loadFromFile(file.getFullPathName().toStdString(), processor_.midiCcMap(), processor_.parameterStore())) {
+                        processor_.saveGlobalMidiMappings(); modDragOverlay_.repaint();
+                    }
+                });
+        } else if (res == 3) {
+            processor_.midiCcMap().clearAll(); processor_.saveGlobalMidiMappings(); modDragOverlay_.repaint();
+        }
     });
 }
 
@@ -495,12 +517,7 @@ void ShieldAudioProcessorEditor::layoutEffectsRow(juce::Rectangle<int> fxRow, in
     const int fxColW = (fxRow.getWidth() - gap * 5) / 6;
     std::array<juce::Component*, 5> fxPanels = { &distPanel_, &chorusPanel_, &delayPanel_, &reverbPanel_, &compPanel_ };
     auto order = dsp::decodeFxOrder(static_cast<std::uint8_t>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::FxRoutingOrder))));
-    if (draggedFxSlot_ >= 0 && hoverFxSlot_ >= 0) {
-        const auto moved = order[static_cast<std::size_t>(draggedFxSlot_)];
-        if (draggedFxSlot_ < hoverFxSlot_) for (int s = draggedFxSlot_; s < hoverFxSlot_; ++s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s + 1)];
-        else for (int s = draggedFxSlot_; s > hoverFxSlot_; --s) order[static_cast<std::size_t>(s)] = order[static_cast<std::size_t>(s - 1)];
-        order[static_cast<std::size_t>(hoverFxSlot_)] = moved;
-    }
+    applyFxOrderMove(order, draggedFxSlot_, hoverFxSlot_);
     for (int slot = 0; slot < 5; ++slot) {
         auto slotBounds = fxRow.removeFromLeft(fxColW); fxRow.removeFromLeft(gap);
         auto* panel = fxPanels[static_cast<std::size_t>(order[static_cast<std::size_t>(slot)])];
@@ -515,7 +532,7 @@ void ShieldAudioProcessorEditor::layoutEffectsRow(juce::Rectangle<int> fxRow, in
 void ShieldAudioProcessorEditor::paintOverChildren(juce::Graphics& g) {
     if (draggedFxSlot_ >= 0 && hoverFxSlot_ >= 0 && !fxRowBounds_.isEmpty()) {
         const auto& c = theme::current();
-        const int gap = juce::jmax(3, juce::roundToInt(2.5f * (static_cast<float>(getWidth()) / 1080.0f)));
+        const int gap = uiGapPx(getWidth());
         const int fxColW = (fxRowBounds_.getWidth() - gap * 5) / 6;
         g.setColour(c.accentCyan.withAlpha(0.45f));
         g.drawRoundedRectangle(juce::Rectangle<int>(fxRowBounds_.getX() + hoverFxSlot_ * (fxColW + gap), fxRowBounds_.getY(), fxColW, fxRowBounds_.getHeight()).toFloat(), 7.0f, 2.0f);

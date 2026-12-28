@@ -27,4 +27,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Rendre la polyphonie maximale paramétrable, et l'ajouter aux presets
+le curseur des knobs est actuellement un rectangle. Il faudrait le remplacer par un simple trait, tout en gardant la logique de couleurs.

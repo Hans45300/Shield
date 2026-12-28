@@ -57,6 +57,11 @@ public:
         favOnlyBtn_.onClick = [this] { rebuildFilteredList(); };
         addAndMakeVisible(favOnlyBtn_);
 
+        tagViewport_.setViewedComponent(&tagContainer_, false);
+        tagViewport_.setScrollBarsShown(true, false);
+        tagViewport_.setScrollBarThickness(8);
+        addAndMakeVisible(tagViewport_);
+
         bankListModel_.onSelectionChanged = [this] { onBankSelectionChanged(); };
         bankList_.setModel(&bankListModel_);
         bankList_.setMultipleSelectionEnabled(true);
@@ -146,7 +151,10 @@ public:
         g.drawText("[" + item.bank + "]", 26 + width / 3, 0, width / 5, height, juce::Justification::centredLeft);
 
         juce::StringArray tagsArr;
-        for (const auto& t : item.meta.tags) tagsArr.add("#" + t);
+        for (const auto& t : item.meta.tags) {
+            const auto clean = stripLeadingHashes(t);
+            if (clean.isNotEmpty()) tagsArr.add(clean);
+        }
         g.drawText(tagsArr.joinIntoString(" "), 26 + (width * 8) / 15, 0, (width * 6) / 15, height, juce::Justification::centredLeft);
     }
 
@@ -196,6 +204,8 @@ public:
 
     void resized() override {
         auto box = getBrowserBounds().reduced(12);
+        const int maxTagHeight = std::max(24, box.getHeight() / 3);
+
         auto topBar = box.removeFromTop(28);
         closeBtn_.setBounds(topBar.removeFromRight(68));
         topBar.removeFromRight(6);
@@ -208,7 +218,7 @@ public:
         searchBox_.setBounds(topBar);
 
         box.removeFromTop(6);
-        layoutTagButtons(box);
+        layoutTagButtons(box, maxTagHeight);
 
         box.removeFromTop(6);
         auto bottomBar = box.removeFromBottom(26);
@@ -224,7 +234,6 @@ public:
         editTagsBtn_.setBounds(bottomBar.removeFromLeft(btnW));
         bottomBar.removeFromLeft(6);
         deleteBtn_.setBounds(bottomBar);
-        editTagsBtn_.setBounds(bottomBar);
 
         box.removeFromBottom(6);
         auto leftCol = box.removeFromLeft(175);
@@ -235,6 +244,7 @@ public:
         box.removeFromBottom(6);
         presetList_.setBounds(box);
     }
+
 private:
     juce::Rectangle<int> getBrowserBounds() const {
         return getLocalBounds().reduced(getWidth() / 8, getHeight() / 8);
@@ -250,7 +260,10 @@ private:
         const auto& c = theme::current();
         tagButtons_.clear();
         for (const auto& tag : available) {
-            auto btn = std::make_unique<juce::TextButton>("#" + tag);
+            const auto displayTag = stripLeadingHashes(tag);
+            if (displayTag.isEmpty()) continue;
+
+            auto btn = std::make_unique<juce::TextButton>(displayTag);
             btn->setClickingTogglesState(true);
             btn->setToggleState(activeTags_.contains(tag), juce::dontSendNotification);
             btn->setColour(juce::TextButton::buttonColourId, c.panelBg.brighter(0.12f));
@@ -262,31 +275,58 @@ private:
                 else                     activeTags_.erase(tag);
                 rebuildFilteredList();
             };
-            addAndMakeVisible(*btn);
+            tagContainer_.addAndMakeVisible(*btn);
             tagButtons_.push_back(std::move(btn));
         }
         if (getWidth() > 0 && getHeight() > 0) resized();
     }
 
-    void layoutTagButtons(juce::Rectangle<int>& area) {
-        if (tagButtons_.empty()) return;
+    void layoutTagButtons(juce::Rectangle<int>& area, int maxHeight) {
+        if (tagButtons_.empty()) {
+            tagViewport_.setVisible(false);
+            return;
+        }
+        tagViewport_.setVisible(true);
+
         const int rowH = 20;
         const int gap = 4;
-        int x = area.getX();
-        int y = area.getY();
-        int rowsUsed = 1;
+        const int scrollBarReserve = 10;
+        const int innerWidth = std::max(40, area.getWidth() - scrollBarReserve);
 
+        auto computeTotalHeight = [&](int availW) {
+            int x = 0;
+            int rows = 1;
+            for (const auto& btn : tagButtons_) {
+                const int w = std::clamp(btn->getButtonText().length() * 8 + 16, 44, 140);
+                if (x + w > availW && x > 0) {
+                    x = 0;
+                    ++rows;
+                }
+                x += w + gap;
+            }
+            return rows * rowH + (rows - 1) * gap;
+        };
+
+        int totalH = computeTotalHeight(area.getWidth());
+        const bool needsScroll = totalH > maxHeight;
+        const int layoutW = needsScroll ? innerWidth : area.getWidth();
+        if (needsScroll) totalH = computeTotalHeight(layoutW);
+
+        int x = 0;
+        int y = 0;
         for (auto& btn : tagButtons_) {
             const int w = std::clamp(btn->getButtonText().length() * 8 + 16, 44, 140);
-            if (x + w > area.getRight() && x > area.getX()) {
-                x = area.getX();
+            if (x + w > layoutW && x > 0) {
+                x = 0;
                 y += rowH + gap;
-                ++rowsUsed;
             }
             btn->setBounds(x, y, w, rowH);
             x += w + gap;
         }
-        area.removeFromTop(rowsUsed * rowH + (rowsUsed - 1) * gap);
+
+        tagContainer_.setSize(layoutW, totalH);
+        const int viewportH = std::min(totalH, maxHeight);
+        tagViewport_.setBounds(area.removeFromTop(viewportH));
     }
 
     std::set<std::string> selectedBankNames() const {
@@ -483,6 +523,15 @@ private:
             }
         });
     }
+
+    static juce::String stripLeadingHashes(const std::string& rawTag) {
+        juce::String s(rawTag);
+        while (s.startsWithChar('#')) s = s.substring(1);
+        return s.trim();
+    }
+
+    juce::Viewport tagViewport_;
+    juce::Component tagContainer_;
 
     presets::PresetManager& manager_;
     params::ParameterStore& store_;
