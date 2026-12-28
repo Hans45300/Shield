@@ -5,12 +5,78 @@
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
+#include "UI/theme/ShieldThemeColors.h"
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <memory>
 #include <vector>
 
 namespace shield::ui {
+
+class ModDepthPopupSlider : public juce::Component {
+public:
+    std::function<void(float)> onDepthChanged;
+    std::function<void()> onDismiss;
+
+    ModDepthPopupSlider() {
+        setWantsKeyboardFocus(true);
+        slider_.setSliderStyle(juce::Slider::LinearVertical);
+        slider_.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
+        slider_.setRange(-1.0, 1.0, 0.001);
+        slider_.setDoubleClickReturnValue(true, 0.0);
+        slider_.getProperties().set("bipolar", true);
+        slider_.onValueChange = [this] {
+            repaint();
+            if (onDepthChanged) onDepthChanged(static_cast<float>(slider_.getValue()));
+        };
+        addAndMakeVisible(slider_);
+    }
+
+    void configure(float initialDepth) {
+        slider_.setValue(juce::jlimit(-1.0f, 1.0f, initialDepth), juce::dontSendNotification);
+        repaint();
+    }
+
+    void updateLimits(bool belowMin, bool aboveMax) {
+        auto& props = slider_.getProperties();
+        if (static_cast<bool>(props.getWithDefault("modBelowMinimum", false)) != belowMin ||
+            static_cast<bool>(props.getWithDefault("modAboveMaximum", false)) != aboveMax) {
+            props.set("modBelowMinimum", belowMin);
+            props.set("modAboveMaximum", aboveMax);
+            slider_.repaint();
+        }
+    }
+
+    void resized() override {
+        slider_.setBounds(getLocalBounds().reduced(4, 15).withTrimmedBottom(4));
+    }
+
+    void paint(juce::Graphics& g) override {
+        const auto& c = theme::current();
+        const auto b = getLocalBounds().toFloat().reduced(0.5f);
+        g.setColour(c.panelBg.withAlpha(0.96f));
+        g.fillRoundedRectangle(b, 5.0f);
+        g.setColour(c.modAmberDeep);
+        g.drawRoundedRectangle(b, 5.0f, 1.2f);
+
+        const float val = static_cast<float>(slider_.getValue());
+        const juce::String pct = (val >= 0.0f ? "+" : "") + juce::String(std::round(val * 100.0f), 0) + "%";
+        g.setColour(c.textPrimary);
+        g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
+        g.drawText(pct, getLocalBounds().removeFromTop(15), juce::Justification::centred, false);
+    }
+
+    bool keyPressed(const juce::KeyPress& key) override {
+        if (key == juce::KeyPress::escapeKey || key == juce::KeyPress::returnKey) {
+            if (onDismiss) onDismiss();
+            return true;
+        }
+        return false;
+    }
+
+private:
+    juce::Slider slider_;
+};
 
 class ModulationDragOverlay : public juce::Component {
 public:
@@ -20,12 +86,24 @@ public:
         : store_(store), table_(table), midiCcMap_(midiCcMap) {
         setInterceptsMouseClicks(false, false);
         setAlwaysOnTop(true);
+        depthPopup_.onDepthChanged = [this](float newDepth) {
+            if (!activePopupSlot_.has_value()) return;
+            auto slot = table_.getSlot(*activePopupSlot_);
+            if (!slot.enabled) return;
+            slot.depth = newDepth;
+            table_.setSlot(*activePopupSlot_, slot);
+            refreshTargetStates();
+            if (onRoutingChanged) onRoutingChanged();
+        };
+        depthPopup_.onDismiss = [this] { hideDepthPopup(); };
+        addChildComponent(depthPopup_);
     }
 
     ~ModulationDragOverlay() override {
         for (auto& t : targets_) {
             if (t.control != nullptr) t.control->removeMouseListener(this);
         }
+        if (auto* parent = getParentComponent()) parent->removeMouseListener(this);
     }
 
     std::function<void()> onRoutingChanged;
@@ -36,24 +114,31 @@ public:
         control.addMouseListener(this, false);
     }
 
-    void updateModulationLimits(const params::ModulationSnapshot& snapshot) {
-        for (const auto& target : targets_) {
-            auto* slider = dynamic_cast<juce::Slider*>(target.control);
-            if (slider == nullptr) continue;
-
-            const auto& limits = snapshot.limits[static_cast<std::size_t>(target.paramId)];
-            auto& sliderProperties = slider->getProperties();
-            const bool wasBelow = static_cast<bool>(sliderProperties.getWithDefault("modBelowMinimum", false));
-            const bool wasAbove = static_cast<bool>(sliderProperties.getWithDefault("modAboveMaximum", false));
-            if (wasBelow != limits.belowMinimum || wasAbove != limits.aboveMaximum) {
-                sliderProperties.set("modBelowMinimum", limits.belowMinimum);
-                sliderProperties.set("modAboveMaximum", limits.aboveMaximum);
-                slider->repaint();
-            }
+    static void applyModLimitProperties(juce::Component& comp, const params::ModulationLimits& limits) {
+        auto& props = comp.getProperties();
+        const bool wasBelow = static_cast<bool>(props.getWithDefault("modBelowMinimum", false));
+        const bool wasAbove = static_cast<bool>(props.getWithDefault("modAboveMaximum", false));
+        if (wasBelow != limits.belowMinimum || wasAbove != limits.aboveMaximum) {
+            props.set("modBelowMinimum", limits.belowMinimum);
+            props.set("modAboveMaximum", limits.aboveMaximum);
+            comp.repaint();
         }
     }
 
+    void updateModulationLimits(const params::ModulationSnapshot& snapshot) {
+        for (const auto& target : targets_) {
+            if (auto* slider = dynamic_cast<juce::Slider*>(target.control)) {
+                applyModLimitProperties(*slider, snapshot.limits[static_cast<std::size_t>(target.paramId)]);
+            }
+        }
+        if (depthPopup_.isVisible() && activePopupSlot_.has_value()) {
+            const auto slot = table_.getSlot(*activePopupSlot_);
+            const auto& limits = snapshot.limits[static_cast<std::size_t>(slot.destination)];
+            depthPopup_.updateLimits(limits.belowMinimum, limits.aboveMaximum);
+        }
+    }
     void beginSourceDrag(mod::ModSource source, juce::Point<float> startPosInOverlay) {
+        if (depthPopup_.isVisible()) hideDepthPopup();
         if (auto* parent = getParentComponent()) setBounds(parent->getLocalBounds());
         toFront(false);
         isDragging_ = true;
@@ -75,11 +160,20 @@ public:
     void endSourceDrag(juce::Point<float> endPosInOverlay) {
         if (!isDragging_) return;
         if (auto* target = findTargetAt(endPosInOverlay)) {
-            connectOrBumpModulation(dragSource_, target->paramId);
+            if (const auto slotIdx = prepareSlotForPopup(dragSource_, target->paramId); slotIdx.has_value()) {
+                showDepthPopup(*slotIdx, *target);
+            }
         }
         isDragging_ = false;
         hoveredTarget_ = nullptr;
         repaint();
+    }
+
+    void hideDepthPopup() {
+        if (auto* parent = getParentComponent()) parent->removeMouseListener(this);
+        activePopupSlot_.reset();
+        depthPopup_.setVisible(false);
+        setInterceptsMouseClicks(false, false);
     }
 
     static juce::String getSourceName(mod::ModSource src) {
@@ -105,6 +199,7 @@ public:
             default:                                return "NONE";
         }
     }
+
     void openSourceContextMenu(mod::ModSource source) {
         if (source == mod::ModSource::None) return;
         std::vector<std::size_t> activeSlots;
@@ -117,9 +212,7 @@ public:
             showSlotContextMenu(activeSlots, true, "Clear All Modulations from " + getSourceName(source), std::nullopt);
         }
     }
-
     void paint(juce::Graphics& g) override {
-        // Halo cyan sur le contrôle armé en MIDI Learn
         if (const auto learnId = midiCcMap_.learningParam(); learnId.has_value()) {
             for (const auto& t : targets_) {
                 if (t.paramId == *learnId && t.control != nullptr && t.control->isShowing()) {
@@ -186,7 +279,6 @@ public:
     bool isDragging() const noexcept { return isDragging_; }
 
     std::function<void()> onMidiMappingChanged;
-
 private:
     struct TargetEntry {
         juce::Component* control{ nullptr };
@@ -203,32 +295,13 @@ private:
         return nullptr;
     }
 
-    void connectOrBumpModulation(mod::ModSource source, params::ParamId dest) {
-        const std::size_t limit = table_.highWaterMark();
-        int freeSlot = -1;
-        for (std::size_t i = 0; i < mod::kMaxModulationSlots; ++i) {
-            const auto slot = table_.getSlot(i);
-            if (slot.enabled && slot.source == source && slot.destination == dest) {
-                if (std::abs(slot.depth) < 0.05f) {
-                    auto updated = slot;
-                    updated.depth = 0.25f;
-                    table_.setSlot(i, updated);
-                    refreshTargetStates();
-                    if (onRoutingChanged) onRoutingChanged();
-                }
-                return;
-            }
-            if (freeSlot < 0 && !slot.enabled) freeSlot = static_cast<int>(i);
-            if (i >= limit && freeSlot >= 0) break;
-        }
-        if (freeSlot >= 0) {
-            table_.setSlot(static_cast<std::size_t>(freeSlot), mod::ModSlotState{ source, dest, 0.25f, true });
-            refreshTargetStates();
-            if (onRoutingChanged) onRoutingChanged();
-        }
-    }
-
     void mouseDown(const juce::MouseEvent& e) override {
+        if (depthPopup_.isVisible() && e.eventComponent != nullptr) {
+            const auto posInOverlay = getLocalPoint(e.eventComponent, e.position).roundToInt();
+            if (!depthPopup_.getBounds().expanded(4).contains(posInOverlay)) {
+                hideDepthPopup();
+            }
+        }
         if (!e.mods.isPopupMenu() || e.eventComponent == nullptr) return;
         params::ParamId targetId{};
         bool found = false;
@@ -246,7 +319,7 @@ private:
         showSlotContextMenu(activeSlots, false, "Clear All Modulations on Control", targetId);
     }
 
-     void showSlotContextMenu(const std::vector<std::size_t>& activeSlots,
+    void showSlotContextMenu(const std::vector<std::size_t>& activeSlots,
                              bool showDestinationAsLabel,
                              const juce::String& clearAllText,
                              std::optional<params::ParamId> targetParamOpt) {
@@ -296,7 +369,6 @@ private:
         }
         menu.showMenuAsync(juce::PopupMenu::Options(), [this, activeSlots, targetParamOpt](int res) {
             if (res == 0) return;
-
             if (res == 88881 && targetParamOpt.has_value()) {
                 if (midiCcMap_.learningParam() == *targetParamOpt) midiCcMap_.cancelLearn();
                 else midiCcMap_.startLearn(*targetParamOpt);
@@ -321,9 +393,7 @@ private:
                 aw->enterModalState(true, juce::ModalCallbackFunction::create([this, aw, paramId](int result) {
                     std::unique_ptr<juce::AlertWindow> cleanup(aw);
                     if (result == 1) {
-                        store_.commitBaseValueFromUi(
-                            paramId,
-                            aw->getTextEditorContents("paramVal").getFloatValue());
+                        store_.commitBaseValueFromUi(paramId, aw->getTextEditorContents("paramVal").getFloatValue());
                         if (onParameterValueChanged) onParameterValueChanged();
                     }
                 }));
@@ -395,6 +465,47 @@ private:
         }
     }
 
+    std::optional<std::size_t> prepareSlotForPopup(mod::ModSource source, params::ParamId dest) {
+        const std::size_t limit = table_.highWaterMark();
+        int freeSlot = -1;
+        for (std::size_t i = 0; i < mod::kMaxModulationSlots; ++i) {
+            const auto slot = table_.getSlot(i);
+            if (slot.enabled && slot.source == source && slot.destination == dest) {
+                return i;
+            }
+            if (freeSlot < 0 && !slot.enabled) freeSlot = static_cast<int>(i);
+            if (i >= limit && freeSlot >= 0) break;
+        }
+        if (freeSlot >= 0) {
+            const auto idx = static_cast<std::size_t>(freeSlot);
+            table_.setSlot(idx, mod::ModSlotState{ source, dest, 0.0f, true });
+            refreshTargetStates();
+            if (onRoutingChanged) onRoutingChanged();
+            return idx;
+        }
+        return std::nullopt;
+    }
+
+    void showDepthPopup(std::size_t slotIdx, const TargetEntry& target) {
+        if (target.control == nullptr) return;
+        const auto slot = table_.getSlot(slotIdx);
+        activePopupSlot_ = slotIdx;
+        depthPopup_.configure(slot.depth);
+
+        constexpr int popW = 42, popH = 104;
+        const auto ctrlBounds = getLocalArea(target.control, target.control->getLocalBounds());
+        int x = ctrlBounds.getRight() + 6;
+        if (x + popW > getWidth() - 4) x = juce::jmax(4, ctrlBounds.getX() - popW - 6);
+        const int y = juce::jlimit(4, juce::jmax(4, getHeight() - popH - 4), ctrlBounds.getCentreY() - popH / 2);
+
+        depthPopup_.setBounds(x, y, popW, popH);
+        setInterceptsMouseClicks(false, true);
+        depthPopup_.setVisible(true);
+        depthPopup_.toFront(true);
+        depthPopup_.grabKeyboardFocus();
+        if (auto* parent = getParentComponent()) parent->addMouseListener(this, true);
+    }
+
     params::ParameterStore& store_;
     mod::ModulationRoutingTable& table_;
     midi::MidiCcMap& midiCcMap_;
@@ -403,6 +514,8 @@ private:
     mod::ModSource dragSource_{ mod::ModSource::None };
     juce::Point<float> dragStartPos_{}, dragCurrentPos_{};
     TargetEntry* hoveredTarget_{ nullptr };
+    ModDepthPopupSlider depthPopup_;
+    std::optional<std::size_t> activePopupSlot_;
 };
 
 } // namespace shield::ui

@@ -173,7 +173,6 @@ struct KnobSetupOptions {
 inline void setupKnob(juce::Component& parent,
                       params::ParameterStore& store,
                       juce::Slider& slider,
-                      SilkscreenIcon& icon,
                       params::ParamId id,
                       KnobSetupOptions opts = {}) {
     const auto& meta = store.getMeta(id);
@@ -188,21 +187,23 @@ inline void setupKnob(juce::Component& parent,
 
     slider.setDoubleClickReturnValue(true, meta.defaultValue);
     slider.getProperties().set("bipolar", opts.bipolar);
-    slider.onDragStart = [&store, id] {
-        store.beginParameterGesture(id);
-    };
-    slider.onDragEnd = [&store, id] {
-        store.endParameterGesture(id);
-    };
+    slider.onDragStart = [&store, id] { store.beginParameterGesture(id); };
+    slider.onDragEnd   = [&store, id] { store.endParameterGesture(id); };
     slider.onValueChange = [&store, &slider, id, cb = std::move(opts.onChanged)] {
         store.setBaseValueFromUi(id, static_cast<float>(slider.getValue()));
-        if (cb) {
-            cb();
-        }
+        if (cb) cb();
     };
-
-    slider.getProperties().set("silkscreenIconPtr", static_cast<juce::int64>(reinterpret_cast<std::intptr_t>(&icon)));
     parent.addAndMakeVisible(slider);
+}
+
+inline void setupKnob(juce::Component& parent,
+                      params::ParameterStore& store,
+                      juce::Slider& slider,
+                      SilkscreenIcon& icon,
+                      params::ParamId id,
+                      KnobSetupOptions opts = {}) {
+    setupKnob(parent,store,slider,id,opts);
+    slider.getProperties().set("silkscreenIconPtr", static_cast<juce::int64>(reinterpret_cast<std::intptr_t>(&icon)));
     parent.addAndMakeVisible(icon);
 }
 

@@ -24,7 +24,10 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 3. **Priorité temps réel :** zéro allocation dynamique et zéro verrou sur le thread audio.
 4. **Tests unitaires :** accompagner chaque nouveau module DSP/MIDI/Presets de tests Catch2 dans l'arborescence miroir `tests/`.
 
+### 4. Commits
+1. **Mise en forme :** on utilise la convention Conventional Commits.
 ---
 
 **Objectif de cette session :**
-le curseur des knobs est actuellement un rectangle. Il faudrait le remplacer par un simple trait, tout en gardant la logique de couleurs.
+Remplacer les badges des sources de modulation par un duo : disque à glisser-déplacer vers cible + label.
+Au lieu d'affecter une valeur par défaut, quand on termine le glisser-déplacer, il faudrait pouvoir régler la valeur de modulation en tenant compte des limites possibles, à l'aide d'un petit slider linéaire vertical

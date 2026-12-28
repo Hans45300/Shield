@@ -47,8 +47,9 @@ public:
 
         for (std::size_t m = 0; m < kNumMacros; ++m) {
             addAndMakeVisible(macroBadges_[m]);
-            setupMacroKnob(macroSliders_[m], kMacroParamIds[m]);
+            helpers::setupKnob(*this, store_, macroSliders_[m], kMacroParamIds[m]);
         }
+
         syncFromStore();
     }
 
@@ -60,14 +61,14 @@ public:
     }
 
     void refreshRouteState(const mod::ModulationRoutingTable& table) noexcept {
-        velBadge_.setHasActiveRoutes(hasActiveRoutesForSource(table, mod::ModSource::Velocity));
-        modWheelBadge_.setHasActiveRoutes(hasActiveRoutesForSource(table, mod::ModSource::ModWheel));
-        pitchWheelBadge_.setHasActiveRoutes(hasActiveRoutesForSource(table, mod::ModSource::PitchWheel));
-        chanAtBadge_.setHasActiveRoutes(hasActiveRoutesForSource(table, mod::ModSource::ChannelAftertouch));
-        polyAtBadge_.setHasActiveRoutes(hasActiveRoutesForSource(table, mod::ModSource::PolyAftertouch));
-        noteBadge_.setHasActiveRoutes(hasActiveRoutesForSource(table, mod::ModSource::Note));
+        velBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::Velocity));
+        modWheelBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::ModWheel));
+        pitchWheelBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::PitchWheel));
+        chanAtBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::ChannelAftertouch));
+        polyAtBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::PolyAftertouch));
+        noteBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::Note));
         for (std::size_t m = 0; m < kNumMacros; ++m) {
-            macroBadges_[m].setHasActiveRoutes(hasActiveRoutesForSource(table, mod::macroSourceFromIndex(m)));
+            macroBadges_[m].setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::macroSourceFromIndex(m)));
         }
     }
 
@@ -135,7 +136,7 @@ public:
         for (std::size_t m = 0; m < kNumMacros; ++m) {
             auto col = macrosArea.removeFromLeft(macroColW).reduced(1, 0);
             auto badgeCell = col.removeFromTop(badgeH);
-            macroBadges_[m].setBounds(badgeCell.withSizeKeepingCentre(juce::jmin(30, badgeCell.getWidth()), badgeH));
+            macroBadges_[m].setBounds(badgeCell.withSizeKeepingCentre(juce::jmin(36, badgeCell.getWidth()), badgeH));
             const int sz = helpers::knobDiameter(macroSliders_[m], true);
             macroSliders_[m].setBounds(col.withSizeKeepingCentre(sz, sz));
         }
@@ -164,26 +165,6 @@ private:
     static constexpr std::array<params::ParamId, kNumMacros> kMacroParamIds = {
         params::ParamId::Macro1, params::ParamId::Macro2, params::ParamId::Macro3, params::ParamId::Macro4
     };
-
-    void setupMacroKnob(juce::Slider& s, params::ParamId id) {
-        const auto& meta = store_.getMeta(id);
-        s.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-        s.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-        s.setRange(meta.minValue, meta.maxValue, 0.001);
-        s.setDoubleClickReturnValue(true, meta.defaultValue);
-        s.onDragStart = [this, id] { store_.beginParameterGesture(id); };
-        s.onDragEnd   = [this, id] { store_.endParameterGesture(id); };
-        s.onValueChange = [this, &s, id] { store_.setBaseValueFromUi(id, static_cast<float>(s.getValue())); };
-        addAndMakeVisible(s);
-    }
-
-    static bool hasActiveRoutesForSource(const mod::ModulationRoutingTable& table, mod::ModSource source) noexcept {
-        for (std::size_t i = 0; i < table.highWaterMark(); ++i) {
-            const auto slot = table.getSlot(i);
-            if (slot.enabled && slot.source == source) return true;
-        }
-        return false;
-    }
 
     static void registerBadgeTooltip(HoverTooltipOverlay& overlay, ModSourceBadge& badge, const juce::String& title, const juce::String& value) {
         overlay.registerControl(badge, { title, [value] { return value; }, "Drag onto a target | Right-click: Context menu" });
