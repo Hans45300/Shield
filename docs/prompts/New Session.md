@@ -27,4 +27,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Shield est une évolution refondue à partir de zéro de helmBoy. Les formats de presets sont assez proches (en .json), et une possibilité d'import des fichiers .helmBoy serait intéressante. Evalue la faisabilité de ce projet.
+Rendre la polyphonie maximale paramétrable, et l'ajouter aux presets

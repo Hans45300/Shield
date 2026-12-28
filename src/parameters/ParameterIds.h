@@ -176,7 +176,7 @@ enum class ParamId : std::uint16_t {
     // --- Arpégiateur ---
     ArpEnabled, ArpLatch, ArpPattern, ArpDivision, ArpModifier, ArpOctaves, ArpGate, ArpSwing, ArpVelocityMode,
 
-    VoiceMode, UiTheme,
+    VoiceMode, MaxPolyphony, UiTheme,
 
     // --- Effets Post-Voix ---
     FxRoutingOrder,
@@ -388,19 +388,42 @@ constexpr std::string_view getStableKey(ParamId id) noexcept {
         case ParamId::Env1Release:return "env1.release";
 
         case ParamId::Lfo1Shape: return "lfo1.shape"; case ParamId::Lfo1Rate: return "lfo1.rate"; case ParamId::Lfo1Depth: return "lfo1.depth";
-        case ParamId::Lfo1Category: return "lfo1.category"; case ParamId::Lfo1ShapeParam: return "lfo1.shape_param"; case ParamId::Lfo1EdgeSlew: return "lfo1.edge_slew";
-        case ParamId::Lfo1PhaseOffset: return "lfo1.phase_offset"; case ParamId::Lfo1PhaseStretch: return "lfo1.phase_stretch"; case ParamId::Lfo1Skew: return "lfo1.phase_skew";
-        case ParamId::Lfo1Bend: return "lfo1.bend"; case ParamId::Lfo1Fold: return "lfo1.fold"; case ParamId::Lfo1FoldOffset: return "lfo1.fold_offset";
-        case ParamId::Lfo1Rectify: return "lfo1.rectify"; case ParamId::Lfo1TriggerMode: return "lfo1.trigger_mode"; case ParamId::Lfo1RateMode: return "lfo1.rate_mode";
-        case ParamId::Lfo1PeriodSec: return "lfo1.period_sec"; case ParamId::Lfo1Division: return "lfo1.division"; case ParamId::Lfo1Modifier: return "lfo1.modifier";
-        case ParamId::Lfo1FadeIn: return "lfo1.fade_in"; case ParamId::Lfo1OutputSlew: return "lfo1.output_slew"; case ParamId::Lfo1Bipolar: return "lfo1.bipolar"; case ParamId::Lfo1OneShot: return "lfo1.one_shot";
+        case ParamId::Lfo1Category: return "lfo1.category";
+        case ParamId::Lfo1ShapeParam: return "lfo1.shape_param";
+        case ParamId::Lfo1EdgeSlew: return "lfo1.edge_slew";
+        case ParamId::Lfo1PhaseOffset: return "lfo1.phase_offset";
+        case ParamId::Lfo1PhaseStretch: return "lfo1.phase_stretch";
+        case ParamId::Lfo1Skew: return "lfo1.phase_skew";
+        case ParamId::Lfo1Bend: return "lfo1.bend";
+        case ParamId::Lfo1Fold: return "lfo1.fold";
+        case ParamId::Lfo1FoldOffset: return "lfo1.fold_offset";
+        case ParamId::Lfo1Rectify: return "lfo1.rectify";
+        case ParamId::Lfo1TriggerMode: return "lfo1.trigger_mode";
+        case ParamId::Lfo1RateMode: return "lfo1.rate_mode";
+        case ParamId::Lfo1PeriodSec: return "lfo1.period_sec";
+        case ParamId::Lfo1Division: return "lfo1.division";
+        case ParamId::Lfo1Modifier: return "lfo1.modifier";
+        case ParamId::Lfo1FadeIn: return "lfo1.fade_in";
+        case ParamId::Lfo1OutputSlew: return "lfo1.output_slew";
+        case ParamId::Lfo1Bipolar: return "lfo1.bipolar";
+        case ParamId::Lfo1OneShot: return "lfo1.one_shot";
 
-        case ParamId::SpatialWidth: return "spatial.width"; case ParamId::SpatialRandomPos: return "spatial.random_pos";
-        case ParamId::MasterGain: return "master.gain"; case ParamId::MasterBpm: return "master.bpm";
-        case ParamId::ArpEnabled: return "arp.enabled"; case ParamId::ArpLatch: return "arp.latch"; case ParamId::ArpPattern: return "arp.pattern";
-        case ParamId::ArpDivision: return "arp.division"; case ParamId::ArpModifier: return "arp.modifier"; case ParamId::ArpOctaves: return "arp.octaves";
-        case ParamId::ArpGate: return "arp.gate"; case ParamId::ArpSwing: return "arp.swing"; case ParamId::ArpVelocityMode: return "arp.velocity_mode";
-        case ParamId::VoiceMode: return "engine.voice_mode"; case ParamId::FxRoutingOrder: return "fx.routing.order";
+        case ParamId::SpatialWidth: return "spatial.width";
+        case ParamId::SpatialRandomPos: return "spatial.random_pos";
+        case ParamId::MasterGain: return "master.gain";
+        case ParamId::MasterBpm: return "master.bpm";
+        case ParamId::ArpEnabled: return "arp.enabled";
+        case ParamId::ArpLatch: return "arp.latch";
+        case ParamId::ArpPattern: return "arp.pattern";
+        case ParamId::ArpDivision: return "arp.division";
+        case ParamId::ArpModifier: return "arp.modifier";
+        case ParamId::ArpOctaves: return "arp.octaves";
+        case ParamId::ArpGate: return "arp.gate";
+        case ParamId::ArpSwing: return "arp.swing";
+        case ParamId::ArpVelocityMode: return "arp.velocity_mode";
+        case ParamId::VoiceMode: return "engine.voice_mode";
+        case ParamId::FxRoutingOrder: return "fx.routing.order";
+        case ParamId::MaxPolyphony: return "engine.max_polyphony";
 
         case ParamId::FxDistEnabled: return "fx.dist.enabled"; case ParamId::FxDistMode: return "fx.dist.mode"; case ParamId::FxDistDrive: return "fx.dist.drive";
         case ParamId::FxDistTone: return "fx.dist.tone"; case ParamId::FxDistMix: return "fx.dist.mix"; case ParamId::FxDistBias: return "fx.dist.bias";

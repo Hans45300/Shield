@@ -418,7 +418,8 @@ private:
         registerParam(ParamId::ArpGate,         "Arp Gate",     0.05f,1.0f,  0.5f, DisplayMode::Percentage, false);
         registerParam(ParamId::ArpSwing,        "Arp Swing",    0.0f, 0.75f, 0.0f, DisplayMode::Percentage, false);
         registerParam(ParamId::ArpVelocityMode, "Arp Velocity", 0.0f, 3.0f,  0.0f, DisplayMode::Choice,     false);
-        registerParam(ParamId::VoiceMode,       "Voice Mode",   0.0f, 2.0f,  0.0f, DisplayMode::Choice,     false);
+        registerParam(ParamId::VoiceMode,       "Voice Mode",     0.0f, 2.0f,  0.0f, DisplayMode::Choice, false);
+        registerParam(ParamId::MaxPolyphony,    "Max Polyphony",  1.0f, static_cast<Sample>(kMaxPolyphony), static_cast<Sample>(kMaxPolyphony), DisplayMode::Linear, false);
 
         registerParam(ParamId::FxRoutingOrder,     "Effects Order",       0.0f, 119.0f,   0.0f,   DisplayMode::Choice,      false);
         registerParam(ParamId::FxDistEnabled,      "Distortion On",       0.0f,   1.0f,   0.0f,   DisplayMode::Toggle,      false);

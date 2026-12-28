@@ -93,6 +93,18 @@ public:
     VoiceMode voiceMode() const noexcept { return allocator_.mode(); }
     int latencySamples() const noexcept { return fxRack_.latencySamples(); }
 
+    void setMaxPolyphony(std::size_t maxVoices) noexcept {
+        const std::size_t clamped = (maxVoices < 1) ? 1 : (maxVoices > kMaxPolyphony ? kMaxPolyphony : maxVoices);
+        if (allocator_.maxPolyphony() == clamped) return;
+        allocator_.setMaxPolyphony(clamped);
+        for (std::size_t v = clamped; v < kMaxPolyphony; ++v) {
+            if (voices_[v].isActive()) {
+                releaseVoice(v);
+            }
+        }
+    }
+    std::size_t maxPolyphony() const noexcept { return allocator_.maxPolyphony(); }
+
     void setModWheel(Sample v) noexcept { modWheel_ = math::clamp(v, 0.0f, 1.0f); }
     void setPitchWheel(Sample v) noexcept { pitchWheel_ = math::clamp(v, -1.0f, 1.0f); }
     void setChannelAftertouch(Sample v) noexcept { channelAftertouch_ = math::clamp(v, 0.0f, 1.0f); }
@@ -118,6 +130,7 @@ public:
     bool noteOn(int midiNote, Sample velocity, const params::ParameterStore& store, int mpeChannel) noexcept {
         const auto readScope = store.pinReadBank();
         syncVoiceMode(store);
+        syncMaxPolyphony(store);
         const auto arpParams = readArpParams(store);
         if (mpeChannel != 0 && allocator_.mode() == VoiceMode::Poly && !arpParams.enabled) {
             triggerVoiceNoteOn(midiNote & 0x7F, velocity, store, mpeChannel);
@@ -160,6 +173,7 @@ public:
     void noteOff(int midiNote, const params::ParameterStore& store) noexcept {
         const auto readScope = store.pinReadBank();
         syncVoiceMode(store);
+        syncMaxPolyphony(store);
         const auto arpParams = readArpParams(store);
         arpeggiator_.noteOff(
             static_cast<std::uint8_t>(midiNote & 0x7F),
@@ -184,6 +198,7 @@ public:
         const mod::ModulationRoutingTable::ReadScope routingRead(modTable);
         const auto routingToken = routingRead.token();
         syncVoiceMode(store);
+        syncMaxPolyphony(store);
         const auto arpParams = readArpParams(store);
         arpeggiator_.processBlock(
             arpParams, transport.bpm, numSamples,
@@ -357,6 +372,14 @@ private:
     void updateMpeVoices(int midiNote, int channel, auto&& update) noexcept {
         for (std::size_t voice = 0; voice < kMaxPolyphony; ++voice) {
             if (mpeVoices_[voice].channel == channel && allocator_.midiNote(voice) == midiNote) update(mpeVoices_[voice]);
+        }
+    }
+
+    void syncMaxPolyphony(const params::ParameterStore& store) noexcept {
+        const auto maxVoices = static_cast<int>(
+            std::round(store.getBaseValue(params::ParamId::MaxPolyphony)));
+        if (maxVoices >= 1 && maxVoices <= static_cast<int>(kMaxPolyphony)) {
+            setMaxPolyphony(static_cast<std::size_t>(maxVoices));
         }
     }
 

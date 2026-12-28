@@ -69,6 +69,9 @@ TEST_CASE("HelmBoyImporter handles legacy presets and PresetManager disk import"
       "poly_lfo_tempo": 5.0,
       "osc_1_phase_offset": 90.0,
       "noise_color": 0.0,
+      "pitch_bend_range": 7.0,
+      "mono_lfo_1_retrigger": 0.0,
+      "cross_modulation": 0.25,
       "modulations": [
         { "source": "aftertouch", "destination": "poly_lfo_frequency", "amount": 6.5 }
       ]
@@ -83,6 +86,12 @@ TEST_CASE("HelmBoyImporter handles legacy presets and PresetManager disk import"
     CHECK_THAT(store.getBaseValue(shield::params::ParamId::NoiseColor), WithinAbs(-1.0f, 1e-4f));
     CHECK_THAT(store.getBaseValue(shield::params::ParamId::PolyLfo1Rate), WithinRel(2.0f, 1e-3f));
     CHECK_THAT(store.getBaseValue(shield::params::ParamId::PolyLfo1Division), WithinAbs(6.0f, 1e-4f));
+    CHECK_THAT(store.getBaseValue(shield::params::ParamId::Osc1PitchBendRange), WithinAbs(7.0f, 1e-4f));
+    CHECK_THAT(store.getBaseValue(shield::params::ParamId::Osc2PitchBendRange), WithinAbs(7.0f, 1e-4f));
+    CHECK_THAT(store.getBaseValue(shield::params::ParamId::SubPitchBendRange),  WithinAbs(7.0f, 1e-4f));
+    CHECK_THAT(store.getBaseValue(shield::params::ParamId::Lfo1TriggerMode),    WithinAbs(0.0f, 1e-4f));
+    CHECK_THAT(store.getBaseValue(shield::params::ParamId::OscModFmMode),       WithinAbs(2.0f, 1e-4f));
+    CHECK_THAT(store.getBaseValue(shield::params::ParamId::OscModFmDepth),      WithinRel(0.5f, 1e-3f));
 
     REQUIRE(modTable.highWaterMark() == 1);
     CHECK(modTable.getSlot(0).source == shield::mod::ModSource::ChannelAftertouch);

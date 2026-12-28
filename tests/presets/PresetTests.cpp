@@ -139,3 +139,25 @@ TEST_CASE("Presets - Round-trip serialization preserves Formant parameters and m
     REQUIRE(targetMod.getSlot(0).destination == ParamId::FormantX);
     REQUIRE(targetMod.getSlot(0).depth == Approx(0.45f));
 }
+TEST_CASE("Presets - Round-trip serialization preserves MaxPolyphony and defaults to 16", "[presets][polyphony]") {
+    ParameterStore sourceStore;
+    sourceStore.setBaseValue(ParamId::MaxPolyphony, 6.0f);
+
+    const std::string jsonStr = PresetSerializer::serializeToJson(sourceStore);
+    REQUIRE(jsonStr.find("\"engine.max_polyphony\"") != std::string::npos);
+
+    ParameterStore targetStore;
+    const auto loadedOpt = PresetSerializer::deserializeFromJson(jsonStr, targetStore);
+    REQUIRE(loadedOpt.has_value());
+    REQUIRE(targetStore.getBaseValue(ParamId::MaxPolyphony) == Approx(6.0f));
+
+    // Rétrocompatibilité sur un preset antérieur sans la clé engine.max_polyphony
+    const std::string legacyJson = R"({
+        "header": { "version": "0.1.0", "build": "dev", "schema_version": 2 },
+        "meta": { "name": "Legacy", "author": "Tester", "category": "Init" },
+        "parameters": { "osc1.level": 0.5 }
+    })";
+    const auto legacyOpt = PresetSerializer::deserializeFromJson(legacyJson, targetStore);
+    REQUIRE(legacyOpt.has_value());
+    REQUIRE(targetStore.getBaseValue(ParamId::MaxPolyphony) == Approx(static_cast<float>(kMaxPolyphony)));
+}

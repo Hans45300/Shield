@@ -165,7 +165,30 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
 
     voiceCounterLabel_.setJustificationType(juce::Justification::centredRight);
     voiceCounterLabel_.setColour(juce::Label::textColourId, juce::Colour(0xff38bdf8));
+    voiceCounterLabel_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
     addAndMakeVisible(voiceCounterLabel_);
+    tooltipOverlay_.registerControl(voiceCounterLabel_, {
+        "Max Polyphony",
+        [this] { return juce::String(static_cast<int>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::MaxPolyphony)))) + " Voices"; },
+        "Click: Select Max Voices (1 - 16) | Mouse Wheel: Adjust"
+    });
+    struct VoiceCounterInteraction final : juce::MouseListener {
+        std::function<void()> onClick;
+        std::function<void(int)> onStep;
+        VoiceCounterInteraction(std::function<void()> c, std::function<void(int)> s) : onClick(std::move(c)), onStep(std::move(s)) {}
+        void mouseUp(const juce::MouseEvent& e) override { if (e.mouseWasClicked() && onClick) onClick(); }
+        void mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& w) override {
+            if (onStep && std::abs(w.deltaY) > 0.001f) onStep(w.deltaY > 0.0f ? 1 : -1);
+        }
+    };
+    voiceCounterListener_ = std::make_unique<VoiceCounterInteraction>(
+        [this] { openMaxPolyphonyMenu(); },
+        [this](int delta) {
+            const int cur = static_cast<int>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::MaxPolyphony)));
+            const int next = juce::jlimit(1, static_cast<int>(kMaxPolyphony), cur + delta);
+            if (next != cur) processor_.parameterStore().commitBaseValueFromUi(params::ParamId::MaxPolyphony, static_cast<float>(next));
+        });
+    voiceCounterLabel_.addMouseListener(voiceCounterListener_.get(), true);
 
     const auto& bpmMeta = processor_.parameterStore().getMeta(params::ParamId::MasterBpm);
     masterBpmSlider_.setSliderStyle(juce::Slider::LinearBar);
@@ -378,6 +401,9 @@ void ShieldAudioProcessorEditor::timerCallback() {
     if (showMasterBpm && !masterBpmSlider_.isMouseButtonDown())
         masterBpmSlider_.setValue(processor_.parameterStore().getBaseValue(params::ParamId::MasterBpm), juce::dontSendNotification);
 
+    const int maxPoly = static_cast<int>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::MaxPolyphony)));
+    voiceCounterLabel_.setText("VOICES: " + juce::String(snap.voices.activeVoiceCount) + " / " + juce::String(maxPoly), juce::dontSendNotification);
+
     helpers::updatePanelsFromSnapshot(snap, panelList());
     for (auto& lp : lfoPanels_) if (lp != nullptr) { lp->updateFromSnapshot(snap); lp->updateModArcs(snap.modulation.modulatedValues); }
     for (auto& ep : envPanels_) if (ep != nullptr) { ep->updateFromSnapshot(snap); ep->updateModArcs(snap.modulation.modulatedValues); }
@@ -449,6 +475,19 @@ void ShieldAudioProcessorEditor::openMasterBpmMenu() {
                 }
             }));
         } else if (res >= 40) processor_.parameterStore().commitBaseValueFromUi(params::ParamId::MasterBpm, static_cast<float>(res));
+    });
+}
+
+void ShieldAudioProcessorEditor::openMaxPolyphonyMenu() {
+    const int currentMax = static_cast<int>(std::round(processor_.parameterStore().getBaseValue(params::ParamId::MaxPolyphony)));
+    juce::PopupMenu menu;
+    for (int v = 1; v <= static_cast<int>(kMaxPolyphony); ++v) {
+        menu.addItem(v, juce::String(v) + (v == 1 ? " Voice" : " Voices"), true, v == currentMax);
+    }
+    menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(voiceCounterLabel_), [this](int res) {
+        if (res >= 1 && res <= static_cast<int>(kMaxPolyphony)) {
+            processor_.parameterStore().commitBaseValueFromUi(params::ParamId::MaxPolyphony, static_cast<float>(res));
+        }
     });
 }
 

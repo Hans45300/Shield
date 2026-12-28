@@ -29,6 +29,13 @@ public:
         heldNotesCount_ = 0;
     }
 
+    void setMaxPolyphony(std::size_t maxVoices) noexcept {
+        const std::size_t clamped = (maxVoices < 1) ? 1 : (maxVoices > kMaxPolyphony ? kMaxPolyphony : maxVoices);
+        maxPolyphony_ = clamped;
+        if (nextVoiceCursor_ >= maxPolyphony_) nextVoiceCursor_ = 0;
+    }
+    std::size_t maxPolyphony() const noexcept { return maxPolyphony_; }
+
     void setMode(VoiceMode mode) noexcept {
         if (mode_ != mode) {
             heldNotesCount_ = 0;
@@ -117,22 +124,23 @@ private:
 
     std::size_t findRoundRobinVoice(const std::array<dsp::StereoVoice, kMaxPolyphony>& voices,
                                     const std::array<std::array<mod::DahdsrEnvelope, mod::kNumEnvelopes>, kMaxPolyphony>& envs) noexcept {
-        // 1. Toujours choisir une voix libre en Round-Robin (jamais une voix encore en Release)
-        for (std::size_t step = 0; step < kMaxPolyphony; ++step) {
-            const std::size_t idx = (nextVoiceCursor_ + step) % kMaxPolyphony;
+        const std::size_t limit = maxPolyphony_;
+        // 1. Toujours choisir une voix libre en Round-Robin dans [0, limit)
+        for (std::size_t step = 0; step < limit; ++step) {
+            const std::size_t idx = (nextVoiceCursor_ + step) % limit;
             if (!voices[idx].isActive()) {
-                nextVoiceCursor_ = (idx + 1) % kMaxPolyphony;
+                nextVoiceCursor_ = (idx + 1) % limit;
                 return idx;
             }
         }
 
-        // 2. Si toutes les voix sont actives, voler la plus ancienne en Release, sinon la plus ancienne globale
-        std::size_t oldestReleaseIdx = kMaxPolyphony;
+        // 2. Si toutes les voix autorisées sont actives, voler la plus ancienne en Release, sinon la plus ancienne globale
+        std::size_t oldestReleaseIdx = limit;
         std::uint64_t oldestReleaseAge = UINT64_MAX;
         std::size_t oldestAnyIdx = 0;
         std::uint64_t oldestAnyAge = UINT64_MAX;
 
-        for (std::size_t i = 0; i < kMaxPolyphony; ++i) {
+        for (std::size_t i = 0; i < limit; ++i) {
             if (ages_[i] < oldestAnyAge) {
                 oldestAnyAge = ages_[i];
                 oldestAnyIdx = i;
@@ -142,8 +150,8 @@ private:
                 oldestReleaseIdx = i;
             }
         }
-        const std::size_t chosen = (oldestReleaseIdx < kMaxPolyphony) ? oldestReleaseIdx : oldestAnyIdx;
-        nextVoiceCursor_ = (chosen + 1) % kMaxPolyphony;
+        const std::size_t chosen = (oldestReleaseIdx < limit) ? oldestReleaseIdx : oldestAnyIdx;
+        nextVoiceCursor_ = (chosen + 1) % limit;
         return chosen;
     }
 
@@ -171,6 +179,7 @@ private:
     }
 
     VoiceMode mode_{ VoiceMode::Poly };
+    std::size_t maxPolyphony_{ kMaxPolyphony };
     std::array<int, kMaxPolyphony> midiNotes_{};
     std::array<Sample, kMaxPolyphony> velocities_{};
     std::array<std::uint64_t, kMaxPolyphony> ages_{};

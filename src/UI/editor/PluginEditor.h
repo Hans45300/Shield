@@ -82,7 +82,10 @@ private:
     }
     ModulationDragOverlay modDragOverlay_;
 
-    juce::Label voiceCounterLabel_{ {}, "Voices: 0 / 16" };
+    juce::Label voiceCounterLabel_{ {}, "VOICES: 0 / 16" };
+    std::unique_ptr<juce::MouseListener> voiceCounterListener_;
+    void openMaxPolyphonyMenu();
+
     juce::Slider masterBpmSlider_;
     std::unique_ptr<juce::MouseListener> bpmMenuListener_;
     void openMasterBpmMenu();

@@ -348,7 +348,7 @@ struct LfoFieldMap {
     double span;
 };
 
-inline constexpr std::array<LfoFieldMap, 10> kLfoFieldMap = {{
+inline constexpr std::array<LfoFieldMap, 11> kLfoFieldMap = {{
     { "_waveform",      params::LfoField::Shape,        VT::LfoWaveChoice,       13.0 },
     { "_frequency",     params::LfoField::Rate,         VT::Exp2Hz,              13.0 },
     { "_amplitude",     params::LfoField::Depth,        VT::Direct,              2.0 },
@@ -358,7 +358,8 @@ inline constexpr std::array<LfoFieldMap, 10> kLfoFieldMap = {{
     { "_fold_amount",   params::LfoField::Fold,         VT::HelmFoldToShield,    1.0 },
     { "_fold_threshold",params::LfoField::FoldOffset,   VT::Direct,              0.95 },
     { "_sync",          params::LfoField::RateMode,     VT::LfoSyncChoice,       3.0 },
-    { "_tempo",         params::LfoField::Division,     VT::LfoTempoChoice,      13.0 }
+    { "_tempo",         params::LfoField::Division,     VT::LfoTempoChoice,      13.0 },
+    { "_retrigger",     params::LfoField::TriggerMode,  VT::Direct,              2.0 }
 }};
 
 struct ModSourceAlias {
@@ -525,6 +526,30 @@ std::optional<HelmBoyImportResult> HelmBoyImporter::importFromJson(
     }
     if (settings->value("legato", 0.0) >= 0.5) {
         stagedValues[static_cast<std::size_t>(PId::VoiceMode)] = 1.0f;
+    }
+
+    if (settings->contains("pitch_bend_range") && (*settings)["pitch_bend_range"].is_number()) {
+        const double pb = (*settings)["pitch_bend_range"].get<double>();
+        if (std::isfinite(pb)) {
+            const Sample clampedPb = std::clamp(static_cast<Sample>(pb), -24.0f, 24.0f);
+            stagedValues[static_cast<std::size_t>(PId::Osc1PitchBendRange)] = clampedPb;
+            stagedValues[static_cast<std::size_t>(PId::Osc2PitchBendRange)] = clampedPb;
+            stagedValues[static_cast<std::size_t>(PId::SubPitchBendRange)]  = clampedPb;
+            ++result.report.mappedParameters;
+        }
+    }
+
+    if (settings->contains("cross_modulation") && (*settings)["cross_modulation"].is_number()) {
+        const double xmod = (*settings)["cross_modulation"].get<double>();
+        if (std::isfinite(xmod) && xmod > 1e-5) {
+            const Sample fmDepth = stagedValues[static_cast<std::size_t>(PId::OscModFmDepth)];
+            const Sample xDepth = std::clamp(static_cast<Sample>(xmod * 2.0), 0.0f, 1.0f);
+            if (xDepth >= fmDepth) {
+                stagedValues[static_cast<std::size_t>(PId::OscModFmMode)]  = 2.0f; // Cross Mod
+                stagedValues[static_cast<std::size_t>(PId::OscModFmDepth)] = xDepth;
+            }
+            ++result.report.mappedParameters;
+        }
     }
 
     std::array<mod::ModSlotState, mod::kMaxModulationSlots> stagedSlots{};
