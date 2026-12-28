@@ -58,7 +58,8 @@ enum class KnobIconType {
     FxLowCut,
     FxAttack,
     FxStereoLink,
-    OscDrift
+    OscDrift,
+    IconView
 };
 
 struct ShieldIconFactory {
@@ -414,9 +415,26 @@ struct ShieldIconFactory {
                 p.quadraticTo(0.76f, 0.12f, 0.92f, 0.48f);
                 break;
 
-            }
+            case KnobIconType::IconView: {
+                // Triangle équilatéral (sommet haut + base horizontale) + 3 segments vers le centre géométrique
+                constexpr float topX = 0.50f, topY = 0.12f;
+                constexpr float leftX = 0.10f, leftY = 0.82f;
+                constexpr float rightX = 0.90f, rightY = 0.82f;
+                constexpr float centerX = (topX + leftX + rightX) / 3.0f;
+                constexpr float centerY = (topY + leftY + rightY) / 3.0f;
 
-            return p;
+                p.startNewSubPath(topX, topY);
+                p.lineTo(rightX, rightY);
+                p.lineTo(leftX, leftY);
+                p.closeSubPath();
+
+                p.startNewSubPath(topX, topY);     p.lineTo(centerX, centerY);
+                p.startNewSubPath(leftX, leftY);   p.lineTo(centerX, centerY);
+                p.startNewSubPath(rightX, rightY); p.lineTo(centerX, centerY);
+                break;
+            }
+        }
+        return p;
     }
 };
 

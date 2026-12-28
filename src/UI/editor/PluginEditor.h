@@ -2,6 +2,7 @@
 
 #include "UI/items/HoverTooltipOverlay.h"
 #include "UI/items/IconChoiceBar.h"
+#include "UI/items/IconToggleButton.h"
 #include "UI/items/MidiKeyboard.h"
 #include "UI/items/ModSourceBadge.h"
 #include "UI/items/ModulationDragOverlay.h"
@@ -53,6 +54,7 @@ private:
     ShieldLookAndFeel lookAndFeel_;
 
     IconChoiceBar themeSelector_;
+    IconToggleButton labelModeButton_{ KnobIconType::IconView };
 
     OscillatorPanel osc1Panel_, osc2Panel_;
     OscilloscopePanel scopePanel_;

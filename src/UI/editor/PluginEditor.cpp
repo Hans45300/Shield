@@ -101,6 +101,15 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
         repaint();
     };
     addAndMakeVisible(themeSelector_);
+        addAndMakeVisible(themeSelector_);
+    labelModeButton_.setOffText("Aa");
+    labelModeButton_.setToggleState(theme::isLabelMode(), juce::dontSendNotification);
+    labelModeButton_.onToggleChanged = [this](bool showLabels) {
+        theme::ThemeState::setLabelMode(showLabels ? theme::ControlLabelMode::Labels
+                                                   : theme::ControlLabelMode::Icons);
+        repaint();
+    };
+    addAndMakeVisible(labelModeButton_);
     modDragOverlay_.onRoutingChanged = refreshAllModStates;
     modDragOverlay_.onParameterValueChanged = [this] { syncControlsFromStore(); };
 
@@ -277,6 +286,11 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     modulationSourcesPanel_.registerModulationTargets(modDragOverlay_);
     modulationSourcesPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
     tooltipOverlay_.registerControl(mpeButton_, { "MPE", [this] { return mpeButton_.getToggleState() ? "On" : "Off"; }, "Click: Toggle MPE" });
+    tooltipOverlay_.registerControl(labelModeButton_, {
+        "Parameter Display Mode",
+        [this] { return labelModeButton_.getToggleState() ? "Short Labels" : "Icons"; },
+        "Click: Toggle Icons / Short Parameter Labels"
+    });
 
     syncControlsFromStore(); refreshAllModStates();
     modDragOverlay_.toFront(false); tooltipOverlay_.toFront(false); presetBrowser_.toFront(false);
@@ -320,6 +334,9 @@ void ShieldAudioProcessorEditor::resized() {
 
     constexpr int topH = kTopBarHeight;
     auto topBar = area.removeFromTop(topH).reduced(sx(12), juce::jmax(4, topH / 7));
+    const int squareBtnSide = topBar.getHeight();
+    labelModeButton_.setBounds(topBar.removeFromRight(squareBtnSide));
+    topBar.removeFromRight(sx(6));
     themeSelector_.setBounds(topBar.removeFromRight(sx(58))); topBar.removeFromRight(sx(6));
     midiMenuButton_.setBounds(topBar.removeFromRight(sx(48))); topBar.removeFromRight(sx(6));
     mpeButton_.setBounds(topBar.removeFromRight(sx(48))); topBar.removeFromRight(sx(10));

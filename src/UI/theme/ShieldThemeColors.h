@@ -10,6 +10,12 @@ enum class ThemeMode {
     Light
 };
 
+enum class ControlLabelMode {
+    Icons = 0,
+    Labels
+};
+
+
 struct ThemePalette {
     juce::Colour windowBg;
     juce::Colour panelBg;
@@ -93,19 +99,29 @@ class ThemeState {
 public:
     static ThemeMode mode() noexcept { return currentMode_; }
     static const ThemePalette& palette() noexcept { return currentPalette_; }
+    static ControlLabelMode labelMode() noexcept { return currentLabelMode_; }
 
     static void setMode(ThemeMode m) noexcept {
         currentMode_ = m;
         currentPalette_ = (m == ThemeMode::Light) ? makeLightPalette() : makeDarkPalette();
     }
 
+    static void setLabelMode(ControlLabelMode mode) noexcept {
+        currentLabelMode_ = mode;
+    }
+
 private:
     static inline ThemeMode currentMode_{ ThemeMode::Dark };
     static inline ThemePalette currentPalette_{ makeDarkPalette() };
+    static inline ControlLabelMode currentLabelMode_{ ControlLabelMode::Icons };
 };
 
 inline const ThemePalette& current() noexcept {
     return ThemeState::palette();
+}
+
+inline bool isLabelMode() noexcept {
+    return ThemeState::labelMode() == ControlLabelMode::Labels;
 }
 
 // Reverse colours and opacity in the light theme, including symmetric waveform fills.

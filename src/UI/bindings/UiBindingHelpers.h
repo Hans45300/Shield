@@ -163,6 +163,93 @@ inline void setLogarithmicRange(juce::Slider& slider, double minVal, double maxV
     slider.setNormalisableRange(range);
 }
 
+constexpr std::string_view getParamShortLabel(params::ParamId id) noexcept {
+    using P = params::ParamId;
+    const auto rawId = static_cast<std::uint16_t>(id);
+    if (rawId >= static_cast<std::uint16_t>(P::Lfo1Shape) && rawId <= static_cast<std::uint16_t>(P::PolyLfo2OneShot)) {
+        const auto offset = (rawId >= static_cast<std::uint16_t>(P::Lfo2Shape))
+            ? (rawId - static_cast<std::uint16_t>(P::Lfo2Shape)) % params::kParamsPerLfo
+            : (rawId - static_cast<std::uint16_t>(P::Lfo1Shape));
+        switch (static_cast<params::LfoField>(offset)) {
+            case params::LfoField::Rate:         return "RATE";
+            case params::LfoField::Depth:        return "DPTH";
+            case params::LfoField::ShapeParam:   return "SHP";
+            case params::LfoField::EdgeSlew:     return "SLEW";
+            case params::LfoField::PhaseOffset:  return "PHAS";
+            case params::LfoField::PhaseStretch: return "STRC";
+            case params::LfoField::Skew:         return "SKEW";
+            case params::LfoField::Bend:         return "BEND";
+            case params::LfoField::Fold:         return "FOLD";
+            case params::LfoField::FoldOffset:   return "FOFS";
+            case params::LfoField::Rectify:      return "RECT";
+            case params::LfoField::PeriodSec:    return "PERD";
+            case params::LfoField::FadeIn:       return "FADE";
+            case params::LfoField::OutputSlew:   return "OSLW";
+            default:                             return "";
+        }
+    }
+    if (rawId >= static_cast<std::uint16_t>(P::Env1Attack) && rawId <= static_cast<std::uint16_t>(P::Env8Release)) {
+        const auto f = (rawId <= static_cast<std::uint16_t>(P::Env1Release))
+            ? static_cast<params::EnvField>(rawId - static_cast<std::uint16_t>(P::Env1Attack) + 1)
+            : static_cast<params::EnvField>((rawId - static_cast<std::uint16_t>(P::Env2Delay)) % params::kParamsPerDahdsr);
+        switch (f) {
+            case params::EnvField::Delay:   return "DLY";
+            case params::EnvField::Attack:  return "ATK";
+            case params::EnvField::Hold:    return "HOLD";
+            case params::EnvField::Decay:   return "DEC";
+            case params::EnvField::Sustain: return "SUS";
+            case params::EnvField::Release: return "REL";
+            default:                        return "";
+        }
+    }
+    switch (id) {
+        case P::Osc1ShapeParam: case P::Osc2ShapeParam: case P::SubShapeParam: return "SHP";
+        case P::Osc1EdgeSlew:   case P::Osc2EdgeSlew:   case P::SubEdgeSlew:   return "SLEW";
+        case P::Osc1PitchSemis: case P::Osc2PitchSemis:                        return "SEMI";
+        case P::Osc1PitchCents: case P::Osc2PitchCents:                        return "FINE";
+        case P::Osc1PitchBendRange: case P::Osc2PitchBendRange: case P::SubPitchBendRange: return "PB";
+        case P::Osc1PhaseOffset:  case P::Osc2PhaseOffset:  case P::SubPhaseOffset:  return "PHAS";
+        case P::Osc1PhaseStretch: case P::Osc2PhaseStretch: case P::SubPhaseStretch: return "STRC";
+        case P::Osc1Bend:         case P::Osc2Bend:         case P::SubBend:         return "BEND";
+        case P::Osc1Fold:         case P::Osc2Fold:         case P::SubFold:         return "FOLD";
+        case P::Osc1FoldOffset:   case P::Osc2FoldOffset:   case P::SubFoldOffset:   return "FOFS";
+        case P::Osc1Skew:         case P::Osc2Skew:         case P::SubSkew:         return "SKEW";
+        case P::Osc1Rectify:      case P::Osc2Rectify:      case P::SubRectify:      return "RECT";
+        case P::Osc1Drift:        case P::Osc2Drift:        case P::SubDrift:        return "DRFT";
+        case P::Osc1UnisonVoices: case P::Osc2UnisonVoices: case P::SubUnisonVoices: return "VOIC";
+        case P::Osc1UnisonDetune: case P::Osc2UnisonDetune: case P::SubUnisonDetune: return "DETN";
+        case P::Osc1UnisonHarmonize: case P::Osc2UnisonHarmonize: case P::SubUnisonHarmonize: return "HARM";
+        case P::Osc1UnisonSpread: case P::Osc2UnisonSpread: case P::SubUnisonSpread: return "SPRD";
+        case P::Osc1FeedbackAmount: case P::Osc2FeedbackAmount: case P::SubFeedbackAmount: return "FB";
+        case P::Osc1FeedbackTranspose: case P::Osc2FeedbackTranspose: case P::SubFeedbackTranspose: return "FBPT";
+        case P::Osc1FeedbackTune: case P::Osc2FeedbackTune: case P::SubFeedbackTune: return "FBTN";
+        case P::Osc1Level: case P::Osc2Level: case P::SubLevel: case P::NoiseLevel: return "LVL";
+        case P::Osc1Pan:   case P::Osc2Pan:   case P::SubPan:   case P::NoisePan:   return "PAN";
+        case P::NoiseRate: return "RATE"; case P::NoiseDensity: return "DENS";
+        case P::NoiseResonance: case P::Filter1Resonance: case P::Filter2Resonance: case P::FormantResonance: return "RES";
+        case P::NoiseDrive: case P::Filter1Drive: case P::Filter2Drive: case P::FormantDrive: case P::FxDistDrive: return "DRIV";
+        case P::OscModFmDepth: return "FM"; case P::OscModWarpDepth: return "WARP"; case P::OscModAmpMix: return "AM";
+        case P::Filter1Cutoff: case P::Filter2Cutoff: return "CUT";
+        case P::Filter1KeyTrack: case P::Filter2KeyTrack: return "KEY";
+        case P::Filter1EnvAmount: case P::Filter2EnvAmount: return "ENV";
+        case P::Filter1CutoffSpread: case P::Filter2CutoffSpread: case P::FormantSpread: case P::FxChorusSpread: return "SPRD";
+        case P::FormantShift: return "SHFT";
+        case P::FormantMix: case P::FxDistMix: case P::FxChorusMix: case P::FxDelayMix: case P::FxReverbMix: case P::FxCompMix: return "MIX";
+        case P::ArpDivision: case P::FxDelayDivision: return "DIV";
+        case P::ArpOctaves: return "OCT"; case P::ArpGate: return "GATE"; case P::ArpSwing: return "SWNG";
+        case P::FxDistBias: return "BIAS"; case P::FxDistTone: case P::FxDelayTone: return "TONE";
+        case P::FxChorusRate: return "RATE"; case P::FxChorusDepth: return "DPTH";
+        case P::FxChorusFeedback: case P::FxDelayFeedback: return "FB";
+        case P::FxDelayTimeMs: return "TIME"; case P::FxDelayMod: return "MOD";
+        case P::FxReverbSize: return "SIZE"; case P::FxReverbPreDelay: return "PRE";
+        case P::FxReverbDamping: return "DAMP"; case P::FxReverbWidth: return "WDTH"; case P::FxReverbLowCut: return "LCUT";
+        case P::FxCompThreshold: case P::FxLimiterThreshold: return "THRS";
+        case P::FxCompRatio: return "RATO"; case P::FxCompMakeup: return "MAKE"; case P::FxCompAttack: return "ATK";
+        case P::FxLimiterCeiling: return "CEIL"; case P::FxLimiterRelease: return "REL"; case P::FxLimiterStereoLink: return "LINK";
+        default: return "";
+    }
+}
+
 struct KnobSetupOptions {
     bool bipolar{ false };
     bool isLog{ false };
@@ -203,6 +290,10 @@ inline void setupKnob(juce::Component& parent,
                       params::ParamId id,
                       KnobSetupOptions opts = {}) {
     setupKnob(parent,store,slider,id,opts);
+    const auto shortLbl = getParamShortLabel(id);
+    if (!shortLbl.empty()) {
+        icon.setShortLabel(juce::String(shortLbl.data(), shortLbl.size()));
+    }
     slider.getProperties().set("silkscreenIconPtr", static_cast<juce::int64>(reinterpret_cast<std::intptr_t>(&icon)));
     parent.addAndMakeVisible(icon);
 }
@@ -232,6 +323,10 @@ inline void setupFader(juce::Component& parent,
         }
     };
 
+    const auto shortLbl = getParamShortLabel(id);
+    if (!shortLbl.empty()) {
+        icon.setShortLabel(juce::String(shortLbl.data(), shortLbl.size()));
+    }
     slider.getProperties().set("silkscreenIconPtr", static_cast<juce::int64>(reinterpret_cast<std::intptr_t>(&icon)));
     parent.addAndMakeVisible(slider);
     parent.addAndMakeVisible(icon);

@@ -18,6 +18,13 @@ public:
 
     std::function<void(bool)> onToggleChanged;
 
+    void setOffText(juce::String text) {
+        if (offText_ != text) {
+            offText_ = std::move(text);
+            repaint();
+        }
+    }
+
     void setToggleState(bool shouldBeOn, juce::NotificationType notification = juce::sendNotificationAsync) {
         if (isOn_ != shouldBeOn) {
             isOn_ = shouldBeOn;
@@ -47,6 +54,14 @@ public:
         g.setColour(isOn_ ? c.accentCyan : (hovered ? c.borderMid : c.borderSubtle));
         g.drawRect(bounds, isOn_ ? 1.5f : 1.0f);
 
+        if (!isOn_ && offText_.isNotEmpty()) {
+            const float fontH = juce::jlimit(10.0f, 18.0f, bounds.getHeight() * 0.56f);
+            g.setColour(hovered ? c.textSecondary : c.textMuted);
+            g.setFont(juce::Font(juce::FontOptions(fontH)));
+            g.drawText(offText_, bounds, juce::Justification::centred, false);
+            return;
+        }
+
         const auto plot = bounds.reduced(bounds.getWidth() * 0.20f, bounds.getHeight() * 0.18f);
         if (plot.getWidth() > 2.0f && plot.getHeight() > 2.0f) {
             juce::Path scaled = path_;
@@ -60,6 +75,7 @@ public:
 
 private:
     juce::Path path_;
+    juce::String offText_;
     bool preserveAspect_{ true };
     bool isOn_{ false };
 };
