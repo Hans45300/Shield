@@ -173,3 +173,35 @@ TEST_CASE("AdvancedLfo - FadeIn and OutputSlew condition output smoothly on odd 
     }
     REQUIRE(maxLater > 0.5f);
 }
+TEST_CASE("StochasticShapes BernoulliGate is deterministic, bounded, and responds to shapeParam", "[modulation][lfo]") {
+    shield::mod::StochasticShapes lowDensity;
+    shield::mod::StochasticShapes lowDensityClone;
+    shield::mod::StochasticShapes highDensity;
+
+    lowDensity.initSeed(0x12345678ULL);
+    lowDensityClone.initSeed(0x12345678ULL);
+    highDensity.initSeed(0x12345678ULL);
+
+    int lowHighSamples = 0;
+    int highHighSamples = 0;
+    constexpr int kCycles = 64;
+    constexpr int kStepsPerCycle = 32;
+
+    for (int c = 0; c < kCycles; ++c) {
+        for (int s = 0; s < kStepsPerCycle; ++s) {
+            const shield::Sample phase = static_cast<shield::Sample>(s) / static_cast<shield::Sample>(kStepsPerCycle);
+            const shield::Sample vLow  = lowDensity.tick(shield::mod::LfoShapeCategory::BernoulliGate, phase, 0.05f);
+            const shield::Sample vCopy = lowDensityClone.tick(shield::mod::LfoShapeCategory::BernoulliGate, phase, 0.05f);
+            const shield::Sample vHigh = highDensity.tick(shield::mod::LfoShapeCategory::BernoulliGate, phase, 0.95f);
+
+            REQUIRE(vLow == vCopy);
+            REQUIRE((vLow == 1.0f || vLow == -1.0f));
+            REQUIRE((vHigh == 1.0f || vHigh == -1.0f));
+
+            if (vLow > 0.0f)  ++lowHighSamples;
+            if (vHigh > 0.0f) ++highHighSamples;
+        }
+    }
+
+    REQUIRE(highHighSamples > lowHighSamples);
+}

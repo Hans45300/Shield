@@ -385,7 +385,7 @@ private:
             registerParam(lfoParamId(idx, LfoField::Shape),        lbl(LfoField::Shape),        0.0f,  13.0f,  0.0f, DisplayMode::Choice,      false);
             registerParam(lfoParamId(idx, LfoField::Rate),         lbl(LfoField::Rate),         0.01f, 100.0f, 1.0f, DisplayMode::FrequencyHz, false);
             registerParam(lfoParamId(idx, LfoField::Depth),        lbl(LfoField::Depth),        0.0f,  1.0f,   1.0f, DisplayMode::Percentage,  false);
-            registerParam(lfoParamId(idx, LfoField::Category),     lbl(LfoField::Category),     0.0f,  5.0f,   0.0f, DisplayMode::Choice,      false);            registerParam(lfoParamId(idx, LfoField::ShapeParam),   lbl(LfoField::ShapeParam),   0.0f,  1.0f,   0.5f, DisplayMode::Percentage,  false);
+            registerParam(lfoParamId(idx, LfoField::Category),     lbl(LfoField::Category),     0.0f,  6.0f,   0.0f, DisplayMode::Choice,      false);
             registerParam(lfoParamId(idx, LfoField::EdgeSlew),     lbl(LfoField::EdgeSlew),     0.0f,  1.0f,   0.0f, DisplayMode::Percentage,  false);
             registerParam(lfoParamId(idx, LfoField::PhaseOffset),  lbl(LfoField::PhaseOffset),  0.0f,  1.0f,   0.0f, DisplayMode::Percentage,  false);
             registerParam(lfoParamId(idx, LfoField::PhaseStretch), lbl(LfoField::PhaseStretch), 0.1f,  8.0f,   1.0f, DisplayMode::Linear,      false);

@@ -84,7 +84,7 @@ public:
                     if (proc.type == dsp::ShapeProcessorType::Skew)         p = dsp::ShapeProcessors::processSkew(p, proc.param1);
                 }
 
-                Sample val = stochastic_.tick(params.category, p);
+                Sample val = stochastic_.tick(params.category, p, params.shapeChain.base.shapeParam);
 
                 for (const auto& proc : params.shapeChain.processors) {
                     if (!proc.enabled) continue;

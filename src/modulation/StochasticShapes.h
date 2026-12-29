@@ -27,6 +27,8 @@ public:
         lastPhase_  = static_cast<Sample>(-1.0);
         cycleStartPhase_ = static_cast<Sample>(0.0);
         prevWalkValue_ = static_cast<Sample>(0.0);
+        gateActive_ = (rng_.nextUnipolar() < static_cast<Sample>(0.5));
+        gateWidth_  = static_cast<Sample>(0.5);
         chaosX_ = static_cast<Sample>(0.1) + rng_.nextBipolar() * static_cast<Sample>(0.05);
         chaosY_ = static_cast<Sample>(0.0);
         chaosZ_ = static_cast<Sample>(25.0);
@@ -34,17 +36,19 @@ public:
     }
 
     // Évalue un échantillon selon la phase courante [0, 1[ et détecte le franchissement de cycle
-    Sample tick(LfoShapeCategory category, Sample phase) noexcept {
+    Sample tick(LfoShapeCategory category,
+                Sample phase,
+                Sample shapeParam = static_cast<Sample>(0.5)) noexcept {
+        const Sample clampedParam = math::clamp(shapeParam, static_cast<Sample>(0.0), static_cast<Sample>(1.0));
         if (lastPhase_ < static_cast<Sample>(0.0)) {
             lastPhase_ = phase;
             cycleStartPhase_ = phase;
         } else if (phase < lastPhase_) {
-            advanceCycle();
+            advanceCycle(clampedParam);
             cycleStartPhase_ = phase;
         }
         lastPhase_ = phase;
 
-        // Normalisation exacte [0, 1] depuis le point exact du wrap flottant
         const Sample denom = static_cast<Sample>(1.0) - cycleStartPhase_;
         const Sample t = (denom > static_cast<Sample>(1e-5))
             ? math::clamp((phase - cycleStartPhase_) / denom, static_cast<Sample>(0.0), static_cast<Sample>(1.0))
@@ -53,30 +57,33 @@ public:
         switch (category) {
             case LfoShapeCategory::SampleAndHold:
                 return nextTarget_;
-
             case LfoShapeCategory::SampleAndGlide:
                 return math::lerp(prevTarget_, nextTarget_, t);
-
             case LfoShapeCategory::SmoothRandom: {
                 const Sample smoothT = t * t * (static_cast<Sample>(3.0) - static_cast<Sample>(2.0) * t);
                 return math::lerp(prevTarget_, nextTarget_, smoothT);
             }
-
             case LfoShapeCategory::RandomWalk:
                 return math::lerp(prevWalkValue_, walkValue_, t);
-
             case LfoShapeCategory::Chaos:
                 return tickChaos(phase);
-
-                default:
+            case LfoShapeCategory::BernoulliGate:
+                return (gateActive_ && t < gateWidth_)
+                    ? static_cast<Sample>(1.0)
+                    : static_cast<Sample>(-1.0);
+            default:
                 return nextTarget_;
         }
     }
 
 private:
-    void advanceCycle() noexcept {
+    void advanceCycle(Sample shapeParam) noexcept {
         prevTarget_ = nextTarget_;
         nextTarget_ = rng_.nextBipolar();
+
+        const Sample prob = static_cast<Sample>(0.15) + shapeParam * static_cast<Sample>(0.75);
+        gateActive_ = (rng_.nextUnipolar() < prob);
+        gateWidth_  = static_cast<Sample>(0.15) + shapeParam * static_cast<Sample>(0.70);
 
         prevWalkValue_ = walkValue_;
         const Sample step = nextTarget_ * static_cast<Sample>(0.35);
@@ -98,6 +105,8 @@ private:
     Sample lastPhase_{ static_cast<Sample>(-1.0) };
     Sample cycleStartPhase_{ static_cast<Sample>(0.0) };
     Sample prevWalkValue_{ static_cast<Sample>(0.0) };
+    bool gateActive_{ true };
+    Sample gateWidth_{ static_cast<Sample>(0.5) };
 
     Sample tickChaos(Sample phase) noexcept {
         Sample dPhase = phase - prevChaosPhase_;

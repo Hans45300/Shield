@@ -110,7 +110,7 @@ public:
             std::isfinite(livePhase_) && livePhase_ >= 0.0f) {
             const auto& preview = hasModulatedParams_ ? modPreview : basePreview;
             const int category = static_cast<int>(store_.getBaseValue(*ids_.categoryId));
-            const float position = (category > 0 && category <= 5)
+            const float position = (category > 0 && category <= 6)
                 ? 1.0f : juce::jlimit(0.0f, 1.0f, livePhase_);
             const float samplePosition = position * static_cast<float>(preview.size() - 1);
             const auto first = static_cast<std::size_t>(samplePosition);
@@ -247,7 +247,7 @@ private:
 
         if (ids_.categoryId.has_value()) {
             const int cat = static_cast<int>(store_.getBaseValue(*ids_.categoryId));
-            if (cat > 0 && cat <= 5) {
+            if (cat > 0 && cat <= 6) {
                 for (std::size_t i = 0; i < outPreview.size(); ++i) {
                     const std::size_t histIdx = (stochWritePos_ + (i * stochHistory_.size()) / outPreview.size()) % stochHistory_.size();
                     outPreview[i] = stochHistory_[histIdx];

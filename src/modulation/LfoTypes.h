@@ -48,14 +48,15 @@ enum class LfoTempoModifier : std::uint8_t {
     Count
 };
 
-// Formes disponibles pour le LFO : les 13 BaseShapes + 4 formes stochastiques déterministes
+// Formes disponibles pour le LFO : les 14 BaseShapes + 6 formes stochastiques déterministes
 enum class LfoShapeCategory : std::uint8_t {
     DeterministicWave = 0, // Utilise dsp::BaseShapeType
     SampleAndHold,
     SampleAndGlide,
     SmoothRandom,
     RandomWalk,
-    Chaos
+    Chaos,
+    BernoulliGate
 };
 
 // Informations de transport extraites du DAW (AudioPlayHead) dans PluginProcessor

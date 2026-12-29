@@ -77,7 +77,8 @@ enum class KnobIconType {
     LfoSampleAndGlide,
     LfoSmoothRandom,
     LfoRandomWalk,
-    LfoChaos
+    LfoChaos,
+    LfoBernoulliGate
 };
 
 struct ShieldIconFactory {
@@ -552,7 +553,20 @@ struct ShieldIconFactory {
                 p.cubicTo(0.12f, 0.10f, 0.25f, 0.10f, 0.34f, 0.48f);
                 p.cubicTo(0.42f, 0.85f, 0.55f, 0.88f, 0.65f, 0.42f);
                 p.cubicTo(0.75f, 0.05f, 0.88f, 0.25f, 1.0f, 0.68f);
-                break;                
+                break;
+
+            case KnobIconType::LfoBernoulliGate:
+                p.startNewSubPath(0.0f, 0.80f);
+                p.lineTo(0.12f, 0.80f);
+                p.lineTo(0.12f, 0.20f);
+                p.lineTo(0.34f, 0.20f);
+                p.lineTo(0.34f, 0.80f);
+                p.lineTo(0.66f, 0.80f);
+                p.lineTo(0.66f, 0.20f);
+                p.lineTo(0.82f, 0.20f);
+                p.lineTo(0.82f, 0.80f);
+                p.lineTo(1.0f, 0.80f);
+                break;
         }
         return p;
     }

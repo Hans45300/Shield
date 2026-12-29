@@ -16,7 +16,7 @@ namespace shield::ui {
 class ShapeSelectorBar : public juce::Component {
 public:
     static constexpr std::size_t kBaseShapesCount = static_cast<std::size_t>(dsp::BaseShapeType::Count);
-    static constexpr std::size_t kStochasticCount = 5;
+    static constexpr std::size_t kStochasticCount = 6;
     static constexpr std::size_t kMaxTotalShapes  = kBaseShapesCount + kStochasticCount;
 
     explicit ShapeSelectorBar(params::ParameterStore& store, ShapeParamIds ids = ShapeParamIds::forOsc1())
@@ -55,7 +55,8 @@ public:
             "Sine", "Triangle", "Saw", "Square", "Saw-Triangle",
             "Supersaw", "Half-Sine", "Trapezoid", "Sharkfin", "Stepped",
             "Pulse-Triangle", "Octave Sine", "Formant Sync", "Harmonic Organ",
-            "Sample & Hold", "Sample & Glide", "Smooth Random", "Random Walk", "Chaos"
+            "Sample & Hold", "Sample & Glide", "Smooth Random", "Random Walk", "Chaos",
+            "Bernoulli Gate"
         };
         if (index >= 0 && index < static_cast<int>(kMaxTotalShapes)) {
             return kNames[index];
@@ -82,7 +83,8 @@ public:
             "Linear ramp between random cycle targets",
             "Smooth S-curve interpolation between random targets",
             "Bounded Brownian random walk per cycle",
-            "Deterministic Lorenz chaotic attractor orbit"
+            "Deterministic Lorenz chaotic attractor orbit",
+            "Probabilistic rhythmic trigger gate (Shape Param: Density & Width)"
         };
         if (index >= 0 && index < static_cast<int>(kMaxTotalShapes)) {
             return kDescriptions[index];
@@ -197,7 +199,8 @@ private:
             KnobIconType::LfoSampleAndGlide,
             KnobIconType::LfoSmoothRandom,
             KnobIconType::LfoRandomWalk,
-            KnobIconType::LfoChaos
+            KnobIconType::LfoChaos,
+            KnobIconType::LfoBernoulliGate
         };
         for (std::size_t idx = 0; idx < kStochasticCount; ++idx) {
             thumbnails_[kBaseShapesCount + idx] = ShieldIconFactory::createIconPath(kStochasticIcons[idx]);

@@ -201,7 +201,7 @@ struct AudioParameterReader {
             return matrix.getBlockValue(id, store.getBaseValue(id));
         };
         mod::AdvancedLfoParams p{};
-        p.category                   = static_cast<mod::LfoShapeCategory>(std::clamp<int>(static_cast<int>(val(LfoField::Category)), 0, 5));
+        p.category                   = static_cast<mod::LfoShapeCategory>(std::clamp<int>(static_cast<int>(val(LfoField::Category)), 0, 6));
         p.shapeChain.base.type       = static_cast<dsp::BaseShapeType>(std::clamp<int>(static_cast<int>(val(LfoField::Shape)), 0, 13));
         p.shapeChain.base.shapeParam = val(LfoField::ShapeParam);
 
