@@ -1,0 +1,258 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Aegis Choir",
+    "author": "Shield",
+    "category": "Pad",
+    "notes": "Pad vocal evolutif. Aftertouch: ouverture. Mod wheel: grain.",
+    "tags": [
+      "pad",
+      "vocal",
+      "evolving",
+      "aftertouch"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Voyelle",
+    "Morsure",
+    "Eveil",
+    "Espace"
+  ],
+  "parameters": {
+    "osc1.shape_param": 0.42,
+    "osc1.fold": 1.35,
+    "osc1.level": 0.6,
+    "osc1.unison_voices": 3,
+    "osc1.unison_detune": 0.14,
+    "osc1.unison_spread": 0.75,
+    "osc1.drift": 0.18,
+    "osc2.shape_param": 0.6,
+    "osc2.pitch_cents": 7,
+    "osc2.bend": 0.15,
+    "osc2.level": 0.42,
+    "osc2.unison_voices": 2,
+    "osc2.unison_detune": 0.1,
+    "osc2.drift": 0.22,
+    "osc_mod.fm_depth": 0.08,
+    "sub.level": 0.22,
+    "noise.level": 0.025,
+    "noise.color": -0.3,
+    "filter1.cutoff": 1400,
+    "filter1.resonance": 0.18,
+    "filter1.drive": 1.4,
+    "filter1.key_track": 0.35,
+    "filter1.cutoff_spread": 1.5,
+    "filter2.enabled": 1,
+    "filter2.cutoff": 7000,
+    "filter2.resonance": 0.1,
+    "filter2.key_track": 0.2,
+    "formant.enabled": 1,
+    "formant.x": 0.35,
+    "formant.y": 0.55,
+    "formant.resonance": 0.55,
+    "formant.mix": 0.65,
+    "formant.spread": 0.5,
+    "env1.attack": 0.35,
+    "env1.decay": 1.8,
+    "env1.sustain": 0.82,
+    "env1.release": 2.2,
+    "env2.attack": 0.9,
+    "env2.decay": 2.5,
+    "env2.sustain": 0.35,
+    "env2.release": 1.8,
+    "lfo1.rate": 0.09,
+    "lfo2.rate": 0.13,
+    "lfo3.rate": 0.23,
+    "plfo1.rate": 0.31,
+    "plfo1.fade_in": 1.5,
+    "plfo2.rate": 4.8,
+    "plfo2.fade_in": 0.8,
+    "spatial.width": 1.25,
+    "spatial.random_pos": 0.25,
+    "master.gain": 0.7,
+    "fx.chorus.enabled": 1,
+    "fx.chorus.mix": 0.28,
+    "fx.delay.enabled": 1,
+    "fx.delay.mix": 0.16,
+    "fx.delay.feedback": 0.35,
+    "fx.reverb.enabled": 1,
+    "fx.reverb.size": 0.75,
+    "fx.reverb.mix": 0.3,
+    "fx.reverb.low_cut": 160,
+    "osc1.shape": 2,
+    "osc2.shape": 13,
+    "sub.shape": 0,
+    "filter.routing": 0,
+    "filter1.type": 2,
+    "filter1.slope": 2,
+    "filter2.type": 4,
+    "filter2.morph": 0.15,
+    "formant.mode": 2,
+    "lfo1.category": 3,
+    "lfo1.trigger_mode": 0,
+    "lfo2.category": 4,
+    "lfo2.trigger_mode": 0,
+    "lfo2.output_slew": 40,
+    "lfo3.shape": 1,
+    "lfo3.rate_mode": 2,
+    "lfo3.division": 3,
+    "lfo3.trigger_mode": 2
+  },
+  "modulations": [
+    {
+      "source": "lfo1",
+      "destination": "formant.x",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "lfo2",
+      "destination": "formant.y",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "lfo3",
+      "destination": "filter2.cutoff",
+      "depth": 0.08,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.shape_param",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.03,
+      "enabled": true
+    },
+    {
+      "source": "plfo2",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.025,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "filter1.cutoff",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "formant.y",
+      "depth": 0.35,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "formant.y",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.fold",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "formant.shift",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "formant.x",
+      "depth": 0.5,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "formant.shift",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "osc1.fold",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "filter1.resonance",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "filter1.cutoff",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.reverb.mix",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.delay.mix",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "spatial.width",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "formant.resonance",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "filter2.morph",
+      "depth": 0.2,
+      "enabled": true
+    }
+  ]
+}

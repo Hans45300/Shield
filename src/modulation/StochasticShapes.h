@@ -116,7 +116,7 @@ private:
         prevChaosPhase_ = phase;
 
         const Sample dt = math::clamp(dPhase * static_cast<Sample>(0.35),
-                                      static_cast<Sample>(0.0002),
+                                      static_cast<Sample>(0.0),
                                       static_cast<Sample>(0.015));
         constexpr Sample kSigma = static_cast<Sample>(10.0);
         constexpr Sample kRho   = static_cast<Sample>(28.0);

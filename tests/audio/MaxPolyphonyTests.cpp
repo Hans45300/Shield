@@ -7,22 +7,26 @@
 #include "parameters/ParameterStore.h"
 #include "parameters/Snapshots.h"
 #include <array>
+#include <memory>
 
 using namespace shield;
 using namespace shield::audio;
 using namespace shield::params;
 
 TEST_CASE("AudioEngine - Respects MaxPolyphony cap and releases excess voices", "[audio][polyphony]") {
-    ParameterStore store;
+    const auto storeOwner = std::make_unique<ParameterStore>();
+    ParameterStore& store = *storeOwner;
     store.setBaseValue(ParamId::Env1Attack, 0.001f);
     store.setBaseValue(ParamId::Env1Sustain, 1.0f);
     store.setBaseValue(ParamId::Env1Release, 0.002f);
     store.setBaseValue(ParamId::MaxPolyphony, 4.0f);
 
-    AudioEngine engine;
+    const auto engineOwner = std::make_unique<AudioEngine>();
+    AudioEngine& engine = *engineOwner;
     engine.prepare(48000.0f);
 
-    SnapshotChannel snapChannel;
+    const auto channelOwner = std::make_unique<SnapshotChannel>();
+    SnapshotChannel& snapChannel = *channelOwner;
     alignas(simd::kAlignment) std::array<Sample, 64> outL{};
     alignas(simd::kAlignment) std::array<Sample, 64> outR{};
 

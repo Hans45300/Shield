@@ -46,7 +46,8 @@ TEST_CASE("ShapeEngine - FormantSync audio-rate shapeParam modulation is continu
 
     ShapeEngine sampleEngine;
     sampleEngine.prepare(kSr);
-
+    sampleEngine.prepareSample(cfg);
+    
     for (std::size_t i = 0; i < kBlock; ++i) {
         REQUIRE(std::isfinite(blockOut[i]));
         REQUIRE(std::abs(blockOut[i]) <= 1.5f);

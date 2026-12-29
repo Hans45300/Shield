@@ -27,6 +27,8 @@ public:
         ic2eq_ = static_cast<Sample>(0.0);
         ic1eqStage2_ = static_cast<Sample>(0.0);
         ic2eqStage2_ = static_cast<Sample>(0.0);
+        ic1eqStage3_ = static_cast<Sample>(0.0);
+        ic2eqStage3_ = static_cast<Sample>(0.0);
         onePoleState_ = static_cast<Sample>(0.0);
     }
 
@@ -74,8 +76,6 @@ public:
         Sample staticWBp = static_cast<Sample>(0.0);
         Sample staticWHp = static_cast<Sample>(0.0);
         computeMorphWeights(baseMorph, staticWLp, staticWBp, staticWHp);
-
-        constexpr Sample kButterworthK = static_cast<Sample>(1.41421356237309504880);
 
         for (std::size_t i = 0; i < numSamples; ++i) {
             if (cutoffModHz != nullptr && (i & (kControlInterval - 1)) == 0) {
@@ -136,21 +136,12 @@ public:
                 } else {
                     out = lp1p;
                 }
-            } else if (slope == FilterSlope::Slope24dB) {
-                const Sample b1 = static_cast<Sample>(1.0) / (static_cast<Sample>(1.0) + g * (g + kButterworthK));
-                const Sample b2 = g * b1;
-                const Sample b3 = g * b2;
-
-                const Sample s3 = out - ic2eqStage2_;
-                const Sample s1 = b1 * ic1eqStage2_ + b2 * s3;
-                const Sample s2 = ic2eqStage2_ + b2 * ic1eqStage2_ + b3 * s3;
-
-                ic1eqStage2_ = static_cast<Sample>(2.0) * s1 - ic1eqStage2_;
-                ic2eqStage2_ = static_cast<Sample>(2.0) * s2 - ic2eqStage2_;
-
-                out = selectOutput(type, out, s1, s2, kButterworthK, wLp, wBp, wHp);
+            } else if (slope == FilterSlope::Slope24dB || slope == FilterSlope::Slope36dB) {
+                out = tickButterworthStage(type, out, g, ic1eqStage2_, ic2eqStage2_, wLp, wBp, wHp);
+                if (slope == FilterSlope::Slope36dB) {
+                    out = tickButterworthStage(type, out, g, ic1eqStage3_, ic2eqStage3_, wLp, wBp, wHp);
+                }
             }
-
             alignedBuffer[i] = out;
         }
     }
@@ -215,7 +206,26 @@ public:
     }
 
 private:
-    static Sample selectOutput(FilterType type, Sample v0, Sample v1, Sample v2, Sample k,
+    static Sample tickButterworthStage(FilterType type, Sample in, Sample g, Sample& ic1, Sample& ic2,
+                                       Sample wLp, Sample wBp, Sample wHp) noexcept {
+        constexpr Sample kButterworthK = static_cast<Sample>(1.41421356237309504880);
+        const Sample b1 = static_cast<Sample>(1.0) / (static_cast<Sample>(1.0) + g * (g + kButterworthK));
+        const Sample b2 = g * b1;
+        const Sample b3 = g * b2;
+
+        const Sample v3 = in - ic2;
+        const Sample v1 = b1 * ic1 + b2 * v3;
+        const Sample v2 = ic2 + b2 * ic1 + b3 * v3;
+
+        const Sample next1 = static_cast<Sample>(2.0) * v1 - ic1;
+        const Sample next2 = static_cast<Sample>(2.0) * v2 - ic2;
+        ic1 = (std::abs(next1) < static_cast<Sample>(1e-15)) ? static_cast<Sample>(0.0) : next1;
+        ic2 = (std::abs(next2) < static_cast<Sample>(1e-15)) ? static_cast<Sample>(0.0) : next2;
+
+        return selectOutput(type, in, v1, v2, kButterworthK, wLp, wBp, wHp);
+    }
+
+static Sample selectOutput(FilterType type, Sample v0, Sample v1, Sample v2, Sample k,
                                Sample wLp, Sample wBp, Sample wHp) noexcept {
         if (type == FilterType::SvfNotch) {
             return v0 - k * v1;
@@ -231,6 +241,8 @@ private:
     Sample ic2eq_{ static_cast<Sample>(0.0) };
     Sample ic1eqStage2_{ static_cast<Sample>(0.0) };
     Sample ic2eqStage2_{ static_cast<Sample>(0.0) };
+    Sample ic1eqStage3_{ static_cast<Sample>(0.0) };
+    Sample ic2eqStage3_{ static_cast<Sample>(0.0) };
     Sample onePoleState_{ static_cast<Sample>(0.0) };
 };
 

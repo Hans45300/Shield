@@ -29,4 +29,9 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Ajouter une dernière forme aux LFO, qui ne soit pas gourmande en CPU, qui présente un réel plus musical, et qui leur reste spécifique (peut-être une autre forme stochastique, s'il existe un type qui s'éloigne un peu de toutes celles qui sont déjà ajoutées).
+Produire un preset qui tire pleinement parti de la puissance de Shield :
+- complexité des oscillateurs
+- Double filtre
+- LFO évoluées
+- Poly Aftertouch, mod wheel
+- Macro knobs

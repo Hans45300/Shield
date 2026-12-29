@@ -5,6 +5,7 @@
 #include <array>
 #include <cmath>
 #include <vector>
+#include <algorithm>
 
 namespace {
 
@@ -45,7 +46,8 @@ TEST_CASE("Oscillator pitch offset +10 semitones produces exact frequency withou
     std::vector<float> outR(kTotalSamples, 0.0f);
 
     for (std::size_t offset = 0; offset < kTotalSamples; offset += kBlockSize) {
-        osc.processBlockStereo(shape, 0.0f, input, outL.data() + offset, outR.data() + offset, kBlockSize);
+        const std::size_t blockSamples = std::min(kBlockSize, kTotalSamples - offset);
+        osc.processBlockStereo(shape, 0.0f, input, outL.data() + offset, outR.data() + offset, blockSamples);
     }
 
     const double measuredHz = measureFrequencyZeroCrossings(outL, kSampleRate);

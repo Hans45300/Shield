@@ -1,0 +1,200 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Suie",
+    "author": "Shield",
+    "category": "Keys",
+    "notes": "Keys sombres et rauques.",
+    "tags": [
+      "keys",
+      "dark",
+      "gritty"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Rouille",
+    "Clarte",
+    "Mordant",
+    "Espace"
+  ],
+  "parameters": {
+    "osc1.shape": 10,
+    "osc1.shape_param": 0.38,
+    "osc1.level": 0.6,
+    "osc1.fold": 1.25,
+    "osc1.unison_voices": 2,
+    "osc1.unison_detune": 0.07,
+    "osc1.unison_spread": 0.5,
+    "osc1.drift": 0.12,
+    "osc2.shape": 0,
+    "osc2.pitch_semis": 12,
+    "osc2.level": 0.18,
+    "osc2.drift": 0.1,
+    "osc_mod.fm_depth": 0.07,
+    "sub.shape": 0,
+    "sub.level": 0.22,
+    "noise.level": 0.01,
+    "noise.color": -0.2,
+    "filter.routing": 0,
+    "filter1.type": 2,
+    "filter1.slope": 2,
+    "filter1.cutoff": 850,
+    "filter1.resonance": 0.2,
+    "filter1.drive": 2.6,
+    "filter1.key_track": 0.55,
+    "env1.attack": 0.004,
+    "env1.decay": 1.9,
+    "env1.sustain": 0.28,
+    "env1.release": 0.35,
+    "env2.attack": 0.001,
+    "env2.decay": 0.55,
+    "env2.sustain": 0.12,
+    "env2.release": 0.3,
+    "env3.attack": 0.001,
+    "env3.decay": 0.14,
+    "env3.sustain": 0.0,
+    "env3.release": 0.1,
+    "plfo2.rate": 5.2,
+    "plfo2.fade_in": 0.9,
+    "spatial.width": 1.1,
+    "master.gain": 0.7,
+    "fx.dist.enabled": 1,
+    "fx.dist.drive": 2.4,
+    "fx.dist.tone": 3500,
+    "fx.dist.mix": 0.28,
+    "fx.dist.bias": 0.2,
+    "fx.chorus.enabled": 1,
+    "fx.chorus.rate": 0.6,
+    "fx.chorus.depth": 0.3,
+    "fx.chorus.mix": 0.22,
+    "fx.delay.enabled": 1,
+    "fx.delay.mix": 0.07,
+    "fx.delay.tone": 2500,
+    "fx.reverb.enabled": 1,
+    "fx.reverb.size": 0.45,
+    "fx.reverb.damping": 0.6,
+    "fx.reverb.mix": 0.18,
+    "fx.reverb.low_cut": 150
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.drive",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.14,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "noise.level",
+      "depth": 0.07,
+      "enabled": true
+    },
+    {
+      "source": "plfo2",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.012,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.drive",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.08,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.drive",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "channel_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.07,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.fold",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "filter1.drive",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "fx.dist.drive",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "fx.dist.mix",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "filter1.cutoff",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "filter1.resonance",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.reverb.mix",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.delay.mix",
+      "depth": 0.15,
+      "enabled": true
+    }
+  ]
+}

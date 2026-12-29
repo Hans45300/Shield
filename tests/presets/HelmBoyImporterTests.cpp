@@ -47,8 +47,9 @@ TEST_CASE("HelmBoyImporter converts parameters, scales and modulations accuratel
     CHECK(res->document.meta.name == "Acid Lead");
     CHECK(res->document.meta.author == "Marc");
     CHECK(res->document.meta.category == "Lead");
-    CHECK(res->document.meta.tags.size() == 2);
-
+    CHECK(res->document.meta.tags.size() == 3);
+    CHECK(res->document.meta.tags.back() == "helmboy");
+    
     CHECK_THAT(store.getBaseValue(shield::params::ParamId::Filter1Cutoff), WithinRel(440.0f, 1e-3f));
     CHECK_THAT(store.getBaseValue(shield::params::ParamId::Filter1Slope), WithinAbs(2.0f, 1e-4f));
     CHECK_THAT(store.getBaseValue(shield::params::ParamId::Lfo1Rate), WithinRel(4.0f, 1e-3f));

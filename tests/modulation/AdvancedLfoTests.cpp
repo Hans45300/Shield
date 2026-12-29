@@ -120,7 +120,7 @@ TEST_CASE("AdvancedLfo - Stochastic shapes are deterministic and respect wavefor
     }
     SECTION("Chaos attractor is deterministic by seed, continuous, and bounded in [-1, 1]") {
         params.category = LfoShapeCategory::Chaos;
-        params.rateHz = 4.0f;
+        params.rateHz = 10.0f;
         lfo1.noteOn(params);
         lfo2.noteOn(params);
 
@@ -204,4 +204,21 @@ TEST_CASE("StochasticShapes BernoulliGate is deterministic, bounded, and respond
     }
 
     REQUIRE(highHighSamples > lowHighSamples);
+}
+
+TEST_CASE("StochasticShapes Chaos follows the LFO rate at 48 kHz", "[modulation][lfo]") {
+    const auto travel = [](Sample rateHz) {
+        StochasticShapes shapes;
+        shapes.initSeed(98765ULL);
+        Sample phase = 0.0f, previous = 0.0f, total = 0.0f;
+        for (int i = 0; i < 48000; ++i) {
+            const Sample value = shapes.tick(LfoShapeCategory::Chaos, phase);
+            if (i > 0) total += std::abs(value - previous);
+            previous = value;
+            phase += rateHz / 48000.0f;
+            if (phase >= 1.0f) phase -= 1.0f;
+        }
+        return total;
+    };
+    REQUIRE(travel(10.0f) > travel(1.0f) * 3.0f);
 }

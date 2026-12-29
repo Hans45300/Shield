@@ -19,8 +19,6 @@ using Catch::Approx;
 TEST_CASE("SnapshotPublisher - FilterResponseCache is isolated per instance", "[audio][snapshot]") {
     auto storeA = std::make_unique<params::ParameterStore>();
     auto storeB = std::make_unique<params::ParameterStore>();
-    storeA->initMetadata();
-    storeB->initMetadata();
     storeA->setBaseValue(params::ParamId::Filter1Cutoff, 300.0f);
     storeB->setBaseValue(params::ParamId::Filter1Cutoff, 8000.0f);
 
@@ -51,9 +49,11 @@ TEST_CASE("SnapshotPublisher - FilterResponseCache is isolated per instance", "[
                                globalLfos, polyLfos, 48000.0f, 0.0f, 0.0f, chanB,
                                bufL.data(), bufR.data(), 32, readScope.token(), &cacheB);
 
-    const auto& snapA = chanA.readLatest();
-    const auto& snapB = chanB.readLatest();
-
+    REQUIRE(chanA.consume());
+    REQUIRE(chanB.consume());
+    const auto& snapA = chanA.readBuffer();
+    const auto& snapB = chanB.readBuffer();
+    
     REQUIRE(snapA.filter.modulatedCutoffHz == Approx(300.0f));
     REQUIRE(snapB.filter.modulatedCutoffHz == Approx(8000.0f));
     const std::size_t highBin = snapA.filter.magnitudeResponse.size() - 4;
