@@ -3,6 +3,7 @@
 #include "modulation/ModulationTypes.h"
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
+#include "UI/theme/ShieldThemeColors.h"
 #include "UI/bindings/UiBindingHelpers.h"
 #include <array>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -31,10 +32,10 @@ public:
 
         lfoLabel_.setText("LFO1", juce::dontSendNotification);
         lfoLabel_.setFont(juce::FontOptions(11.0f, juce::Font::bold));
-        lfoLabel_.setColour(juce::Label::textColourId, juce::Colour(0xfff59e0b));
+        lfoLabel_.setColour(juce::Label::textColourId, theme::current().modAmber);
         lfoLabel_.setJustificationType(juce::Justification::centred);
         addAndMakeVisible(lfoLabel_);
-
+U
         // Initialisation des 4 slots rapides de modulation
         for (std::size_t i = 0; i < kVisibleSlots; ++i) {
             auto& row = slotControls_[i];
@@ -65,9 +66,11 @@ public:
     juce::Slider& lfoRateSlider() noexcept { return lfoRateSlider_; }
 
     void paint(juce::Graphics& g) override {
-        g.setColour(juce::Colour(0xff14181f));
+        const auto& c = theme::current();
+        lfoLabel_.setColour(juce::Label::textColourId, c.modAmber);
+        g.setColour(c.panelBg);
         g.fillRoundedRectangle(getLocalBounds().toFloat(), 6.0f);
-        g.setColour(juce::Colour(0xff252c37));
+        g.setColour(c.borderSubtle);
         g.drawRoundedRectangle(getLocalBounds().toFloat(), 6.0f, 1.0f);
     }
 

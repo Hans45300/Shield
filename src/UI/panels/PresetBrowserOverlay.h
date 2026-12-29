@@ -95,6 +95,12 @@ public:
     }
 
     void openBrowser() {
+        const auto& c = theme::current();
+        searchBox_.setTextToShowWhenEmpty("Search presets, authors, tags...", c.textMuted);
+        searchBox_.applyColourToAllText(c.textPrimary, true);
+        notesPreview_.setTextToShowWhenEmpty("Select a preset to view notes...", c.textMuted);
+        notesPreview_.applyColourToAllText(c.textPrimary, true);
+
         manager_.checkAndRefreshIfNeeded();
         refreshFiltersAndList();
         setVisible(true);

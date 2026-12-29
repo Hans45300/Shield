@@ -96,6 +96,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     setResizeLimits(1440, 780, 2720, 1440);
     if (auto* editorConstrainer = getConstrainer()) editorConstrainer->setFixedAspectRatio(1440.0 / 780.0);
     setLookAndFeel(&lookAndFeel_);
+    juce::LookAndFeel::setDefaultLookAndFeel(&lookAndFeel_);
     setSize(juce::jlimit(1440, 2720, processor_.windowWidth()),
             juce::jlimit(780, 1440, processor_.windowHeight()));
     auto refreshAllModStates = [this] {
@@ -336,6 +337,9 @@ ShieldAudioProcessorEditor::~ShieldAudioProcessorEditor() {
     if (windowSizeDirty_) {
         processor_.setWindowSize(getWidth(), getHeight());
         processor_.saveGlobalUiPreferences();
+    }
+    if (&juce::LookAndFeel::getDefaultLookAndFeel() == &lookAndFeel_) {
+        juce::LookAndFeel::setDefaultLookAndFeel(nullptr);
     }
     setLookAndFeel(nullptr);
 }

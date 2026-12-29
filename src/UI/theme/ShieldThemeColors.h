@@ -85,9 +85,9 @@ inline ThemePalette makeLightPalette() noexcept {
         .accentCyanDeep    = juce::Colour(0xff29299a),
         .accentCyanFill    = juce::Colour(0x0c68b8ed),
         .accentCyanFillTop = juce::Colour(0x4868b8ed),
-        .modAmber          = juce::Colour(0xfffffec7),
-        .modAmberDeep      = juce::Colour(0xffe2c337),
-        .modAmberFill      = juce::Colour(0x34fffec7),
+        .modAmber          = juce::Colour(0xffd97706),
+        .modAmberDeep      = juce::Colour(0xffb45309),
+        .modAmberFill      = juce::Colour(0x38d97706),
 
         .textPrimary    = juce::Colour(0xff0f172a),
         .textSecondary  = juce::Colour(0xff1e293b),

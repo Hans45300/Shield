@@ -1,5 +1,6 @@
 #pragma once
 
+#include "UI/theme/ShieldThemeColors.h"
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <cmath>
@@ -118,23 +119,24 @@ public:
         const juce::Rectangle<float> box(x, y, boxW, boxH);
 
         // Fond HUD translucide + bordure subtile
-        g.setColour(juce::Colour(0xb8242424).withMultipliedAlpha(alpha_));
+        const auto& c = theme::current();
+
+        // Fond HUD translucide + bordure subtile
+        g.setColour(c.subPanelBg.withAlpha(0.92f * alpha_));
         g.fillRoundedRectangle(box, 6.0f);
-        g.setColour(juce::Colour(0x99888888).withMultipliedAlpha(alpha_));
+        g.setColour(c.borderMid.withMultipliedAlpha(alpha_));
         g.drawRoundedRectangle(box, 6.0f, 1.0f);
 
         auto textArea = box.reduced(10.0f, 7.0f);
 
         // Titre
-// Dans src/UI/items/HoverTooltipOverlay.h — dans paint(juce::Graphics& g), remplacer le bloc "// Titre" :
-        // Titre
         const juce::String resolvedTitle = info.titleProvider ? info.titleProvider() : info.title;
-        g.setColour(juce::Colour(0xffffffff).withMultipliedAlpha(alpha_));
+        g.setColour(c.textPrimary.withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(12.5f, juce::Font::bold));
         g.drawText(resolvedTitle, textArea.removeFromTop(18.0f), juce::Justification::centredLeft, true);
 
         // Valeurs (1 ligne par paramètre)
-        g.setColour(juce::Colour(0xffdddddd).withMultipliedAlpha(alpha_));
+        g.setColour(c.textSecondary.withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(11.5f));
         for (const auto& line : valueLines) {
             if (line.isNotEmpty()) {
@@ -143,7 +145,7 @@ public:
         }
 
         // Actions souris
-        g.setColour(juce::Colour(0xffbbbbbb).withMultipliedAlpha(alpha_));
+        g.setColour(c.textMuted.withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(10.5f));
         for (const auto& hint : hintLines) {
             if (hint.isNotEmpty()) {

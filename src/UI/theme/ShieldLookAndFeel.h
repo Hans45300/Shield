@@ -23,10 +23,27 @@ public:
         setColour(juce::TextButton::buttonColourId, c.controlBg);
         setColour(juce::TextButton::textColourOffId, c.textSecondary);
         setColour(juce::TextButton::textColourOnId, c.textPrimary);
+        setColour(juce::ToggleButton::textColourId, c.textSecondary);
+        setColour(juce::ToggleButton::tickColourId, c.accentCyan);
+        setColour(juce::ToggleButton::tickDisabledColourId, c.borderMid);
+        setColour(juce::TextEditor::backgroundColourId, c.subPanelBg);
+        setColour(juce::TextEditor::textColourId, c.textPrimary);
+        setColour(juce::TextEditor::highlightColourId, c.accentCyan.withAlpha(0.30f));
+        setColour(juce::TextEditor::highlightedTextColourId, c.textPrimary);
+        setColour(juce::TextEditor::outlineColourId, c.borderMid);
+        setColour(juce::TextEditor::focusedOutlineColourId, c.accentCyan);
+        setColour(juce::ListBox::backgroundColourId, c.subPanelBg);
+        setColour(juce::ListBox::outlineColourId, c.borderSubtle);
+        setColour(juce::ListBox::textColourId, c.textPrimary);
+        setColour(juce::ScrollBar::thumbColourId, c.borderMid);
+        setColour(juce::ScrollBar::trackColourId, c.subPanelBg);
         setColour(juce::PopupMenu::backgroundColourId, c.panelBg);
         setColour(juce::PopupMenu::textColourId, c.textSecondary);
         setColour(juce::PopupMenu::highlightedBackgroundColourId, c.controlHover);
         setColour(juce::PopupMenu::highlightedTextColourId, c.accentCyan);
+        setColour(juce::AlertWindow::backgroundColourId, c.panelBg);
+        setColour(juce::AlertWindow::textColourId, c.textPrimary);
+        setColour(juce::AlertWindow::outlineColourId, c.borderMid);
     }
 
     static juce::Path createIconPath(KnobIconType type) {

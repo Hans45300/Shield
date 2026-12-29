@@ -196,7 +196,7 @@ public:
             for (const auto& t : targets_) {
                 if (t.paramId == *learnId && t.control != nullptr && t.control->isShowing()) {
                     const auto b = getLocalArea(t.control, t.control->getLocalBounds()).toFloat().expanded(3.0f);
-                    const auto cyan = juce::Colour(0xff38bdf8);
+                    const auto cyan = theme::current().accentCyan;
                     g.setColour(cyan.withAlpha(0.25f));
                     g.fillRect(b);
                     g.setColour(cyan);
@@ -208,7 +208,7 @@ public:
 
         if (!isDragging_) return;
 
-        const auto amber = juce::Colour(0xfff59e0b);
+        const auto amber = theme::current().modAmber;
         if (hoveredTarget_ != nullptr && hoveredTarget_->control != nullptr) {
             const auto targetBounds = getLocalArea(hoveredTarget_->control, hoveredTarget_->control->getLocalBounds()).toFloat().expanded(3.0f);
             g.setColour(amber.withAlpha(0.22f));

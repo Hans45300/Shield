@@ -50,7 +50,7 @@ public:
             g.fillRect(juce::jmin(curX, modX), b.getY(), std::abs(modX - curX), b.getHeight());
         }
 
-        g.setColour(juce::Colour(0xFF0F172A));
+g.setColour(c.windowBg);
         g.fillRect(curX - 2.0f, b.getY(), 4.0f, b.getHeight());
         g.setColour(c.accentCyan);
         g.drawLine(curX, b.getY(), curX, b.getBottom(), 1.5f);
