@@ -9,7 +9,8 @@
 
 namespace shield::params {
 
-inline constexpr std::size_t kSnapshotWaveformPoints = 256;
+inline constexpr std::size_t kSnapshotWaveformPoints = 1024;
+inline constexpr std::size_t kScopeDisplayPoints = 256;
 inline constexpr std::size_t kSnapshotFilterBins = 128;
 
 struct WaveformSnapshot {

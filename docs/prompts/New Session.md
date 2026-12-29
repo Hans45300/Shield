@@ -29,5 +29,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Ajouter aux 4 knobs "Macro" des labels éditables, et sauvegarder leur contenu avec le preset.
-Propager le contenu des labels aux tooltips et menus (pour les éditions/suppressions de modulations), pour afficher le nom plutôt que l'intitulé générique.
+Si c'est possible sans alourdir le fonctionnement du synthé côté CPU (et toujours sans opengl, juste en juce::cpu), ajoute un mode supplémentaire à l'oscilloscope : le spectrogramme.
