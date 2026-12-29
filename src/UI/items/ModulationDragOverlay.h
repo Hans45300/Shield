@@ -77,7 +77,6 @@ public:
 private:
     juce::Slider slider_;
 };
-
 class ModulationDragOverlay : public juce::Component {
 public:
     ModulationDragOverlay(params::ParameterStore& store,
@@ -108,6 +107,8 @@ public:
 
     std::function<void()> onRoutingChanged;
     std::function<void()> onParameterValueChanged;
+    std::function<void()> onMidiMappingChanged;
+    std::function<juce::String(std::size_t)> macroNameResolver;
 
     void registerTarget(juce::Component& control, params::ParamId paramId) {
         targets_.push_back({ &control, paramId });
@@ -176,30 +177,6 @@ public:
         setInterceptsMouseClicks(false, false);
     }
 
-    static juce::String getSourceName(mod::ModSource src) {
-        if (mod::isEnvSource(src)) {
-            return "ENV " + juce::String(static_cast<int>(mod::envIndexFromSource(src) + 1));
-        }
-        if (mod::isLfoSource(src)) {
-            const auto idx = mod::lfoIndexFromSource(src);
-            return (idx < mod::kNumMonoLfos)
-                ? ("LFO " + juce::String(static_cast<int>(idx + 1)))
-                : ("PLFO " + juce::String(static_cast<int>(idx - mod::kNumMonoLfos + 1)));
-        }
-        if (mod::isMacroSource(src)) {
-            return "MACRO " + juce::String(static_cast<int>(mod::macroIndexFromSource(src) + 1));
-        }
-        switch (src) {
-            case mod::ModSource::Velocity:          return "VELOCITY";
-            case mod::ModSource::ModWheel:          return "MOD WHEEL";
-            case mod::ModSource::PitchWheel:        return "PITCH BEND";
-            case mod::ModSource::ChannelAftertouch: return "AFTERTOUCH";
-            case mod::ModSource::PolyAftertouch:    return "POLY AT";
-            case mod::ModSource::Note:              return "NOTE TRACK";
-            default:                                return "NONE";
-        }
-    }
-
     void openSourceContextMenu(mod::ModSource source) {
         if (source == mod::ModSource::None) return;
         std::vector<std::size_t> activeSlots;
@@ -209,9 +186,11 @@ public:
             if (s.enabled && s.source == source) activeSlots.push_back(i);
         }
         if (!activeSlots.empty()) {
-            showSlotContextMenu(activeSlots, true, "Clear All Modulations from " + getSourceName(source), std::nullopt);
+            showSlotContextMenu(activeSlots, true,
+                "Clear All Modulations from " + getSourceName(source, macroNameResolver), std::nullopt);
         }
     }
+
     void paint(juce::Graphics& g) override {
         if (const auto learnId = midiCcMap_.learningParam(); learnId.has_value()) {
             for (const auto& t : targets_) {
@@ -244,7 +223,6 @@ public:
                 g.drawRect(targetBounds, 1.8f);
             }
         }
-
         juce::Path cable;
         cable.startNewSubPath(dragStartPos_);
         const float midY = (dragStartPos_.y + dragCurrentPos_.y) * 0.5f;
@@ -278,7 +256,6 @@ public:
 
     bool isDragging() const noexcept { return isDragging_; }
 
-    std::function<void()> onMidiMappingChanged;
 private:
     struct TargetEntry {
         juce::Component* control{ nullptr };
@@ -318,7 +295,6 @@ private:
         }
         showSlotContextMenu(activeSlots, false, "Clear All Modulations on Control", targetId);
     }
-
     void showSlotContextMenu(const std::vector<std::size_t>& activeSlots,
                              bool showDestinationAsLabel,
                              const juce::String& clearAllText,
@@ -346,10 +322,9 @@ private:
         for (std::size_t slotIdx : activeSlots) {
             const auto s = table_.getSlot(slotIdx);
             const juce::String pctStr = juce::String(s.depth * 100.0f, 1) + "%";
-            const auto& meta = store_.getMeta(s.destination);
             const juce::String targetName = showDestinationAsLabel
-                ? juce::String(meta.displayName.data(), meta.displayName.size())
-                : getSourceName(s.source);
+                ? resolveParamName(s.destination)
+                : getSourceName(s.source, macroNameResolver);
             const juce::String label = targetName + " (" + (s.depth >= 0.0f ? "+" : "") + pctStr + ")";
 
             juce::PopupMenu sub;
@@ -384,7 +359,7 @@ private:
             if (res == 88883 && targetParamOpt.has_value()) {
                 const auto paramId = *targetParamOpt;
                 const auto& meta = store_.getMeta(paramId);
-                const juce::String name(meta.displayName.data(), meta.displayName.size());
+                const juce::String name = resolveParamName(paramId);
                 const juce::String bounds = " [" + juce::String(meta.minValue, 3) + " .. " + juce::String(meta.maxValue, 3) + "]";
                 auto* aw = new juce::AlertWindow("Set value", name + bounds + ":", juce::MessageBoxIconType::NoIcon);
                 aw->addTextEditor("paramVal", juce::String(store_.getBaseValue(paramId), 4), "Value:");
@@ -416,9 +391,8 @@ private:
             const int action = res % 10;
             auto s = table_.getSlot(slotIdx);
             if (action == 1) {
-                const auto& meta = store_.getMeta(s.destination);
                 auto* aw = new juce::AlertWindow("Set Mod Value",
-                    getSourceName(s.source) + " -> " + juce::String(meta.displayName.data(), meta.displayName.size()) + " [-100% .. +100%]:",
+                    getSourceName(s.source, macroNameResolver) + " -> " + resolveParamName(s.destination) + " [-100% .. +100%]:",
                     juce::MessageBoxIconType::NoIcon);
                 aw->addTextEditor("depthPct", juce::String(s.depth * 100.0f, 1), "Depth (%):");
                 aw->addButton("OK", 1, juce::KeyPress(juce::KeyPress::returnKey));
@@ -504,6 +478,48 @@ private:
         depthPopup_.toFront(true);
         depthPopup_.grabKeyboardFocus();
         if (auto* parent = getParentComponent()) parent->addMouseListener(this, true);
+    }
+
+    juce::String resolveParamName(params::ParamId id) const {
+        const auto raw = static_cast<std::uint16_t>(id);
+        const auto m1 = static_cast<std::uint16_t>(params::ParamId::Macro1);
+        const auto m4 = static_cast<std::uint16_t>(params::ParamId::Macro4);
+        if (raw >= m1 && raw <= m4 && macroNameResolver) {
+            const auto custom = macroNameResolver(static_cast<std::size_t>(raw - m1)).trim();
+            if (custom.isNotEmpty()) return custom;
+        }
+        const auto& meta = store_.getMeta(id);
+        return juce::String(meta.displayName.data(), meta.displayName.size());
+    }
+
+    static juce::String getSourceName(mod::ModSource src,
+                                      const std::function<juce::String(std::size_t)>& macroResolver = {}) {
+        if (mod::isEnvSource(src)) {
+            return "ENV " + juce::String(static_cast<int>(mod::envIndexFromSource(src) + 1));
+        }
+        if (mod::isLfoSource(src)) {
+            const auto idx = mod::lfoIndexFromSource(src);
+            return (idx < mod::kNumMonoLfos)
+                ? ("LFO " + juce::String(static_cast<int>(idx + 1)))
+                : ("PLFO " + juce::String(static_cast<int>(idx - mod::kNumMonoLfos + 1)));
+        }
+        if (mod::isMacroSource(src)) {
+            const auto idx = mod::macroIndexFromSource(src);
+            if (macroResolver) {
+                const auto custom = macroResolver(idx).trim();
+                if (custom.isNotEmpty()) return custom;
+            }
+            return "MACRO " + juce::String(static_cast<int>(idx + 1));
+        }
+        switch (src) {
+            case mod::ModSource::Velocity:          return "VELOCITY";
+            case mod::ModSource::ModWheel:          return "MOD WHEEL";
+            case mod::ModSource::PitchWheel:        return "PITCH BEND";
+            case mod::ModSource::ChannelAftertouch: return "AFTERTOUCH";
+            case mod::ModSource::PolyAftertouch:    return "POLY AT";
+            case mod::ModSource::Note:              return "NOTE TRACK";
+            default:                                return "NONE";
+        }
     }
 
     params::ParameterStore& store_;

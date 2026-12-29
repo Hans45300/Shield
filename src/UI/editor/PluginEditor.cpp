@@ -137,6 +137,7 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     modDragOverlay_.onParameterValueChanged = [this] { syncControlsFromStore(); };
 
     auto updatePresetBarUI = [this] {
+        modulationSourcesPanel_.setMacroLabels(processor_.currentPreset().macroLabels);
         const auto* entry = processor_.presetManager().currentEntry();
         const juce::String bank = entry ? juce::String(entry->bank) : juce::String("User");
         presetBar_.setPresetInfo(bank, processor_.currentPreset().meta.name, processor_.currentPreset().meta.favorite);
@@ -201,6 +202,13 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     addAndMakeVisible(presetBar_);
     updatePresetBarUI();
     addAndMakeVisible(modulationSourcesPanel_);
+    modulationSourcesPanel_.setMacroLabels(processor_.currentPreset().macroLabels);
+    modulationSourcesPanel_.onMacroLabelsChanged = [this](const std::array<std::string, mod::kNumMacros>& labels) {
+        processor_.currentPreset().macroLabels = labels;
+    };
+    modDragOverlay_.macroNameResolver = [this](std::size_t idx) {
+        return modulationSourcesPanel_.getMacroDisplayName(idx);
+    };
     addAndMakeVisible(modDragOverlay_);
     addAndMakeVisible(tooltipOverlay_);
     addChildComponent(presetBrowser_);

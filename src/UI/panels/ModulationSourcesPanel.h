@@ -13,6 +13,7 @@
 #include <array>
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <string>
 
 namespace shield::ui {
 
@@ -48,6 +49,24 @@ public:
         for (std::size_t m = 0; m < kNumMacros; ++m) {
             addAndMakeVisible(macroBadges_[m]);
             helpers::setupKnob(*this, store_, macroSliders_[m], kMacroParamIds[m]);
+
+            auto& lbl = macroNameEditors_[m];
+            lbl.setText(defaultMacroName(m), juce::dontSendNotification);
+            lbl.setJustificationType(juce::Justification::centred);
+            lbl.setEditable(true, true, false);
+            lbl.setMinimumHorizontalScale(0.6f);
+            lbl.onTextChange = [this, m] {
+                const auto entered = macroNameEditors_[m].getText().trim();
+                const auto defName = defaultMacroName(m);
+                macroLabels_[m] = (entered.isEmpty() || entered.equalsIgnoreCase(defName))
+                    ? std::string{}
+                    : entered.toStdString();
+                if (entered.isEmpty()) {
+                    macroNameEditors_[m].setText(defName, juce::dontSendNotification);
+                }
+                if (onMacroLabelsChanged) onMacroLabelsChanged(macroLabels_);
+            };
+            addAndMakeVisible(lbl);
         }
 
         syncFromStore();
@@ -59,7 +78,6 @@ public:
             helpers::syncSliderFromStore(store_, macroSliders_[m], kMacroParamIds[m]);
         }
     }
-
     void refreshRouteState(const mod::ModulationRoutingTable& table) noexcept {
         velBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::Velocity));
         modWheelBadge_.setHasActiveRoutes(helpers::hasActiveRoutesForSource(table, mod::ModSource::ModWheel));
@@ -77,6 +95,7 @@ public:
             dragOverlay.registerTarget(macroSliders_[m], kMacroParamIds[m]);
         }
     }
+
     void registerTooltips(HoverTooltipOverlay& overlay, std::function<juce::String(params::ParamId)> fmt) {
         registerBadgeTooltip(overlay, velBadge_, "MIDI Note Velocity", "Unipolar [0% .. 100%]");
         registerBadgeTooltip(overlay, modWheelBadge_, "MIDI Mod Wheel (CC1)", "Unipolar [0% .. 100%]");
@@ -90,15 +109,32 @@ public:
             .actionsHint = "Click: Select Poly / Mono / Legato | Mouse Wheel: Cycle"
         });
         for (std::size_t m = 0; m < kNumMacros; ++m) {
-            const juce::String name = "Macro " + juce::String(static_cast<int>(m + 1));
-            registerBadgeTooltip(overlay, macroBadges_[m], name + " Source", "Drag onto any knob to assign");
-            helpers::registerSliderTooltip(store_, overlay, macroSliders_[m], kMacroParamIds[m], fmt,
-                                           "Drag: " + name + " | Right-click: MIDI Learn | Double-click: Reset");
+            overlay.registerControl(macroBadges_[m], ControlHelpInfo{
+                .valueProvider = [] { return "Drag onto any knob to assign"; },
+                .actionsHint = "Drag onto a target | Right-click: Context menu",
+                .titleProvider = [this, m] { return getMacroDisplayName(m) + " Source"; }
+            });
+            overlay.registerControl(macroSliders_[m], ControlHelpInfo{
+                .valueProvider = [fmt, id = kMacroParamIds[m]] { return fmt(id); },
+                .actionsHint = "Drag: Adjust | Right-click: MIDI Learn | Double-click: Reset",
+                .titleProvider = [this, m] { return getMacroDisplayName(m); }
+            });
+            overlay.registerControl(macroNameEditors_[m], ControlHelpInfo{
+                .valueProvider = [this, m] { return getMacroDisplayName(m); },
+                .actionsHint = "Click: Rename Macro (saved with preset)",
+                .titleProvider = [m] { return defaultMacroName(m) + " Label"; }
+            });
         }
     }
 
     void paint(juce::Graphics& g) override {
         const auto& c = theme::current();
+        for (auto& lbl : macroNameEditors_) {
+            lbl.setColour(juce::Label::textColourId, c.textSecondary);
+            lbl.setColour(juce::Label::textWhenEditingColourId, c.textPrimary);
+            lbl.setColour(juce::Label::backgroundWhenEditingColourId, c.panelBg.brighter(0.12f));
+            lbl.setColour(juce::Label::outlineWhenEditingColourId, c.accentCyan);
+        }
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
         g.fillRoundedRectangle(b, 7.0f);
@@ -117,7 +153,6 @@ public:
             g.drawVerticalLine(dividerX_, static_cast<float>(pad + h + 2), static_cast<float>(getHeight() - pad));
         }
     }
-
     void resized() override {
         const int pad = juce::jmax(3, getHeight() / 28);
         auto area = getLocalBounds().reduced(pad);
@@ -126,18 +161,23 @@ public:
         voiceModeSelector_.setBounds(header.removeFromRight(3 * h));
         area.removeFromTop(pad);
 
-        // 64% gauche : 4 Macro Knobs + badges M1..M4
+        // 64% gauche : 4 Macro Knobs + badges M1..M4 + labels éditables
         auto macrosArea = area.removeFromLeft(static_cast<int>(area.getWidth() * 0.64f));
         dividerX_ = macrosArea.getRight() + pad;
         area.removeFromLeft(pad * 2);
 
         const int macroColW = macrosArea.getWidth() / 4;
-        const int badgeH = juce::jmax(14, macrosArea.getHeight() / 4);
+        const int badgeH = juce::jmax(13, macrosArea.getHeight() / 5);
+        const int labelH = juce::jmax(13, macrosArea.getHeight() / 5);
+        const float lblFont = juce::jlimit(8.5f, 12.0f, static_cast<float>(labelH) * 0.78f);
         for (std::size_t m = 0; m < kNumMacros; ++m) {
             auto col = macrosArea.removeFromLeft(macroColW).reduced(1, 0);
             auto badgeCell = col.removeFromTop(badgeH);
             macroBadges_[m].setBounds(badgeCell.withSizeKeepingCentre(juce::jmin(36, badgeCell.getWidth()), badgeH));
-            const int sz = helpers::knobDiameter(macroSliders_[m], true);
+            auto labelCell = col.removeFromBottom(labelH);
+            macroNameEditors_[m].setFont(juce::FontOptions(lblFont));
+            macroNameEditors_[m].setBounds(labelCell);
+            const int sz = juce::jmin(helpers::knobDiameter(macroSliders_[m], true), col.getWidth(), col.getHeight());
             macroSliders_[m].setBounds(col.withSizeKeepingCentre(sz, sz));
         }
 
@@ -160,11 +200,31 @@ public:
         placeBadge(noteBadge_, area);
     }
 
+    std::function<void(const std::array<std::string, mod::kNumMacros>&)> onMacroLabelsChanged;
+
+    void setMacroLabels(const std::array<std::string, mod::kNumMacros>& labels) {
+        macroLabels_ = labels;
+        for (std::size_t m = 0; m < kNumMacros; ++m) {
+            const auto text = juce::String(macroLabels_[m]).trim();
+            macroNameEditors_[m].setText(text.isNotEmpty() ? text : defaultMacroName(m), juce::dontSendNotification);
+        }
+    }
+
+    juce::String getMacroDisplayName(std::size_t index) const {
+        if (index >= kNumMacros) return {};
+        const auto text = juce::String(macroLabels_[index]).trim();
+        return text.isNotEmpty() ? text : defaultMacroName(index);
+    }
+
 private:
     static constexpr std::size_t kNumMacros = mod::kNumMacros;
     static constexpr std::array<params::ParamId, kNumMacros> kMacroParamIds = {
         params::ParamId::Macro1, params::ParamId::Macro2, params::ParamId::Macro3, params::ParamId::Macro4
     };
+
+    static juce::String defaultMacroName(std::size_t m) {
+        return "Macro " + juce::String(static_cast<int>(m + 1));
+    }
 
     static void registerBadgeTooltip(HoverTooltipOverlay& overlay, ModSourceBadge& badge, const juce::String& title, const juce::String& value) {
         overlay.registerControl(badge, { title, [value] { return value; }, "Drag onto a target | Right-click: Context menu" });
@@ -174,6 +234,8 @@ private:
     ModSourceBadge velBadge_, modWheelBadge_, pitchWheelBadge_, chanAtBadge_, polyAtBadge_, noteBadge_;
     std::array<ModSourceBadge, kNumMacros> macroBadges_;
     std::array<juce::Slider, kNumMacros> macroSliders_;
+    std::array<std::string, kNumMacros> macroLabels_{};
+    std::array<juce::Label, kNumMacros> macroNameEditors_{};
     IconChoiceBar voiceModeSelector_;
     int dividerX_{ 0 };
 };

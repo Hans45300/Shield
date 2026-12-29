@@ -11,6 +11,7 @@ struct ControlHelpInfo {
     std::function<juce::String()> valueProvider{};
     juce::String actionsHint{};
     double hoverDelaySeconds{ 0.55 };
+    std::function<juce::String()> titleProvider{};
 };
 
 class HoverTooltipOverlay : public juce::Component {
@@ -125,9 +126,12 @@ public:
         auto textArea = box.reduced(10.0f, 7.0f);
 
         // Titre
+// Dans src/UI/items/HoverTooltipOverlay.h — dans paint(juce::Graphics& g), remplacer le bloc "// Titre" :
+        // Titre
+        const juce::String resolvedTitle = info.titleProvider ? info.titleProvider() : info.title;
         g.setColour(juce::Colour(0xffffffff).withMultipliedAlpha(alpha_));
         g.setFont(juce::FontOptions(12.5f, juce::Font::bold));
-        g.drawText(info.title, textArea.removeFromTop(18.0f), juce::Justification::centredLeft, true);
+        g.drawText(resolvedTitle, textArea.removeFromTop(18.0f), juce::Justification::centredLeft, true);
 
         // Valeurs (1 ligne par paramètre)
         g.setColour(juce::Colour(0xffdddddd).withMultipliedAlpha(alpha_));

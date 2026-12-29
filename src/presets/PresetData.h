@@ -4,6 +4,7 @@
 #include "modulation/ModulationTypes.h"
 #include <cstdint>
 #include <filesystem>
+#include <array>
 #include <string>
 #include <vector>
 
@@ -37,8 +38,10 @@ struct PresetMetadata {
     std::uint32_t schemaVersion{ kCurrentSchemaVersion };
 };
 
+// Dans src/presets/PresetData.h — remplacer struct PresetDocument :
 struct PresetDocument {
     PresetMetadata meta{};
+    std::array<std::string, mod::kNumMacros> macroLabels{};
     std::vector<SerializedModRoute> modulations{};
     std::vector<UnknownParameter> unknownParameters{};
 };

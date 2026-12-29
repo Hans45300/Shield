@@ -29,7 +29,5 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Définir la forme d'onde supplémentaire la plus adaptée à ajouter, musicalement :
-- Pour les oscillateurs et sub
-- Pour les LFO
-Le choix n'est pas forcément le même dans les deux cas, mais il doit compléter de manière riche et intéressante l'existant, et on doit procéder à une implémentation complète (audio et UI)
+Ajouter aux 4 knobs "Macro" des labels éditables, et sauvegarder leur contenu avec le preset.
+Propager le contenu des labels aux tooltips et menus (pour les éditions/suppressions de modulations), pour afficher le nom plutôt que l'intitulé générique.

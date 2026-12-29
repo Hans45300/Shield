@@ -109,6 +109,12 @@ std::string PresetSerializer::serializeToJson(const params::ParameterStore& stor
         { "favorite", doc.meta.favorite }
     };
 
+    json macrosArr = json::array();
+    for (const auto& lbl : doc.macroLabels) {
+        macrosArr.push_back(lbl);
+    }
+    root["macro_labels"] = std::move(macrosArr);
+
     json paramsObj = json::object();
     const auto parameterValues = store.snapshotValues();
     for (std::size_t i = 0; i < params::kNumParameters; ++i) {
@@ -169,6 +175,16 @@ std::optional<PresetDocument> PresetSerializer::deserializeFromJson(std::string_
     PresetDocument doc{};
     doc.meta = parseMetaObject(root);
 
+    if (root.contains("macro_labels") && root["macro_labels"].is_array()) {
+        const auto& arr = root["macro_labels"];
+        const std::size_t count = std::min<std::size_t>(arr.size(), mod::kNumMacros);
+        for (std::size_t i = 0; i < count; ++i) {
+            if (arr[i].is_string()) {
+                doc.macroLabels[i] = arr[i].get<std::string>();
+            }
+        }
+    }
+    
     auto stagedValues = store.defaultValues();
     stagedValues[static_cast<std::size_t>(params::ParamId::UiTheme)] =
         store.getBaseValue(params::ParamId::UiTheme);
