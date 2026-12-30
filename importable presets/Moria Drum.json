@@ -1,0 +1,170 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Moria Drum",
+    "author": "Shield",
+    "category": "Percussion",
+    "notes": "Tambour des profondeurs, inharmonique. Jouer entre C2 et C3.",
+    "tags": [
+      "Drum",
+      "Cinematic",
+      "Dark",
+      "Inharmonic"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Grondement",
+    "Profondeur",
+    "Métal",
+    "Abîme"
+  ],
+  "parameters": {
+    "osc1.shape": 0,
+    "osc1.pitch_semis": -12,
+    "osc1.level": 0.25,
+    "osc2.shape": 0,
+    "osc2.pitch_semis": -4,
+    "osc2.pitch_cents": 6,
+    "osc2.level": 0,
+    "sub.shape": 0,
+    "sub.octave_down": 0,
+    "sub.level": 0,
+    "osc_mod.source": 0,
+    "osc_mod.fm_mode": 0,
+    "osc_mod.fm_depth": 0.08,
+    "osc_mod.amp_mode": 0,
+    "osc_mod.amp_mix": 0.3,
+    "noise.color": -0.6,
+    "noise.rate": 2500,
+    "noise.density": 0.85,
+    "noise.level": 0,
+    "filter.routing": 0,
+    "filter1.enabled": 1,
+    "filter1.type": 0,
+    "filter1.cutoff": 1500,
+    "filter1.resonance": 0.12,
+    "filter1.key_track": 0.3,
+    "filter2.enabled": 0,
+    "env1.attack": 0.001,
+    "env1.decay": 2.5,
+    "env1.sustain": 0,
+    "env1.release": 2.5,
+    "spatial.width": 1.2,
+    "spatial.random_pos": 0.2,
+    "fx.dist.enabled": 1,
+    "fx.dist.mode": 1,
+    "fx.dist.drive": 2.2,
+    "fx.dist.tone": 3500,
+    "fx.dist.mix": 0.25,
+    "fx.comp.enabled": 1,
+    "fx.comp.mode": 3,
+    "fx.comp.threshold": -14,
+    "fx.comp.ratio": 3,
+    "fx.comp.attack": 12,
+    "fx.delay.enabled": 1,
+    "fx.delay.mode": 5,
+    "fx.delay.sync": 0,
+    "fx.delay.time_ms": 620,
+    "fx.delay.feedback": 0.38,
+    "fx.delay.tone": 1600,
+    "fx.delay.mix": 0.18,
+    "fx.reverb.enabled": 1,
+    "fx.reverb.mode": 4,
+    "fx.reverb.size": 0.88,
+    "fx.reverb.pre_delay": 0.09,
+    "fx.reverb.damping": 0.7,
+    "fx.reverb.width": 1,
+    "fx.reverb.mix": 0.42,
+    "fx.reverb.low_cut": 45,
+    "master.gain": 0.7,
+    "env2.attack": 0.001,
+    "env2.decay": 0.35,
+    "env2.sustain": 0,
+    "env2.release": 0.35,
+    "env3.attack": 0.001,
+    "env3.decay": 0.09,
+    "env3.sustain": 0,
+    "env3.release": 0.09,
+    "env4.attack": 0.001,
+    "env4.decay": 0.12,
+    "env4.sustain": 0,
+    "env4.release": 0.12,
+    "env5.attack": 0.001,
+    "env5.decay": 1.4,
+    "env5.sustain": 0,
+    "env5.release": 1.4
+  },
+  "modulations": [
+    {
+      "source": "env3",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.6,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "filter1.cutoff",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "env4",
+      "destination": "noise.level",
+      "depth": 0.6,
+      "enabled": true
+    },
+    {
+      "source": "env5",
+      "destination": "osc1.level",
+      "depth": 0.6,
+      "enabled": true
+    },
+    {
+      "source": "env5",
+      "destination": "sub.level",
+      "depth": 0.5,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "noise.level",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "fx.reverb.mix",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "osc_mod.amp_mix",
+      "depth": 0.5,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.delay.mix",
+      "depth": 0.3,
+      "enabled": true
+    }
+  ]
+}

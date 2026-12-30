@@ -67,7 +67,7 @@ public:
             juce::Path scaled = path_;
             scaled.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), preserveAspect_);
 
-            const float strokeW = juce::jlimit(1.3f, 2.4f, bounds.getHeight() * 0.085f);
+            const float strokeW = 1.0f;
             g.setColour(isOn_ ? c.accentCyan : (hovered ? c.textSecondary : c.textMuted));
             g.strokePath(scaled, juce::PathStrokeType(strokeW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }

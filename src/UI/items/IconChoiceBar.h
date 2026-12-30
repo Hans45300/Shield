@@ -81,7 +81,7 @@ public:
                 g.setColour(isSelected ? c.accentCyan
                                        : (isModTarget ? c.modAmber
                                                       : (isHovered ? c.textSecondary : c.textMuted)));
-                g.strokePath(p, juce::PathStrokeType(1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                g.strokePath(p, juce::PathStrokeType(1.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
             }
         }
         g.setColour(isBarModulated ? c.modAmber : c.borderSubtle);

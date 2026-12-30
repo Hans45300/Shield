@@ -1,0 +1,160 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Cathedral Bell",
+    "author": "Shield",
+    "category": "Bell",
+    "notes": "Osc 1 modulé en phase par l’osc 2 (ratio 1,4, inaudible seul), bourdon discret au sub. Jouer entre C2 et C4.",
+    "tags": [
+      "Bell",
+      "Cathedral",
+      "Dark",
+      "FM"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Brillance",
+    "Cathédrale",
+    "Métal",
+    "Battement"
+  ],
+  "parameters": {
+    "osc1.shape": 0,
+    "osc1.unison_voices": 2,
+    "osc1.unison_harmonize": 0.0,
+    "osc1.unison_detune": 0.2,
+    "osc1.unison_spread": 0.25,
+    "osc1.fold": 1.0,
+    "osc1.fold_offset": 0.0,
+    "osc1.level": 0.1,
+    "osc1.drift": 0.04,
+    "osc2.shape": 0,
+    "osc2.pitch_semis": 6,
+    "osc2.pitch_cents": -17,
+    "osc2.level": 0.0,
+    "osc2.unison_voices": 1,
+    "sub.shape": 0,
+    "sub.octave_down": 0,
+    "sub.level": 0.06,
+    "sub.unison_voices": 1,
+    "sub.unison_detune": 0.2,
+    "sub.unison_spread": 0.2,
+    "osc_mod.source": 0,
+    "osc_mod.fm_mode": 0,
+    "osc_mod.fm_depth": 0.15,
+    "noise.color": -0.15,
+    "noise.rate": 9000,
+    "noise.level": 0.0,
+    "filter.routing": 0,
+    "filter1.enabled": 1,
+    "filter1.type": 0,
+    "filter1.cutoff": 2800,
+    "filter1.resonance": 0.08,
+    "filter1.key_track": 0.6,
+    "filter2.enabled": 0,
+    "env1.attack": 0.002,
+    "env1.decay": 10,
+    "env1.sustain": 0,
+    "env1.release": 10,
+    "env2.attack": 0.001,
+    "env2.decay": 5,
+    "env2.sustain": 0,
+    "env2.release": 5,
+    "env3.attack": 0.001,
+    "env3.decay": 0.035,
+    "env3.sustain": 0,
+    "env3.release": 0.035,
+    "env4.attack": 0.001,
+    "env4.decay": 3.5,
+    "env4.sustain": 0,
+    "env4.release": 3.5,
+    "env5.attack": 0.001,
+    "env5.decay": 2.5,
+    "env5.sustain": 0,
+    "env5.release": 2.5,
+    "env6.attack": 0.001,
+    "env6.decay": 5,
+    "env6.sustain": 0,
+    "env6.release": 5,
+    "spatial.width": 1.15,
+    "spatial.random_pos": 0.12,
+    "fx.chorus.enabled": 0,
+    "fx.delay.enabled": 0,
+    "fx.reverb.enabled": 1,
+    "fx.reverb.mode": 4,
+    "fx.reverb.size": 0.78,
+    "fx.reverb.pre_delay": 0.06,
+    "fx.reverb.damping": 0.5,
+    "fx.reverb.width": 1,
+    "fx.reverb.mix": 0.4,
+    "fx.reverb.low_cut": 30,
+    "master.gain": 0.7
+  },
+  "modulations": [
+    {
+      "source": "env4",
+      "destination": "osc1.level",
+      "depth": 0.8,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "filter1.cutoff",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "env3",
+      "destination": "noise.level",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.18,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "filter1.cutoff",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "fx.reverb.mix",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "env2",
+      "destination": "osc_mod.fm_depth",
+      "depth": 0.6,
+      "enabled": true
+    },
+    {
+      "source": "env6",
+      "destination": "sub.level",
+      "depth": 0.16,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "osc1.unison_detune",
+      "depth": 0.1,
+      "enabled": true
+    }
+  ]
+}

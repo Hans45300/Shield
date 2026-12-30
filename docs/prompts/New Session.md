@@ -29,8 +29,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Les path juce ont été complétés et en grande partie remplacés par des svg, avec un moteur d'importation automatique.
-
-L'affichage des svg n'est pas satisfaisant : ils sont bien codés comme des traits, mais c'est leur contour qui est dessiné, avec un résultat peu convaincant sur des définitions modestes.
-
-- Corriger ce problème
+Un preset qui sonne comme une cloche de cathédrale

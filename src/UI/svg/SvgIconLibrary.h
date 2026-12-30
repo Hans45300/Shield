@@ -11,11 +11,31 @@ struct SvgIcon {
     juce::Rectangle<float> viewBox;
 };
 
+inline void collectRawPaths(const juce::Drawable& drawable,
+                            juce::Path& target,
+                            juce::AffineTransform transform = {}) {
+    transform = drawable.getDrawableTransform().followedBy(transform);
+
+    if (const auto* dp = dynamic_cast<const juce::DrawablePath*>(&drawable)) {
+        target.addPath(dp->getPath(), transform);
+    }
+
+    if (const auto* dc = dynamic_cast<const juce::DrawableComposite*>(&drawable)) {
+        for (int i = 0; i < dc->getNumChildren(); ++i) {
+            collectRawPaths(dc->getChild(i), target, transform);
+        }
+    }
+}
+
 inline std::optional<SvgIcon> parseSvgIcon(const juce::String& text) {
     const auto drawable = juce::Drawable::createFromSVGString(text);
     if (drawable == nullptr) return std::nullopt;
-    SvgIcon icon{ drawable->getOutlineAsPath(), drawable->getContentBoundsUntransformed() };
-    if (icon.path.isEmpty()) return std::nullopt;
+
+    juce::Path rawPath;
+    collectRawPaths(*drawable, rawPath);
+    if (rawPath.isEmpty()) return std::nullopt;
+
+    SvgIcon icon{ std::move(rawPath), drawable->getContentBoundsUntransformed() };
     return icon;
 }
 
