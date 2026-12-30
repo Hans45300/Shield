@@ -1,7 +1,5 @@
 #pragma once
 
-#include "UI/svg/IconNames.h"
-#include "UI/svg/SvgIconLibrary.h"
 #include "UI/theme/ShieldThemeColors.h"
 #include "UI/theme/ShieldIconFactory.h"
 #include "UI/theme/ShieldSliderLookAndFeel.h"

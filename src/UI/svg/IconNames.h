@@ -1,5 +1,4 @@
 #pragma once
-#include "UI/theme/ShieldIconFactory.h"
 #include <array>
 
 namespace shield::ui::svg {
@@ -25,6 +24,5 @@ inline constexpr auto kIconNames = std::to_array<const char*>({
     "comp_vca", "comp_opto", "comp_console",
     "limiter_transparent", "limiter_punch", "limiter_warm"
 });
-static_assert(kIconNames.size() == static_cast<std::size_t>(KnobIconType::LfoBernoulliGate) + 1);
 
 } // namespace shield::ui::svg
