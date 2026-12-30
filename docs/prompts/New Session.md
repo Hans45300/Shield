@@ -29,9 +29,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Produire un preset qui tire pleinement parti de la puissance de Shield :
-- complexité des oscillateurs
-- Double filtre
-- LFO évoluées
-- Poly Aftertouch, mod wheel
-- Macro knobs
+SnapshotPublisher calcule toujours la courbe de réponse du filtre avec le SVF, même pour un Ladder ou une Diode, et sans la pente ni le morph.

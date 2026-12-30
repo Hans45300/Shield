@@ -3,7 +3,7 @@
 #include "audio/AudioParameterReader.h"
 #include "audio/VoiceAllocator.h"
 #include "common/Types.h"
-#include "dsp/filters/SvfFilter.h"
+#include "dsp/filters/MultiModeFilter.h"
 #include "dsp/voices/StereoVoice.h"
 #include "modulation/AdvancedLfo.h"
 #include "modulation/DahdsrEnvelope.h"
@@ -28,6 +28,8 @@ public:
         Sample resonance{ static_cast<Sample>(-1.0) };
         Sample sampleRate{ static_cast<Sample>(-1.0) };
         std::array<Sample, std::tuple_size_v<decltype(params::FilterSnapshot::magnitudeResponse)>> magnitudes{};
+        dsp::FilterSlope slope{ dsp::FilterSlope::Slope12dB };
+        Sample morph{ static_cast<Sample>(-1.0) };
 
         void reset() noexcept {
             type = static_cast<dsp::FilterType>(255);
@@ -35,6 +37,8 @@ public:
             resonance = static_cast<Sample>(-1.0);
             sampleRate = static_cast<Sample>(-1.0);
             magnitudes.fill(static_cast<Sample>(0.0));
+            slope = dsp::FilterSlope::Slope12dB;
+            morph = static_cast<Sample>(-1.0);
         }
     };
 
@@ -132,20 +136,30 @@ public:
         snap.filter.modulatedCutoffHz  = modCutoff;
         snap.filter.modulatedResonance = modRes;
 
+        const Sample slopeValue = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Slope)];
+        const auto slope = static_cast<dsp::FilterSlope>(static_cast<std::uint8_t>(std::clamp(slopeValue, 0.0f, 3.0f)));
+        const Sample morph = snap.modulation.modulatedValues[static_cast<std::size_t>(params::ParamId::Filter1Morph)];
+
         if (filterCache != nullptr) {
             if (filterType != filterCache->type
+                || slope != filterCache->slope
+                || std::abs(morph - filterCache->morph) > 1e-4f
                 || std::abs(modCutoff - filterCache->cutoffHz) > 0.05f
                 || std::abs(modRes - filterCache->resonance) > 1e-4f
                 || std::abs(sampleRate - filterCache->sampleRate) > 1.0f) {
-                dsp::SvfFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate, filterCache->magnitudes);
+                dsp::MultiModeFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate,
+                                                                filterCache->magnitudes, slope, morph);
                 filterCache->type = filterType;
+                filterCache->slope = slope;
+                filterCache->morph = morph;
                 filterCache->cutoffHz = modCutoff;
                 filterCache->resonance = modRes;
                 filterCache->sampleRate = sampleRate;
             }
             snap.filter.magnitudeResponse = filterCache->magnitudes;
         } else {
-            dsp::SvfFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate, snap.filter.magnitudeResponse);
+            dsp::MultiModeFilter::evaluateMagnitudeResponse(filterType, modCutoff, modRes, sampleRate,
+                                                            snap.filter.magnitudeResponse, slope, morph);
         }
 
         Sample peakL = static_cast<Sample>(0.0);
