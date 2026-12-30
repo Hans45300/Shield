@@ -1,5 +1,7 @@
 #pragma once
 
+#include "UI/svg/IconNames.h"
+#include "UI/svg/SvgIconLibrary.h"
 #include "UI/theme/ShieldThemeColors.h"
 #include "UI/theme/ShieldIconFactory.h"
 #include "UI/theme/ShieldSliderLookAndFeel.h"
@@ -47,6 +49,8 @@ public:
     }
 
     static juce::Path createIconPath(KnobIconType type) {
+        const auto* name = svg::kIconNames[static_cast<std::size_t>(type)];
+        if (const auto* icon = svg::SvgIconLibrary::instance().find(name)) return icon->path;
         return ShieldIconFactory::createIconPath(type);
     }
 

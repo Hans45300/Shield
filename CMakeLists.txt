@@ -177,12 +177,20 @@ juce_add_binary_data(shield_assets
         resources/icon_big.png
 )
 
+file(GLOB SHIELD_SVG_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/resources/svg/*.svg")
+juce_add_binary_data(shield_svg_assets
+    HEADER_NAME "SvgData.h"
+    NAMESPACE SvgData
+    SOURCES ${SHIELD_SVG_FILES}
+)
+
 shield_add_module(shield_ui "src/UI")
 shield_link_module(shield_ui PUBLIC
     shield_common
     shield_parameters
     shield_midi
     shield_assets
+    shield_svg_assets
     juce::juce_gui_basics
     juce::juce_audio_utils
     juce::juce_audio_processors

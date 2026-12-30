@@ -1,5 +1,7 @@
 #pragma once
 
+#include "UI/svg/IconNames.h"
+#include "UI/svg/SvgIconLibrary.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <cmath>
 
@@ -78,11 +80,24 @@ enum class KnobIconType {
     LfoSmoothRandom,
     LfoRandomWalk,
     LfoChaos,
-    LfoBernoulliGate
+    LfoBernoulliGate,
+    ChorusTwoVoice, ChorusEnsemble, ChorusFlanger, ChorusPhaser, ChorusDimension, ChorusVibrato,
+    DelayStereo, DelayPingPong, DelayTape, DelayDual, DelayGolden,
+    ReverbHall, ReverbPlate, ReverbShimmer, ReverbFreeze,
+    CompVca, CompOpto, CompConsole,
+    LimiterTransparent, LimiterPunch, LimiterWarm
 };
+
+static_assert(svg::kIconNames.size() == static_cast<std::size_t>(KnobIconType::LimiterWarm) + 1);
 
 struct ShieldIconFactory {
     static juce::Path createIconPath(KnobIconType type) {
+        const auto* name = svg::kIconNames[static_cast<std::size_t>(type)];
+        if (const auto* icon = svg::SvgIconLibrary::instance().find(name)) return icon->path;
+        return createBuiltInPath(type);
+    }
+
+    static juce::Path createBuiltInPath(KnobIconType type) {
         juce::Path p;
         switch (type) {
             case KnobIconType::Bend:
@@ -567,7 +582,28 @@ struct ShieldIconFactory {
                 p.lineTo(0.82f, 0.80f);
                 p.lineTo(1.0f, 0.80f);
                 break;
-        }
+            case KnobIconType::ChorusTwoVoice:  return createBuiltInPath(KnobIconType::UnisonDetune);
+            case KnobIconType::ChorusEnsemble:
+            case KnobIconType::ReverbShimmer:   return createBuiltInPath(KnobIconType::UnisonVoices);
+            case KnobIconType::ChorusFlanger:   return createBuiltInPath(KnobIconType::Phase);
+            case KnobIconType::ChorusPhaser:    return createBuiltInPath(KnobIconType::Resonance);
+            case KnobIconType::ChorusDimension:
+            case KnobIconType::DelayStereo:
+            case KnobIconType::ReverbHall:      return createBuiltInPath(KnobIconType::Width);
+            case KnobIconType::ChorusVibrato:
+            case KnobIconType::LimiterPunch:    return createBuiltInPath(KnobIconType::Bend);
+            case KnobIconType::DelayPingPong:   return createBuiltInPath(KnobIconType::Pan);
+            case KnobIconType::DelayTape:
+            case KnobIconType::CompOpto:        return createBuiltInPath(KnobIconType::Slew);
+            case KnobIconType::DelayDual:       return createBuiltInPath(KnobIconType::Skew);
+            case KnobIconType::DelayGolden:
+            case KnobIconType::ReverbPlate:     return createBuiltInPath(KnobIconType::Stretch);
+            case KnobIconType::ReverbFreeze:    return createBuiltInPath(KnobIconType::EnvHold);
+            case KnobIconType::CompVca:         return createBuiltInPath(KnobIconType::Fold);
+            case KnobIconType::CompConsole:
+            case KnobIconType::LimiterWarm:     return createBuiltInPath(KnobIconType::Drive);
+            case KnobIconType::LimiterTransparent: return createBuiltInPath(KnobIconType::Level);
+            }
         return p;
     }
 };

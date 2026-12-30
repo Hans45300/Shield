@@ -38,12 +38,12 @@ public:
         : FxPanelBase(store, { "CHORUS", KnobIconType::UnisonDetune, params::ParamId::FxChorusEnabled, params::ParamId::FxChorusMode,
             "Click: Toggle Chorus", "Chorus Mode",
             "Click: 2-Voice / Ensemble / Flanger / Phaser / Dimension / Vibrato / BBD Vintage", {
-                { "Classic 2-Voice",   ShieldIconFactory::createIconPath(KnobIconType::UnisonDetune), true },
-                { "Ensemble 4-Voice",  ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
-                { "Flanger",           ShieldIconFactory::createIconPath(KnobIconType::Phase),        true },
-                { "Phaser 6-Stage",    ShieldIconFactory::createIconPath(KnobIconType::Resonance),    true },
-                { "Dimension Widener", ShieldIconFactory::createIconPath(KnobIconType::Width),        true },
-                { "Vibrato",           ShieldIconFactory::createIconPath(KnobIconType::Bend),         true },
+                { "Classic 2-Voice",   ShieldIconFactory::createIconPath(KnobIconType::ChorusTwoVoice), true },
+                { "Ensemble 4-Voice",  ShieldIconFactory::createIconPath(KnobIconType::ChorusEnsemble), true },
+                { "Flanger",           ShieldIconFactory::createIconPath(KnobIconType::ChorusFlanger),        true },
+                { "Phaser 6-Stage",    ShieldIconFactory::createIconPath(KnobIconType::ChorusPhaser),    true },
+                { "Dimension Widener", ShieldIconFactory::createIconPath(KnobIconType::ChorusDimension),        true },
+                { "Vibrato",           ShieldIconFactory::createIconPath(KnobIconType::ChorusVibrato),         true },
                 { "BBD Vintage",       ShieldIconFactory::createIconPath(KnobIconType::BbdVintage),   true }
             } }) {
         initKnobs({
@@ -67,11 +67,11 @@ public:
         : FxPanelBase(store, { "DELAY", KnobIconType::EnvDelay, params::ParamId::FxDelayEnabled, params::ParamId::FxDelayMode,
             "Click: Toggle Delay", "Delay Mode",
             "Click: Stereo / Ping-Pong / Tape / Dual 3:4 / Golden Ratio / Diffusion", {
-                { "Stereo Delay",         ShieldIconFactory::createIconPath(KnobIconType::Width),     true },
-                { "Ping-Pong Delay",      ShieldIconFactory::createIconPath(KnobIconType::Pan),       true },
-                { "Tape (Wow/Flutter)",   ShieldIconFactory::createIconPath(KnobIconType::Slew),      true },
-                { "Dual 3:4 Polyrhythm",  ShieldIconFactory::createIconPath(KnobIconType::Skew),      true },
-                { "Golden Ratio Ambient", ShieldIconFactory::createIconPath(KnobIconType::Stretch),   true },
+                { "Stereo Delay",         ShieldIconFactory::createIconPath(KnobIconType::DelayStereo),     true },
+                { "Ping-Pong Delay",      ShieldIconFactory::createIconPath(KnobIconType::DelayPingPong),       true },
+                { "Tape (Wow/Flutter)",   ShieldIconFactory::createIconPath(KnobIconType::DelayTape),      true },
+                { "Dual 3:4 Polyrhythm",  ShieldIconFactory::createIconPath(KnobIconType::DelayDual),      true },
+                { "Golden Ratio Ambient", ShieldIconFactory::createIconPath(KnobIconType::DelayGolden),   true },
                 { "Diffusion Cloud",      ShieldIconFactory::createIconPath(KnobIconType::Diffusion), true }
             }, 0, false, { &syncBtn_, params::ParamId::FxDelaySync, "Click: Toggle Free ms / DAW Tempo Sync" } }) {
         initKnobs({
@@ -96,10 +96,10 @@ public:
         : FxPanelBase(store, { "REVERB", KnobIconType::Width, params::ParamId::FxReverbEnabled, params::ParamId::FxReverbMode,
             "Click: Toggle FDN Reverb", "Reverb Mode",
             "Click: Hall / Plate / Shimmer / Freeze / Cathedral / Bloom", {
-                { "Hall",      ShieldIconFactory::createIconPath(KnobIconType::Width),        true },
-                { "Plate",     ShieldIconFactory::createIconPath(KnobIconType::Stretch),      true },
-                { "Shimmer",   ShieldIconFactory::createIconPath(KnobIconType::UnisonVoices), true },
-                { "Freeze",    ShieldIconFactory::createIconPath(KnobIconType::EnvHold),      true },
+                { "Hall",      ShieldIconFactory::createIconPath(KnobIconType::ReverbHall),        true },
+                { "Plate",     ShieldIconFactory::createIconPath(KnobIconType::ReverbPlate),      true },
+                { "Shimmer",   ShieldIconFactory::createIconPath(KnobIconType::ReverbShimmer), true },
+                { "Freeze",    ShieldIconFactory::createIconPath(KnobIconType::ReverbFreeze),      true },
                 { "Cathedral", ShieldIconFactory::createIconPath(KnobIconType::Cathedral),    true },
                 { "Bloom",     ShieldIconFactory::createIconPath(KnobIconType::Bloom),        true }
             } }) {
@@ -125,9 +125,9 @@ public:
         : FxPanelBase(store, { "COMP", KnobIconType::Fold, params::ParamId::FxCompEnabled, params::ParamId::FxCompMode,
             "Click: Toggle Bus Compressor", "Compressor Mode",
             "Click: VCA Glue / Opto Smooth / Console Color / Punch FET", {
-                { "VCA Glue",      ShieldIconFactory::createIconPath(KnobIconType::Fold),     true },
-                { "Opto Smooth",   ShieldIconFactory::createIconPath(KnobIconType::Slew),     true },
-                { "Console Color", ShieldIconFactory::createIconPath(KnobIconType::Drive),    true },
+                { "VCA Glue",      ShieldIconFactory::createIconPath(KnobIconType::CompVca),     true },
+                { "Opto Smooth",   ShieldIconFactory::createIconPath(KnobIconType::CompOpto),     true },
+                { "Console Color", ShieldIconFactory::createIconPath(KnobIconType::CompConsole),    true },
                 { "Punch FET",     ShieldIconFactory::createIconPath(KnobIconType::PunchFet), true }
             }, 10, true }) {
         initKnobs({
@@ -151,9 +151,9 @@ public:
         : FxPanelBase(store, { "LIMITER", KnobIconType::Level, params::ParamId::FxLimiterEnabled, params::ParamId::FxLimiterMode,
             "Click: Toggle Brickwall Limiter", "Limiter Mode",
             "Click: Transparent / Punch / Warm Clip", {
-                { "Transparent Mastering", ShieldIconFactory::createIconPath(KnobIconType::Level), true },
-                { "Punch Glue",            ShieldIconFactory::createIconPath(KnobIconType::Bend),  true },
-                { "Warm Analog Clip",      ShieldIconFactory::createIconPath(KnobIconType::Drive), true }
+                { "Transparent Mastering", ShieldIconFactory::createIconPath(KnobIconType::LimiterTransparent), true },
+                { "Punch Glue",            ShieldIconFactory::createIconPath(KnobIconType::LimiterPunch),  true },
+                { "Warm Analog Clip",      ShieldIconFactory::createIconPath(KnobIconType::LimiterWarm), true }
             }, 10, true }) {
         initKnobs({
             { &threshSlider_, &threshIcon_, params::ParamId::FxLimiterThreshold,  "Drag: Limiter Threshold (dB)" },
