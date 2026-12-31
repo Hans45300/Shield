@@ -1,10 +1,10 @@
+// Fichier : src/UI/theme/ShieldIconFactory.h (lignes 1 à 88)
 #pragma once
 
 #include "UI/svg/IconNames.h"
 #include "UI/svg/SvgIconLibrary.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <cmath>
-
 
 namespace shield::ui {
 
@@ -85,10 +85,16 @@ enum class KnobIconType {
     DelayStereo, DelayPingPong, DelayTape, DelayDual, DelayGolden,
     ReverbHall, ReverbPlate, ReverbShimmer, ReverbFreeze,
     CompVca, CompOpto, CompConsole,
-    LimiterTransparent, LimiterPunch, LimiterWarm
+    LimiterTransparent, LimiterPunch, LimiterWarm,
+    HertzSync, LfoFree, LfoRetrigger, LfoTempoSync,
+    ModAmp, ModCross, ModLinearFm, ModPhase, ModRing,
+    Pitch, SourceOsc2, SourceSub,
+    SyncHard, SyncOff, SyncSoft,
+    TempoSync, TimeDotted, TimeSeconds, TimeStraight, TimeTriplet,
+    Unipolar
 };
 
-static_assert(svg::kIconNames.size() == static_cast<std::size_t>(KnobIconType::LimiterWarm) + 1);
+static_assert(svg::kIconNames.size() == static_cast<std::size_t>(KnobIconType::Unipolar) + 1);
 
 struct ShieldIconFactory {
     static juce::Path createIconPath(KnobIconType type) {
@@ -96,23 +102,10 @@ struct ShieldIconFactory {
         if (const auto* icon = svg::SvgIconLibrary::instance().find(name)) return icon->path;
         return createBuiltInPath(type);
     }
-
+// Fichier : src/UI/theme/ShieldIconFactory.h (lignes 89 à 175)
     static juce::Path createBuiltInPath(KnobIconType type) {
         juce::Path p;
         switch (type) {
-            case KnobIconType::Bend:
-                p.startNewSubPath(0.0f, 1.0f);
-                p.quadraticTo(0.75f, 0.85f, 1.0f, 0.0f);
-                break;
-
-            case KnobIconType::Fold:
-                p.startNewSubPath(0.0f, 0.8f);
-                p.lineTo(0.25f, 0.1f);
-                p.lineTo(0.5f, 0.75f);
-                p.lineTo(0.75f, 0.1f);
-                p.lineTo(1.0f, 0.8f);
-                break;
-
             case KnobIconType::FoldOffset:
                 p.startNewSubPath(0.0f, 0.85f); p.lineTo(1.0f, 0.85f);
                 p.startNewSubPath(0.0f, 0.65f);
@@ -125,58 +118,6 @@ struct ShieldIconFactory {
                 p.startNewSubPath(0.0f, 0.75f);  p.lineTo(0.70f, 0.75f);
                 break;
 
-            case KnobIconType::Stretch:
-                p.startNewSubPath(0.0f, 0.2f); p.lineTo(0.35f, 0.5f); p.lineTo(0.0f, 0.8f);
-                p.startNewSubPath(1.0f, 0.2f); p.lineTo(0.65f, 0.5f); p.lineTo(1.0f, 0.8f);
-                break;
-
-            case KnobIconType::Slew:
-                p.startNewSubPath(0.0f, 0.85f); p.lineTo(0.3f, 0.85f);
-                p.lineTo(0.7f, 0.15f);  p.lineTo(1.0f, 0.15f);
-                break;
-
-            case KnobIconType::ShapeParam:
-                p.startNewSubPath(0.1f, 0.15f); p.lineTo(0.1f, 0.85f);
-                p.startNewSubPath(0.9f, 0.15f); p.lineTo(0.9f, 0.85f);
-                p.startNewSubPath(0.3f, 0.5f);  p.lineTo(0.7f, 0.5f);
-                break;
-
-            case KnobIconType::Skew:
-                p.startNewSubPath(0.0f, 0.85f); p.lineTo(0.82f, 0.15f); p.lineTo(1.0f, 0.85f);
-                break;
-
-            case KnobIconType::Rectify:
-                p.startNewSubPath(0.0f, 0.85f);
-                p.quadraticTo(0.25f, 0.0f, 0.5f, 0.85f);
-                p.quadraticTo(0.75f, 0.0f, 1.0f, 0.85f);
-                break;
-
-            case KnobIconType::Transpose:
-                p.startNewSubPath(0.05f, 0.8f); p.lineTo(0.45f, 0.8f);
-                p.lineTo(0.45f, 0.2f); p.lineTo(0.95f, 0.2f);
-                p.startNewSubPath(0.75f, 0.05f); p.lineTo(0.95f, 0.2f); p.lineTo(0.75f, 0.35f);
-                break;
-
-            case KnobIconType::Tune:
-                p.startNewSubPath(0.5f, 0.1f); p.lineTo(0.5f, 0.9f);
-                p.startNewSubPath(0.2f, 0.3f); p.lineTo(0.2f, 0.7f);
-                p.startNewSubPath(0.8f, 0.3f); p.lineTo(0.8f, 0.7f);
-                break;
-
-            case KnobIconType::PitchBend:
-                p.startNewSubPath(0.25f, 0.25f); p.lineTo(0.0f, 0.5f); p.lineTo(0.25f, 0.75f);
-                p.startNewSubPath(0.0f, 0.5f);   p.lineTo(1.0f, 0.5f);
-                p.startNewSubPath(0.75f, 0.25f); p.lineTo(1.0f, 0.5f); p.lineTo(0.75f, 0.75f);
-                p.applyTransform(juce::AffineTransform::rotation(-juce::MathConstants<float>::halfPi,
-                                                                  0.5f, 0.5f));
-                break;
-
-            case KnobIconType::UnisonVoices:
-                p.startNewSubPath(0.0f, 0.8f);  p.quadraticTo(0.35f, 0.05f, 0.7f, 0.8f);
-                p.startNewSubPath(0.15f, 0.8f); p.quadraticTo(0.5f, 0.05f, 0.85f, 0.8f);
-                p.startNewSubPath(0.3f, 0.8f);  p.quadraticTo(0.65f, 0.05f, 1.0f, 0.8f);
-                break;
-
             case KnobIconType::UnisonDetune:
                 p.startNewSubPath(0.0f, 0.5f);
                 p.quadraticTo(0.25f, 0.05f, 0.5f, 0.5f);
@@ -184,12 +125,6 @@ struct ShieldIconFactory {
                 p.startNewSubPath(0.0f, 0.55f);
                 p.quadraticTo(0.3f, 0.15f, 0.6f, 0.55f);
                 p.quadraticTo(0.8f, 0.85f, 1.0f, 0.65f);
-                break;
-
-            case KnobIconType::UnisonHarmonize:
-                p.startNewSubPath(0.05f, 0.8f); p.lineTo(0.95f, 0.8f);
-                p.startNewSubPath(0.2f, 0.5f);  p.lineTo(0.95f, 0.5f);
-                p.startNewSubPath(0.35f, 0.2f); p.lineTo(0.95f, 0.2f);
                 break;
 
             case KnobIconType::Cutoff:
@@ -204,12 +139,6 @@ struct ShieldIconFactory {
             case KnobIconType::Drive:
                 p.startNewSubPath(0.0f, 0.9f);
                 p.cubicTo(0.45f, 0.9f, 0.55f, 0.1f, 1.0f, 0.1f);
-                break;
-
-            case KnobIconType::Width:
-                p.startNewSubPath(0.25f, 0.25f); p.lineTo(0.0f, 0.5f); p.lineTo(0.25f, 0.75f);
-                p.startNewSubPath(0.0f, 0.5f);   p.lineTo(1.0f, 0.5f);
-                p.startNewSubPath(0.75f, 0.25f); p.lineTo(1.0f, 0.5f); p.lineTo(0.75f, 0.75f);
                 break;
 
             case KnobIconType::ThemeDark:
@@ -233,6 +162,7 @@ struct ShieldIconFactory {
                 }
                 break;
             }
+
             case KnobIconType::KeyTrack:
                 // Mini clavier (touches blanches + 2 touches noires)
                 p.addRectangle(0.1f, 0.15f, 0.8f, 0.7f);
@@ -241,6 +171,7 @@ struct ShieldIconFactory {
                 p.addRectangle(0.28f, 0.15f, 0.16f, 0.42f);
                 p.addRectangle(0.56f, 0.15f, 0.16f, 0.42f);
                 break;
+
             case KnobIconType::EnvDelay:
                 // Attente initiale au niveau zéro + début de montée d'attaque
                 p.startNewSubPath(0.05f, 0.85f); p.lineTo(0.55f, 0.85f);
@@ -259,7 +190,7 @@ struct ShieldIconFactory {
                 p.startNewSubPath(0.05f, 0.75f); p.lineTo(0.24f, 0.15f);
                 p.lineTo(0.78f, 0.15f); p.lineTo(0.95f, 0.45f);
                 break;
-
+// Fichier : src/UI/theme/ShieldIconFactory.h (lignes 176 à 264)
             case KnobIconType::EnvDecay:
                 // Sommet + pente descendante de déclin + plateau de sustain
                 p.startNewSubPath(0.05f, 0.15f); p.lineTo(0.22f, 0.15f);
@@ -277,38 +208,6 @@ struct ShieldIconFactory {
                 // Palier de maintien + pente descendante de relâchement jusqu'à zéro
                 p.startNewSubPath(0.05f, 0.35f); p.lineTo(0.32f, 0.35f);
                 p.lineTo(0.95f, 0.85f);
-                break;
-            case KnobIconType::Bipolar:
-                // Axe zéro horizontal + onde qui oscille au-dessus et en dessous (+/-)
-                p.startNewSubPath(0.05f, 0.50f); p.lineTo(0.95f, 0.50f);
-                p.startNewSubPath(0.10f, 0.50f);
-                p.quadraticTo(0.30f, 0.08f, 0.50f, 0.50f);
-                p.quadraticTo(0.70f, 0.92f, 0.90f, 0.50f);
-                break;
-
-            case KnobIconType::OneShot:
-                // Cycle unique terminé par un arrêt net vertical (->|)
-                p.startNewSubPath(0.08f, 0.75f);
-                p.quadraticTo(0.32f, 0.12f, 0.58f, 0.75f);
-                p.lineTo(0.80f, 0.75f);
-                p.startNewSubPath(0.84f, 0.20f);
-                p.lineTo(0.84f, 0.80f);
-                break;
-
-            case KnobIconType::Level:
-                // Haut-parleur / triangle de gain croissant
-                p.startNewSubPath(0.10f, 0.80f);
-                p.lineTo(0.90f, 0.80f);
-                p.lineTo(0.90f, 0.20f);
-                p.closeSubPath();
-                break;
-
-            case KnobIconType::Pan:
-                // Balance gauche/droite (flèche double avec repère central)
-                p.startNewSubPath(0.50f, 0.15f); p.lineTo(0.50f, 0.85f);
-                p.startNewSubPath(0.10f, 0.50f); p.lineTo(0.90f, 0.50f);
-                p.startNewSubPath(0.25f, 0.30f); p.lineTo(0.10f, 0.50f); p.lineTo(0.25f, 0.70f);
-                p.startNewSubPath(0.75f, 0.30f); p.lineTo(0.90f, 0.50f); p.lineTo(0.75f, 0.70f);
                 break;
 
             case KnobIconType::Formant:
@@ -331,92 +230,10 @@ struct ShieldIconFactory {
                 p.addEllipse(0.72f, 0.12f, 0.14f, 0.14f);
                 break;
 
-            case KnobIconType::Cathedral:
-                p.startNewSubPath(0.18f, 0.85f);
-                p.lineTo(0.18f, 0.45f);
-                p.quadraticTo(0.50f, 0.08f, 0.82f, 0.45f);
-                p.lineTo(0.82f, 0.85f);
-                p.startNewSubPath(0.36f, 0.85f);
-                p.lineTo(0.36f, 0.56f);
-                p.quadraticTo(0.50f, 0.34f, 0.64f, 0.56f);
-                p.lineTo(0.64f, 0.85f);
-                break;
-
-            case KnobIconType::Bloom:
-                p.startNewSubPath(0.10f, 0.82f);
-                p.cubicTo(0.45f, 0.82f, 0.60f, 0.25f, 0.88f, 0.18f);
-                p.startNewSubPath(0.10f, 0.62f);
-                p.cubicTo(0.38f, 0.62f, 0.55f, 0.38f, 0.90f, 0.36f);
-                break;
-
-            case KnobIconType::Fuzz:
-                p.startNewSubPath(0.05f, 0.80f);
-                p.lineTo(0.22f, 0.18f); p.lineTo(0.32f, 0.55f);
-                p.lineTo(0.45f, 0.15f); p.lineTo(0.58f, 0.65f);
-                p.lineTo(0.72f, 0.18f); p.lineTo(0.95f, 0.22f);
-                break;
-
-            case KnobIconType::BbdVintage:
-                p.startNewSubPath(0.08f, 0.72f);
-                p.lineTo(0.28f, 0.72f); p.lineTo(0.28f, 0.28f);
-                p.lineTo(0.50f, 0.28f); p.lineTo(0.50f, 0.65f);
-                p.lineTo(0.72f, 0.65f); p.lineTo(0.72f, 0.35f);
-                p.lineTo(0.92f, 0.35f);
-                break;
-
-            case KnobIconType::Diffusion:
-                p.startNewSubPath(0.10f, 0.50f); p.lineTo(0.32f, 0.50f);
-                p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.62f, 0.22f); p.lineTo(0.92f, 0.16f);
-                p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.65f, 0.50f); p.lineTo(0.92f, 0.50f);
-                p.startNewSubPath(0.32f, 0.50f); p.lineTo(0.62f, 0.78f); p.lineTo(0.92f, 0.84f);
-                break;
-
-            case KnobIconType::PunchFet:
-                p.startNewSubPath(0.10f, 0.80f);
-                p.lineTo(0.26f, 0.14f);
-                p.lineTo(0.45f, 0.42f);
-                p.lineTo(0.90f, 0.42f);
-                break;
-
-            case KnobIconType::DistTube:
-                p.startNewSubPath(0.1f, 0.8f);
-                p.quadraticTo(0.45f, 0.2f, 0.9f, 0.2f);
-                break;
-
-            case KnobIconType::DistTape:
-                p.startNewSubPath(0.1f, 0.82f);
-                p.cubicTo(0.35f, 0.72f, 0.55f, 0.25f, 0.9f, 0.22f);
-                break;
-
-            case KnobIconType::DistDiode:
-                p.startNewSubPath(0.1f, 0.85f);
-                p.lineTo(0.45f, 0.55f);
-                p.quadraticTo(0.6f, 0.25f, 0.9f, 0.25f);
-                break;
-
-            case KnobIconType::DistHardClip:
-                p.startNewSubPath(0.1f, 0.8f);
-                p.lineTo(0.35f, 0.2f);
-                p.lineTo(0.9f, 0.2f);
-                break;
-
-            case KnobIconType::DistBitcrush:
-                p.startNewSubPath(0.1f, 0.8f);
-                p.lineTo(0.35f, 0.2f);
-                p.lineTo(0.35f, 0.6f);
-                p.lineTo(0.75f, 0.6f);
-                p.lineTo(0.75f, 0.2f);
-                break;
-
             case KnobIconType::FxBias:
                 p.startNewSubPath(0.10f, 0.65f); p.lineTo(0.90f, 0.65f);
                 p.startNewSubPath(0.15f, 0.65f); p.quadraticTo(0.35f, 0.12f, 0.55f, 0.65f);
                 p.quadraticTo(0.72f, 0.88f, 0.88f, 0.65f);
-                break;
-
-            case KnobIconType::FxStereoSpread:
-                p.addEllipse(0.15f, 0.25f, 0.45f, 0.50f);
-                p.addEllipse(0.40f, 0.25f, 0.45f, 0.50f);
                 break;
 
             case KnobIconType::FxTapeMod:
@@ -443,12 +260,6 @@ struct ShieldIconFactory {
                 p.addRoundedRectangle(0.44f, 0.34f, 0.44f, 0.32f, 0.14f);
                 break;
 
-            case KnobIconType::OscDrift:
-                p.startNewSubPath(0.08f, 0.55f);
-                p.cubicTo(0.28f, 0.15f, 0.44f, 0.85f, 0.62f, 0.35f);
-                p.quadraticTo(0.76f, 0.12f, 0.92f, 0.48f);
-                break;
-
             case KnobIconType::IconView: {
                 // Triangle équilatéral (sommet haut + base horizontale) + 3 segments vers le centre géométrique
                 constexpr float topX = 0.50f, topY = 0.12f;
@@ -467,69 +278,6 @@ struct ShieldIconFactory {
                 p.startNewSubPath(rightX, rightY); p.lineTo(centerX, centerY);
                 break;
             }
-
-            case KnobIconType::FilterRoutingSerial:
-                p.startNewSubPath(0.10f, 0.50f); p.lineTo(0.42f, 0.50f);
-                p.startNewSubPath(0.58f, 0.50f); p.lineTo(0.90f, 0.50f);
-                p.addRectangle(0.36f, 0.35f, 0.28f, 0.30f);
-                break;
-
-            case KnobIconType::FilterRoutingParallel:
-                p.startNewSubPath(0.10f, 0.30f); p.lineTo(0.90f, 0.30f);
-                p.startNewSubPath(0.10f, 0.70f); p.lineTo(0.90f, 0.70f);
-                break;
-
-            case KnobIconType::FilterRoutingSplit:
-                p.startNewSubPath(0.15f, 0.25f); p.lineTo(0.50f, 0.50f); p.lineTo(0.85f, 0.25f);
-                p.startNewSubPath(0.50f, 0.50f); p.lineTo(0.50f, 0.85f);
-                break;
-
-            case KnobIconType::FilterSlope12:
-                p.startNewSubPath(0.10f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(0.92f, 0.88f);
-                break;
-
-            case KnobIconType::FilterSlope18:
-                p.startNewSubPath(0.10f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(0.76f, 0.88f);
-                break;
-
-            case KnobIconType::FilterSlope24:
-                p.startNewSubPath(0.10f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(0.62f, 0.88f);
-                break;
-
-            case KnobIconType::FilterSlope36:
-                p.startNewSubPath(0.10f, 0.25f); p.lineTo(0.42f, 0.25f); p.lineTo(0.49f, 0.88f);
-                break;
-
-            case KnobIconType::FilterTypeMorph:
-                p.startNewSubPath(0.00f, 0.30f); p.lineTo(0.45f, 0.30f); p.lineTo(0.85f, 0.90f);
-                p.startNewSubPath(0.15f, 0.90f); p.lineTo(0.55f, 0.30f); p.lineTo(1.00f, 0.30f);
-                break;
-
-            case KnobIconType::FilterTypeNotch:
-                p.startNewSubPath(0.00f, 0.25f); p.lineTo(0.35f, 0.25f); p.lineTo(0.50f, 0.95f);
-                p.lineTo(0.65f, 0.25f); p.lineTo(1.00f, 0.25f);
-                break;
-
-            case KnobIconType::FilterTypeLadder:
-                p.startNewSubPath(0.00f, 0.35f); p.lineTo(0.42f, 0.35f);
-                p.quadraticTo(0.55f, 0.05f, 0.65f, 0.95f);
-                break;
-
-            case KnobIconType::FilterTypeDiode:
-                p.startNewSubPath(0.00f, 0.45f); p.lineTo(0.38f, 0.45f);
-                p.lineTo(0.50f, 0.05f); p.lineTo(0.62f, 0.95f);
-                break;
-
-            case KnobIconType::FilterTypeSteiner:
-                p.startNewSubPath(0.00f, 0.35f); p.lineTo(0.42f, 0.35f);
-                p.lineTo(0.52f, 0.05f); p.lineTo(0.85f, 0.90f);
-                break;
-
-            case KnobIconType::FilterTypeComb:
-                p.startNewSubPath(0.05f, 0.85f); p.lineTo(0.20f, 0.15f); p.lineTo(0.35f, 0.85f);
-                p.lineTo(0.50f, 0.15f); p.lineTo(0.65f, 0.85f); p.lineTo(0.80f, 0.15f);
-                p.lineTo(0.95f, 0.85f);
-                break;
 
             case KnobIconType::LfoSampleAndHold:
                 p.startNewSubPath(0.0f, 0.7f);  p.lineTo(0.25f, 0.7f);
@@ -582,28 +330,10 @@ struct ShieldIconFactory {
                 p.lineTo(0.82f, 0.80f);
                 p.lineTo(1.0f, 0.80f);
                 break;
-            case KnobIconType::ChorusTwoVoice:  return createBuiltInPath(KnobIconType::UnisonDetune);
-            case KnobIconType::ChorusEnsemble:
-            case KnobIconType::ReverbShimmer:   return createBuiltInPath(KnobIconType::UnisonVoices);
-            case KnobIconType::ChorusFlanger:   return createBuiltInPath(KnobIconType::Phase);
-            case KnobIconType::ChorusPhaser:    return createBuiltInPath(KnobIconType::Resonance);
-            case KnobIconType::ChorusDimension:
-            case KnobIconType::DelayStereo:
-            case KnobIconType::ReverbHall:      return createBuiltInPath(KnobIconType::Width);
-            case KnobIconType::ChorusVibrato:
-            case KnobIconType::LimiterPunch:    return createBuiltInPath(KnobIconType::Bend);
-            case KnobIconType::DelayPingPong:   return createBuiltInPath(KnobIconType::Pan);
-            case KnobIconType::DelayTape:
-            case KnobIconType::CompOpto:        return createBuiltInPath(KnobIconType::Slew);
-            case KnobIconType::DelayDual:       return createBuiltInPath(KnobIconType::Skew);
-            case KnobIconType::DelayGolden:
-            case KnobIconType::ReverbPlate:     return createBuiltInPath(KnobIconType::Stretch);
-            case KnobIconType::ReverbFreeze:    return createBuiltInPath(KnobIconType::EnvHold);
-            case KnobIconType::CompVca:         return createBuiltInPath(KnobIconType::Fold);
-            case KnobIconType::CompConsole:
-            case KnobIconType::LimiterWarm:     return createBuiltInPath(KnobIconType::Drive);
-            case KnobIconType::LimiterTransparent: return createBuiltInPath(KnobIconType::Level);
-            }
+
+            default:
+                break;
+        }
         return p;
     }
 };

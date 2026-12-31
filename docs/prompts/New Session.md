@@ -1,6 +1,7 @@
 Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyphonique stéréo (Standalone / VST3 / LV2) en **C++20 / JUCE / xsimd** (rendu logiciel JUCE `Graphics` pur, **sans OpenGL**), sous licence **GPL-3.0**, testé avec **Catch2** (`Utilities/BuildAndTest.ps1`).
 
 ### 1. Architecture & Conventions du projet
+- **svg sous resources/svg**
 - **Dossiers sous `src/` (et structure miroir sous `tests/`) :**
   - `common/` : `Types.h` (`Sample = float`), `Math.h`, `Simd.h` (`xsimd`), `Random.h` (`shield::DeterministicRandom`), `TripleBuffer.h`.
   - `parameters/` : `ParameterIds.h` (`enum class ParamId` + `getStableKey`), `ParameterStore.h` (double-banque lock-free + `initMetadata`), `Snapshots.h` (`EngineSnapshots`, `SnapshotChannel`).
@@ -29,4 +30,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Un preset qui sonne comme une cloche de cathédrale
+Injecter l'intégralité des svg dans le moteur de création de paths (UI/theme/ShieldIconFactory.h)

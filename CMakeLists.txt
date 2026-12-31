@@ -290,6 +290,7 @@ if(SHIELD_BUILD_TESTS)
             shield_modulation
             shield_presets
             shield_audio
+            shield_ui
             nlohmann_json::nlohmann_json
     )
 
