@@ -1,0 +1,90 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Acid 303",
+    "author": "Shield",
+    "category": "Bass",
+    "notes": "Esprit Roland TB-303. Jouer legato ; la vélocité fait l'accent. Pas de slide (portamento absent de la spec).",
+    "tags": [
+      "80s",
+      "analog",
+      "bass",
+      "acid",
+      "303"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Cutoff",
+    "Resonance",
+    "Env Decay",
+    "Drive"
+  ],
+  "parameters": {
+    "osc1.shape": 2.0,
+    "osc1.level": 0.6,
+    "osc2.level": 0.0,
+    "filter1.type": 3.0,
+    "filter1.slope": 1.0,
+    "filter1.cutoff": 380.0,
+    "filter1.resonance": 0.72,
+    "filter1.drive": 2.2,
+    "filter1.env_amount": 0.42,
+    "filter1.key_track": 0.2,
+    "env1.attack": 0.002,
+    "env1.decay": 0.5,
+    "env1.sustain": 0.6,
+    "env1.release": 0.06,
+    "env2.attack": 0.001,
+    "env2.decay": 0.25,
+    "env2.sustain": 0.0,
+    "env2.release": 0.08,
+    "engine.voice_mode": 2.0,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 2.0,
+    "fx.dist.drive": 4.0,
+    "fx.dist.tone": 6000.0,
+    "fx.dist.mix": 0.35,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 0.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.25,
+    "fx.delay.mix": 0.12
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.22,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "filter1.cutoff",
+      "depth": 0.35,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "filter1.resonance",
+      "depth": 0.25,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "env2.decay",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.dist.mix",
+      "depth": 0.45,
+      "enabled": true
+    }
+  ]
+}

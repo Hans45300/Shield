@@ -1,0 +1,92 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Taurus Pedals",
+    "author": "Shield",
+    "category": "Bass",
+    "notes": "Esprit Moog Taurus : basse pédale massive, à jouer grave.",
+    "tags": [
+      "80s",
+      "analog",
+      "bass",
+      "moog",
+      "drone"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Cutoff",
+    "Fatness",
+    "Release",
+    "Space"
+  ],
+  "parameters": {
+    "osc1.shape": 2.0,
+    "osc1.level": 0.3,
+    "osc1.drift": 0.2,
+    "osc2.shape": 2.0,
+    "osc2.level": 0.24,
+    "osc2.pitch_semis": -12.0,
+    "osc2.pitch_cents": 7.0,
+    "osc2.drift": 0.25,
+    "sub.shape": 1.0,
+    "sub.level": 0.18,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 260.0,
+    "filter1.resonance": 0.2,
+    "filter1.drive": 2.0,
+    "filter1.env_amount": 0.25,
+    "filter1.key_track": 0.25,
+    "env1.attack": 0.015,
+    "env1.decay": 1.0,
+    "env1.sustain": 0.9,
+    "env1.release": 0.6,
+    "env2.attack": 0.02,
+    "env2.decay": 1.4,
+    "env2.sustain": 0.35,
+    "env2.release": 0.6,
+    "engine.voice_mode": 1.0,
+    "spatial.width": 0.8,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.size": 0.55,
+    "fx.reverb.low_cut": 250.0,
+    "fx.reverb.mix": 0.1
+  },
+  "modulations": [
+    {
+      "source": "mod_wheel",
+      "destination": "filter1.cutoff",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "filter1.cutoff",
+      "depth": 0.35,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.07,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "env1.release",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.reverb.mix",
+      "depth": 0.3,
+      "enabled": true
+    }
+  ]
+}

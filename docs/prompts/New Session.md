@@ -30,4 +30,4 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Injecter l'intégralité des svg dans le moteur de création de paths (UI/theme/ShieldIconFactory.h)
+Créer une série de presets basés sur les sons de synthétiseurs analogiques fameux des années 80.

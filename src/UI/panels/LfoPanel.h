@@ -1,3 +1,4 @@
+// Fichier : src/UI/panels/LfoPanel.h (lignes 1 à 91)
 #pragma once
 
 #include "parameters/ParameterIds.h"
@@ -84,6 +85,7 @@ public:
         addAndMakeVisible(divisionBox_);
         addAndMakeVisible(modifierBar_);
 
+        bipolarBtn_.setOffIcon(KnobIconType::Unipolar);
         bipolarBtn_.onToggleChanged = [this](bool state) {
             store_.commitBaseValueFromUi(binding_.bipolar, state ? 1.0f : 0.0f);
             shapeView_.repaint();

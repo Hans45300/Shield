@@ -150,11 +150,13 @@ private:
     }
 
     static std::vector<IconChoiceItem> buildModifierItems() {
-        juce::Path s; s.startNewSubPath(0.2f, 0.5f); s.lineTo(0.8f, 0.5f);
-        juce::Path d; d.startNewSubPath(0.15f, 0.5f); d.lineTo(0.62f, 0.5f); d.addEllipse(0.74f, 0.42f, 0.16f, 0.16f);
-        juce::Path t; t.startNewSubPath(0.15f, 0.25f); t.lineTo(0.85f, 0.25f); t.startNewSubPath(0.5f, 0.25f); t.lineTo(0.5f, 0.85f);
-        return { { "Straight", std::move(s), false }, { "Dotted", std::move(d), false }, { "Triplet", std::move(t), false } };
+        return {
+            { "Straight", ShieldIconFactory::createIconPath(KnobIconType::TimeStraight), true },
+            { "Dotted",   ShieldIconFactory::createIconPath(KnobIconType::TimeDotted),   true },
+            { "Triplet",  ShieldIconFactory::createIconPath(KnobIconType::TimeTriplet),  true }
+        };
     }
+
 
     params::ParameterStore& store_;
     IconToggleButton powerBtn_{ KnobIconType::Arp }, latchBtn_{ KnobIconType::EnvHold };

@@ -1,3 +1,4 @@
+// Fichier : src/UI/theme/ShieldLookAndFeel.h (remplacement complet, 88 lignes)
 #pragma once
 
 #include "UI/theme/ShieldThemeColors.h"
@@ -47,9 +48,15 @@ public:
     }
 
     static juce::Path createIconPath(KnobIconType type) {
-        const auto* name = svg::kIconNames[static_cast<std::size_t>(type)];
-        if (const auto* icon = svg::SvgIconLibrary::instance().find(name)) return icon->path;
         return ShieldIconFactory::createIconPath(type);
+    }
+
+    static void drawIconPath(juce::Graphics& g,
+                             const juce::Path& path,
+                             juce::Rectangle<float> bounds,
+                             bool preserveAspect = true,
+                             float strokeThickness = 1.0f) {
+        ShieldIconFactory::drawIconPath(g, path, bounds, preserveAspect, strokeThickness);
     }
 
     void drawButtonBackground(juce::Graphics& g,

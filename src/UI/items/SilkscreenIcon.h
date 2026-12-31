@@ -8,8 +8,9 @@ namespace shield::ui {
 
 class SilkscreenIcon : public juce::Component {
 public:
-    explicit SilkscreenIcon(KnobIconType type)
-        : path_(ShieldLookAndFeel::createIconPath(type)) {
+    explicit SilkscreenIcon(KnobIconType type, bool preserveAspect = false)
+        : path_(ShieldLookAndFeel::createIconPath(type)),
+          preserveAspect_(preserveAspect) {
         setInterceptsMouseClicks(false, false);
     }
 
@@ -45,15 +46,12 @@ public:
         const float iconW = juce::jmin(iconArea.getWidth(), iconH * 1.55f);
         const auto fitted = iconArea.withSizeKeepingCentre(iconW, iconH);
 
-        juce::Path scaled = path_;
-        scaled.scaleToFit(fitted.getX(), fitted.getY(), fitted.getWidth(), fitted.getHeight(), false);
-
-        constexpr float strokeW = 1.0f;
-        g.strokePath(scaled, juce::PathStrokeType(strokeW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        ShieldLookAndFeel::drawIconPath(g, path_, fitted, preserveAspect_, 1.0f);
     }
 
 private:
     juce::Path path_;
+    bool preserveAspect_{ false };
     juce::String shortLabel_;
 };
 

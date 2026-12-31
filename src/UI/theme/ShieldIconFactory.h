@@ -102,7 +102,23 @@ struct ShieldIconFactory {
         if (const auto* icon = svg::SvgIconLibrary::instance().find(name)) return icon->path;
         return createBuiltInPath(type);
     }
-// Fichier : src/UI/theme/ShieldIconFactory.h (lignes 89 à 175)
+
+    static void drawIconPath(juce::Graphics& g,
+                             const juce::Path& path,
+                             juce::Rectangle<float> bounds,
+                             bool preserveAspect = true,
+                             float strokeThickness = 1.0f) {
+        if (path.isEmpty() || bounds.getWidth() <= 1.0f || bounds.getHeight() <= 1.0f) {
+            return;
+        }
+        juce::Path scaled = path;
+        scaled.scaleToFit(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight(), preserveAspect);
+        g.strokePath(scaled, juce::PathStrokeType(strokeThickness,
+                                                  juce::PathStrokeType::curved,
+                                                  juce::PathStrokeType::rounded));
+    }
+
+
     static juce::Path createBuiltInPath(KnobIconType type) {
         juce::Path p;
         switch (type) {

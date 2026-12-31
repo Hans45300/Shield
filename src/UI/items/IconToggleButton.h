@@ -18,6 +18,11 @@ public:
 
     std::function<void(bool)> onToggleChanged;
 
+    void setOffIcon(KnobIconType offIconType) {
+        offPath_ = ShieldLookAndFeel::createIconPath(offIconType);
+        repaint();
+    }
+
     void setOffText(juce::String text) {
         if (offText_ != text) {
             offText_ = std::move(text);
@@ -63,18 +68,14 @@ public:
         }
 
         const auto plot = bounds.reduced(bounds.getWidth() * 0.20f, bounds.getHeight() * 0.18f);
-        if (plot.getWidth() > 2.0f && plot.getHeight() > 2.0f) {
-            juce::Path scaled = path_;
-            scaled.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), preserveAspect_);
-
-            const float strokeW = 1.0f;
-            g.setColour(isOn_ ? c.accentCyan : (hovered ? c.textSecondary : c.textMuted));
-            g.strokePath(scaled, juce::PathStrokeType(strokeW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        }
+        const auto& activePath = (!isOn_ && !offPath_.isEmpty()) ? offPath_ : path_;
+        g.setColour(isOn_ ? c.accentCyan : (hovered ? c.textSecondary : c.textMuted));
+        ShieldLookAndFeel::drawIconPath(g, activePath, plot, preserveAspect_, 1.0f);
     }
 
 private:
     juce::Path path_;
+    juce::Path offPath_;
     juce::String offText_;
     bool preserveAspect_{ true };
     bool isOn_{ false };

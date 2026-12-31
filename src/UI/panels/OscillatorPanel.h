@@ -298,7 +298,7 @@ private:
     SilkscreenIcon shapeParamIcon_{ KnobIconType::ShapeParam }, slewIcon_{ KnobIconType::Slew }, phaseIcon_{ KnobIconType::Phase };
     SilkscreenIcon stretchIcon_{ KnobIconType::Stretch }, skewIcon_{ KnobIconType::Skew }, rectifyIcon_{ KnobIconType::Rectify };
     SilkscreenIcon transposeIcon_{ KnobIconType::Transpose }, tuneIcon_{ KnobIconType::Tune }, pitchBendIcon_{ KnobIconType::PitchBend }, driftIcon_{ KnobIconType::OscDrift };
-    SilkscreenIcon feedbackAmountIcon_{ KnobIconType::Level }, feedbackTransposeIcon_{ KnobIconType::Transpose }, feedbackTuneIcon_{ KnobIconType::Tune };
+    SilkscreenIcon feedbackAmountIcon_{ KnobIconType::Level }, feedbackTransposeIcon_{ KnobIconType::Pitch }, feedbackTuneIcon_{ KnobIconType::Tune };
     SilkscreenIcon unisonVoicesIcon_{ KnobIconType::UnisonVoices }, unisonDetuneIcon_{ KnobIconType::UnisonDetune }, unisonHarmIcon_{ KnobIconType::UnisonHarmonize }, unisonSpreadIcon_{ KnobIconType::Width };
     juce::Rectangle<int> pitchGroupBounds_, unisonGroupBounds_;
 };

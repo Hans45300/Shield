@@ -1,0 +1,84 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "SH Rubber Bass",
+    "author": "Shield",
+    "category": "Bass",
+    "notes": "Esprit Roland SH-101 : mono, court et élastique.",
+    "tags": [
+      "80s",
+      "analog",
+      "bass",
+      "sh101",
+      "mono"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Cutoff",
+    "Squelch",
+    "Sub",
+    "Drive"
+  ],
+  "parameters": {
+    "osc1.shape": 3.0,
+    "osc1.level": 0.38,
+    "osc2.shape": 2.0,
+    "osc2.level": 0.0,
+    "sub.shape": 3.0,
+    "sub.level": 0.32,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 320.0,
+    "filter1.resonance": 0.3,
+    "filter1.drive": 1.8,
+    "filter1.env_amount": 0.45,
+    "filter1.key_track": 0.3,
+    "env1.attack": 0.002,
+    "env1.decay": 0.3,
+    "env1.sustain": 0.65,
+    "env1.release": 0.08,
+    "env2.attack": 0.001,
+    "env2.decay": 0.18,
+    "env2.sustain": 0.1,
+    "env2.release": 0.08,
+    "engine.voice_mode": 1.0,
+    "spatial.width": 0.6
+  },
+  "modulations": [
+    {
+      "source": "velocity",
+      "destination": "filter1.cutoff",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "filter1.cutoff",
+      "depth": 0.35,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "filter1.resonance",
+      "depth": 0.5,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "sub.level",
+      "depth": 0.15,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "filter1.drive",
+      "depth": 0.3,
+      "enabled": true
+    }
+  ]
+}

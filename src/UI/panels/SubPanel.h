@@ -281,7 +281,7 @@ private:
     SilkscreenIcon pitchBendIcon_{ KnobIconType::PitchBend }, driftIcon_{ KnobIconType::OscDrift };
     SilkscreenIcon unisonVoicesIcon_{ KnobIconType::UnisonVoices }, unisonDetuneIcon_{ KnobIconType::UnisonDetune };
     SilkscreenIcon unisonHarmIcon_{ KnobIconType::UnisonHarmonize }, unisonSpreadIcon_{ KnobIconType::Width };
-    SilkscreenIcon feedbackAmountIcon_{ KnobIconType::Level }, feedbackTransposeIcon_{ KnobIconType::Transpose }, feedbackTuneIcon_{ KnobIconType::Tune };
+    SilkscreenIcon feedbackAmountIcon_{ KnobIconType::Level }, feedbackTransposeIcon_{ KnobIconType::Pitch }, feedbackTuneIcon_{ KnobIconType::Tune };
     juce::Rectangle<int> pitchGroupBounds_, unisonGroupBounds_;
 };
 } // namespace shield::ui

@@ -1,0 +1,98 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "Prophet Sync Lead",
+    "author": "Shield",
+    "category": "Lead",
+    "notes": "Esprit Prophet-5 en hard sync (The Cars, Let's Go). La molette balaie la synchro.",
+    "tags": [
+      "80s",
+      "analog",
+      "lead",
+      "sync",
+      "prophet"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Sync Sweep",
+    "Cutoff",
+    "Grit",
+    "Delay"
+  ],
+  "parameters": {
+    "osc1.shape": 2.0,
+    "osc1.level": 0.6,
+    "osc1.pitch_semis": 7.0,
+    "osc2.shape": 2.0,
+    "osc2.level": 0.0,
+    "osc_mod.source": 0.0,
+    "osc_mod.sync_mode": 1.0,
+    "filter1.type": 2.0,
+    "filter1.slope": 2.0,
+    "filter1.cutoff": 5200.0,
+    "filter1.resonance": 0.15,
+    "filter1.drive": 1.6,
+    "filter1.key_track": 0.5,
+    "env1.attack": 0.003,
+    "env1.decay": 0.3,
+    "env1.sustain": 0.8,
+    "env1.release": 0.18,
+    "env2.attack": 0.002,
+    "env2.decay": 0.7,
+    "env2.sustain": 0.2,
+    "env2.release": 0.2,
+    "engine.voice_mode": 2.0,
+    "fx.dist.enabled": 1.0,
+    "fx.dist.mode": 0.0,
+    "fx.dist.drive": 2.0,
+    "fx.dist.mix": 0.25,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 1.0,
+    "fx.delay.division": 4.0,
+    "fx.delay.feedback": 0.32,
+    "fx.delay.mix": 0.2
+  },
+  "modulations": [
+    {
+      "source": "env2",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.12,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "osc1.pitch_semis",
+      "depth": 0.2,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "fx.dist.mix",
+      "depth": 0.5,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.delay.mix",
+      "depth": 0.4,
+      "enabled": true
+    }
+  ]
+}

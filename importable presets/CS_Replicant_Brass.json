@@ -1,0 +1,133 @@
+{
+  "header": {
+    "version": "0.1.0",
+    "build": "dev",
+    "schema_version": 2
+  },
+  "meta": {
+    "name": "CS Replicant Brass",
+    "author": "Shield",
+    "category": "Brass",
+    "notes": "Esprit Yamaha CS-80 (Vangelis, Blade Runner). Aftertouch : brillance et vibrato. Molette : vibrato.",
+    "tags": [
+      "80s",
+      "analog",
+      "brass",
+      "cinematic",
+      "cs80"
+    ],
+    "favorite": false
+  },
+  "macro_labels": [
+    "Brightness",
+    "Resonance",
+    "Slow",
+    "Space"
+  ],
+  "parameters": {
+    "osc1.shape": 2.0,
+    "osc1.level": 0.36,
+    "osc1.drift": 0.3,
+    "osc2.shape": 3.0,
+    "osc2.level": 0.3,
+    "osc2.skew": 0.38,
+    "osc2.pitch_cents": -7.0,
+    "osc2.drift": 0.3,
+    "filter1.type": 0.0,
+    "filter1.slope": 0.0,
+    "filter1.cutoff": 750.0,
+    "filter1.resonance": 0.18,
+    "filter1.env_amount": 0.4,
+    "filter1.key_track": 0.3,
+    "filter1.cutoff_spread": 0.6,
+    "env1.attack": 0.12,
+    "env1.decay": 1.2,
+    "env1.sustain": 0.85,
+    "env1.release": 1.6,
+    "env2.attack": 0.35,
+    "env2.decay": 1.5,
+    "env2.sustain": 0.4,
+    "env2.release": 1.4,
+    "plfo1.shape": 0.0,
+    "plfo1.rate": 5.2,
+    "plfo1.fade_in": 0.4,
+    "plfo1.trigger_mode": 1.0,
+    "lfo2.shape": 1.0,
+    "lfo2.rate": 0.7,
+    "lfo2.trigger_mode": 0.0,
+    "spatial.width": 1.4,
+    "fx.reverb.enabled": 1.0,
+    "fx.reverb.mode": 0.0,
+    "fx.reverb.size": 0.88,
+    "fx.reverb.pre_delay": 0.035,
+    "fx.reverb.mix": 0.42,
+    "fx.delay.enabled": 1.0,
+    "fx.delay.mode": 2.0,
+    "fx.delay.division": 3.0,
+    "fx.delay.feedback": 0.3,
+    "fx.delay.mix": 0.15,
+    "plfo1.depth": 0.0
+  },
+  "modulations": [
+    {
+      "source": "lfo2",
+      "destination": "osc2.skew",
+      "depth": 0.08,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "filter1.cutoff",
+      "depth": 0.3,
+      "enabled": true
+    },
+    {
+      "source": "poly_aftertouch",
+      "destination": "plfo1.depth",
+      "depth": 0.6,
+      "enabled": true
+    },
+    {
+      "source": "mod_wheel",
+      "destination": "plfo1.depth",
+      "depth": 0.8,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc1.pitch_cents",
+      "depth": 0.08,
+      "enabled": true
+    },
+    {
+      "source": "plfo1",
+      "destination": "osc2.pitch_cents",
+      "depth": 0.08,
+      "enabled": true
+    },
+    {
+      "source": "macro1",
+      "destination": "filter1.cutoff",
+      "depth": 0.35,
+      "enabled": true
+    },
+    {
+      "source": "macro2",
+      "destination": "filter1.resonance",
+      "depth": 0.45,
+      "enabled": true
+    },
+    {
+      "source": "macro3",
+      "destination": "env1.attack",
+      "depth": 0.1,
+      "enabled": true
+    },
+    {
+      "source": "macro4",
+      "destination": "fx.reverb.mix",
+      "depth": 0.35,
+      "enabled": true
+    }
+  ]
+}

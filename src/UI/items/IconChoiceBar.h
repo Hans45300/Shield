@@ -1,7 +1,9 @@
+// Fichier : src/UI/items/IconChoiceBar.h (lignes 1 à 86)
 #pragma once
 
 #include "parameters/ParameterIds.h"
 #include "parameters/ParameterStore.h"
+#include "UI/theme/ShieldLookAndFeel.h"
 #include "UI/theme/ShieldThemeColors.h"
 #include <functional>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -76,12 +78,10 @@ public:
                 const float padX = juce::jmin(3.0f, cell.getWidth() * 0.14f);
                 const float padY = juce::jmin(2.5f, cell.getHeight() * 0.14f);
                 const auto plot = cell.reduced(padX, padY);
-                juce::Path p = item.iconPath;
-                p.scaleToFit(plot.getX(), plot.getY(), plot.getWidth(), plot.getHeight(), item.preserveAspect);
                 g.setColour(isSelected ? c.accentCyan
                                        : (isModTarget ? c.modAmber
                                                       : (isHovered ? c.textSecondary : c.textMuted)));
-                g.strokePath(p, juce::PathStrokeType(1.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                ShieldLookAndFeel::drawIconPath(g, item.iconPath, plot, item.preserveAspect, 1.0f);
             }
         }
         g.setColour(isBarModulated ? c.modAmber : c.borderSubtle);
