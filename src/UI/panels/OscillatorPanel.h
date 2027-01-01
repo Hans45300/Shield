@@ -194,9 +194,9 @@ public:
         const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(b, 3.0f);
+        g.fillRoundedRectangle(b, 1.0f);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(b, 3.0f, 1.0f);
+        g.drawRoundedRectangle(b, 1.0f, 1.0f);
 
         const float titleFont = juce::jlimit(10.0f, 20.0f, static_cast<float>(getHeight()) * 0.048f);
         g.setColour(c.accentCyan);
@@ -206,9 +206,9 @@ public:
         auto drawGroupBox = [&](juce::Rectangle<int> box, const juce::String& label) {
             if (box.isEmpty()) return;
             g.setColour(c.subPanelBg);
-            g.fillRoundedRectangle(box.toFloat(), 2.0f);
+            g.fillRoundedRectangle(box.toFloat(), 1.0f);
             g.setColour(c.borderSubtle);
-            g.drawRoundedRectangle(box.toFloat(), 2.0f, 1.0f);
+            g.drawRoundedRectangle(box.toFloat(), 1.0f, 1.0f);
 
             const float grpFont = juce::jlimit(8.0f, 15.0f, static_cast<float>(box.getHeight()) * 0.12f);
             g.setColour(c.textMuted);

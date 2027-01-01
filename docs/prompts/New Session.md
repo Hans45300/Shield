@@ -30,4 +30,5 @@ Je développe **Shield** (`https://github.com`), un synthétiseur virtuel polyph
 ---
 
 **Objectif de cette session :**
-Créer une série de presets basés sur les sons de synthétiseurs analogiques fameux des années 80.
+Il faut ajouter un toggleButton au panel FilterRoutingPanel pour permettre l'affichage ou non du midi keyboard, en dessous du reste de l'interface.
+Ce togglebutton utiliserait le svg resources/svg/midi_keyboard.svg, en tirant parti de la mécanique de gestion des svg mise en place au niveau du projet.

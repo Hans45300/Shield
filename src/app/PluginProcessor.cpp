@@ -192,6 +192,7 @@ void ShieldAudioProcessor::saveGlobalUiPreferences() const {
     presets::UiPreferencesData prefs{};
     prefs.themeIndex = static_cast<int>(std::lround(parameterStore_.getBaseValue(params::ParamId::UiTheme)));
     prefs.useTextLabels = useTextLabels_;
+    prefs.showMidiKeyboard = showMidiKeyboard_;
     prefs.windowWidth = windowWidth_;
     prefs.windowHeight = windowHeight_;
     presets::UiPreferencesSerializer::saveToFile(
@@ -204,6 +205,7 @@ void ShieldAudioProcessor::loadGlobalUiPreferences() {
             presets::UiPreferencesSerializer::getDefaultStoragePath(), prefs)) {
         parameterStore_.setBaseValueFromUi(params::ParamId::UiTheme, static_cast<float>(prefs.themeIndex));
         useTextLabels_ = prefs.useTextLabels;
+        showMidiKeyboard_ = prefs.showMidiKeyboard;
         windowWidth_ = prefs.windowWidth;
         windowHeight_ = prefs.windowHeight;
     }

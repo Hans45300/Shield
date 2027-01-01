@@ -15,11 +15,13 @@ std::filesystem::path UiPreferencesSerializer::getDefaultStoragePath() {
                                       .getFullPathName().toStdString());
 }
 
+// Fichier : src/presets/UiPreferencesSerializer.cpp (lignes 16 à 55)
 std::string UiPreferencesSerializer::serializeToJson(const UiPreferencesData& prefs) {
     nlohmann::ordered_json root;
     root["formatVersion"] = 1;
     root["theme"] = (prefs.themeIndex == 1) ? "light" : "dark";
     root["controlLabels"] = prefs.useTextLabels ? "labels" : "icons";
+    root["showMidiKeyboard"] = prefs.showMidiKeyboard;
     root["windowWidth"] = prefs.windowWidth;
     root["windowHeight"] = prefs.windowHeight;
     return root.dump(2);
@@ -43,6 +45,10 @@ bool UiPreferencesSerializer::deserializeFromJson(std::string_view jsonText,
         parsed.useTextLabels = (m == "labels");
     } else if (root.contains("useTextLabels") && root["useTextLabels"].is_boolean()) {
         parsed.useTextLabels = root["useTextLabels"].get<bool>();
+    }
+
+    if (root.contains("showMidiKeyboard") && root["showMidiKeyboard"].is_boolean()) {
+        parsed.showMidiKeyboard = root["showMidiKeyboard"].get<bool>();
     }
 
     if (root.contains("windowWidth") && root["windowWidth"].is_number_integer()) {

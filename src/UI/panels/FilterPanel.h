@@ -303,8 +303,8 @@ public:
         const bool enabled = powerBtn_.getToggleState();
         const float titleFont = juce::jlimit(10.0f, 18.0f, static_cast<float>(getHeight()) * 0.048f);
         const auto b = getLocalBounds().toFloat();
-        g.setColour(juce::Colour(c.panelBg)); g.fillRoundedRectangle(b, 8.0f);
-        g.setColour(enabled ? c.borderMid : c.borderSubtle); g.drawRoundedRectangle(b, 8.0f, 1.0f);
+        g.setColour(juce::Colour(c.panelBg)); g.fillRoundedRectangle(b, 1.0f);
+        g.setColour(enabled ? c.borderMid : c.borderSubtle); g.drawRoundedRectangle(b, 1.0f, 1.0f);
 
         const int pad = juce::jmax(3, getHeight() / 42);
         const int headerH = juce::jmax(16, getHeight() / 10);

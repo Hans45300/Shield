@@ -124,9 +124,9 @@ public:
         const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(b, 8.0f);
+        g.fillRoundedRectangle(b, 1.0f);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(b, 8.0f, 1.0f);
+        g.drawRoundedRectangle(b, 1.0f, 1.0f);
 
         const float titleFont = juce::jlimit(10.0f, 18.0f, static_cast<float>(getHeight()) * 0.048f);
         g.setColour(c.accentCyan);

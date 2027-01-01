@@ -123,9 +123,9 @@ public:
 
         // Fond HUD translucide + bordure subtile
         g.setColour(c.subPanelBg.withAlpha(0.92f * alpha_));
-        g.fillRoundedRectangle(box, 6.0f);
+        g.fillRoundedRectangle(box, 1.0f);
         g.setColour(c.borderMid.withMultipliedAlpha(alpha_));
-        g.drawRoundedRectangle(box, 6.0f, 1.0f);
+        g.drawRoundedRectangle(box, 1.0f, 1.0f);
 
         auto textArea = box.reduced(10.0f, 7.0f);
 

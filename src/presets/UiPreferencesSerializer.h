@@ -7,8 +7,9 @@
 namespace shield::presets {
 
 struct UiPreferencesData {
-    int themeIndex{ 0 };         // 0 = Dark, 1 = Light
-    bool useTextLabels{ false }; // false = Icons, true = Labels
+    int themeIndex{ 0 };            // 0 = Dark, 1 = Light
+    bool useTextLabels{ false };    // false = Icons, true = Labels
+    bool showMidiKeyboard{ true };  // true = Shown, false = Hidden
     int windowWidth{ 1800 };
     int windowHeight{ 975 };
 };

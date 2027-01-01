@@ -137,9 +137,9 @@ public:
         }
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(b, 7.0f);
+        g.fillRoundedRectangle(b, 1.0f);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(b, 7.0f, 1.0f);
+        g.drawRoundedRectangle(b, 1.0f, 1.0f);
 
         const int pad = juce::jmax(3, getHeight() / 28);
         const int h = juce::jmax(16, getHeight() / 6);

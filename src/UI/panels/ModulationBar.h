@@ -69,13 +69,13 @@ U
         const auto& c = theme::current();
         lfoLabel_.setColour(juce::Label::textColourId, c.modAmber);
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(getLocalBounds().toFloat(), 6.0f);
+        g.fillRoundedRectangle(getLocalBounds().toFloat(), 1.0f);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(getLocalBounds().toFloat(), 6.0f, 1.0f);
+        g.drawRoundedRectangle(getLocalBounds().toFloat(), 1.0f, 1.0f);
     }
 
     void resized() override {
-        auto area = getLocalBounds().reduced(6, 6);
+        auto area = getLocalBounds().reduced(1, 1);
 
         // Cache l'ancien mini-knob LFO1 de la barre (remplacé par LfoPanel à gauche)
         lfoLabel_.setVisible(false);

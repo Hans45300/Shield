@@ -87,6 +87,7 @@ enum class KnobIconType {
     CompVca, CompOpto, CompConsole,
     LimiterTransparent, LimiterPunch, LimiterWarm,
     HertzSync, LfoFree, LfoRetrigger, LfoTempoSync,
+    MidiKeyboard,
     ModAmp, ModCross, ModLinearFm, ModPhase, ModRing,
     Pitch, SourceOsc2, SourceSub,
     SyncHard, SyncOff, SyncSoft,

@@ -130,9 +130,9 @@ public:
         const float titleFont = juce::jlimit(10.0f, 18.0f, static_cast<float>(getHeight()) * 0.048f);
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(b, 8.0f);
+        g.fillRoundedRectangle(b, 1.0f);
         g.setColour(enabled ? c.borderMid : c.borderSubtle);
-        g.drawRoundedRectangle(b, 8.0f, 1.0f);
+        g.drawRoundedRectangle(b, 1.0f, 1.0f);
 
         const int pad = juce::jmax(3, getHeight() / 42);
         const int headerH = juce::jmax(14, getHeight() / 10);

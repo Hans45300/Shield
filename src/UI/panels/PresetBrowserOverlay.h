@@ -25,7 +25,7 @@ public:
         const auto& c = theme::current();
         if (selected) {
             g.setColour(c.accentCyan.withAlpha(0.24f));
-            g.fillRoundedRectangle(2.0f, 1.0f, static_cast<float>(width - 4), static_cast<float>(height - 2), 4.0f);
+            g.fillRoundedRectangle(2.0f, 1.0f, static_cast<float>(width - 4), static_cast<float>(height - 2), 1.0f);
         }
         g.setColour(selected ? c.accentCyan : c.textPrimary);
         g.setFont(juce::FontOptions(12.5f, row == 0 ? juce::Font::bold : juce::Font::plain));
@@ -139,7 +139,7 @@ public:
 
         if (selected) {
             g.setColour(c.accentCyan.withAlpha(0.22f));
-            g.fillRoundedRectangle(2.0f, 1.0f, static_cast<float>(width - 4), static_cast<float>(height - 2), 4.0f);
+            g.fillRoundedRectangle(2.0f, 1.0f, static_cast<float>(width - 4), static_cast<float>(height - 2), 1.0f);
         }
 
         const juce::String star = item.meta.favorite
@@ -203,9 +203,9 @@ public:
         g.fillAll(juce::Colours::black.withAlpha(0.55f));
         const auto box = getBrowserBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(box, 10.0f);
+        g.fillRoundedRectangle(box, 1.0f);
         g.setColour(c.accentCyan);
-        g.drawRoundedRectangle(box, 10.0f, 1.5f);
+        g.drawRoundedRectangle(box, 1.0f, 1.5f);
     }
 
     void resized() override {

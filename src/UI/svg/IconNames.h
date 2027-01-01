@@ -25,6 +25,7 @@ inline constexpr auto kIconNames = std::to_array<const char*>({
     "comp_vca", "comp_opto", "comp_console",
     "limiter_transparent", "limiter_punch", "limiter_warm",
     "hertz_sync", "lfo_free", "lfo_retrigger", "lfo_tempo_sync",
+    "midi_keyboard",
     "mod_amp", "mod_cross", "mod_linear_fm", "mod_phase", "mod_ring",
     "pitch", "source_osc2", "source_sub",
     "sync_hard", "sync_off", "sync_soft",

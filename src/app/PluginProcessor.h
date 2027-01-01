@@ -68,6 +68,8 @@ public:
 
     bool useTextLabels() const noexcept { return useTextLabels_; }
     void setUseTextLabels(bool enabled) noexcept { useTextLabels_ = enabled; }
+    bool showMidiKeyboard() const noexcept { return showMidiKeyboard_; }
+    void setShowMidiKeyboard(bool visible) noexcept { showMidiKeyboard_ = visible; }
     int windowWidth() const noexcept { return windowWidth_; }
     int windowHeight() const noexcept { return windowHeight_; }
     void setWindowSize(int width, int height) noexcept {
@@ -104,6 +106,7 @@ private:
     presets::PresetManager presetManager_{};
     std::atomic<bool> hasHostTempo_{ false };
     bool useTextLabels_{ false };
+    bool showMidiKeyboard_{ true };
     int windowWidth_{ 1800 };
     int windowHeight_{ 975 };
 

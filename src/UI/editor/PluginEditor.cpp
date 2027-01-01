@@ -9,8 +9,9 @@ namespace shield::ui {
 namespace {
 constexpr int kTopBarHeight = 48;
 
-int uiGapPx(int width) {
-    return juce::jmax(3, juce::roundToInt(2.5f * (static_cast<float>(width) / 1080.0f)));
+int uiGapPx() {
+    //return juce::jmax(3, juce::roundToInt(2.5f * (static_cast<float>(width) / 1080.0f)));
+    return 1;
 }
 
 void applyFxOrderMove(std::array<dsp::ReorderableFx, 5>& order, int fromSlot, int toSlot) {
@@ -315,6 +316,16 @@ ShieldAudioProcessorEditor::ShieldAudioProcessorEditor(app::ShieldAudioProcessor
     }
 
     addAndMakeVisible(midiKeyboard_);
+    const bool initialShowKeyboard = processor_.showMidiKeyboard();
+    midiKeyboard_.setVisible(initialShowKeyboard);
+    filterRoutingPanel_.setKeyboardVisible(initialShowKeyboard, juce::dontSendNotification);
+    filterRoutingPanel_.onKeyboardToggleChanged = [this](bool visible) {
+        midiKeyboard_.setVisible(visible);
+        processor_.setShowMidiKeyboard(visible);
+        processor_.saveGlobalUiPreferences();
+        resized();
+        repaint();
+    };
     modulationSourcesPanel_.registerModulationTargets(modDragOverlay_);
     modulationSourcesPanel_.registerTooltips(tooltipOverlay_, formatParamValue);
     tooltipOverlay_.registerControl(mpeButton_, { "MPE", [this] { return mpeButton_.getToggleState() ? "On" : "Off"; }, "Click: Toggle MPE" });
@@ -411,14 +422,21 @@ void ShieldAudioProcessorEditor::resized() {
     topBar.removeFromLeft(juce::jmax(0, brandRight - topBar.getX()));
     presetBar_.setBounds(topBar);
 
-    const int gap = uiGapPx(getWidth());
+    const int gap = uiGapPx();
     area.reduce(gap, gap);
 
-    const int keyboardH = juce::jmax(52, static_cast<int>(area.getHeight() * 0.10f));
-    midiKeyboard_.setBounds(area.removeFromBottom(keyboardH));
-    area.removeFromBottom(gap);
+    if (midiKeyboard_.isVisible()) {
+        const int keyboardH = juce::jmax(52, static_cast<int>(area.getHeight() * 0.10f));
+        midiKeyboard_.setBounds(area.removeFromBottom(keyboardH));
+        area.removeFromBottom(gap);
+    }
 
-    const int fxRowH = juce::jmax(64, static_cast<int>(area.getHeight() * 0.135f));
+    const int fxRowBaseH = juce::jmax(64, static_cast<int>(area.getHeight() * 0.135f));
+    const int mainGridAvailH = area.getHeight() - fxRowBaseH - gap;
+    const int rowH = (mainGridAvailH - gap * 3) / 4;
+    const int exactMainGridH = rowH * 4 + gap * 3;
+    const int fxRowH = area.getHeight() - exactMainGridH - gap;
+
     auto bottomRow = area.removeFromBottom(fxRowH);
     area.removeFromBottom(gap);
     const int modSourcesW = juce::jmax(195, static_cast<int>(bottomRow.getWidth() * 0.185f));
@@ -427,7 +445,6 @@ void ShieldAudioProcessorEditor::resized() {
     fxRowBounds_ = bottomRow;
     layoutEffectsRow(bottomRow, gap);
 
-    const int rowH = (area.getHeight() - gap * 3) / 4;
     const int lfoDockW = static_cast<int>((area.getWidth() - gap) * 0.36f);
     auto lfoDock = area.removeFromRight(lfoDockW);
     area.removeFromRight(gap);
@@ -464,18 +481,20 @@ void ShieldAudioProcessorEditor::resized() {
     filter2Panel_.setBounds(row2);
     area.removeFromTop(gap);
 
-    const int mixerW = oscW / 2;
-    mixerPanel_.setBounds(area.removeFromLeft(mixerW));
+    const int envAreaH = rowH * 2 + gap;
+    const int arpFormantW = oscW / 2;
+    const int envColW = (area.getWidth() - arpFormantW - gap * 5) / 5;
+    const int mixerW = area.getWidth() - arpFormantW - envColW * 4 - gap * 5;
+
+    mixerPanel_.setBounds(area.removeFromLeft(mixerW).withHeight(envAreaH));
     area.removeFromLeft(gap);
 
-    auto arpFormantCol = area.removeFromLeft(mixerW);
-    const int arpH = (arpFormantCol.getHeight() - gap) / 2;
-    arpPanel_.setBounds(arpFormantCol.removeFromTop(arpH));
+    auto arpFormantCol = area.removeFromLeft(arpFormantW).withHeight(envAreaH);
+    arpPanel_.setBounds(arpFormantCol.removeFromTop(rowH));
     arpFormantCol.removeFromTop(gap);
     formantPanel_.setBounds(arpFormantCol);
     area.removeFromLeft(gap);
 
-    const int envColW = (area.getWidth() - gap * 3) / 4;
     for (std::size_t idx = 0; idx < 8; ++idx) {
         if (envPanels_[idx] != nullptr)
             envPanels_[idx]->setBounds(area.getX() + static_cast<int>(idx % 4) * (envColW + gap), area.getY() + static_cast<int>(idx / 4) * (rowH + gap), envColW, rowH);
@@ -614,7 +633,7 @@ void ShieldAudioProcessorEditor::layoutEffectsRow(juce::Rectangle<int> fxRow, in
 void ShieldAudioProcessorEditor::paintOverChildren(juce::Graphics& g) {
     if (draggedFxSlot_ >= 0 && hoverFxSlot_ >= 0 && !fxRowBounds_.isEmpty()) {
         const auto& c = theme::current();
-        const int gap = uiGapPx(getWidth());
+        const int gap = uiGapPx();
         const int fxColW = (fxRowBounds_.getWidth() - gap * 5) / 6;
         g.setColour(c.accentCyan.withAlpha(0.45f));
         g.drawRoundedRectangle(juce::Rectangle<int>(fxRowBounds_.getX() + hoverFxSlot_ * (fxColW + gap), fxRowBounds_.getY(), fxColW, fxRowBounds_.getHeight()).toFloat(), 7.0f, 2.0f);

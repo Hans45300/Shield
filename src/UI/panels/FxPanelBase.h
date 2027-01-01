@@ -26,9 +26,9 @@ inline void drawPanelFrame(juce::Graphics& g, juce::Rectangle<int> bounds, const
     const auto& c = theme::current();
     const auto b = bounds.toFloat();
     g.setColour(c.panelBg);
-    g.fillRoundedRectangle(b, 7.0f);
+    g.fillRoundedRectangle(b, 1.0f);
     g.setColour(enabled ? c.borderMid : c.borderSubtle);
-    g.drawRoundedRectangle(b, 7.0f, 1.0f);
+    g.drawRoundedRectangle(b, 1.0f, 1.0f);
 
     const float titleFont = juce::jlimit(9.5f, 15.0f, static_cast<float>(bounds.getHeight()) * 0.095f);
     g.setColour(enabled ? c.accentCyan : c.textMuted);
@@ -41,12 +41,12 @@ inline void drawGainReductionMeter(juce::Graphics& g, juce::Rectangle<int> bound
     const auto meter = juce::Rectangle<float>(8.0f, static_cast<float>(bounds.getHeight() - 7),
                                                static_cast<float>(juce::jmax(0, bounds.getWidth() - 16)), 3.0f);
     g.setColour(c.trackBg);
-    g.fillRoundedRectangle(meter, 1.5f);
+    g.fillRoundedRectangle(meter, 1.0f);
     const float grNorm = juce::jlimit(0.0f, 1.0f, gainReductionDb / 18.0f);
     if (grNorm > 0.005f) {
         g.setColour(c.modAmber);
         const float barW = meter.getWidth() * grNorm;
-        g.fillRoundedRectangle(meter.getRight() - barW, meter.getY(), barW, meter.getHeight(), 1.5f);
+        g.fillRoundedRectangle(meter.getRight() - barW, meter.getY(), barW, meter.getHeight(), 1.0f);
     }
 }
 

@@ -55,9 +55,9 @@ public:
         const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat().reduced(0.5f);
         g.setColour(c.panelBg.withAlpha(0.96f));
-        g.fillRoundedRectangle(b, 5.0f);
+        g.fillRoundedRectangle(b, 1.0f);
         g.setColour(c.modAmberDeep);
-        g.drawRoundedRectangle(b, 5.0f, 1.2f);
+        g.drawRoundedRectangle(b, 1.0f, 1.0f);
 
         const float val = static_cast<float>(slider_.getValue());
         const juce::String pct = (val >= 0.0f ? "+" : "") + juce::String(std::round(val * 100.0f), 0) + "%";

@@ -17,7 +17,7 @@ TEST_CASE("SvgIconLibrary - Parses all embedded SVG assets without errors", "[ui
     INFO("Failed SVGs: " << lib.failures().joinIntoString(", ").toStdString());
     REQUIRE(lib.failures().isEmpty());
     REQUIRE(lib.icons().size() == static_cast<std::size_t>(SvgData::namedResourceListSize));
-    REQUIRE(lib.icons().size() == 85);
+    REQUIRE(lib.icons().size() == 86);
 
     for (const auto& [name, icon] : lib.icons()) {
         INFO("SVG asset: " << name.toStdString());

@@ -241,9 +241,9 @@ public:
         const auto& c = theme::current();
         const auto b = getLocalBounds().toFloat();
         g.setColour(c.panelBg);
-        g.fillRoundedRectangle(b, 3.0f);
+        g.fillRoundedRectangle(b, 1.0f);
         g.setColour(c.borderSubtle);
-        g.drawRoundedRectangle(b, 3.0f, 1.0f);
+        g.drawRoundedRectangle(b, 1.0f, 1.0f);
     }
 
     void resized() override {
