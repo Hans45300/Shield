@@ -1,3 +1,4 @@
+// Fichier : tests/presets/UiPreferencesSerializerTests.cpp (remplacement complet, 53 lignes)
 #include "presets/UiPreferencesSerializer.h"
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
@@ -8,6 +9,7 @@ TEST_CASE("UiPreferencesSerializer round-trips JSON and disk persistence", "[pre
     const UiPreferencesData original{
         .themeIndex = 1,
         .useTextLabels = true,
+        .showMidiKeyboard = false,
         .windowWidth = 2160,
         .windowHeight = 1170
     };
@@ -17,6 +19,7 @@ TEST_CASE("UiPreferencesSerializer round-trips JSON and disk persistence", "[pre
     REQUIRE(UiPreferencesSerializer::deserializeFromJson(json, restored));
     CHECK(restored.themeIndex == 1);
     CHECK(restored.useTextLabels == true);
+    CHECK(restored.showMidiKeyboard == false);
     CHECK(restored.windowWidth == 2160);
     CHECK(restored.windowHeight == 1170);
 
@@ -29,6 +32,7 @@ TEST_CASE("UiPreferencesSerializer round-trips JSON and disk persistence", "[pre
     REQUIRE(UiPreferencesSerializer::loadFromFile(tmpPath, fromFile));
     CHECK(fromFile.themeIndex == 1);
     CHECK(fromFile.useTextLabels == true);
+    CHECK(fromFile.showMidiKeyboard == false);
     CHECK(fromFile.windowWidth == 2160);
     CHECK(fromFile.windowHeight == 1170);
 
@@ -36,12 +40,19 @@ TEST_CASE("UiPreferencesSerializer round-trips JSON and disk persistence", "[pre
 }
 
 TEST_CASE("UiPreferencesSerializer rejects invalid JSON and clamps window bounds", "[presets][ui_prefs]") {
-    UiPreferencesData out{ .themeIndex = 1, .useTextLabels = true, .windowWidth = 2000, .windowHeight = 1000 };
+    UiPreferencesData out{
+        .themeIndex = 1,
+        .useTextLabels = true,
+        .showMidiKeyboard = false,
+        .windowWidth = 2000,
+        .windowHeight = 1000
+    };
     CHECK_FALSE(UiPreferencesSerializer::deserializeFromJson("{ invalid json", out));
 
     REQUIRE(UiPreferencesSerializer::deserializeFromJson(R"({"windowWidth": 400, "windowHeight": 9000})", out));
     CHECK(out.themeIndex == 0);
     CHECK(out.useTextLabels == false);
+    CHECK(out.showMidiKeyboard == true);
     CHECK(out.windowWidth == 1440);
     CHECK(out.windowHeight == 1440);
 }
